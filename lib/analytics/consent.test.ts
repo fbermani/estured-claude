@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { applyConsentChoice, CONSENT_EVENT, parseConsent, readConsent, serializeConsentCookie, shouldShowCookieNotice, writeConsent } from "@/lib/analytics/consent";
+import { applyConsentChoice, CONSENT_EVENT, COOKIE_NOTICE_TEXT, parseConsent, readConsent, serializeConsentCookie, shouldShowCookieNotice, writeConsent } from "@/lib/analytics/consent";
 import { loadMetaPixelWithConsent } from "@/lib/analytics/metaPixel";
 
 describe("consentimiento: cookie er-consent", () => {
@@ -111,5 +111,12 @@ describe("cambiar la elección desde Privacidad", () => {
     expect(log).toHaveLength(1);
     expect(log[0]).toContain("er-consent=granted");
     expect(reload).not.toHaveBeenCalled();
+  });
+});
+
+describe("frase del aviso", () => {
+  it("nombra los anuncios y no supera el largo que entra sin tapar el popup (medido a 320 px y 640 px)", () => {
+    expect(COOKIE_NOTICE_TEXT).toBe("Cookies de Meta: medición y anuncios.");
+    expect(COOKIE_NOTICE_TEXT.length).toBeLessThanOrEqual(37);
   });
 });

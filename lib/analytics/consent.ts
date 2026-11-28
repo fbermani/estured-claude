@@ -11,6 +11,9 @@ export const CONSENT_EVENT = "er-consent-change";
 
 export type Consent = "granted" | "denied";
 
+/** Frase del aviso. Corta a propósito: con una más larga el aviso crece y tapa parte del popup a 320 px y desde 640 px. */
+export const COOKIE_NOTICE_TEXT = "Cookies de Meta: medición y anuncios.";
+
 /** Lee la elección del texto de `document.cookie`. Cualquier valor ajeno o ausente da null (todavía no eligió). */
 export function parseConsent(cookieHeader: string | null | undefined): Consent | null {
   if (!cookieHeader) return null;

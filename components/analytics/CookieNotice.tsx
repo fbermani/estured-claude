@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CONSENT_EVENT, readConsent, shouldShowCookieNotice, writeConsent, type Consent } from "@/lib/analytics/consent";
+import { CONSENT_EVENT, COOKIE_NOTICE_TEXT, readConsent, shouldShowCookieNotice, writeConsent, type Consent } from "@/lib/analytics/consent";
 import { CONSENT_BUTTON_CLASS } from "@/components/analytics/consentButton";
 
 /**
@@ -44,7 +44,7 @@ export function CookieNotice({ pixelId }: { pixelId: string | null }) {
       className="fixed inset-x-0 top-0 z-[70] flex flex-col gap-1 border-b border-line-2 bg-paper px-3 py-1.5 shadow-float sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6"
     >
       <p className="text-xs text-ink-soft sm:text-sm">
-        Cookies de Meta para medir y mostrarte anuncios.{" "}
+        {COOKIE_NOTICE_TEXT}{" "}
         <Link href="/privacy" className="rounded-sm font-semibold text-forest-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-ink">
           Privacidad
         </Link>
