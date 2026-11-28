@@ -536,6 +536,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - [x] **[Yo]** (2026-11-28) `88fe273` en `staging`, validado en copia limpia (typecheck, lint, 52 tests, build). En staging: `/` con canonical, un H1 y `sameAs`; botones de las guías vistos. Celular sin revisar. El recorte de sitemap/`llms.txt` solo rige con la preapertura cerrada: probado con tests.
   - [ ] **[Vos]** Publicar: `git push origin 29bd529:main` (rama local `publicar/seo-preapertura`: solo este cambio sobre `main`, validado igual; sin migración ni variables). Vuelta atrás: revertir `29bd529`.
   - [ ] **[Yo]** Al publicar: verificar sitemap, `llms.txt`, canonical, H1, `sameAs` y guías en `estured.com`; reenviar el sitemap.
+  - [ ] Si se carga `FOUNDERS_CLOSE_AT`: redesplegar al cerrar la convocatoria. El botón de la guía para residencias queda fijado en el build.
 - [ ] Guías sin pixel ni UTM (ya anotado en Etapa 2). Son la entrada orgánica: revisar su llamado a la acción (texto con OK).
 - [ ] GA4: no sumar sin decisión (cambia `/privacy`, consentimiento y CSP). Perfil de Empresa de Google: revisar elegibilidad antes.
 - **Revisión en vivo 2026-11-28 (`estured.com`):** los puntos de sitemap/`llms.txt`, canonical, H1 y `sameAs` siguen pendientes. Sin cambios en `app/sitemap.ts`, `robots.ts`, `llms.txt` ni `lib/seo` entre `main` y `staging`. Las 7 guías responden 200, con un H1 y canonical. PageSpeed sin medir (cuota agotada, 429).
