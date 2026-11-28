@@ -6,6 +6,7 @@ import { LEGAL_DOCUMENTS } from "@/lib/legal/versions";
 import { LEGAL_OPERATOR, OPERATOR_SECTION_HREF } from "@/lib/legal/operator";
 import { PreaperturaPrivacyBody } from "@/components/preapertura/legal/LegalPreapertura";
 import { isPreaperturaOn } from "@/lib/preapertura/flag";
+import { CookieChoice } from "@/components/analytics/CookieChoice";
 
 export const metadata: Metadata = pageMetadata({
   title: "Política de privacidad",
@@ -46,6 +47,8 @@ export default function PrivacyPage() {
           </div>
         </section>
       )}
+
+      <CookieChoice />
 
       <div className="mt-10 space-y-10">
         {PRIVACY_SECTIONS.map((s) => (

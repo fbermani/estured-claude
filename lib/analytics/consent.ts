@@ -56,6 +56,47 @@ export function writeConsent(
   return true;
 }
 
+/** Cookies propias que deja el pixel de Meta en el sitio. */
+const META_COOKIES = ["_fbp", "_fbc"];
+
+/** El pixel las guarda en el dominio del sitio: se vencen sin `Domain` y con cada dominio que contiene al host. */
+function expiredMetaCookies(hostname: string): string[] {
+  const labels = hostname.split(".");
+  const domains = labels.slice(0, -1).map((_, index) => labels.slice(index).join("."));
+  return META_COOKIES.flatMap((name) => [
+    `${name}=; Max-Age=0; Path=/`,
+    ...domains.map((domain) => `${name}=; Max-Age=0; Path=/; Domain=${domain}`),
+  ]);
+}
+
+/**
+ * Cambio de elección desde `/privacy` («Cambiar cookies»). Al rechazar borra las cookies de Meta y, si antes estaban aceptadas,
+ * recarga: el script del pixel sigue en memoria hasta entonces. Devuelve false si el navegador no deja guardar la elección.
+ */
+export function applyConsentChoice(
+  value: Consent,
+  options: {
+    previous: Consent | null;
+    hostname: string;
+    secure: boolean;
+    reload: () => void;
+    doc?: CookieDoc | null;
+    target?: { dispatchEvent: (event: Event) => boolean } | null;
+  },
+): boolean {
+  const doc = options.doc === undefined ? (typeof document === "undefined" ? null : document) : options.doc;
+  const saved = writeConsent(value, options.secure, doc, options.target);
+  if (value === "denied") {
+    try {
+      if (doc) for (const cookie of expiredMetaCookies(options.hostname)) doc.cookie = cookie;
+    } catch {
+      // Cookies bloqueadas: no hay nada que borrar.
+    }
+    if (options.previous === "granted") options.reload();
+  }
+  return saved;
+}
+
 /** El aviso solo existe si el pixel está configurado (mismo criterio del servidor) y todavía no hay elección. */
 export function shouldShowCookieNotice(pixelId: string | null, consent: Consent | null): boolean {
   return Boolean(pixelId) && consent === null;

@@ -3,9 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CONSENT_EVENT, readConsent, shouldShowCookieNotice, writeConsent, type Consent } from "@/lib/analytics/consent";
-
-const button =
-  "inline-flex min-h-9 flex-1 items-center justify-center rounded-full border-2 border-forest-ink bg-paper px-4 text-sm font-bold text-forest-ink transition-colors hover:bg-cream-2 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-forest-ink sm:flex-none";
+import { CONSENT_BUTTON_CLASS } from "@/components/analytics/consentButton";
 
 /**
  * Aviso simple de cookies (decisión del dueño 2026-11-22). Solo existe si el pixel está configurado (`pixelId` lo resuelve el
@@ -46,16 +44,16 @@ export function CookieNotice({ pixelId }: { pixelId: string | null }) {
       className="fixed inset-x-0 top-0 z-[70] flex flex-col gap-1 border-b border-line-2 bg-paper px-3 py-1.5 shadow-float sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6"
     >
       <p className="text-xs text-ink-soft sm:text-sm">
-        Cookies de Meta para medir campañas.{" "}
+        Cookies de Meta para medir y mostrarte anuncios.{" "}
         <Link href="/privacy" className="rounded-sm font-semibold text-forest-700 underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-ink">
           Privacidad
         </Link>
       </p>
       <div className="flex gap-2 sm:shrink-0">
-        <button type="button" onClick={() => choose("granted")} className={button}>
+        <button type="button" onClick={() => choose("granted")} className={CONSENT_BUTTON_CLASS}>
           Aceptar
         </button>
-        <button type="button" onClick={() => choose("denied")} className={button}>
+        <button type="button" onClick={() => choose("denied")} className={CONSENT_BUTTON_CLASS}>
           Solo las necesarias
         </button>
       </div>

@@ -88,6 +88,13 @@ describe("Meta Pixel: inerte por defecto", () => {
     expect(fbq).not.toHaveBeenCalled();
   });
 
+  it("si la persona rechazó (por ejemplo en otra pestaña), el pixel ya cargado no manda nada", () => {
+    const fbq = vi.fn();
+    trackMetaEvent("PageView", undefined, { fbq } as never, "denied");
+    trackMetaEvent("CompleteRegistration", "preregistro_estudiante", { fbq } as never, "denied");
+    expect(fbq).not.toHaveBeenCalled();
+  });
+
   it("trackMetaEvent no hace nada sin pixel y solo manda un rótulo fijo con pixel", () => {
     expect(() => trackMetaEvent("Lead", "solicitud_fundadora", {})).not.toThrow();
     const fbq = vi.fn();

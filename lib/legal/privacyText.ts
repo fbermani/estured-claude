@@ -108,7 +108,7 @@ export const PRIVACY_SECTIONS: PrivacySection[] = [
       "Cookie de aviso de sesión: indica si tenés una sesión abierta. Dura hasta 400 días.",
       "Cookie de campaña: guarda los parámetros de campaña del enlace por el que llegaste, sin datos personales. Dura 30 días.",
       "Cookie de tu elección de cookies: recuerda si aceptaste o no las cookies de medición. Dura 180 días.",
-      "Cookies de medición de Meta: miden campañas publicitarias. Se cargan solo si las aceptás en el aviso de cookies.",
+      "Cookies de Meta: miden campañas y sirven para segmentar y mostrar anuncios. Se cargan solo si las aceptás en el aviso de cookies.",
       "Almacenamiento local: guarda borradores de formularios y preferencias de pantalla. Dura hasta que enviás el formulario o borrás los datos del navegador.",
       "Suscripción a avisos: te envía notificaciones, solo si las activaste. Dura hasta que las desactivás o cerrás sesión.",
     ],

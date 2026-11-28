@@ -4,6 +4,8 @@
  * no hay coincidencia avanzada y los eventos solo llevan un nombre de pantalla fijo. Sin `server-only`: lo usan cliente y tests.
  */
 
+import { readConsent, type Consent } from "@/lib/analytics/consent";
+
 export type MetaPixelEvent = "PageView" | "CompleteRegistration" | "Lead";
 
 type Env = Record<string, string | undefined>;
@@ -74,8 +76,14 @@ export function loadMetaPixelWithConsent(
 }
 
 /** Dispara un evento estándar. Sin pixel cargado no hace nada. `name` es un rótulo fijo de pantalla, nunca un dato del usuario. */
-export function trackMetaEvent(event: MetaPixelEvent, name?: string, win: PixelWindow = typeof window === "undefined" ? {} : (window as unknown as PixelWindow)): void {
-  if (!win.fbq || carriesInvitation(win)) return;
+export function trackMetaEvent(
+  event: MetaPixelEvent,
+  name?: string,
+  win: PixelWindow = typeof window === "undefined" ? {} : (window as unknown as PixelWindow),
+  // Se relee en cada envío: la elección pudo cambiar en otra pestaña con el script ya cargado.
+  consent: Consent | null = readConsent(),
+): void {
+  if (consent === "denied" || !win.fbq || carriesInvitation(win)) return;
   if (name) win.fbq("track", event, { content_name: name });
   else win.fbq("track", event);
 }
