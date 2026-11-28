@@ -517,7 +517,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - [x] **[Yo]** (2026-11-27) Propiedad verificada por DNS. `sitemap.xml` enviado: estado «Correcto», 14 páginas descubiertas. «Rendimiento» todavía procesando datos. No borrar el TXT: se pierde la verificación.
   - [ ] Revisar «Páginas» y «Rendimiento» una semana después (2026-12-04). Revisar también el TXT: el 27/11 los nodos DNS respondían desparejo (servidor de Hostinger consultado desde la compu: serial SOA 2026112802; dns.google: 2026112803).
   - [ ] Segundo propietario en Search Console, si el dueño quiere otra cuenta.
-  - [ ] Bing Webmaster Tools. **[Vos]** OK (2026-11-28). **[Yo]** Ingreso con Google frenado en «Elegí una cuenta»: falta tu confirmación del permiso (cuenta personal).
+  - [ ] Bing Webmaster Tools. **[Vos]** (2026-11-28) OK al alta y al ingreso con la cuenta Google personal (nombre, foto y correo). **[Yo]** Cuenta creada, sin sitios. Falta: tu OK para importar desde Search Console (lectura permanente: lista de sitios verificados y sitemaps).
 - [x] **[Yo]** (2026-11-27) Origen de las entradas `/r/<slug>`: el catálogo ficticio escrito en el código (`lib/mock/residences.ts`, retirado en `58ea629`). Del 21/11 (dominio asignado) al 25/11, el único build de Production era `3daf6a5` (julio). No vino de la base ni de staging.
 - [x] **[Yo]** (2026-11-27, SQL solo lectura en prod) 0 residencias, 0 archivos en Storage, 0 mails demo. Hay 2 cuentas de estudiante y 2 solicitudes de residencia (fechas de pruebas ya anotadas), más datos de referencia.
 - [x] **[Vos]** (2026-11-28) OK para borrar esas 4 pruebas. **[Yo]** Recontadas antes: eran las mismas (estudiantes números 13 y 14; solicitudes «prueba» y «prueba 2», ambas descartadas). Borradas por SQL Editor de prod en un bloque que frena si cambia el conteo. Verificado: 0 cuentas, identidades, usuarios, roles, perfiles, visibilidad, preapertura, consentimientos, solicitudes, residencias y archivos. Quedan 7 filas de auditoría (sin fila que registre el borrado) y los datos de referencia. Reemplaza los conteos anteriores.
@@ -534,15 +534,15 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
 - [x] **[Yo]** Preapertura: canonical `/` (también cubre `/preapertura`) y un solo H1. Hecho en `staging` 2026-11-28 (DR76).
 - [x] **[Yo]** `sameAs` con `https://www.instagram.com/estured.residencias/` (perfil existe; 0 publicaciones). Hecho en `staging` 2026-11-28 (DR76).
   - [x] **[Yo]** (2026-11-28) `88fe273` en `staging`, validado en copia limpia (typecheck, lint, 52 tests, build). En staging: `/` con canonical, un H1 y `sameAs`; botones de las guías vistos. Celular sin revisar. El recorte de sitemap/`llms.txt` solo rige con la preapertura cerrada: probado con tests.
-  - [ ] **[Vos]** Publicar: `git push origin 29bd529:main` (rama local `publicar/seo-preapertura`: solo este cambio sobre `main`, validado igual; sin migración ni variables). Vuelta atrás: revertir `29bd529`.
-  - [ ] **[Yo]** Al publicar: verificar sitemap, `llms.txt`, canonical, H1, `sameAs` y guías en `estured.com`; reenviar el sitemap.
+  - [x] **[Vos]** (2026-11-28) Publicado: `git push origin 29bd529:main` (`9d068d2..29bd529`), `dpl_6j6wA7QPRu7Azpy41gWkHh2FCGq6`. Vuelta atrás: promover `dpl_4KjzrrUFBHfrFaSKGFhxFF1nJrMK` o revertir `29bd529`. `main` mergeada en `staging` (sin cambios de archivos).
+  - [x] **[Yo]** (2026-11-28) Verificado en `estured.com`: sitemap y `llms.txt` sin `/search` ni `/for-students`; `/` y `/for-students` con canonical `/`; un H1 en las páginas revisadas; `sameAs` presente; las 7 guías con el botón nuevo; ficha inexistente 404. Sitemap reenviado en Search Console: «Correcto», 12 páginas.
   - [ ] Si se carga `FOUNDERS_CLOSE_AT`: redesplegar al cerrar la convocatoria. El botón de la guía para residencias queda fijado en el build.
 - [ ] Guías sin pixel ni UTM (ya anotado en Etapa 2). Son la entrada orgánica: revisar su llamado a la acción (texto con OK).
 - [ ] GA4: no sumar sin decisión (cambia `/privacy`, consentimiento y CSP). Perfil de Empresa de Google: revisar elegibilidad antes.
 - **Revisión en vivo 2026-11-28 (`estured.com`):** los puntos de sitemap/`llms.txt`, canonical, H1 y `sameAs` siguen pendientes. Sin cambios en `app/sitemap.ts`, `robots.ts`, `llms.txt` ni `lib/seo` entre `main` y `staging`. Las 7 guías responden 200, con un H1 y canonical. PageSpeed sin medir (cuota agotada, 429).
 - [ ] **[Vos]** `/instalar` está pública en prod, en el sitemap y sin `noindex`; promete avisos. DR59 pide publicarla con el push activo. VAPID cargadas en Production; prueba en celular sin hacer. Decidir: probar el push o retirarla.
 - [ ] Menor: `/verify` figura en `llms.txt` y no tiene canonical.
-- [x] **[Vos]** (2026-11-28) OK. **[Yo]** Las 7 guías enlazan directo al registro con la preapertura encendida (DR76; textos del popup). En `staging`; se publica con `29bd529`.
+- [x] **[Vos]** (2026-11-28) OK. **[Yo]** Las 7 guías enlazan directo al registro con la preapertura encendida (DR76; textos del popup). Publicado y verificado en prod (`29bd529`).
 
 **Al desplegar (verificar):**
 - [x] (verificado en vivo 2026-11-27) `NEXT_PUBLIC_SITE_URL=https://estured.com` en Production (ya está en la tabla de E). **`app/robots.ts` cierra todo con `Disallow: /` si el host no es `estured.com`:** staging y previews deben tener su propia URL en esa variable (así no se indexan); si Production quedara con otro valor, el sitio entero saldría bloqueado a Google.
