@@ -16,9 +16,16 @@ describe("Privacidad de la preapertura: Meta (decisión del dueño 2026-11-27)",
     expect(privacy).toContain("No le mandamos tu nombre ni tu email.");
   });
 
+  it("dice que Meta usa los datos para segmentar y mostrar anuncios, y cómo desactivarlo", () => {
+    expect(privacy).toContain("Con ellas, Meta recibe tu actividad en esta web y la usa para medir campañas, segmentar y mostrarte anuncios.");
+    expect(privacy).toContain('href="/privacy#cambiar-cookies"');
+    expect(privacy).toContain("las preferencias de Meta");
+    expect(privacy).toContain('href="https://www.aboutads.info/choices"');
+  });
+
   it("la versión del texto es la del cambio", () => {
-    expect(PREAPERTURA_LEGAL).toEqual({ version: "2026-11-27", updatedLabel: "27 de noviembre de 2026" });
-    expect(privacy).toContain("27 de noviembre de 2026");
+    expect(PREAPERTURA_LEGAL).toEqual({ version: "2026-11-28", updatedLabel: "28 de noviembre de 2026" });
+    expect(privacy).toContain("28 de noviembre de 2026");
   });
 });
 

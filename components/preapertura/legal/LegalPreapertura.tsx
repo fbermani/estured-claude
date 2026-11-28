@@ -166,7 +166,17 @@ export function PreaperturaPrivacyBody() {
         escribiendo a {mail}. Respondemos pedidos de acceso en 10 días corridos y de corrección o borrado en 5 días hábiles.
       </p>
       <h3 className={h3}>Cookies</h3>
-      <p>Usamos cookies necesarias y de campaña. Las de Meta, solo si aceptás.</p>
+      <p>
+        Usamos cookies necesarias y de campaña. Las de Meta, solo si aceptás. Con ellas, Meta recibe tu actividad en esta web y la usa para medir campañas, segmentar y mostrarte anuncios. Podés cambiar tu elección con{" "}
+        <Link href="/privacy#cambiar-cookies" className="font-bold text-forest-700 underline underline-offset-2">
+          «Cambiar cookies»
+        </Link>
+        , o ajustar tus anuncios en las preferencias de Meta o en{" "}
+        <a href="https://www.aboutads.info/choices" target="_blank" rel="noreferrer" className="font-bold text-forest-700 underline underline-offset-2">
+          aboutads.info/choices
+        </a>
+        .
+      </p>
       <h3 className={h3}>Cambios</h3>
       <p>Si cambiamos esta política, te avisamos por mail antes de que rija.</p>
       <p className="border-t border-line pt-3 text-sm text-ink-soft">

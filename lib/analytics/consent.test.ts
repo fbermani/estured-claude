@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CONSENT_EVENT, parseConsent, readConsent, serializeConsentCookie, shouldShowCookieNotice, writeConsent } from "@/lib/analytics/consent";
+import { applyConsentChoice, CONSENT_EVENT, parseConsent, readConsent, serializeConsentCookie, shouldShowCookieNotice, writeConsent } from "@/lib/analytics/consent";
 import { loadMetaPixelWithConsent } from "@/lib/analytics/metaPixel";
 
 describe("consentimiento: cookie er-consent", () => {
@@ -65,5 +65,51 @@ describe("el aviso y el pixel respetan la elección", () => {
     const doc = { createElement: vi.fn(() => ({ async: false, src: "" })), getElementsByTagName: vi.fn(() => [{ parentNode: { insertBefore: vi.fn() } }]) };
     expect(loadMetaPixelWithConsent("1234567890", "granted", win as never, doc as never)).toBe(true);
     expect(win.fbq).toBeDefined();
+  });
+});
+
+describe("cambiar la elección desde Privacidad", () => {
+  function recorder() {
+    const log: string[] = [];
+    const doc = {
+      get cookie() {
+        return "";
+      },
+      set cookie(value: string) {
+        log.push(value);
+      },
+    };
+    return { log, doc };
+  }
+
+  it("al rechazar guarda denied, borra las cookies de Meta (también las del dominio) y recarga si estaban aceptadas", () => {
+    const { log, doc } = recorder();
+    const reload = vi.fn();
+    expect(applyConsentChoice("denied", { previous: "granted", hostname: "www.estured.com", secure: true, doc, target: null, reload })).toBe(true);
+    expect(log[0]).toContain("er-consent=denied");
+    for (const name of ["_fbp", "_fbc"]) {
+      expect(log).toContain(`${name}=; Max-Age=0; Path=/`);
+      expect(log).toContain(`${name}=; Max-Age=0; Path=/; Domain=www.estured.com`);
+      expect(log).toContain(`${name}=; Max-Age=0; Path=/; Domain=estured.com`);
+    }
+    expect(log.some((cookie) => cookie.endsWith("Domain=com"))).toBe(false);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("rechazar sin haber aceptado no recarga la página", () => {
+    const { log, doc } = recorder();
+    const reload = vi.fn();
+    applyConsentChoice("denied", { previous: null, hostname: "estured.com", secure: true, doc, target: null, reload });
+    expect(log[0]).toContain("er-consent=denied");
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("al aceptar guarda granted, no borra nada ni recarga", () => {
+    const { log, doc } = recorder();
+    const reload = vi.fn();
+    applyConsentChoice("granted", { previous: "denied", hostname: "estured.com", secure: true, doc, target: null, reload });
+    expect(log).toHaveLength(1);
+    expect(log[0]).toContain("er-consent=granted");
+    expect(reload).not.toHaveBeenCalled();
   });
 });
