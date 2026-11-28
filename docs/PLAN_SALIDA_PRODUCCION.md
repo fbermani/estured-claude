@@ -533,6 +533,10 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
 - [ ] **[Yo]** `sameAs` con `https://www.instagram.com/estured.residencias/` (perfil existe; 0 publicaciones).
 - [ ] Guías sin pixel ni UTM (ya anotado en Etapa 2). Son la entrada orgánica: revisar su llamado a la acción (texto con OK).
 - [ ] GA4: no sumar sin decisión (cambia `/privacy`, consentimiento y CSP). Perfil de Empresa de Google: revisar elegibilidad antes.
+- **Revisión en vivo 2026-11-28 (`estured.com`):** los puntos de sitemap/`llms.txt`, canonical, H1 y `sameAs` siguen pendientes. Sin cambios en `app/sitemap.ts`, `robots.ts`, `llms.txt` ni `lib/seo` entre `main` y `staging`. Las 7 guías responden 200, con un H1 y canonical. PageSpeed sin medir (cuota agotada, 429).
+- [ ] **[Vos]** `/instalar` está pública en prod, en el sitemap y sin `noindex`; promete avisos. DR59 pide publicarla con el push activo. VAPID cargadas en Production; prueba en celular sin hacer. Decidir: probar el push o retirarla.
+- [ ] Menor: `/verify` figura en `llms.txt` y no tiene canonical.
+- [ ] Guías: ninguna de las 7 enlaza directo al registro; `errores-comunes…` y `acompanar…` no enlazan a `/search`. Entra en la revisión del llamado a la acción (texto con OK).
 
 **Al desplegar (verificar):**
 - [x] (verificado en vivo 2026-11-27) `NEXT_PUBLIC_SITE_URL=https://estured.com` en Production (ya está en la tabla de E). **`app/robots.ts` cierra todo con `Disallow: /` si el host no es `estured.com`:** staging y previews deben tener su propia URL en esa variable (así no se indexan); si Production quedara con otro valor, el sitio entero saldría bloqueado a Google.
