@@ -87,6 +87,8 @@ const faqs = [
  * escenografía oculta: inert y aria-hidden).
  */
 export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
+  // `schema={false}`: escenografía detrás del popup de preapertura, que ya tiene su `h1`.
+  const Title = schema ? "h1" : "div";
   return (
     <>
       {schema && (
@@ -110,9 +112,9 @@ export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
             <p className="mb-4 inline-flex rounded-full bg-forest-600 px-3 py-1 text-sm font-semibold text-forest-tint">
               Para residencias estudiantiles
             </p>
-            <h1 className="text-4xl font-bold sm:text-5xl">
+            <Title className="text-balance font-display text-4xl font-bold tracking-[-0.02em] sm:text-5xl">
               Menos mensajes repetidos, mejor gestión
-            </h1>
+            </Title>
             <ul className="mt-6 flex flex-wrap gap-2">
               {HERO_CHIPS.map((c) => (
                 <li

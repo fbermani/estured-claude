@@ -11,8 +11,11 @@ import { GuideCard } from "@/components/guides/GuideCard";
 import { GuideToc } from "@/components/guides/GuideToc";
 import { Inline } from "@/components/guides/Inline";
 import { ReadingProgress } from "@/components/guides/ReadingProgress";
+import { guideActions } from "@/lib/guides/actions";
 import { getAllGuides, getGuideBySlug, getRelatedGuides, toSummary } from "@/lib/guides/load";
 import { AUDIENCE_META, CATEGORY_META } from "@/lib/guides/taxonomy";
+import { isPreaperturaOn } from "@/lib/preapertura/flag";
+import { founderClosure } from "@/lib/preapertura/rules";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/ogImage";
 import { SITE_URL } from "@/lib/siteUrl";
 
@@ -55,6 +58,12 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
   const related = getRelatedGuides(guide);
   const url = `${SITE_URL}/guias/${guide.slug}`;
   const toc = guide.sections.map((s) => ({ id: s.id, label: s.heading }));
+  const actions = guideActions({
+    audience: guide.audience,
+    cta: guide.cta,
+    preapertura: isPreaperturaOn(),
+    foundersClosed: founderClosure(process.env.FOUNDERS_CLOSE_AT).kind === "closed",
+  });
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -136,13 +145,17 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
             <BrandDivider className="mt-10" />
 
-            {guide.cta && (
+            {actions.length > 0 && (
               <div className="mt-10 flex flex-col items-start gap-3 rounded-card border-[1.5px] border-line bg-paper p-5 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-6">
                 <p className="font-display text-lg font-bold text-ink">Seguí con EstuRed</p>
-                <Button href={guide.cta.href} variant="secondary">
-                  {guide.cta.label}
-                  <Icon name="arrow_forward" className="text-xl!" />
-                </Button>
+                <div className="flex flex-col items-start gap-2 sm:items-end">
+                  {actions.map((action) => (
+                    <Button key={action.href} href={action.href} variant={action.variant}>
+                      {action.label}
+                      <Icon name="arrow_forward" className="text-xl!" />
+                    </Button>
+                  ))}
+                </div>
               </div>
             )}
 
