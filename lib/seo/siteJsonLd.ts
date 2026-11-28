@@ -1,3 +1,4 @@
+import { INSTAGRAM_HANDLE } from "@/lib/constants/contact";
 import { SITE_URL } from "@/lib/siteUrl";
 
 /** JSON-LD de entidad de marca (Organization + WebSite) para el layout raíz. Sin SearchAction: /search no soporta `?q=`. */
@@ -11,6 +12,7 @@ export function siteJsonLd(): string {
         name: "EstuRed",
         url: SITE_URL,
         logo: `${SITE_URL}/icon-512.png`,
+        sameAs: [`https://www.instagram.com/${INSTAGRAM_HANDLE.slice(1)}/`],
       },
       {
         "@type": "WebSite",

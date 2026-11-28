@@ -71,7 +71,9 @@ function MarqueeCard({ residence, hidden }: { residence: Residence; hidden?: boo
  * Todo el movimiento es CSS; no hay estado ni JS de cliente. `intro`: apertura con el sello de EstuRed (`SealIntro`) sobre el hero
  * (~3,9 s, solo visual: el texto ya está en el DOM desde el primer frame); con prefers-reduced-motion, sello quieto y fundido.
  */
-export function HomeHero({ residences, intro = true }: { residences: Residence[]; intro?: boolean }) {
+export function HomeHero({ residences, intro = true, backdrop = false }: { residences: Residence[]; intro?: boolean; backdrop?: boolean }) {
+  // Detrás del popup de preapertura el título es escenografía: la página ya tiene su `h1` en el popup.
+  const Title = backdrop ? "div" : "h1";
   const t = intro ? INTRO_S : 0;
   let set: Residence[] = [];
   if (residences.length > 0) {
@@ -95,12 +97,12 @@ export function HomeHero({ residences, intro = true }: { residences: Residence[]
         <p className="hero-seq mb-3.5 text-[13px] font-bold text-amber-soft-300" style={delay(0.06 + t)}>
           Ciudad de Buenos Aires
         </p>
-        <h1
-          className="hero-seq text-[1.875rem] font-bold leading-[1.1] tracking-tight text-white sm:text-[2.375rem] md:text-6xl"
+        <Title
+          className="hero-seq text-balance font-display text-[1.875rem] font-bold leading-[1.1] tracking-tight text-white sm:text-[2.375rem] md:text-6xl"
           style={delay(0.12 + t)}
         >
           Encontrá y reservá tu residencia, <span className="text-amber-soft-300">con la seguridad de elegir bien.</span>
-        </h1>
+        </Title>
         <p className="hero-seq mx-auto mt-4 max-w-[600px] text-base text-forest-tint sm:text-[17px] md:text-xl" style={delay(0.18 + t)}>
           Visitamos y verificamos residencias estudiantiles, para que vos elijas con tranquilidad y confianza.
         </p>

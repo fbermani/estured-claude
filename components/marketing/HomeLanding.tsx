@@ -156,7 +156,7 @@ export async function HomeLanding({ schema = true }: { schema?: boolean }) {
         />
       )}
       {/* Hero (propuesta B: buscador mock + cinta de residencias reales) */}
-      <HomeHero residences={catalog} intro={schema} />
+      <HomeHero residences={catalog} intro={schema} backdrop={!schema} />
 
       {/* Paso a paso (DR68): lo primero bajo el carrusel */}
       <div className="bg-paper">

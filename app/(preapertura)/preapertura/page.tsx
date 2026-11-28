@@ -16,6 +16,8 @@ const DESCRIPTION =
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
+  // Dirección oficial única: `/`, `/for-students` y `/preapertura` muestran esta misma pantalla.
+  alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: "EstuRed", locale: "es_AR", url: "/", title: TITLE, description: DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
 };

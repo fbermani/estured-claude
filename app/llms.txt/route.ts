@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/siteUrl";
 import { getAllGuides } from "@/lib/guides/load";
+import { isListedPath } from "@/lib/seo/listedPaths";
 
 /**
  * /llms.txt: resumen del sitio para buscadores y asistentes de IA (convención llmstxt.org).
@@ -7,17 +8,20 @@ import { getAllGuides } from "@/lib/guides/load";
  */
 export function GET() {
   const guides = getAllGuides();
+  const pages = [
+    { path: "/search", title: "Buscar residencias", text: "catálogo de residencias publicadas tras la visita presencial, con filtros por barrio, universidad, servicios y precio." },
+    { path: "/for-students", title: "Para estudiantes y familias", text: "cómo funciona una solicitud y qué queda registrado." },
+    { path: "/for-residences", title: "Para residencias", text: "cómo publicar una residencia en EstuRed." },
+    { path: "/nosotros", title: "Nosotros y cómo verificamos", text: "qué es EstuRed y qué revisa la visita presencial a cada residencia." },
+    { path: "/verify", title: "Verificar un comprobante", text: "comprobación de comprobantes de reserva." },
+  ].filter((p) => isListedPath(p.path));
   const body = [
     "# EstuRed",
     "",
     "> EstuRed conecta a estudiantes y familias con residencias estudiantiles de la Ciudad Autónoma de Buenos Aires (CABA) que visita en persona antes de publicarlas. Las solicitudes quedan registradas y sujetas a confirmación de cada residencia; la reserva se confirma con un comprobante de reserva. EstuRed es una plataforma intermediaria: no es una residencia ni garantiza disponibilidad.",
     "",
     "## Páginas principales",
-    `- [Buscar residencias](${SITE_URL}/search): catálogo de residencias publicadas tras la visita presencial, con filtros por barrio, universidad, servicios y precio.`,
-    `- [Para estudiantes y familias](${SITE_URL}/for-students): cómo funciona una solicitud y qué queda registrado.`,
-    `- [Para residencias](${SITE_URL}/for-residences): cómo publicar una residencia en EstuRed.`,
-    `- [Nosotros y cómo verificamos](${SITE_URL}/nosotros): qué es EstuRed y qué revisa la visita presencial a cada residencia.`,
-    `- [Verificar un comprobante](${SITE_URL}/verify): comprobación de comprobantes de reserva.`,
+    ...pages.map((p) => `- [${p.title}](${SITE_URL}${p.path}): ${p.text}`),
     "",
     "## Guías",
     `- [Centro de Guías](${SITE_URL}/guias): recursos gratuitos para elegir residencia, mudarte a Buenos Aires y convivir mejor.`,

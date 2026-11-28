@@ -2099,3 +2099,18 @@ Decisión del dueño. Hasta hoy el estudiante solo subía el **archivo** `studen
 **Supuestos reversibles** (`docs/13` §4): las listas salen de conocimiento general, sin ranking oficial completo. Las carreras ya guardadas siguen en la lista. «Sin scroll» se mide desde 1280×720 sin errores en pantalla; los textos legales quedan fuera.
 
 **Estado:** en `staging`. (d) cubre los formularios de llenado, incluidos admin, residencia y estudiante (`9966802`). Supuesto reversible: buscadores, filtros, trampas anti-bot, el enlace de invitación y dos selectores en línea quedan como estaban.
+
+### DR76: SEO en preapertura y registro desde las guías (2026-11-28)
+
+**Fuente:** decisión del dueño, tras la revisión SEO en vivo. Modifica DR42.3 y el botón final de las guías (DR28).
+
+| # | Decisión |
+|---|---|
+| DR76 (a) | **Guías con la preapertura encendida:** botón principal al registro, «Quiero enterarme primero» (`/preregistro`). La guía solo para residencias lleva «Quiero ser fundadora» (`/fundadoras`). |
+| DR76 (b) | El botón a `/search` se quita en preapertura. Los demás quedan como secundarios. Al apagarla, cada guía recupera su botón. |
+| DR76 (c) | **Buscadores:** con la preapertura cerrada, `sitemap.xml` y `llms.txt` no listan `/search` ni `/for-students`. La pantalla de preapertura declara `/` como dirección oficial y un solo `h1`. La marca declara su Instagram. |
+
+**Supuesto reversible** (`docs/13` §4): los textos de los botones reutilizan los del popup de preapertura (DR67).
+
+**Estado:** en `staging`.
+
