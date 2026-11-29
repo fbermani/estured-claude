@@ -608,6 +608,17 @@ Sin hallazgos altos. Dos medios y cuatro bajos. Propuestas pendientes de aprobac
 - [x] **C5 (2026-11-21):** cuota diaria de mails por residencia (`lib/security/mailQuota.ts`: 100 avisos y 200 invitaciones por día). Solo corta el mail; el aviso en la app se crea igual.
 - [x] **C6:** comentario de `app/api/session/route.ts` corregido (2026-11-21).
 - [ ] Confirmar la cuota diaria del plan de Resend antes del registro masivo.
+- [ ] **C7 (2026-11-29): cupo de imágenes de Vercel.** Van 4.121 de 5.000 transformaciones (30 días), todas de `estured-claude`.
+  - Medido en 12 h: las fuentes revisadas son fotos de `estured-dev`; producción suma 0. El reparto de 30 días es inferido.
+  - Causa: Supabase manda `max-age=3600`. Vercel vuelve a contar cada foto y ancho pasada 1 h.
+  - Al superar el cupo, las imágenes nuevas dan error 402. El cupo es del equipo: afecta también a `estured.com`.
+  - Decisión del dueño (2026-11-29): caché de 31 días en producción desde el principio. `images.minimumCacheTTL: 2678400` en `next.config.ts`.
+  - Staging: no se borran ni se ocultan fotos. Si el consumo sigue subiendo, evaluar `unoptimized` fuera de producción.
+  - Verificación: pedir una imagen dos veces; esperar `HIT` y el `max-age` nuevo.
+  - Foto borrada a pedido de una residencia: purgar su caché en Vercel (invalidar por imagen de origen).
+  - [ ] **[Vos] Publicar en `main`** desde una rama con solo este cambio (paso 4 de «Publicar cambios»). `staging` tiene commits sin publicar.
+- [ ] **Corrige A2:** los términos de Vercel (sección 4) limitan Hobby a uso personal o no comercial. No dependen de cobrar.
+  - [ ] **[Vos]** Decidir cuándo pasar a Pro (20 USD por mes). Recomendado: antes de pautar la campaña.
 
 ## Seguridad externa — Capa Cero (2026-11-20; informe `docs/audits/CAPA_CERO_DIAGNOSTICO_2026-11-20.md`)
 - [x] Diagnóstico inicial gratuito hecho sobre staging. Único hallazgo: E-01, CSP en `Report-Only` con `unsafe-inline` (ya conocido, M5). Next.js 15.5.29 confirmada con los parches vigentes.

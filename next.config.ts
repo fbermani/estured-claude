@@ -106,6 +106,10 @@ const nextConfig: NextConfig = {
   // Galería de fotos del perfil de residencia: cada foto (hasta 5 MB) viaja en una server action; el límite por defecto (1 MB) la cortaría.
   experimental: { serverActions: { bodySizeLimit: "6mb" } },
   images: {
+    // Cada versión optimizada (foto y ancho) vale 31 días. Sin esto manda el `max-age=3600` de Storage y Vercel vuelve a cobrar la
+    // transformación pasada 1 h. Cada foto subida tiene un nombre nuevo (UUID), así que reemplazar una no deja la anterior a la vista.
+    // Una foto borrada puede seguir accesible por su URL optimizada: se purga desde Vercel (invalidar por imagen de origen).
+    minimumCacheTTL: 60 * 60 * 24 * 31,
     // Fotos reales subidas a Supabase Storage (bucket público public-residence-media). Se fija el host EXACTO del
     // proyecto de cada entorno (sale de NEXT_PUBLIC_SUPABASE_URL): un comodín `*.supabase.co` dejaba el optimizador
     // de imágenes como proxy abierto para cualquier proyecto de Supabase ajeno.
