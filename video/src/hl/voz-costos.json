@@ -1,0 +1,713 @@
+{
+  "costos-1": {
+    "audio": "hl/voz-santo/costos-1.mp3",
+    "seconds": 6.4,
+    "aligned": true,
+    "segments": {
+      "s11": [
+        {
+          "text": "¿Buscar",
+          "start": 0.0,
+          "end": 0.4
+        },
+        {
+          "text": "y",
+          "start": 0.4,
+          "end": 0.5
+        },
+        {
+          "text": "enviar",
+          "start": 0.5,
+          "end": 0.78
+        },
+        {
+          "text": "tu",
+          "start": 0.78,
+          "end": 0.9
+        },
+        {
+          "text": "solicitud",
+          "start": 0.9,
+          "end": 1.4
+        },
+        {
+          "text": "de",
+          "start": 1.4,
+          "end": 1.54
+        },
+        {
+          "text": "reserva",
+          "start": 1.54,
+          "end": 2.06
+        },
+        {
+          "text": "tiene",
+          "start": 2.22,
+          "end": 2.34
+        },
+        {
+          "text": "costo?",
+          "start": 2.34,
+          "end": 2.8
+        }
+      ],
+      "s12": [
+        {
+          "text": "No.",
+          "start": 3.1,
+          "end": 3.36
+        },
+        {
+          "text": "¡Sumarte",
+          "start": 3.78,
+          "end": 4.3
+        },
+        {
+          "text": "y",
+          "start": 4.3,
+          "end": 4.44
+        },
+        {
+          "text": "enviar",
+          "start": 4.44,
+          "end": 4.7
+        },
+        {
+          "text": "tu",
+          "start": 4.7,
+          "end": 4.82
+        },
+        {
+          "text": "solicitud",
+          "start": 4.82,
+          "end": 5.36
+        },
+        {
+          "text": "es",
+          "start": 5.36,
+          "end": 5.64
+        },
+        {
+          "text": "gratis!",
+          "start": 5.64,
+          "end": 6.24
+        }
+      ]
+    }
+  },
+  "costos-2": {
+    "audio": "hl/voz-santo/costos-2.mp3",
+    "seconds": 12.8,
+    "aligned": true,
+    "segments": {
+      "s21": [
+        {
+          "text": "Una",
+          "start": 0.0,
+          "end": 0.18
+        },
+        {
+          "text": "vez",
+          "start": 0.18,
+          "end": 0.34
+        },
+        {
+          "text": "que",
+          "start": 0.34,
+          "end": 0.46
+        },
+        {
+          "text": "la",
+          "start": 0.46,
+          "end": 0.58
+        },
+        {
+          "text": "residencia",
+          "start": 0.58,
+          "end": 1.12
+        },
+        {
+          "text": "acepta",
+          "start": 1.12,
+          "end": 1.56
+        },
+        {
+          "text": "tu",
+          "start": 1.56,
+          "end": 1.66
+        },
+        {
+          "text": "solicitud,",
+          "start": 1.66,
+          "end": 2.22
+        },
+        {
+          "text": "hacés",
+          "start": 2.52,
+          "end": 2.72
+        },
+        {
+          "text": "el",
+          "start": 2.72,
+          "end": 2.86
+        },
+        {
+          "text": "pago",
+          "start": 2.86,
+          "end": 3.06
+        },
+        {
+          "text": "inicial",
+          "start": 3.06,
+          "end": 3.4
+        },
+        {
+          "text": "para",
+          "start": 3.4,
+          "end": 3.66
+        },
+        {
+          "text": "reservar.",
+          "start": 3.66,
+          "end": 4.26
+        }
+      ],
+      "s22": [
+        {
+          "text": "Puede",
+          "start": 4.54,
+          "end": 4.84
+        },
+        {
+          "text": "ser",
+          "start": 4.84,
+          "end": 5.02
+        },
+        {
+          "text": "el",
+          "start": 5.02,
+          "end": 5.14
+        },
+        {
+          "text": "primer",
+          "start": 5.14,
+          "end": 5.36
+        },
+        {
+          "text": "mes,",
+          "start": 5.36,
+          "end": 5.7
+        },
+        {
+          "text": "la",
+          "start": 5.94,
+          "end": 6.02
+        },
+        {
+          "text": "matrícula",
+          "start": 6.02,
+          "end": 6.64
+        },
+        {
+          "text": "o",
+          "start": 6.64,
+          "end": 6.74
+        },
+        {
+          "text": "el",
+          "start": 6.74,
+          "end": 6.84
+        },
+        {
+          "text": "depósito:",
+          "start": 6.84,
+          "end": 7.34
+        },
+        {
+          "text": "lo",
+          "start": 7.62,
+          "end": 7.7
+        },
+        {
+          "text": "define",
+          "start": 7.7,
+          "end": 7.94
+        },
+        {
+          "text": "cada",
+          "start": 7.94,
+          "end": 8.24
+        },
+        {
+          "text": "residencia.",
+          "start": 8.24,
+          "end": 8.94
+        }
+      ],
+      "s23": [
+        {
+          "text": "Le",
+          "start": 9.5,
+          "end": 9.58
+        },
+        {
+          "text": "pagás",
+          "start": 9.58,
+          "end": 9.86
+        },
+        {
+          "text": "por",
+          "start": 9.86,
+          "end": 9.98
+        },
+        {
+          "text": "los",
+          "start": 9.98,
+          "end": 10.12
+        },
+        {
+          "text": "medios",
+          "start": 10.12,
+          "end": 10.34
+        },
+        {
+          "text": "que",
+          "start": 10.34,
+          "end": 10.5
+        },
+        {
+          "text": "indica",
+          "start": 10.5,
+          "end": 10.78
+        },
+        {
+          "text": "la",
+          "start": 10.78,
+          "end": 10.88
+        },
+        {
+          "text": "residencia,",
+          "start": 10.88,
+          "end": 11.54
+        },
+        {
+          "text": "e",
+          "start": 11.74,
+          "end": 11.8
+        },
+        {
+          "text": "informás",
+          "start": 11.8,
+          "end": 12.2
+        },
+        {
+          "text": "el",
+          "start": 12.2,
+          "end": 12.32
+        },
+        {
+          "text": "pago.",
+          "start": 12.32,
+          "end": 12.58
+        }
+      ]
+    }
+  },
+  "costos-3": {
+    "audio": "hl/voz-santo/costos-3.mp3",
+    "seconds": 10.88,
+    "aligned": true,
+    "segments": {
+      "s31": [
+        {
+          "text": "A",
+          "start": 0.0,
+          "end": 0.12
+        },
+        {
+          "text": "EstuRed",
+          "start": 0.12,
+          "end": 0.46
+        },
+        {
+          "text": "le",
+          "start": 0.46,
+          "end": 0.62
+        },
+        {
+          "text": "pagás",
+          "start": 0.62,
+          "end": 0.98
+        },
+        {
+          "text": "solo",
+          "start": 0.98,
+          "end": 1.4
+        },
+        {
+          "text": "si",
+          "start": 1.4,
+          "end": 1.62
+        },
+        {
+          "text": "tu",
+          "start": 1.62,
+          "end": 1.74
+        },
+        {
+          "text": "reserva",
+          "start": 1.74,
+          "end": 2.14
+        },
+        {
+          "text": "se",
+          "start": 2.14,
+          "end": 2.22
+        },
+        {
+          "text": "confirma.",
+          "start": 2.22,
+          "end": 3.1
+        }
+      ],
+      "s32": [
+        {
+          "text": "Es",
+          "start": 3.1,
+          "end": 3.28
+        },
+        {
+          "text": "solo",
+          "start": 3.28,
+          "end": 3.44
+        },
+        {
+          "text": "el",
+          "start": 3.44,
+          "end": 3.58
+        },
+        {
+          "text": "cinco",
+          "start": 3.58,
+          "end": 3.84
+        },
+        {
+          "text": "por",
+          "start": 3.84,
+          "end": 4.08
+        },
+        {
+          "text": "ciento",
+          "start": 4.08,
+          "end": 4.28
+        },
+        {
+          "text": "de",
+          "start": 4.28,
+          "end": 4.46
+        },
+        {
+          "text": "tu",
+          "start": 4.46,
+          "end": 4.56
+        },
+        {
+          "text": "estadía",
+          "start": 4.56,
+          "end": 4.88
+        },
+        {
+          "text": "inicial,",
+          "start": 4.88,
+          "end": 5.26
+        },
+        {
+          "text": "para",
+          "start": 5.6,
+          "end": 5.72
+        },
+        {
+          "text": "elegir",
+          "start": 5.72,
+          "end": 6.1
+        },
+        {
+          "text": "desde",
+          "start": 6.1,
+          "end": 6.2
+        },
+        {
+          "text": "lejos",
+          "start": 6.2,
+          "end": 6.56
+        },
+        {
+          "text": "con",
+          "start": 6.56,
+          "end": 6.78
+        },
+        {
+          "text": "seguridad",
+          "start": 6.78,
+          "end": 7.28
+        },
+        {
+          "text": "y",
+          "start": 7.28,
+          "end": 7.6
+        },
+        {
+          "text": "confianza.",
+          "start": 7.6,
+          "end": 8.26
+        }
+      ],
+      "s33": [
+        {
+          "text": "Lo",
+          "start": 8.62,
+          "end": 8.74
+        },
+        {
+          "text": "podés",
+          "start": 8.74,
+          "end": 8.94
+        },
+        {
+          "text": "pagar",
+          "start": 8.94,
+          "end": 9.14
+        },
+        {
+          "text": "vos",
+          "start": 9.14,
+          "end": 9.42
+        },
+        {
+          "text": "o",
+          "start": 9.42,
+          "end": 9.7
+        },
+        {
+          "text": "tu",
+          "start": 9.7,
+          "end": 9.82
+        },
+        {
+          "text": "familiar",
+          "start": 9.82,
+          "end": 10.14
+        },
+        {
+          "text": "vinculado.",
+          "start": 10.14,
+          "end": 10.7
+        }
+      ]
+    }
+  },
+  "costos-4": {
+    "audio": "hl/voz-santo/costos-4.mp3",
+    "seconds": 3.28,
+    "aligned": true,
+    "segments": {
+      "s41": [
+        {
+          "text": "Los",
+          "start": 0.0,
+          "end": 0.16
+        },
+        {
+          "text": "precios",
+          "start": 0.16,
+          "end": 0.5
+        },
+        {
+          "text": "están",
+          "start": 0.5,
+          "end": 0.78
+        },
+        {
+          "text": "en",
+          "start": 0.78,
+          "end": 0.94
+        },
+        {
+          "text": "dólares,",
+          "start": 0.94,
+          "end": 1.24
+        },
+        {
+          "text": "y",
+          "start": 1.62,
+          "end": 1.8
+        },
+        {
+          "text": "los",
+          "start": 1.8,
+          "end": 1.92
+        },
+        {
+          "text": "ves",
+          "start": 1.92,
+          "end": 2.06
+        },
+        {
+          "text": "también",
+          "start": 2.06,
+          "end": 2.42
+        },
+        {
+          "text": "en",
+          "start": 2.42,
+          "end": 2.54
+        },
+        {
+          "text": "pesos.",
+          "start": 2.54,
+          "end": 2.74
+        }
+      ]
+    }
+  },
+  "costos-5": {
+    "audio": "hl/voz-santo/costos-5.mp3",
+    "seconds": 5.68,
+    "aligned": true,
+    "segments": {
+      "s51": [
+        {
+          "text": "Antes",
+          "start": 0.0,
+          "end": 0.24
+        },
+        {
+          "text": "de",
+          "start": 0.24,
+          "end": 0.38
+        },
+        {
+          "text": "enviar",
+          "start": 0.38,
+          "end": 0.64
+        },
+        {
+          "text": "tu",
+          "start": 0.64,
+          "end": 0.76
+        },
+        {
+          "text": "solicitud,",
+          "start": 0.76,
+          "end": 1.36
+        },
+        {
+          "text": "ya",
+          "start": 1.56,
+          "end": 1.68
+        },
+        {
+          "text": "sabés",
+          "start": 1.68,
+          "end": 2.02
+        },
+        {
+          "text": "qué",
+          "start": 2.02,
+          "end": 2.14
+        },
+        {
+          "text": "pagás,",
+          "start": 2.14,
+          "end": 2.66
+        },
+        {
+          "text": "a",
+          "start": 2.78,
+          "end": 2.96
+        },
+        {
+          "text": "quién,",
+          "start": 2.96,
+          "end": 3.18
+        },
+        {
+          "text": "cuándo",
+          "start": 3.6,
+          "end": 4.06
+        },
+        {
+          "text": "y",
+          "start": 4.06,
+          "end": 4.2
+        },
+        {
+          "text": "cómo.",
+          "start": 4.2,
+          "end": 4.52
+        }
+      ],
+      "s52": [
+        {
+          "text": "Todo",
+          "start": 4.92,
+          "end": 5.06
+        },
+        {
+          "text": "claro.",
+          "start": 5.06,
+          "end": 5.34
+        }
+      ]
+    }
+  },
+  "costos-6": {
+    "audio": "hl/voz-santo/costos-6.mp3",
+    "seconds": 2.8,
+    "aligned": true,
+    "segments": {
+      "s61": [
+        {
+          "text": "Sumate",
+          "start": 0.0,
+          "end": 0.42
+        },
+        {
+          "text": "antes",
+          "start": 0.42,
+          "end": 0.6
+        },
+        {
+          "text": "de",
+          "start": 0.6,
+          "end": 0.76
+        },
+        {
+          "text": "la",
+          "start": 0.76,
+          "end": 0.86
+        },
+        {
+          "text": "apertura",
+          "start": 0.86,
+          "end": 1.34
+        },
+        {
+          "text": "y",
+          "start": 1.34,
+          "end": 1.6
+        },
+        {
+          "text": "enterate",
+          "start": 1.6,
+          "end": 1.98
+        },
+        {
+          "text": "primero.",
+          "start": 1.98,
+          "end": 2.34
+        }
+      ]
+    }
+  }
+}
