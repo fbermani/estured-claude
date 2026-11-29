@@ -2,6 +2,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { AmenityGrid } from "@/components/residences/AmenityGrid";
 import { CostsBoard } from "@/components/residences/ficha/CostsBoard";
 import { EssentialsStrip } from "@/components/residences/ficha/EssentialsStrip";
 import type { EssentialCell } from "@/lib/residences/fichaEssentials";
@@ -41,5 +42,13 @@ describe("CostsBoard: servicios incluidos", () => {
     expect(html.match(/Servicio 11/g)).toHaveLength(1);
     expect(html.match(/Servicio 8</g)).toHaveLength(2);
     expect(html).toContain("3 servicios más");
+  });
+});
+
+describe("Íconos solo móviles", () => {
+  it("la visibilidad va en un envoltorio, no en el ícono (su clase fija `display`)", () => {
+    const html = renderToStaticMarkup(createElement(AmenityGrid, { layout: "chips", tone: "tag", items: [{ name: "Patio", icon: "yard", description: "Patio." }] }));
+    expect(html).not.toMatch(/material-symbols-outlined[^"]*hidden/);
+    expect(html).toContain("md:hidden");
   });
 });

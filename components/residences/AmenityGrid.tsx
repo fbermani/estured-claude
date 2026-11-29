@@ -49,7 +49,10 @@ export function AmenityGrid({
                 <Icon name="check" className="text-[15px]" />
               </span>
             ) : tag ? (
-              <Icon name={item.icon} className="mr-1.5 text-lg text-forest-700 md:hidden" />
+              // La visibilidad va en el envoltorio: la clase del ícono fija `display` y le gana a `hidden`.
+              <span className="mr-1.5 flex md:hidden">
+                <Icon name={item.icon} className="text-lg text-forest-700" />
+              </span>
             ) : (
               <Icon
                 name={item.icon}
