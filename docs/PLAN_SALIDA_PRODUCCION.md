@@ -113,7 +113,7 @@ Se ejecuta con las secciones A a G de este runbook, con este alcance recortado:
 
 ### Etapa 4 — Test de anuncios (una semana)
 
-- [ ] Presupuesto bajo y fijo, definido por el dueño antes de empezar. Tope diario por escrito.
+- [x] **Presupuesto (decidido por el dueño, 2026-11-29):** USD 10 por día durante 7 días (USD 70; unos ARS 105.000 al blue de ~1.500). Tres ángulos de unos USD 3,3 por día cada uno. Sin tocar los anuncios los primeros 3 días.
 - [ ] 3 a 5 ángulos distintos de copy y pieza, todos con mensaje honesto: gratis, sin promesa de disponibilidad.
 - [ ] Una sola conversión: preregistro completado. Público: estudiantes y familias que buscan alojamiento en Buenos Aires.
 - [ ] Cuenta publicitaria nueva: calentarla y no cambiar anuncios cada día para evitar restricciones.
@@ -131,7 +131,7 @@ Se ejecuta con las secciones A a G de este runbook, con este alcance recortado:
 ### Etapa 5 — Campaña fuerte
 
 - [ ] Se escala solo el ángulo con mejor costo por preregistro.
-- [ ] **Criterio de corte (completar el dueño antes de la Etapa 4):** costo máximo por preregistro = ___ ARS. Si pasa ese valor tras 7 días, se pausa y se cambia el mensaje.
+- [x] **Criterio de corte (decidido por el dueño, 2026-11-29):** tope inicial USD 1,5 por preregistro (unos ARS 2.250). Desde el día 4, el tope pasa a ser el doble del costo mediano de los días 1 a 3. Un ángulo por encima del tope se pausa y su presupuesto pasa al mejor. Supuesto: la referencia sale de campañas de captación en Argentina, no de datos propios.
 - [ ] **Cuello de botella:** los registros de estudiantes tienen que convertirse en solicitudes de residencias fundadoras. Medir por separado (DR46): estudiantes registrados y solicitudes de fundadoras recibidas por semana.
 - [ ] **Alerta temprana:** si hay más de 300 estudiantes y cero solicitudes de fundadoras tras 3 semanas, revisar el mensaje de `/fundadoras`, su visibilidad en la landing y el canal entrante (Instagram, el contacto directo del dueño con quienes ya preguntan). No se pasa a contactar en frío sin decidirlo de nuevo con el dueño.
 
