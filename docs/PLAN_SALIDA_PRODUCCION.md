@@ -615,7 +615,7 @@ Sin hallazgos altos. Dos medios y cuatro bajos. Propuestas pendientes de aprobac
   - Al superar el cupo, las imágenes nuevas dan error 402. El cupo es del equipo: afecta también a `estured.com`.
   - Decisión del dueño (2026-11-29): caché de 31 días en producción desde el principio. `images.minimumCacheTTL: 2678400` en `next.config.ts`.
   - Staging: no se borran ni se ocultan fotos. Si el consumo sigue subiendo, evaluar `unoptimized` fuera de producción.
-  - Verificación: pedir una imagen dos veces; esperar `HIT` y el `max-age` nuevo.
+  - Verificado en `staging` (2026-11-29): `max-age=2678400`; una variante nueva dio `MISS` y después `HIT`. Consumo: 4.122. En `main`, repetir con una imagen.
   - Foto borrada a pedido de una residencia: borrar su caché con `vercel cache dangerously-delete --srcimg <url>` (`invalidate` sirve la vieja una vez más).
   - [ ] **[Vos] Publicar en `main`:** `git push origin 0b152de:main`. Validado en worktree limpio; es el único commit entre `main` (`c953b95`) y ese punto. Sin migración ni variables.
 
