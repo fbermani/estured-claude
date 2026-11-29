@@ -2114,3 +2114,18 @@ Decisión del dueño. Hasta hoy el estudiante solo subía el **archivo** `studen
 
 **Estado:** en `staging`.
 
+
+### DR77: Ficha y comunidad compactas en celular (2026-11-28)
+
+**Fuente:** decisión del dueño sobre el mockup `docs/propuestas/ficha-mobile-compacta-2026-11-28.html` (opción A en las cuatro vistas). Modifica DR30 y la franja «Lo esencial», solo bajo 768 px.
+
+| # | Decisión |
+|---|---|
+| DR77 (a) | «Vivir acá» muestra solo las áreas comunes. «Qué incluye» lista todos los servicios en dos columnas, con detalle al tocar. |
+| DR77 (b) | La franja bajo la foto va en renglones y sin «Desde»: el precio ya está en la placa y en la barra fija. |
+| DR77 (c) | Comunidad en la ficha: cifras en una fila, filtros con cantidad y perfiles en lista. |
+| DR77 (d) | Comunidad completa: un resumen de ocupación reemplaza las tres métricas; habitaciones y residentes sin cajas anidadas. |
+
+Escritorio no cambia. Alcanza también al modal de plazas de `/search` y a la comunidad de «Mi residencia».
+
+**Estado:** en `staging`.
