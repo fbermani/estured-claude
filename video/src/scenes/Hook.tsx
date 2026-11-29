@@ -59,7 +59,7 @@ export const HookPhotos: React.FC = () => {
           </div>
           <div style={{ position: "relative", height: w * 0.78, overflow: "hidden" }}>
             <Img
-              src={staticFile("photos/sf-1.jpg")}
+              src={staticFile("photos/stock-habitacion-compartida.jpg")}
               style={{
                 width: "100%",
                 height: "100%",

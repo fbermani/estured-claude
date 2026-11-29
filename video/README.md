@@ -25,7 +25,7 @@ Proyecto aislado de la app (su propio `package.json`). Versiones a 30 fps.
 - Validación: lint/TypeScript y bundle del proyecto de video; cuadros de las ocho escenas en ambos formatos en `out/stills/EstuRed-Motion-*`. No se exportó MP4 de esta versión.
 
 - `EstuRed-16x9` (1920×1080) y `EstuRed-9x16` (1080×1920) comparten escenas (`src/scenes/`); el layout se adapta solo.
-- Imágenes: capturas reales del dev server con usuarios demo (`public/shots/`) y fotos del seed de Residencia Sin Fronteras (`public/photos/`).
+- Imágenes: capturas del dev con residencias ficticias (`public/shots/`) y fotos de stock (`public/photos/`, créditos en `../marketing/CREDITOS_FOTOS.md`). Nunca fotos de residencias reales.
 - Música: placeholder, ver `public/music/LEEME.md`.
 
 ```bash

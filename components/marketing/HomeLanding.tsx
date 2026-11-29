@@ -24,7 +24,7 @@ const steps = [
     title: "Buscá y compará",
     description: "Filtrá por universidad, barrio y precio. Conocé la comunidad.",
     img: "/landing/proceso-1-busqueda.webp",
-    imgMobile: "/landing/proceso-1-busqueda-movil.webp",
+    imgMobile: "/landing/proceso-1-busqueda-movil-v2.webp",
     alt: "Búsqueda de EstuRed con filtros y tarjetas de residencias verificadas",
   },
   {

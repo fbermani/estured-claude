@@ -46,7 +46,7 @@ export const Turn: React.FC = () => {
             }}
           >
             <Img
-              src={staticFile("photos/sf-1.jpg")}
+              src={staticFile("photos/stock-habitacion-compartida.jpg")}
               style={{
                 width: "100%",
                 height: "100%",

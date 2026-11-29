@@ -20,7 +20,7 @@ export const B1Verified: React.FC = () => {
       visual={
         <div style={{ display: "flex", alignItems: "center", gap: 50 * u }}>
           <div style={{ opacity: card, translate: `0px ${(1 - card) * 60 * u}px` }}>
-            <Shot src="shots/search-card.png" width={cardH * (592 / 1094)} height={cardH} radius={30 * u} />
+            <Shot src="shots/search-card.png" width={cardH * (592 / 1070)} height={cardH} radius={30 * u} />
           </div>
           <div style={{ display: "grid", gap: 24 * u }}>
             {CHECKS.map((c, i) => (
