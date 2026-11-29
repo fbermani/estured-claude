@@ -207,8 +207,8 @@ export function Navbar() {
         </div>
 
         {/* Bajo 360 px, con sesión, los cuatro elementos no entraban: menos aire, sin bajar de 44 px de objetivo táctil. */}
-        <div className="flex items-center gap-2 max-[359px]:gap-1 lg:hidden">
-        <Button href="/search" size="sm" className="!px-4 max-[359px]:!px-3">
+        <div className="flex items-center gap-2 max-[359px]:gap-0.5 lg:hidden">
+        <Button href="/search" size="sm" className="!px-4 max-[359px]:!px-2.5">
           Buscar
         </Button>
         {session.status === "signedIn" && (
