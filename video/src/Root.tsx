@@ -19,6 +19,7 @@ export const RemotionRoot: React.FC = () => (
       <Composition key={id} id={`HL-${id}`} component={component} durationInFrames={dur} fps={30} width={1080} height={1920} />
     ))}
     <Still id="HL-portada-como" component={Portada} width={1080} height={1080} defaultProps={{ icon: "como" as const }} />
+    <Still id="HL-portada-costos" component={Portada} width={1080} height={1080} defaultProps={{ icon: "costos" as const }} />
   </Folder>
   <Folder name="EstuRed">
     <Composition
