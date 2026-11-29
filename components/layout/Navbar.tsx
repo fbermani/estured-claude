@@ -144,7 +144,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-cream/86 backdrop-blur-md backdrop-saturate-150">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 max-[359px]:px-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2" aria-label="EstuRed, inicio">
           <BrandMark size={34} />
         </Link>
@@ -206,8 +206,9 @@ export function Navbar() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 lg:hidden">
-        <Button href="/search" size="sm" className="!px-4">
+        {/* Bajo 360 px, con sesión, los cuatro elementos no entraban: menos aire, sin bajar de 44 px de objetivo táctil. */}
+        <div className="flex items-center gap-2 max-[359px]:gap-1 lg:hidden">
+        <Button href="/search" size="sm" className="!px-4 max-[359px]:!px-3">
           Buscar
         </Button>
         {session.status === "signedIn" && (
@@ -221,7 +222,7 @@ export function Navbar() {
         )}
         <button
           ref={toggleRef}
-          className="flex size-12 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-cream-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+          className="flex size-12 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-cream-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest max-[359px]:size-11"
           onClick={() => {
             restoreFocus.current = true;
             setOpen(!open);
