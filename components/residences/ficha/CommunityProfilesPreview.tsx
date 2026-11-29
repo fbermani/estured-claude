@@ -22,6 +22,11 @@ const TINTS = [
   "bg-butter text-butter-fg",
 ];
 
+/** Móvil (< 768 px): una sola caja con renglones separados por filetes. Escritorio: tarjetas sueltas en grilla. */
+const LIST =
+  "grid max-md:overflow-hidden max-md:rounded-card max-md:border-[1.5px] max-md:border-line max-md:bg-paper max-md:divide-y-[1.5px] max-md:divide-line md:grid-cols-2 md:gap-2.5";
+const ROW = "flex items-center gap-3 max-md:min-h-14 max-md:px-3 max-md:py-2 md:rounded-card md:border-line md:bg-paper md:p-3 md:shadow-card md:border";
+
 /** Cuántas tarjetas se muestran a la vez; el resto vive en la página completa de la comunidad. */
 const MAX_VISIBLE = 6;
 
@@ -33,22 +38,27 @@ const typeRank = (name: string) => {
 };
 
 function ProfileCard({ profile, index }: { profile: PreviewProfile; index: number }) {
-  const origin = [profile.flag, profile.originCity ?? profile.nationality].filter(Boolean).join(" ");
+  const place = profile.originCity ?? profile.nationality;
+  const origin = [profile.flag, place].filter(Boolean).join(" ");
+  const shortLine = [place, profile.career].filter(Boolean).join(", ");
   return (
-    <li className="flex items-center gap-3 rounded-card border border-line bg-paper p-3 shadow-card transition-transform duration-200 ease-out-fresh hover:-translate-y-0.5">
-      <span
-        aria-hidden="true"
-        className={`flex size-11 shrink-0 items-center justify-center rounded-full text-[17px] font-bold ${TINTS[index % TINTS.length]}`}
-      >
-        {profile.firstName[0]?.toUpperCase()}
+    <li className={`${ROW} md:transition-transform md:duration-200 md:ease-out-fresh md:hover:-translate-y-0.5`}>
+      <span aria-hidden="true" className="relative shrink-0">
+        <span className={`flex size-10 items-center justify-center rounded-full text-[15px] font-bold md:size-11 md:text-[17px] ${TINTS[index % TINTS.length]}`}>
+          {profile.firstName[0]?.toUpperCase()}
+        </span>
+        {profile.flag && (
+          <span className="absolute -bottom-1 -right-1 grid size-5 place-items-center rounded-full bg-paper text-sm ring-2 ring-paper md:hidden">{profile.flag}</span>
+        )}
       </span>
       <div className="min-w-0">
-        <p className="truncate text-sm font-bold text-ink">
+        <p className="truncate text-[15px] font-bold text-ink md:text-sm">
           {profile.firstName}
           {profile.age != null && <span className="font-normal text-ink-faint">, {profile.age}</span>}
         </p>
-        {origin && <p className="truncate text-[12.5px] text-ink-faint">{origin}</p>}
-        {profile.career && <p className="truncate text-[12.5px] font-semibold text-ink-soft">{profile.career}</p>}
+        {shortLine && <p className="truncate text-[13px] text-ink-soft md:hidden">{shortLine}</p>}
+        {origin && <p className="truncate text-[12.5px] text-ink-faint max-md:hidden">{origin}</p>}
+        {profile.career && <p className="truncate text-[12.5px] font-semibold text-ink-soft max-md:hidden">{profile.career}</p>}
       </div>
     </li>
   );
@@ -56,14 +66,14 @@ function ProfileCard({ profile, index }: { profile: PreviewProfile; index: numbe
 
 function GhostCard({ index }: { index: number }) {
   return (
-    <li className="flex items-center gap-3 rounded-card border border-line bg-paper p-3 shadow-card" aria-hidden="true">
-      <span className={`flex size-11 shrink-0 items-center justify-center rounded-full ${TINTS[index % TINTS.length]}`}>
+    <li className={ROW} aria-hidden="true">
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-full md:size-11 ${TINTS[index % TINTS.length]}`}>
         <Icon name="person" className="text-2xl" />
       </span>
       <div className="min-w-0 flex-1 space-y-1.5 blur-[3px]">
         <span className="block h-3 w-1/2 rounded bg-ink/70" />
         <span className="block h-2.5 w-2/3 rounded bg-ink-faint/60" />
-        <span className="block h-2.5 w-3/5 rounded bg-ink-soft/60" />
+        <span className="block h-2.5 w-3/5 rounded bg-ink-soft/60 max-md:hidden" />
       </div>
     </li>
   );
@@ -103,8 +113,11 @@ export function CommunityProfilesPreview({
   return (
     <div className="space-y-3">
       {typeNames.length > 1 && (
-        <div role="group" aria-label="Filtrar por tipo de habitación" className={scrollFilters ? "relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" : "flex flex-wrap gap-2"}>
-          {[{ value: "all", label: `Todos · ${source.length}` }, ...typeNames.map((n) => ({ value: n, label: n }))].map((f) => (
+        <div role="group" aria-label="Filtrar por tipo de habitación" className={scrollFilters ? "relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0" : "flex gap-2 max-md:-mr-4 max-md:overflow-x-auto max-md:py-1 max-md:pr-4 md:flex-wrap"}>
+          {[
+            { value: "all", label: "Todos", count: source.length },
+            ...typeNames.map((n) => ({ value: n, label: n, count: source.filter((s) => s.roomTypeName === n).length })),
+          ].map((f) => (
             <button
               key={f.value}
               type="button"
@@ -117,6 +130,10 @@ export function CommunityProfilesPreview({
               }`}
             >
               {f.label}
+              {f.value === "all" && <span className="max-md:hidden"> · {f.count}</span>}
+              <b className={`ml-1.5 rounded-full px-1.5 text-xs font-bold leading-5 md:hidden ${filter === f.value ? "bg-white/25" : "bg-black/[0.08]"}`}>
+                {f.count}
+              </b>
             </button>
           ))}
         </div>
@@ -124,7 +141,7 @@ export function CommunityProfilesPreview({
 
       {isGuest ? (
         <div className="relative">
-          <ul className="grid gap-2.5 sm:grid-cols-2">
+          <ul className={LIST}>
             {shownSlots.map((s, i) => (
               <GhostCard key={s.id} index={i} />
             ))}
@@ -155,7 +172,7 @@ export function CommunityProfilesPreview({
         </div>
       ) : (
         <>
-          <ul className="grid gap-2.5 sm:grid-cols-2">
+          <ul className={LIST}>
             {shownProfiles.map((p, i) => (
               <ProfileCard key={p.id} profile={p} index={i} />
             ))}
@@ -163,27 +180,27 @@ export function CommunityProfilesPreview({
           {/* La función más valiosa de la ficha: es un llamado a la acción, no un enlace de texto. */}
           <Link
             href={`/residencias/${slug}/comunidad`}
-            className="group/cta flex items-center gap-4 rounded-card bg-forest px-5 py-4 text-white shadow-forest transition duration-200 ease-out-fresh hover:-translate-y-0.5 hover:bg-forest-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest motion-safe:active:scale-[0.99]"
+            className="group/cta flex items-center gap-3 rounded-card bg-forest py-2.5 pl-4 pr-3 md:gap-4 md:px-5 md:py-4 text-white shadow-forest transition duration-200 ease-out-fresh hover:-translate-y-0.5 hover:bg-forest-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest motion-safe:active:scale-[0.99]"
           >
             <span aria-hidden="true" className="flex -space-x-2.5">
               {profiles.slice(0, 3).map((p, i) => (
                 <span
                   key={p.id}
-                  className={`flex size-11 items-center justify-center rounded-full border-2 border-forest text-base font-bold ${TINTS[i % TINTS.length]}`}
+                  className={`flex size-8 items-center justify-center rounded-full border-2 border-forest text-[13px] font-bold md:size-11 md:text-base ${TINTS[i % TINTS.length]}`}
                 >
                   {p.firstName[0]?.toUpperCase()}
                 </span>
               ))}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-display text-lg font-bold leading-tight sm:text-xl">
+              <span className="block font-display text-[17px] font-bold leading-tight md:text-xl">
                 Ver los {totalProfiles} {totalProfiles === 1 ? "perfil" : "perfiles"}
               </span>
-              <span className="block text-[13px] text-white/85">Conocé con quién vas a vivir antes de reservar</span>
+              <span className="block text-[13px] text-white/85 max-md:hidden">Conocé con quién vas a vivir antes de reservar</span>
             </span>
             <span
               aria-hidden="true"
-              className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-forest-700 transition-transform duration-200 ease-out-fresh group-hover/cta:translate-x-1"
+              className="grid size-10 shrink-0 place-items-center rounded-full md:size-11 bg-white text-forest-700 transition-transform duration-200 ease-out-fresh group-hover/cta:translate-x-1"
             >
               <Icon name="arrow_forward" className="text-2xl" />
             </span>
