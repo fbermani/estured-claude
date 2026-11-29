@@ -19,6 +19,8 @@ Demo: selector "Simular usuario" (solo con `DEMO_LOGIN_ENABLED=true` en `.env.lo
 
 ## 2. Estado reciente (2026-11-17 a 2026-11-19)
 
+- **DR80 aprobado (2026-11-29), sin código:** avisos del fee, visibilidad, señales y términos. Plan: `docs/superpowers/plans/2026-11-29-avisos-fee-visibilidad-cierre-por-fuera.md`. Mapa de avisos: `docs/propuestas/MAPA_AVISOS_2026-11-29.md`.
+  - Pendiente del dueño: qué grupo del mapa entra (DR81). Fallo leído sin reproducir: cola promovida o solicitud reabierta no renueva las 48 h. Falta la cascada en `docs/04`–`09`, `19` y `20`.
 El detalle de ciclos anteriores (62–87, preapertura, ficha «placa porteña», DR12–DR48, auditorías) está en `docs/archive/MEMORY_HISTORICO_2026-11-19.md` §B. Lo vigente:
 
 - **Caché de imágenes 31 días (2026-11-29, `0b152de`), en `staging` y `main`:** en producción falta medirlo con la primera foto real. Fotos de dev intactas. Cupo Hobby 4.122/5.000. Hobby = solo uso no comercial (runbook A2 y C7).

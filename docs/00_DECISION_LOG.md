@@ -2145,3 +2145,39 @@ Escritorio no cambia. Alcanza también al modal de plazas de `/search` y a la co
 La palanca para captar residencias pasa a ser el número real de estudiantes registrados (DR47).
 
 **Estado:** publicado en producción el 2026-11-29 (`c953b95`).
+
+### DR80: avisos del fee, visibilidad y cierre por fuera (2026-11-29)
+
+**Fuente:** decisión del dueño (2026-11-29). Protocolo `docs/13` §5: doc primero, código después. Los supuestos del agente quedaron **ratificados por el dueño el 2026-11-29**. **Enmienda** DR64 (d) en el punto (f).
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR80 (a) | Reserva confirmada con fee pagado: avisa a estudiante, familiar vinculado, pagador y equipo de la residencia. | decisión del dueño |
+| DR80 (a2) | Lo mismo vale al confirmar una renovación. | supuesto ratificado |
+| DR80 (b) | Fee vencido o dado por no pagado: avisa a las mismas personas. | decisión del dueño |
+| DR80 (c) | Canales: app, push y mail para todos. Una vez por persona. El push exige activación previa. | decisión del dueño |
+| DR80 (c2) | Un menor recibe lo mismo, igual que su familiar (criterio de DR74). Los mails no llevan nombres. | supuesto ratificado |
+| DR80 (d) | La residencia ve el resultado (confirmada o vencida). No ve montos ni pagador. Cierra el pendiente de la 0047. | supuesto ratificado |
+| DR80 (e) | En la residencia reciben el aviso el dueño y el staff con `payments.residence`. | supuesto ratificado |
+| DR80 (f) | «Dar por no pagado»: sin estado nuevo, motivo de 10 a 500 caracteres, auditoría. Enmienda DR64 (d). | decisión del dueño |
+| DR80 (f2) | Lo ejecuta un admin o superadmin. | supuesto ratificado |
+| DR80 (g) | Solo con «No recibí el pago» hace 48 h o más. Nunca corta un plazo vigente ni un fee sin disputa. | decisión del dueño |
+| DR80 (g2) | Solo reserva inicial. Las renovaciones quedan fuera. | supuesto ratificado |
+| DR80 (g3) | El aviso de «No recibí el pago» suma: la reserva puede cerrarse después de 48 horas. | supuesto ratificado |
+| DR80 (g4) | Si cierra el admin, el aviso dice «no pudimos confirmar el pago» y remite a Soporte. Nunca «no se pagó a tiempo». | supuesto ratificado |
+| DR80 (h) | Se limpian las marcas de disputa. Motivo y comprobante quedan guardados. El caso de Soporte sigue abierto. | supuesto ratificado |
+| DR80 (i) | Señales en 90 días: contacto sin «Pago recibido», fee vencido y revocación. Alerta con 3 casos y 50 %. | decisión del dueño |
+| DR80 (i2) | Cada solicitud cuenta una vez, según su estado actual. Un fee dado por no pagado cuenta como vencido. Solo la ve el admin. | supuesto ratificado |
+| DR80 (j) | La revocación cuenta como señal. | decisión del dueño |
+| DR80 (j2) | El reintegro de DR65 (b) no cambia. El motivo enviado a la residencia no menciona revocaciones. | supuesto ratificado |
+| DR80 (k) | La alerta solo pide revisión humana. El admin decide en `/admin/visibility`. | decisión del dueño |
+| DR80 (l) | `reduced_visibility` va al final de «Recomendadas», después de DR49. No oculta. Precio y `warning` no cambian. | decisión del dueño |
+| DR80 (m) | Textos en alta, panel y avisos de visibilidad. Tono positivo, sin costo, sin acusar. | decisión del dueño |
+| DR80 (n) | Condiciones para residencias: sección y versión nuevas ahora. Revisión legal pendiente. | decisión del dueño |
+
+**Definición de la señal, DR80 (i) e (i2).** Universo: solicitudes que llegaron a contacto en los últimos 90 días. Caso: vence sin «Pago recibido», fee vencido o dado por no pagado, o revocación pedida. Alerta: 3 casos o más y la mitad o más del universo. Sin alerta, a la vista: solicitudes sin respuesta y disponibilidad vencida. La alerta nunca penaliza sola (`docs/20` §29).
+
+**Plan:** `docs/superpowers/plans/2026-11-29-avisos-fee-visibilidad-cierre-por-fuera.md`.
+**Docs pendientes de actualizar:** `docs/04` §8.8 y §8.10; `docs/07` §17.2 y §17.9; `docs/08` §8.10; `docs/09` §14.3, §23 y §35; `docs/19` (revocaciones); `docs/20` §28 y §29.
+
+**Estado:** aprobado, sin implementar.
