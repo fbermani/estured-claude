@@ -2128,4 +2128,4 @@ Decisión del dueño. Hasta hoy el estudiante solo subía el **archivo** `studen
 
 Escritorio no cambia. Alcanza también al modal de plazas de `/search` y a la comunidad de «Mi residencia».
 
-**Estado:** en `staging`.
+**Estado:** publicado en producción el 2026-11-29 (`8801e7a`).
