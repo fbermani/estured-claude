@@ -397,7 +397,9 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
 
 - [x] **Publicado el 2026-11-29:** ficha y comunidad compactas en celular (DR77), `8801e7a` (cherry-pick de `f9b3792` y `34528e5` sobre `31ba321`). Probado en teléfono y autorizado por el dueño. Antes, en worktree limpio: typecheck, lint, tests de lo tocado (224), build y `npm audit`. Verificado en `estured.com`: sirve el CSS nuevo y las páginas públicas probadas dan 200. Sin fichas en prod: la vista no se pudo mirar ahí. Deploy `dpl_8GzFSW5rHxvvzwmmAf42NMNFotRp` *Ready*. Rollback: *Instant Rollback* en Vercel a `dpl_2NrQjK5xPfgHTzGBk8E4QVvnX1mZ` (`31ba321`).
 
-- [ ] **Encabezado a 320 px con sesión, en `staging`** (`533ad9e` y `e2d4218`; 2026-11-29). Sin migración ni variables. Publicar los dos juntos. Verificado en `estured.vercel.app` de 320 a 390 px. Antes de `main`: probarlo en un teléfono.
+- [x] **Publicado el 2026-11-29:** encabezado a 320 px con sesión, `14b33e2` (cherry-pick de `533ad9e` y `e2d4218` sobre `8801e7a`). Probado en teléfono y autorizado por el dueño. Antes, en worktree limpio: typecheck, lint, build y `npm audit`. Deploy `dpl_HdHaHj4m85FmTCCWLTNKt9UXXDH2` *Ready*. Rollback: *Instant Rollback* a `dpl_8GzFSW5rHxvvzwmmAf42NMNFotRp` (`8801e7a`).
+  - [ ] **[Vos]** Abrir `estured.com/guias` en el teléfono. No se pudo mirar desde acá: Vercel respondió 403 (`x-vercel-mitigated: challenge`) tras consultas automáticas repetidas. Sin reglas propias de firewall ni anomalías informadas.
+  - [ ] [Yo] No sondear `estured.com` en bucle: esperar el estado del deploy por la API de Vercel.
 
 ## G. Post-deploy
 
