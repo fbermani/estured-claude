@@ -28,8 +28,8 @@ import {
 const INITIAL: Step1State = { status: "idle" };
 
 /**
- * Registro del estudiante (DR67): selector estudiante o familiar (sin él con invitación), email, contraseña, fecha de nacimiento y UN casillero obligatorio sin tildar (Términos,
- * Privacidad y opción C, DR45.1). La validación real es la del servidor; acá solo se pintan los estados: enviando, error de campos,
+ * Registro del estudiante (DR67): selector estudiante o familiar (sin él con invitación), email, contraseña, fecha de nacimiento y UN casillero obligatorio sin tildar (Términos y
+ * Privacidad; la opción C se retiró el 2026-11-29, DR78). La validación real es la del servidor; acá solo se pintan los estados: enviando, error de campos,
  * email ya registrado, sin conexión y menor de 18 (no se crea cuenta). Sin Google: no existe OAuth (DR26). Con `invitation`, el mail
  * viene de la invitación familiar (no se edita) y un menor entra salteando el bloqueo de edad.
  */
@@ -205,7 +205,7 @@ export function Step1Form({ invitation, loggedIn }: { invitation: { token: strin
                 <a href="/consentimientos#privacidad" target="_blank" rel="noopener" className="font-bold text-forest-700 underline underline-offset-2">
                   Privacidad
                 </a>
-                , incluido mostrar mi búsqueda sin nombre ni contacto a residencias verificadas.
+                .
               </CheckRow>
               {errors?.accept_terms && <p>{errorHint(errors, "accept_terms", "pre")}</p>}
             </div>

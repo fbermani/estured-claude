@@ -20,7 +20,7 @@ export function ConsentLines() {
       <div className="rounded-field border-[1.5px] border-forest bg-forest-tint p-4">
         <p className="mb-1 text-sm font-bold text-forest-700">Estudiante, paso 1 (obligatorio)</p>
         <p className="text-ink">
-          Acepto los <b>Términos</b> y la <b>Privacidad</b>, incluido mostrar mi búsqueda sin nombre ni contacto a residencias verificadas.
+          Acepto los <b>Términos</b> y la <b>Privacidad</b>.
         </p>
       </div>
       <div className="rounded-field border-[1.5px] border-line-2 bg-cream p-4">
@@ -38,14 +38,14 @@ export function ConsentLines() {
         <p className="text-ink">Al enviar aceptás la Política de privacidad.</p>
       </div>
       <p className="text-sm text-ink-soft">
-        Los permisos de búsqueda y de comunidad los acepta cada estudiante en su propio registro: un familiar no puede darlos por él. La opción de
-        mostrar tu búsqueda a residencias se explica en los Términos de abajo y la podés desactivar cuando quieras.
+        El permiso de comunidad lo acepta cada estudiante en su propio registro: un familiar no puede darlo por él. Las residencias no ven tu
+        búsqueda.
       </p>
     </div>
   );
 }
 
-/** Términos de la preapertura: reglas del acceso anticipado, la búsqueda para residencias (opción C) y la comunidad pública. */
+/** Términos de la preapertura: reglas del acceso anticipado y la comunidad pública. La opción C se retiró el 2026-11-29 (DR78). */
 export function PreaperturaTermsBody() {
   return (
     <div className="grid gap-3 text-[15px] leading-relaxed text-ink-soft">
@@ -56,7 +56,7 @@ export function PreaperturaTermsBody() {
       <ul className={list}>
         <li>
           Para crear una cuenta tenés que tener 18 años o más. Si sos menor, te sumás solo con la invitación de un familiar mayor de edad, que se
-          registra primero: sus cuentas quedan conectadas, tu perfil no aparece en la comunidad pública y tu búsqueda no se muestra a residencias.
+          registra primero: sus cuentas quedan conectadas y tu perfil no aparece en la comunidad pública.
         </li>
         <li>Sumarte no tiene costo y no reserva un lugar en ninguna residencia.</li>
         <li>No hay fecha de apertura confirmada. Te avisamos por mail cuando abramos.</li>
@@ -64,13 +64,7 @@ export function PreaperturaTermsBody() {
         <li>Cuando abramos, cada solicitud a una residencia queda sujeta a su confirmación.</li>
         <li>Mientras la sección se titule «Así vas a ver a tus posibles compañeros», incluye perfiles ilustrativos: no son personas reales.</li>
         <li>
-          <b className="text-ink">Tu búsqueda para residencias:</b> al aceptar estos Términos, tu búsqueda (tipo de habitación, mes de ingreso y
-          universidad) se muestra sin tu nombre ni contacto a residencias verificadas. Si una se interesa, confirmás con un clic si le pasamos tu
-          nombre y email. La residencia donde vivís hoy nunca la ve. La podés desactivar cuando quieras escribiendo a{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="font-bold text-forest-700 underline underline-offset-2">
-            {CONTACT_EMAIL}
-          </a>
-          .
+          <b className="text-ink">Tu búsqueda:</b> las residencias no la ven. No les pasamos tu nombre, email ni perfil.
         </li>
         <li>
           <b className="text-ink">Comunidad pública:</b> solo si tildás la casilla. Tu tarjeta (nombre sin apellido, edad, país, carrera, hábitos e
@@ -124,16 +118,13 @@ export function PreaperturaPrivacyBody() {
       <ul className={list}>
         <li>Crear y mantener tu cuenta.</li>
         <li>Avisarte cuando EstuRed abra y contarte novedades de la preapertura.</li>
-        <li>
-          Mostrar tu búsqueda sin nombre ni contacto a residencias verificadas (Términos) y, si la activás, tu tarjeta en la comunidad pública.
-        </li>
+        <li>Mostrar tu tarjeta en la comunidad pública, solo si la activás.</li>
         <li>Medir cuántas personas se suman, siempre en números totales.</li>
       </ul>
       <h3 className={h3}>Con quién los compartimos</h3>
       <ul className={list}>
         <li>
-          <b className="text-ink">Residencias verificadas:</b> solo tu búsqueda sin nombre ni contacto. Tu nombre y email, solo si confirmás que una
-          residencia te contacte.
+          <b className="text-ink">Residencias:</b> ningún dato tuyo en la preapertura.
         </li>
         <li>
           <b className="text-ink">Cualquier visitante de la web:</b> tu tarjeta de comunidad, solo si la activaste.

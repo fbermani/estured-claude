@@ -28,7 +28,7 @@ const INITIAL: FamilyState = { status: "idle" };
 
 /**
  * Registro familiar (SPEC pantalla 4, mockup v4): una sola pantalla con la cuenta del familiar, el mail del hijo/a y el casillero
- * de Términos y Privacidad (sin la opción C: esa es del estudiante). CTA «Crear cuenta e invitar». Al terminar se muestra el link de
+ * de Términos y Privacidad. CTA «Crear cuenta e invitar». Al terminar se muestra el link de
  * la invitación para copiar (y si el mail salió, se dice); recién ahí se pasa a «Mi lugar». Una sola invitación, sin recordatorios.
  */
 export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {

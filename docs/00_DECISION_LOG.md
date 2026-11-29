@@ -2129,3 +2129,19 @@ Decisión del dueño. Hasta hoy el estudiante solo subía el **archivo** `studen
 Escritorio no cambia. Alcanza también al modal de plazas de `/search` y a la comunidad de «Mi residencia».
 
 **Estado:** publicado en producción el 2026-11-29 (`8801e7a`).
+
+### DR78: se retira la opción C (2026-11-29)
+
+**Fuente:** decisión del dueño sobre el roadmap del 2026-11-29. **Supera** DR45 punto 1 y la frase «la opción C es la palanca» de DR47 punto 1.
+
+| # | Decisión |
+|---|---|
+| DR78 (a) | Las residencias no ven la búsqueda del estudiante. No existe esa función ni se promete. |
+| DR78 (b) | El casillero del paso 1 dice solo «Acepto los Términos y la Privacidad». |
+| DR78 (c) | Términos y Privacidad de la preapertura sacan la búsqueda para residencias. Versión `2026-11-29`. |
+| DR78 (d) | El alta ya no guarda `search_visibility_to_verified_residences`; `consent_c` queda en `false`. Sin migración. |
+| DR78 (e) | Los consentimientos C ya guardados quedan como registro histórico. No se usan para nada. |
+
+La palanca para captar residencias pasa a ser el número real de estudiantes registrados (DR47).
+
+**Estado:** en `staging` (2026-11-29), sin publicar.

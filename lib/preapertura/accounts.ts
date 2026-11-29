@@ -96,17 +96,13 @@ export async function createStudentAccount(
       .insert({ student_profile_id: profile.id, is_individual_profile_visible: false });
     if (visibilityError) throw visibilityError;
 
-    // El casillero único del paso 1 acepta Términos, Privacidad y la opción C (DR45.1): se guardan, versionados. EXCEPCIÓN: un menor
-    // invitado (14 a 17) NO da la opción C (su búsqueda nunca se muestra a residencias) ni la comunidad pública: ni se registra ese
-    // consentimiento ni queda `consent_c` en true. Un menor no puede consentir eso, ni siquiera dentro del casillero de Términos.
+    // El casillero único del paso 1 acepta Términos y Privacidad: se guardan, versionados. La opción C (búsqueda visible a residencias)
+    // se retiró el 2026-11-29 (DR78): no se registra `search_visibility_to_verified_residences` y `consent_c` queda en false para todos.
     const base = { user_id: userId, version: PREAPERTURA_CONSENT_VERSION, ip_address: input.ip, user_agent: input.userAgent };
     const consentRows: Record<string, unknown>[] = [
       { ...base, consent_type: "terms", metadata: { source: "preapertura" } },
       { ...base, consent_type: "privacy", metadata: { source: "preapertura" } },
     ];
-    if (!input.isMinor) {
-      consentRows.push({ ...base, consent_type: "search_visibility_to_verified_residences", metadata: { source: "preapertura", bundled_with_terms: true } });
-    }
     const { error: consentError } = await admin.from("consents").insert(consentRows);
     if (consentError) throw consentError;
 
@@ -114,7 +110,7 @@ export async function createStudentAccount(
       user_id: userId,
       role: "student",
       birth_date: input.birthDate,
-      consent_c: !input.isMinor,
+      consent_c: false,
       consent_comunidad: false,
       invited_by_user_id: input.invitation?.inviterUserId ?? null,
     }, input.attribution);
@@ -149,7 +145,7 @@ export async function createStudentAccount(
       action: "preapertura_student_registered",
       entityType: "users",
       entityId: userId,
-      newValue: { is_minor: input.isMinor, invited: Boolean(input.invitation), consent_c: !input.isMinor },
+      newValue: { is_minor: input.isMinor, invited: Boolean(input.invitation), consent_c: false },
       ipAddress: input.ip,
       userAgent: input.userAgent,
     });
@@ -189,7 +185,7 @@ export async function createFamilyAccount(
       .insert({ user_id: userId, first_name: "", last_name: "", relationship_type: "familiar", phone: null });
     if (memberError) throw memberError;
 
-    // El familiar acepta Términos y Privacidad (sin la opción C: esa es del estudiante).
+    // El familiar acepta Términos y Privacidad.
     const base = { user_id: userId, version: PREAPERTURA_CONSENT_VERSION, ip_address: input.ip, user_agent: input.userAgent };
     const { error: consentError } = await admin.from("consents").insert([
       { ...base, consent_type: "terms", metadata: { source: "preapertura" } },

@@ -28,7 +28,7 @@ Decisiones: `docs/00_DECISION_LOG.md` DR42–DR47 (mandan ante cualquier contrad
 ## 3. Flujo del estudiante (DR43)
 
 1. **Entrada `/`:** H1 A «Encontrá tu residencia en Buenos Aires sin ir a ciegas.», «Sumarte es gratis», CTA «Sumarme gratis», contador (desde 25; antes «Sé de los primeros»), carrusel, enlaces «Soy familiar» e «Ingresá».
-2. **Paso 1:** email, contraseña, rol, fecha de nacimiento (18+, validada en servidor), casillero obligatorio de términos (incluye la opción C, §5). Urgencia «#N tu lugar si terminás ahora» (registrados + 1; sin prioridad ni reserva). Estados: enviando, error de campos, email ya registrado, sin conexión.
+2. **Paso 1:** email, contraseña, rol, fecha de nacimiento (18+, validada en servidor), casillero obligatorio de Términos y Privacidad (la opción C se retiró, DR78). Urgencia «#N tu lugar si terminás ahora» (registrados + 1; sin prioridad ni reserva). Estados: enviando, error de campos, email ya registrado, sin conexión.
 3. **Menor de 18:** no se crea cuenta; se lo deriva a pedirle a un familiar mayor que se registre e invite («Ir al registro familiar» / «Copiar link» de la página de registro familiar, no de una invitación). Entra solo por la invitación; no puede activar la comunidad.
 4. **Paso 2 (opcional, «Lo completo después»):** campos y tarjetas en vivo según DR43.3. Sin presupuesto, sin zona.
 5. **Familiar:** una pantalla (su cuenta + email del estudiante), reutiliza `/register/family` + `family_links`; una invitación, sin recordatorios; no da consentimientos por el estudiante.
@@ -40,6 +40,8 @@ Decisiones: `docs/00_DECISION_LOG.md` DR42–DR47 (mandan ante cualquier contrad
 - **Ejemplos rotulados** («Ejemplo») hasta tener reales; se retiran de a uno por cada real y se apagan al llegar a ~12 (a confirmar). Contadores siempre reales.
 
 ## 5. Opción C y consentimiento mínimo (DR45)
+
+> **Retirada el 2026-11-29 (DR78):** las residencias no ven la búsqueda. El casillero dice solo «Acepto los Términos y la Privacidad». Lo de abajo queda como histórico.
 
 - Casillero obligatorio del paso 1: «Acepto los Términos y la Privacidad, incluido mostrar mi búsqueda sin nombre ni contacto a residencias verificadas». Detalle en Términos §7 (texto propuesto en `consentimientos.html`).
 - El contacto se entrega solo con un clic aparte del estudiante; nunca se ofrece a una residencia quien ya vive ahí ni se revela de qué otra residencia viene.

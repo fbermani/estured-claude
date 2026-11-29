@@ -29,9 +29,10 @@ export type LegalDocumentKey = keyof typeof LEGAL_DOCUMENTS;
  * cada consentimiento de la preapertura (`PREAPERTURA_CONSENT_VERSION`). Reemplaza a «v0.1-borrador-preapertura» desde el
  * 2026-11-26: número de registro, sin el rótulo «Ejemplo» y retiro «desde tu perfil». 2026-11-27: Privacidad nombra a Meta.
  * 2026-11-28: las cookies de Meta también segmentan y muestran anuncios; cómo desactivarlo y «Cambiar cookies».
+ * 2026-11-29: se retira la opción C (las residencias no ven la búsqueda, DR78).
  * Al cambiar ese texto, actualizá ambos campos.
  */
-export const PREAPERTURA_LEGAL = { version: "2026-11-28", updatedLabel: "28 de noviembre de 2026" } as const;
+export const PREAPERTURA_LEGAL = { version: "2026-11-29", updatedLabel: "29 de noviembre de 2026" } as const;
 
 /** Fecha más reciente entre los textos publicados (la que muestra el pie). Se deriva: no puede quedar desfasada. */
 export const LEGAL_TEXTS_UPDATED_LABEL: string = [...Object.values(LEGAL_DOCUMENTS), PREAPERTURA_LEGAL].reduce<{

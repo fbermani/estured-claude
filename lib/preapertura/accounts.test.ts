@@ -38,9 +38,9 @@ describe("alta de cuentas de preapertura (requiere 0080)", () => {
     if (!result.ok) return;
     created.push(result.userId);
     const { data: row } = await admin.from("preapertura_estudiantes").select("role, consent_c, consent_comunidad, invited_by_user_id").eq("user_id", result.userId).single();
-    expect(row).toMatchObject({ role: "student", consent_c: true, consent_comunidad: false, invited_by_user_id: null });
+    expect(row).toMatchObject({ role: "student", consent_c: false, consent_comunidad: false, invited_by_user_id: null });
     const { data: consents } = await admin.from("consents").select("consent_type").eq("user_id", result.userId);
-    expect((consents ?? []).map((c) => c.consent_type).sort()).toEqual(["privacy", "search_visibility_to_verified_residences", "terms"]);
+    expect((consents ?? []).map((c) => c.consent_type).sort()).toEqual(["privacy", "terms"]);
     const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", result.userId);
     expect(roles).toEqual([{ role: "student" }]);
   });
@@ -79,7 +79,7 @@ describe("alta de cuentas de preapertura (requiere 0080)", () => {
       .single();
     expect(link).toMatchObject({ status: "pending_student_approval", requested_by_user_id: family.userId });
     const { data: pre } = await admin.from("preapertura_estudiantes").select("invited_by_user_id, consent_comunidad, consent_c").eq("user_id", kid.userId).single();
-    // Un menor invitado NO da la opción C ni la comunidad: ni el flag ni el registro del consentimiento de visibilidad a residencias.
+    // Un menor invitado no da la comunidad; la opción C ya no existe para nadie (DR78).
     expect(pre).toMatchObject({ invited_by_user_id: family.userId, consent_comunidad: false, consent_c: false });
     const { data: kidConsents } = await admin.from("consents").select("consent_type").eq("user_id", kid.userId);
     expect((kidConsents ?? []).map((c) => c.consent_type).sort()).toEqual(["privacy", "terms"]);

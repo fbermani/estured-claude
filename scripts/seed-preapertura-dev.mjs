@@ -154,7 +154,7 @@ async function createStudent(spec, { consentComunidad, minor = false, invitedBy 
     : {};
   await must(
     admin.from("preapertura_estudiantes").insert({
-      user_id: id, role: "student", birth_date: spec.birth, consent_c: !minor, consent_comunidad: consentComunidad, invited_by_user_id: invitedBy,
+      user_id: id, role: "student", birth_date: spec.birth, consent_c: false, consent_comunidad: consentComunidad, invited_by_user_id: invitedBy,
       ...profileCols, ...(createdAt ? { created_at: createdAt } : {}),
     }),
   );

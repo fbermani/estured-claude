@@ -350,7 +350,7 @@ describe("envío vacío: cuenta de prueba SOLO en desarrollo", () => {
     known.push(state.devEmail!);
     const id = await userIdByEmail(state.devEmail!);
     const { data } = await admin.from("preapertura_estudiantes").select("role, consent_c, birth_date").eq("user_id", id!).single();
-    expect(data).toMatchObject({ role: "student", consent_c: true, birth_date: "2000-01-15" });
+    expect(data).toMatchObject({ role: "student", consent_c: false, birth_date: "2000-01-15" });
     expect(JSON.stringify(state)).not.toMatch(/password|Dev-/);
     expect(sent).toHaveLength(0); // una cuenta de prueba (`.test`) no manda la bienvenida
   });

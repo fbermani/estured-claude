@@ -6,7 +6,7 @@ import { ConsentLines, PreaperturaPrivacyBody, PreaperturaTermsBody } from "@/co
 
 export const metadata: Metadata = {
   title: "Términos y privacidad",
-  description: "Lo que aceptás al sumarte a la preapertura de EstuRed, en claro: términos, búsqueda para residencias, comunidad pública y privacidad.",
+  description: "Lo que aceptás al sumarte a la preapertura de EstuRed, en claro: términos, comunidad pública y privacidad.",
 };
 
 const TOC = [
@@ -19,8 +19,8 @@ const section = "scroll-mt-32 border-t border-line px-5 py-6 sm:px-9";
 const h2 = "mb-3 font-display text-2xl font-bold tracking-tight text-ink";
 
 /**
- * Pantalla de consentimientos de la preapertura (SPEC pantalla 8, DR45): las líneas del flujo, los Términos (con la búsqueda para
- * residencias y la comunidad pública) y la política de privacidad. Popup sobre la landing blureada con pestañas fijas arriba. Los
+ * Pantalla de consentimientos de la preapertura (SPEC pantalla 8, DR45): las líneas del flujo, los Términos (con la comunidad
+ * pública) y la política de privacidad. Popup sobre la landing blureada con pestañas fijas arriba. Los
  * mismos textos viven como sección «Preapertura» en `/terms` y `/privacy`. Se abre en pestaña nueva desde el casillero del paso 1.
  */
 export default function ConsentimientosPage() {
