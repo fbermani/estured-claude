@@ -1,11 +1,21 @@
 import type React from "react";
-import { Composition, Folder } from "remotion";
+import { Composition, Folder, Still } from "remotion";
 import { EstuRedVideo, TOTAL } from "./EstuRedVideo";
 import { MotionVideo } from "./MotionVideo";
 import { LaunchVideo, LAUNCH_DURATION } from "./launch/LaunchVideo";
 import { Post1, POST1_DURATION } from "./ig/Post1";
+import { Portada } from "./hl/Portada";
+import { COMO } from "./hl/Como";
+import { duracion } from "./hl/tiempos";
 
 export const RemotionRoot: React.FC = () => (
+  <>
+  <Folder name="HL">
+    {COMO.map(({ id, component }) => (
+      <Composition key={id} id={`HL-${id}`} component={component} durationInFrames={duracion(id)} fps={30} width={1080} height={1920} />
+    ))}
+    <Still id="HL-portada-como" component={Portada} width={1080} height={1080} defaultProps={{ icon: "como" as const }} />
+  </Folder>
   <Folder name="EstuRed">
     <Composition
       id="EstuRed-IG-Post1"
@@ -64,4 +74,5 @@ export const RemotionRoot: React.FC = () => (
       height={1920}
     />
   </Folder>
+  </>
 );

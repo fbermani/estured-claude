@@ -1,0 +1,804 @@
+{
+  "como-1": {
+    "audio": "hl/voz-santo/como-1.mp3",
+    "seconds": 16.4,
+    "aligned": true,
+    "segments": {
+      "s11": [
+        {
+          "text": "Elegir",
+          "start": 0.0,
+          "end": 0.4
+        },
+        {
+          "text": "dónde",
+          "start": 0.4,
+          "end": 0.56
+        },
+        {
+          "text": "vivir",
+          "start": 0.56,
+          "end": 0.88
+        },
+        {
+          "text": "desde",
+          "start": 0.88,
+          "end": 1.14
+        },
+        {
+          "text": "lejos",
+          "start": 1.14,
+          "end": 1.58
+        },
+        {
+          "text": "no",
+          "start": 1.58,
+          "end": 1.94
+        },
+        {
+          "text": "es",
+          "start": 1.94,
+          "end": 2.06
+        },
+        {
+          "text": "fácil.",
+          "start": 2.06,
+          "end": 2.42
+        }
+      ],
+      "s12": [
+        {
+          "text": "Y",
+          "start": 2.96,
+          "end": 3.06
+        },
+        {
+          "text": "visitar",
+          "start": 3.06,
+          "end": 3.44
+        },
+        {
+          "text": "muchas",
+          "start": 3.44,
+          "end": 3.78
+        },
+        {
+          "text": "residencias",
+          "start": 3.78,
+          "end": 4.44
+        },
+        {
+          "text": "en",
+          "start": 4.44,
+          "end": 4.64
+        },
+        {
+          "text": "pocos",
+          "start": 4.64,
+          "end": 5.0
+        },
+        {
+          "text": "días",
+          "start": 5.0,
+          "end": 5.16
+        },
+        {
+          "text": "para",
+          "start": 5.16,
+          "end": 5.4
+        },
+        {
+          "text": "elegir",
+          "start": 5.4,
+          "end": 5.78
+        },
+        {
+          "text": "una,",
+          "start": 5.78,
+          "end": 5.96
+        },
+        {
+          "text": "tampoco.",
+          "start": 6.32,
+          "end": 6.76
+        }
+      ],
+      "s13": [
+        {
+          "text": "Por",
+          "start": 7.14,
+          "end": 7.32
+        },
+        {
+          "text": "eso,",
+          "start": 7.32,
+          "end": 7.56
+        },
+        {
+          "text": "nosotros",
+          "start": 7.88,
+          "end": 8.12
+        },
+        {
+          "text": "ya",
+          "start": 8.12,
+          "end": 8.4
+        },
+        {
+          "text": "visitamos",
+          "start": 8.4,
+          "end": 8.88
+        },
+        {
+          "text": "cada",
+          "start": 8.88,
+          "end": 9.14
+        },
+        {
+          "text": "una,",
+          "start": 9.14,
+          "end": 9.48
+        },
+        {
+          "text": "para",
+          "start": 9.66,
+          "end": 9.86
+        },
+        {
+          "text": "que",
+          "start": 9.86,
+          "end": 10.0
+        },
+        {
+          "text": "vos",
+          "start": 10.0,
+          "end": 10.22
+        },
+        {
+          "text": "no",
+          "start": 10.22,
+          "end": 10.52
+        },
+        {
+          "text": "tengas",
+          "start": 10.52,
+          "end": 10.82
+        },
+        {
+          "text": "que",
+          "start": 10.82,
+          "end": 10.88
+        },
+        {
+          "text": "hacerlo.",
+          "start": 10.88,
+          "end": 11.2
+        }
+      ],
+      "s14": [
+        {
+          "text": "Buscá",
+          "start": 11.66,
+          "end": 11.94
+        },
+        {
+          "text": "por",
+          "start": 11.94,
+          "end": 12.08
+        },
+        {
+          "text": "barrio,",
+          "start": 12.08,
+          "end": 12.52
+        },
+        {
+          "text": "universidad",
+          "start": 12.66,
+          "end": 13.26
+        },
+        {
+          "text": "y",
+          "start": 13.26,
+          "end": 13.42
+        },
+        {
+          "text": "presupuesto.",
+          "start": 13.42,
+          "end": 14.04
+        },
+        {
+          "text": "Toda",
+          "start": 14.34,
+          "end": 14.54
+        },
+        {
+          "text": "la",
+          "start": 14.54,
+          "end": 14.58
+        },
+        {
+          "text": "información",
+          "start": 14.58,
+          "end": 14.98
+        },
+        {
+          "text": "en",
+          "start": 14.98,
+          "end": 15.46
+        },
+        {
+          "text": "un",
+          "start": 15.46,
+          "end": 15.62
+        },
+        {
+          "text": "solo",
+          "start": 15.62,
+          "end": 15.86
+        },
+        {
+          "text": "lugar.",
+          "start": 15.86,
+          "end": 16.18
+        }
+      ]
+    }
+  },
+  "como-2": {
+    "audio": "hl/voz-santo/como-2.mp3",
+    "seconds": 9.28,
+    "aligned": true,
+    "segments": {
+      "s21": [
+        {
+          "text": "¿Te",
+          "start": 0.0,
+          "end": 0.1
+        },
+        {
+          "text": "gustó",
+          "start": 0.1,
+          "end": 0.38
+        },
+        {
+          "text": "una?",
+          "start": 0.38,
+          "end": 0.56
+        },
+        {
+          "text": "Podés",
+          "start": 1.02,
+          "end": 1.26
+        },
+        {
+          "text": "ver",
+          "start": 1.26,
+          "end": 1.42
+        },
+        {
+          "text": "quiénes",
+          "start": 1.42,
+          "end": 1.86
+        },
+        {
+          "text": "pueden",
+          "start": 1.86,
+          "end": 2.04
+        },
+        {
+          "text": "ser",
+          "start": 2.04,
+          "end": 2.28
+        },
+        {
+          "text": "tus",
+          "start": 2.28,
+          "end": 2.44
+        },
+        {
+          "text": "compañeros.",
+          "start": 2.44,
+          "end": 3.06
+        }
+      ],
+      "s22": [
+        {
+          "text": "Elegí",
+          "start": 3.46,
+          "end": 3.8
+        },
+        {
+          "text": "tu",
+          "start": 3.8,
+          "end": 3.88
+        },
+        {
+          "text": "habitación",
+          "start": 3.88,
+          "end": 4.34
+        },
+        {
+          "text": "y",
+          "start": 4.34,
+          "end": 4.62
+        },
+        {
+          "text": "enviá",
+          "start": 4.62,
+          "end": 4.9
+        },
+        {
+          "text": "tu",
+          "start": 4.9,
+          "end": 5.02
+        },
+        {
+          "text": "solicitud",
+          "start": 5.02,
+          "end": 5.46
+        },
+        {
+          "text": "de",
+          "start": 5.46,
+          "end": 5.62
+        },
+        {
+          "text": "reserva.",
+          "start": 5.62,
+          "end": 6.14
+        }
+      ],
+      "s23": [
+        {
+          "text": "Esperás",
+          "start": 6.44,
+          "end": 6.84
+        },
+        {
+          "text": "la",
+          "start": 6.84,
+          "end": 6.92
+        },
+        {
+          "text": "confirmación",
+          "start": 6.92,
+          "end": 7.48
+        },
+        {
+          "text": "de",
+          "start": 7.48,
+          "end": 7.58
+        },
+        {
+          "text": "la",
+          "start": 7.58,
+          "end": 7.7
+        },
+        {
+          "text": "residencia",
+          "start": 7.7,
+          "end": 8.3
+        },
+        {
+          "text": "y",
+          "start": 8.3,
+          "end": 8.72
+        },
+        {
+          "text": "listo.",
+          "start": 8.72,
+          "end": 9.06
+        }
+      ]
+    }
+  },
+  "como-3": {
+    "audio": "hl/voz-santo/como-3.mp3",
+    "seconds": 8.72,
+    "aligned": true,
+    "segments": {
+      "s31": [
+        {
+          "text": "Vas",
+          "start": 0.0,
+          "end": 0.2
+        },
+        {
+          "text": "a",
+          "start": 0.2,
+          "end": 0.32
+        },
+        {
+          "text": "saber",
+          "start": 0.32,
+          "end": 0.58
+        },
+        {
+          "text": "siempre",
+          "start": 0.58,
+          "end": 0.92
+        },
+        {
+          "text": "el",
+          "start": 0.92,
+          "end": 1.18
+        },
+        {
+          "text": "estado",
+          "start": 1.18,
+          "end": 1.42
+        },
+        {
+          "text": "de",
+          "start": 1.42,
+          "end": 1.62
+        },
+        {
+          "text": "tu",
+          "start": 1.62,
+          "end": 1.76
+        },
+        {
+          "text": "solicitud.",
+          "start": 1.76,
+          "end": 2.26
+        }
+      ],
+      "s32": [
+        {
+          "text": "Seguís",
+          "start": 2.66,
+          "end": 3.06
+        },
+        {
+          "text": "cada",
+          "start": 3.06,
+          "end": 3.28
+        },
+        {
+          "text": "paso",
+          "start": 3.28,
+          "end": 3.64
+        },
+        {
+          "text": "desde",
+          "start": 3.64,
+          "end": 3.84
+        },
+        {
+          "text": "tu",
+          "start": 3.84,
+          "end": 4.04
+        },
+        {
+          "text": "panel,",
+          "start": 4.04,
+          "end": 4.26
+        }
+      ],
+      "s33": [
+        {
+          "text": "y",
+          "start": 4.62,
+          "end": 4.68
+        },
+        {
+          "text": "si",
+          "start": 4.68,
+          "end": 4.76
+        },
+        {
+          "text": "tenés",
+          "start": 4.76,
+          "end": 5.0
+        },
+        {
+          "text": "un",
+          "start": 5.0,
+          "end": 5.1
+        },
+        {
+          "text": "familiar",
+          "start": 5.1,
+          "end": 5.46
+        },
+        {
+          "text": "vinculado",
+          "start": 5.46,
+          "end": 5.96
+        },
+        {
+          "text": "a",
+          "start": 5.96,
+          "end": 6.06
+        },
+        {
+          "text": "tu",
+          "start": 6.06,
+          "end": 6.18
+        },
+        {
+          "text": "cuenta,",
+          "start": 6.18,
+          "end": 6.44
+        },
+        {
+          "text": "te",
+          "start": 6.8,
+          "end": 6.86
+        },
+        {
+          "text": "acompaña",
+          "start": 6.86,
+          "end": 7.36
+        },
+        {
+          "text": "en",
+          "start": 7.36,
+          "end": 7.62
+        },
+        {
+          "text": "todo",
+          "start": 7.62,
+          "end": 7.94
+        },
+        {
+          "text": "el",
+          "start": 7.94,
+          "end": 8.08
+        },
+        {
+          "text": "proceso.",
+          "start": 8.08,
+          "end": 8.36
+        }
+      ]
+    }
+  },
+  "como-4": {
+    "audio": "hl/voz-santo/como-4.mp3",
+    "seconds": 6.16,
+    "aligned": true,
+    "segments": {
+      "s41": [
+        {
+          "text": "Cuando",
+          "start": 0.0,
+          "end": 0.18
+        },
+        {
+          "text": "la",
+          "start": 0.18,
+          "end": 0.32
+        },
+        {
+          "text": "residencia",
+          "start": 0.32,
+          "end": 0.84
+        },
+        {
+          "text": "acepta,",
+          "start": 0.84,
+          "end": 1.34
+        },
+        {
+          "text": "le",
+          "start": 1.54,
+          "end": 1.6
+        },
+        {
+          "text": "pagás",
+          "start": 1.6,
+          "end": 1.9
+        },
+        {
+          "text": "directo",
+          "start": 1.9,
+          "end": 2.46
+        },
+        {
+          "text": "e",
+          "start": 2.46,
+          "end": 2.56
+        },
+        {
+          "text": "informás",
+          "start": 2.56,
+          "end": 3.02
+        },
+        {
+          "text": "el",
+          "start": 3.02,
+          "end": 3.14
+        },
+        {
+          "text": "pago,",
+          "start": 3.14,
+          "end": 3.48
+        }
+      ],
+      "s42": [
+        {
+          "text": "y",
+          "start": 3.82,
+          "end": 3.88
+        },
+        {
+          "text": "todo",
+          "start": 3.88,
+          "end": 4.18
+        },
+        {
+          "text": "queda",
+          "start": 4.18,
+          "end": 4.42
+        },
+        {
+          "text": "registrado",
+          "start": 4.42,
+          "end": 5.0
+        },
+        {
+          "text": "para",
+          "start": 5.0,
+          "end": 5.2
+        },
+        {
+          "text": "tu",
+          "start": 5.2,
+          "end": 5.34
+        },
+        {
+          "text": "seguridad.",
+          "start": 5.34,
+          "end": 5.72
+        }
+      ]
+    }
+  },
+  "como-5": {
+    "audio": "hl/voz-santo/como-5.mp3",
+    "seconds": 10.35,
+    "aligned": true,
+    "segments": {
+      "s51": [
+        {
+          "text": "Al",
+          "start": 0.0,
+          "end": 0.14
+        },
+        {
+          "text": "confirmarse,",
+          "start": 0.14,
+          "end": 0.78
+        },
+        {
+          "text": "recibís",
+          "start": 1.04,
+          "end": 1.4
+        },
+        {
+          "text": "tu",
+          "start": 1.4,
+          "end": 1.48
+        },
+        {
+          "text": "comprobante",
+          "start": 1.48,
+          "end": 1.96
+        },
+        {
+          "text": "con",
+          "start": 1.96,
+          "end": 2.16
+        },
+        {
+          "text": "QR,",
+          "start": 2.16,
+          "end": 2.54
+        }
+      ],
+      "s52": [
+        {
+          "text": "que",
+          "start": 2.92,
+          "end": 2.98
+        },
+        {
+          "text": "cualquiera",
+          "start": 2.98,
+          "end": 3.54
+        },
+        {
+          "text": "puede",
+          "start": 3.54,
+          "end": 3.78
+        },
+        {
+          "text": "verificar.",
+          "start": 3.78,
+          "end": 4.28
+        }
+      ],
+      "s54": [
+        {
+          "text": "Elegí",
+          "start": 4.787,
+          "end": 5.087
+        },
+        {
+          "text": "desde",
+          "start": 5.087,
+          "end": 5.227
+        },
+        {
+          "text": "lejos,",
+          "start": 5.227,
+          "end": 5.627
+        },
+        {
+          "text": "con",
+          "start": 5.867,
+          "end": 5.987
+        },
+        {
+          "text": "seguridad",
+          "start": 5.987,
+          "end": 6.387
+        },
+        {
+          "text": "y",
+          "start": 6.387,
+          "end": 6.767
+        },
+        {
+          "text": "confianza.",
+          "start": 6.767,
+          "end": 7.387
+        }
+      ],
+      "s55": [
+        {
+          "text": "Sumate",
+          "start": 7.787,
+          "end": 8.087
+        },
+        {
+          "text": "antes",
+          "start": 8.087,
+          "end": 8.267
+        },
+        {
+          "text": "de",
+          "start": 8.267,
+          "end": 8.427
+        },
+        {
+          "text": "la",
+          "start": 8.427,
+          "end": 8.507
+        },
+        {
+          "text": "apertura",
+          "start": 8.507,
+          "end": 8.927
+        },
+        {
+          "text": "y",
+          "start": 8.927,
+          "end": 9.187
+        },
+        {
+          "text": "enterate",
+          "start": 9.187,
+          "end": 9.527
+        },
+        {
+          "text": "primero.",
+          "start": 9.527,
+          "end": 9.827
+        }
+      ]
+    }
+  }
+}
