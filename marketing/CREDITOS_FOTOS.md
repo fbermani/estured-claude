@@ -15,7 +15,8 @@ No permite revender las fotos sin cambios ni armar un servicio similar. Descarga
 
 ## Dónde se usan
 
-- Residencia ficticia `residencia-norte-demo` en `estured-dev` (`scripts/seed-demo-fotos-stock.mjs`).
+- Residencias ficticias `residencia-norte-demo` y `residencia-rio-de-la-plata-demo` en `estured-dev` (`scripts/seed-demo-fotos-stock.mjs`). Sus ilustraciones quedan ocultas; `--remove` las repone.
+- Carruseles P1 (diapositivas 1 y 3), P2 (1 y 4) y P3 (3 y 4) en `marketing/instagram/publicar/`.
 - `public/landing/proceso-1-busqueda-movil-v2.webp` (home, «Cómo funciona» en celular) y su copia en `video/public/shots/`.
 - `video/public/shots/search-card.png`.
 - `marketing/instagram/assets/capturas/c1-busqueda.png` y `video/public/ig/p1/c1-busqueda.png`.

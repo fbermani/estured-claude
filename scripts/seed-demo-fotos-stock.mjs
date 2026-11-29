@@ -4,6 +4,8 @@
  *
  * - Las fotos salen de `video/public/photos/stock-*.jpg`. Origen y licencia: `marketing/CREDITOS_FOTOS.md`.
  * - Quedan primeras en la galería, destacadas, y la habitación compartida queda como portada.
+ * - Oculta las ilustraciones (`ilustracion-*`, estado `rejected`) para que la galería muestre solo fotos de stock. `--remove` las repone.
+ *   Los tipos de habitación sin foto de stock quedan con el marcador de la app.
  * - No borra otras fotos. Idempotente: salta la residencia que ya tiene fotos `stock-*`.
  *
  * Uso:
@@ -39,7 +41,7 @@ const PREFIX = "stock-";
 // El orden define galería y destacadas. La primera es la portada.
 const FOTOS = [
   { file: "stock-habitacion-compartida.jpg", roomType: "Cuádruple", area: "otra" },
-  { file: "stock-mesas-compartidas.jpg", roomType: null, area: "comedor" },
+  { file: "stock-mesas-compartidas.jpg", roomType: null, area: "entrada" }, // foto principal o de presentación
   { file: "stock-sala-lectura.jpg", roomType: null, area: "estudio" },
   { file: "stock-cuarto-escritorio.jpg", roomType: "Individual", area: "otra" },
 ];
@@ -54,6 +56,18 @@ for (const slug of slugs) {
   const { data: r, error } = await admin.from("residences").select("id, created_by").eq("slug", slug).single();
   check(error, slug);
 
+  if (REMOVE && !DRY) {
+    const back = await admin
+      .from("files")
+      .update({ status: "approved" })
+      .eq("related_entity_type", "residences")
+      .eq("related_entity_id", r.id)
+      .eq("document_type", "residence_photo")
+      .eq("status", "rejected")
+      .like("filename", "ilustracion-%");
+    check(back.error, `${slug} reponer ilustraciones`);
+  }
+
   const { data: files, error: filesErr } = await admin
     .from("files")
     .select("id, filename, bucket, storage_path")
@@ -63,13 +77,15 @@ for (const slug of slugs) {
     .eq("status", "approved");
   check(filesErr, slug);
   const mine = files.filter((f) => f.filename.startsWith(PREFIX));
-  const others = files.filter((f) => !f.filename.startsWith(PREFIX));
+  let others = files.filter((f) => !f.filename.startsWith(PREFIX));
 
   const { data: metas, error: metaReadErr } = await admin.from("residence_photo_meta").select("file_id, sort_order").eq("residence_id", r.id);
   check(metaReadErr, slug);
   const orderOf = new Map(metas.map((m) => [m.file_id, m.sort_order]));
   others.sort((a, b) => (orderOf.get(a.id) ?? 0) - (orderOf.get(b.id) ?? 0));
   const living = others.find((f) => f.filename.startsWith("ilustracion-living"));
+
+  const todas = [...others];
 
   if (DRY) {
     console.log("•", slug, REMOVE ? `borraría ${mine.length} fotos` : mine.length ? "ya tiene stock" : `cargaría ${FOTOS.length} fotos (hoy ${others.length})`);
@@ -80,10 +96,11 @@ for (const slug of slugs) {
   async function reordenar(offset, destacadas, portadaId) {
     const clear = await admin.from("residence_photo_meta").update({ is_cover: false, is_featured: false, cover_order: null }).eq("residence_id", r.id);
     check(clear.error, `${slug} limpiar portada`);
-    for (const [j, f] of others.entries()) {
-      const featured = j < destacadas;
+    for (const [posicion, f] of todas.entries()) {
+      const j = others.indexOf(f); // -1 = oculta: conserva su lugar para poder reponerla
+      const featured = j >= 0 && j < destacadas;
       const patch = {
-        sort_order: offset + j,
+        sort_order: offset + posicion,
         is_featured: featured,
         cover_order: featured ? 5 - destacadas + j + 1 : null,
         is_cover: f.id === portadaId,
@@ -109,10 +126,17 @@ for (const slug of slugs) {
     continue;
   }
 
-  const { data: types, error: typesErr } = await admin.from("room_types").select("id, name").eq("residence_id", r.id).eq("is_active", true);
-  check(typesErr, `${slug} tipos`);
+  const ocultas = others.filter((f) => f.filename.startsWith("ilustracion-"));
+  others = others.filter((f) => !ocultas.includes(f));
+  if (ocultas.length) {
+    const hide = await admin.from("files").update({ status: "rejected" }).in("id", ocultas.map((f) => f.id));
+    check(hide.error, `${slug} ocultar ilustraciones`);
+  }
   // Una sola destacada previa: completa las cinco.
   await reordenar(FOTOS.length, Math.min(1, others.length), null);
+
+  const { data: types, error: typesErr } = await admin.from("room_types").select("id, name").eq("residence_id", r.id).eq("is_active", true);
+  check(typesErr, `${slug} tipos`);
 
   for (const [j, foto] of FOTOS.entries()) {
     const path = join(DIR, foto.file);
