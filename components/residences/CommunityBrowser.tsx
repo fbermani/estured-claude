@@ -172,8 +172,13 @@ function ResidentCell({ card, index, isGuest }: { card: CommunityProfileCard; in
           <p className="truncate text-sm font-bold text-ink">{card.firstName}</p>
           {subtitle(card) && <p className="truncate text-xs text-ink-soft">{subtitle(card)}</p>}
         </div>
-        <Icon name="expand_more" className="shrink-0 text-base text-ink-faint max-md:hidden" />
-        <Icon name="chevron_right" className="shrink-0 text-xl text-ink-faint md:hidden" />
+        {/* La visibilidad va en un envoltorio: `.material-symbols-outlined` fija `display` y le gana a `hidden`. */}
+        <span className="flex shrink-0 max-md:hidden">
+          <Icon name="expand_more" className="text-base text-ink-faint" />
+        </span>
+        <span className="flex shrink-0 md:hidden">
+          <Icon name="chevron_right" className="text-xl text-ink-faint" />
+        </span>
       </button>
 
       {/* Perfil completo flotante al hover/click — reemplaza el panel
@@ -431,7 +436,9 @@ function RoomTypeSection({
                   >
                     <div className="mb-2.5 flex items-center justify-between gap-3 px-1 max-md:mb-0 max-md:px-4 max-md:pt-2.5">
                       <p className="flex items-center gap-1.5 text-sm font-bold text-ink max-md:text-[13px] max-md:text-ink-faint">
-                        <Icon name="meeting_room" className="text-base text-(--tone-700) max-md:hidden" />
+                        <span className="flex max-md:hidden">
+                          <Icon name="meeting_room" className="text-base text-(--tone-700)" />
+                        </span>
                         {room.label}
                       </p>
                       <span
