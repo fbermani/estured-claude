@@ -159,7 +159,8 @@ Se ejecuta con las secciones A a G de este runbook, con este alcance recortado:
   - Supabase Free **no tiene backups propios**: hasta pasar a Pro, hacer un `pg_dump` manual periódico (Dashboard → Connect → connection string; guardar fuera del repo) y antes de cada migración grande.
   - Supabase Free **pausa el proyecto tras ~7 días sin actividad**: el cron horario de la 0013 genera tráfico a la base, pero hay que confirmar tras la primera semana que no se pausó (si pasa, *Restore* desde el dashboard y subir a Pro).
   - **"Leaked password protection" no existe en Free**: la única defensa es el mínimo de contraseña de la app (queda pendiente en la sección I).
-  - Vercel Hobby es solo uso no comercial: válido para la preapertura (no se cobra nada); **hay que pasar a Pro antes de cobrar el primer fee**.
+  - **Corregido el 2026-11-29:** los términos de Vercel (sección 4) limitan Hobby a uso personal o no comercial. No mencionan el cobro. Vercel puede dar de baja proyectos Hobby sin aviso. No encontramos una definición publicada de «comercial». Nuestra lectura (no es asesoramiento legal): EstuRed ya es uso comercial, también en preapertura.
+  - [ ] **[Vos]** Decidir cuándo pasar a Vercel Pro (20 USD por mes). Recomendado: antes de pautar la campaña.
 - [ ] **A3. Titularidad de las cuentas (organizaciones, no cuentas nuevas).** Mejor ahora, que prod no existe y mover es gratis: *Organization* de GitHub (transferir el repo conserva historial y la conexión con Vercel), *Organization* de Supabase (crear `estured-prod` directamente ahí) y *Team* de Vercel. Dominio: Hostinger con 2FA, auto-renovación y un segundo mail de recuperación (quien controla el dominio controla todos los resets de contraseña). Si el repo se transfiere, cambia el remoto `origin`.
 - [ ] **A4. Casilla `hola@estured.com`.** El código la usa como contacto (`lib/constants/contact.ts`) y como `replyTo` de los mails. Tiene que existir y alguien tiene que leerla. En Hostinger: hPanel → Dominio → Correo electrónico (reenvío o buzón; revisar qué incluye tu plan). Si el buzón de Hostinger usa MX propios, **no** toques los MX al configurar Resend (Resend usa registros en un subdominio, ver C3).
 - [ ] **A5. Fecha de cierre de fundadoras** (`FOUNDERS_CLOSE_AT`, ISO 8601). Opcional: sin la variable no hay cuenta regresiva.
@@ -615,10 +616,8 @@ Sin hallazgos altos. Dos medios y cuatro bajos. Propuestas pendientes de aprobac
   - Decisión del dueño (2026-11-29): caché de 31 días en producción desde el principio. `images.minimumCacheTTL: 2678400` en `next.config.ts`.
   - Staging: no se borran ni se ocultan fotos. Si el consumo sigue subiendo, evaluar `unoptimized` fuera de producción.
   - Verificación: pedir una imagen dos veces; esperar `HIT` y el `max-age` nuevo.
-  - Foto borrada a pedido de una residencia: purgar su caché en Vercel (invalidar por imagen de origen).
-  - [ ] **[Vos] Publicar en `main`** desde una rama con solo este cambio (paso 4 de «Publicar cambios»). `staging` tiene commits sin publicar.
-- [ ] **Corrige A2:** los términos de Vercel (sección 4) limitan Hobby a uso personal o no comercial. No dependen de cobrar.
-  - [ ] **[Vos]** Decidir cuándo pasar a Pro (20 USD por mes). Recomendado: antes de pautar la campaña.
+  - Foto borrada a pedido de una residencia: borrar su caché con `vercel cache dangerously-delete --srcimg <url>` (`invalidate` sirve la vieja una vez más).
+  - [ ] **[Vos] Publicar en `main`:** `git push origin 0b152de:main`. Validado en worktree limpio; es el único commit entre `main` (`c953b95`) y ese punto. Sin migración ni variables.
 
 ## Seguridad externa — Capa Cero (2026-11-20; informe `docs/audits/CAPA_CERO_DIAGNOSTICO_2026-11-20.md`)
 - [x] Diagnóstico inicial gratuito hecho sobre staging. Único hallazgo: E-01, CSP en `Report-Only` con `unsafe-inline` (ya conocido, M5). Next.js 15.5.29 confirmada con los parches vigentes.
