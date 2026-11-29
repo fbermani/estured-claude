@@ -130,7 +130,7 @@ function ResidentCell({ card, index, isGuest }: { card: CommunityProfileCard; in
 
   if (card.kind === "placeholder") {
     return (
-      <div className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-cream-2 p-2.5">
+      <div data-resident className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-cream-2 p-2.5 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-4 max-md:py-1.5 max-md:[[data-resident]+&]:border-t-[1.5px] max-md:[[data-resident]+&]:border-line">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand-100 text-ink-faint">
           <Icon name="person" className="text-xl" />
         </div>
@@ -148,7 +148,8 @@ function ResidentCell({ card, index, isGuest }: { card: CommunityProfileCard; in
   return (
     <div
       ref={wrapperRef}
-      className="relative"
+      data-resident
+      className="relative max-md:[[data-resident]+&]:border-t-[1.5px] max-md:[[data-resident]+&]:border-line"
       onKeyDown={(e) => e.key === "Escape" && close()}
       onPointerEnter={(e) => e.pointerType === "mouse" && show()}
       onPointerLeave={(e) => e.pointerType === "mouse" && closeSoon()}
@@ -163,7 +164,7 @@ function ResidentCell({ card, index, isGuest }: { card: CommunityProfileCard; in
         type="button"
         onClick={() => (open ? close() : show())}
         onFocus={(e) => e.currentTarget.matches(":focus-visible") && show()}
-        className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-2xl border border-line bg-paper p-2.5 text-left transition duration-200 ease-out-fresh hover:border-(--tone) hover:shadow-card focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-(--tone)"
+        className="flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-2xl border border-line bg-paper p-2.5 text-left transition duration-200 ease-out-fresh hover:border-(--tone) hover:shadow-card focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-(--tone) max-md:min-h-13 max-md:rounded-none max-md:border-0 max-md:bg-transparent max-md:px-4 max-md:py-1.5 max-md:focus-visible:outline-offset-[-3px]"
         aria-expanded={open}
       >
         <Avatar card={card} index={index} />
@@ -171,7 +172,8 @@ function ResidentCell({ card, index, isGuest }: { card: CommunityProfileCard; in
           <p className="truncate text-sm font-bold text-ink">{card.firstName}</p>
           {subtitle(card) && <p className="truncate text-xs text-ink-soft">{subtitle(card)}</p>}
         </div>
-        <Icon name="expand_more" className="shrink-0 text-base text-ink-faint" />
+        <Icon name="expand_more" className="shrink-0 text-base text-ink-faint max-md:hidden" />
+        <Icon name="chevron_right" className="shrink-0 text-xl text-ink-faint md:hidden" />
       </button>
 
       {/* Perfil completo flotante al hover/click — reemplaza el panel
@@ -263,11 +265,11 @@ function ResidentCell({ card, index, isGuest }: { card: CommunityProfileCard; in
 /** Plaza libre informativa: sin acción. El estado manda el tipo de habitación (D3). */
 function InfoFreeSlot({ typeAvailable }: { typeAvailable: boolean }) {
   return (
-    <div className="flex min-h-14 items-center gap-3 rounded-2xl border border-dashed border-line-2 bg-paper p-2.5">
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand-100 text-ink-faint">
+    <div className="flex min-h-14 items-center gap-3 rounded-2xl border border-dashed border-line-2 bg-paper p-2.5 max-md:mx-3 max-md:my-1 max-md:min-h-12 max-md:rounded-field max-md:py-1">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sand-100 text-ink-faint max-md:size-8">
         <Icon name="bed" className="text-xl" />
       </div>
-      <div>
+      <div className="max-md:flex max-md:flex-wrap max-md:items-baseline max-md:gap-x-2">
         <p className="text-sm font-semibold text-ink-soft">Plaza libre</p>
         {!typeAvailable && <p className="text-xs text-ink-faint">Sin disponibilidad informada</p>}
       </div>
@@ -299,7 +301,7 @@ function FreeBedSlot({ slug, roomTypeId, slotKey }: { slug: string; roomTypeId: 
     return (
       <Link
         href={`/residencias/${slug}#tarifas`}
-        className="group flex items-center gap-3 rounded-2xl border-2 border-dashed border-success-fg/40 bg-success-bg/40 p-2.5 transition-colors duration-300 hover:bg-success-bg"
+        className="group flex items-center gap-3 rounded-2xl border-2 border-dashed border-success-fg/40 bg-success-bg/40 p-2.5 transition-colors duration-300 hover:bg-success-bg max-md:mx-3 max-md:my-1 max-md:min-h-12 max-md:rounded-field max-md:py-1"
       >
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-success-bg text-success-fg transition-transform duration-300 group-hover:scale-110">
           <Icon name="bed" className="text-xl" />
@@ -317,20 +319,20 @@ function FreeBedSlot({ slug, roomTypeId, slotKey }: { slug: string; roomTypeId: 
       type="button"
       onClick={handleSelect}
       aria-pressed={isSelected}
-      className={`group flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 p-2.5 text-left transition-[background-color,border-color,box-shadow] duration-200 ease-out-fresh ${
+      className={`group flex min-h-14 w-full items-center gap-3 rounded-2xl border-2 p-2.5 text-left transition-[background-color,border-color,box-shadow] duration-200 ease-out-fresh max-md:mx-3 max-md:my-1 max-md:min-h-12 max-md:w-[calc(100%-1.5rem)] max-md:rounded-field max-md:py-1 ${
         isSelected
           ? "border-solid border-forest bg-forest-tint shadow-card"
           : "border-dashed border-success-fg/40 bg-success-bg/40 hover:border-success-fg hover:bg-success-bg"
       }`}
     >
       <div
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-200 ease-out-fresh ${
+        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-[transform,background-color,color] duration-200 ease-out-fresh max-md:size-8 ${
           isSelected ? "animate-select-pop bg-forest text-white" : "bg-success-bg text-success-fg group-hover:scale-110"
         }`}
       >
         <Icon name={isSelected ? "check" : "bed"} className="text-xl" />
       </div>
-      <div>
+      <div className="max-md:flex max-md:flex-wrap max-md:items-baseline max-md:gap-x-2">
         <p className={`text-sm font-bold ${isSelected ? "text-forest-700" : "text-success-fg"}`}>
           {isSelected ? "Plaza seleccionada" : "Cama disponible"}
         </p>
@@ -382,7 +384,7 @@ function RoomTypeSection({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 px-5 py-3 text-left focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-(--tone)"
+        className="flex min-h-16 w-full cursor-pointer items-center justify-between gap-3 px-5 py-3 text-left focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-(--tone) max-md:grid max-md:min-h-14 max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-0 max-md:py-2.5 max-md:pl-4 max-md:pr-3"
         aria-expanded={open}
       >
         <span className="min-w-0">
@@ -392,11 +394,15 @@ function RoomTypeSection({
             {(roomType.availableCount ?? 0) > 0 && ` · ${roomType.availableCount} ${roomType.availableCount === 1 ? "cama libre" : "camas libres"}`}
           </span>
         </span>
-        <span className="flex shrink-0 items-center gap-3">
-          {typeState && <StatusTag mode={typeAvailabilityMode(typeState)} roomTypeName={roomType.roomTypeName} />}
+        <span className="flex shrink-0 items-center gap-3 max-md:contents">
+          {typeState && (
+            <span className="max-md:col-start-1 max-md:mt-1">
+              <StatusTag mode={typeAvailabilityMode(typeState)} roomTypeName={roomType.roomTypeName} />
+            </span>
+          )}
           <Icon
             name="expand_more"
-            className={`text-2xl text-(--tone-700) transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+            className={`text-2xl text-(--tone-700) transition-transform duration-300 max-md:col-start-2 max-md:row-span-2 max-md:row-start-1 ${open ? "rotate-180" : ""}`}
           />
         </span>
       </button>
@@ -409,9 +415,9 @@ function RoomTypeSection({
         }`}
       >
         <div className="overflow-hidden">
-          <div className="border-t border-line px-4 pb-4 pt-4 sm:px-5">
+          <div className="border-t border-line md:px-5 md:pb-4 md:pt-4">
             {hasRooms ? (
-              <div className="grid items-start gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid items-start md:grid-cols-2 md:gap-3 xl:grid-cols-3">
                 {/* Desglose por habitación física — quién vive en cada una
                     y qué camas quedan libres, en grilla tipo masonry
                     (columnas CSS) para que cada card ocupe solo la altura
@@ -420,22 +426,31 @@ function RoomTypeSection({
                 {roomType.rooms.map((room) => (
                   <div
                     key={room.roomId}
-                    className="h-full rounded-card border border-line bg-cream/70 p-3 transition-shadow duration-300 hover:shadow-card"
+                    className="h-full rounded-card border border-line bg-cream/70 p-3 transition-shadow duration-300 hover:shadow-card max-md:rounded-none max-md:border-0 max-md:border-line max-md:bg-transparent max-md:p-0 max-md:pb-1 max-md:[[data-room]+&]:border-t-[1.5px]"
+                    data-room
                   >
-                    <div className="mb-2.5 flex items-center justify-between gap-3 px-1">
-                      <p className="flex items-center gap-1.5 text-sm font-bold text-ink">
-                        <Icon name="meeting_room" className="text-base text-(--tone-700)" />
+                    <div className="mb-2.5 flex items-center justify-between gap-3 px-1 max-md:mb-0 max-md:px-4 max-md:pt-2.5">
+                      <p className="flex items-center gap-1.5 text-sm font-bold text-ink max-md:text-[13px] max-md:text-ink-faint">
+                        <Icon name="meeting_room" className="text-base text-(--tone-700) max-md:hidden" />
                         {room.label}
                       </p>
                       <span
                         className={`text-xs font-semibold ${room.freeBeds > 0 ? "text-success-fg" : "text-ink-faint"}`}
                       >
-                        {room.occupiedCount}/{room.capacityPerRoom}{" "}
+                        <span className="md:hidden">{room.occupiedCount} de </span>
+                        <span className="max-md:hidden">{room.occupiedCount}/</span>
+                        {room.capacityPerRoom}{" "}
                         {room.capacityPerRoom === 1 ? "cama" : "camas"}
-                        {room.freeBeds > 0 && ` · ${room.freeBeds} libre${room.freeBeds > 1 ? "s" : ""}`}
+                        {room.freeBeds > 0 && (
+                          <>
+                            <span className="md:hidden">, </span>
+                            <span className="max-md:hidden"> · </span>
+                            {room.freeBeds} libre{room.freeBeds > 1 ? "s" : ""}
+                          </>
+                        )}
                       </span>
                     </div>
-                    <div className="grid gap-2.5">
+                    <div className="grid md:gap-2.5">
                       {cards
                         .filter((c) => c.roomId === room.roomId)
                         .map((card) => (
@@ -448,9 +463,9 @@ function RoomTypeSection({
                   </div>
                 ))}
                 {unassigned.length > 0 && (
-                  <div className="rounded-card border border-line bg-cream/70 p-3">
-                    <p className="mb-2.5 px-1 text-sm font-bold text-ink-soft">Sin habitación asignada</p>
-                    <div className="grid gap-2.5">
+                  <div data-room className="rounded-card border border-line bg-cream/70 p-3 max-md:rounded-none max-md:border-0 max-md:border-line max-md:bg-transparent max-md:p-0 max-md:pb-1 max-md:[[data-room]+&]:border-t-[1.5px]">
+                    <p className="mb-2.5 px-1 text-sm font-bold text-ink-soft max-md:mb-0 max-md:px-4 max-md:pt-2.5 max-md:text-[13px]">Sin habitación asignada</p>
+                    <div className="grid md:gap-2.5">
                       {unassigned.map((card) => (
                         <ResidentCell key={card.residentStayId} card={card} index={indexOf(card)} isGuest={isGuest} />
                       ))}
@@ -460,7 +475,7 @@ function RoomTypeSection({
               </div>
             ) : (
               /* Fallback: la residencia no cargó habitaciones físicas todavía */
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid md:grid-cols-2 md:gap-3 xl:grid-cols-3">
                 {cards.map((card) => (
                   <ResidentCell key={card.residentStayId} card={card} index={indexOf(card)} isGuest={isGuest} />
                 ))}
@@ -516,9 +531,29 @@ export function CommunityBrowser({
   const shownSections = sections.filter((rt) => typeFilter === "all" || typeKey(rt) === typeFilter);
 
   return (
-    <div className="min-w-0 space-y-5">
-      {/* Resumen: agregados de la casa (sin datos individuales) */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-3.5 lg:grid-cols-3">
+    <div className="min-w-0 space-y-3 md:space-y-5">
+      {/* Resumen: agregados de la casa (sin datos individuales). Móvil: una sola franja; escritorio: tres métricas. */}
+      <div className="rounded-field border-[1.5px] border-line bg-paper px-3 py-2.5 md:hidden">
+        <p className="text-[15px] tabular-nums text-ink-soft">
+          <b className="font-display text-lg text-forest-700">{summary.totalResidents}</b> {summary.totalResidents === 1 ? "residente" : "residentes"}
+          {summary.totalAvailable > 0 && (
+            <>
+              , <b className="font-display text-lg text-forest-700">{summary.totalAvailable}</b> {summary.totalAvailable === 1 ? "cama libre" : "camas libres"}
+            </>
+          )}
+          , <b className="font-display text-lg text-forest-700">{sections.length}</b> {sections.length === 1 ? "tipo" : "tipos"}
+        </p>
+        {summary.totalAvailable > 0 && (
+          <>
+            <div role="img" aria-label={`${summary.totalResidents} ocupadas de ${totalPlaces}`} className="mt-2 flex h-2 overflow-hidden rounded-full bg-cream-2">
+              <i className="block h-full bg-forest" style={{ width: `${(summary.totalResidents / totalPlaces) * 100}%` }} />
+              <i className="block h-full bg-line-2" style={{ width: `${(summary.totalAvailable / totalPlaces) * 100}%` }} />
+            </div>
+            <p className="mt-1.5 text-xs text-ink-faint">Camas libres informadas por la residencia.</p>
+          </>
+        )}
+      </div>
+      <div className="grid grid-cols-2 gap-3 max-md:hidden sm:gap-3.5 lg:grid-cols-3">
         <MetricCard
           icon="groups"
           label="Residentes"
@@ -589,16 +624,18 @@ export function CommunityBrowser({
 
       {/* Footer CTA — ref: "Podés seleccionar un lugar disponible..." */}
       {allowSelection && summary.totalAvailable > 0 && (
-        <div className="flex flex-col items-center justify-between gap-4 rounded-card border border-line bg-cream-2 p-4 sm:flex-row">
-          <p className="flex items-center gap-3 text-sm font-medium text-ink-soft">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-tint text-forest-700">
+        <div className="flex flex-col items-center justify-between gap-4 rounded-card border border-line bg-cream-2 p-4 max-md:flex-row max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-2 max-md:rounded-field max-md:px-3 max-md:py-2.5 sm:flex-row">
+          <p className="flex items-center gap-3 text-sm font-medium text-ink-soft max-md:flex-1 max-md:basis-40 max-md:text-[13px]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-tint text-forest-700 max-md:hidden">
               <Icon name="info" className="text-base" />
             </span>
-            Hay lugares informados como libres. Toda solicitud está sujeta a confirmación de la residencia.
+            <span>
+              <span className="max-md:hidden">Hay lugares informados como libres. </span>Toda solicitud está sujeta a confirmación de la residencia.
+            </span>
           </p>
           <Link
             href={`/residencias/${slug}#tarifas`}
-            className="w-full shrink-0 rounded-full bg-forest px-6 py-2.5 text-center text-sm font-bold text-white shadow-card transition-colors hover:bg-forest-600 sm:w-auto"
+            className="inline-flex shrink-0 items-center justify-center rounded-full bg-forest px-6 py-2.5 text-center text-sm font-bold text-white shadow-card transition-colors hover:bg-forest-600 max-md:min-h-11 max-md:px-4"
           >
             Enviar solicitud
           </Link>

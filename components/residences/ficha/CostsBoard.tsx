@@ -3,9 +3,11 @@ import { Icon } from "@/components/ui/Icon";
 import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
 import { PaymentSteps } from "@/components/residences/ficha/PaymentSteps";
 import { SealOnView } from "@/components/residences/ficha/SealOnView";
+import { AmenityGrid } from "@/components/residences/AmenityGrid";
+import { getServiceIcon } from "@/lib/residences/amenityIcons";
 import type { PaidSeparately } from "@/lib/residences/fichaCosts";
 
-/** Servicios a la vista en «Incluido en el precio»; el resto se resume en «y N más» con enlace a «Vivir acá», donde están todos. */
+/** Escritorio: servicios a la vista en «Incluido en el precio»; el resto se resume en «y N más» con enlace a «Vivir acá», donde están todos. */
 const MAX_INCLUDED = 8;
 
 /**
@@ -14,11 +16,13 @@ const MAX_INCLUDED = 8;
  * tiempo «Cómo y cuándo pagás». El hueco que dejaría la tarjeta izquierda lo ocupa el sello «Verificada», anclado al pie.
  *
  * `included`: los servicios que la residencia declaró incluidos en el precio (nunca se inventan; sin ninguno, la tarjeta lo dice).
+ * En móvil (< 768 px) «Vivir acá» muestra solo las áreas comunes: acá van TODOS los servicios, en dos columnas, con el detalle al tocar.
  * `paid`: lo arma `buildPaidSeparately`. Todo monto en USD trae su referencia en ARS con `ExchangeRateNote`.
  */
 export function CostsBoard({ included, paid, residenceName }: { included: string[]; paid: PaidSeparately; residenceName: string }) {
   const shown = included.slice(0, MAX_INCLUDED);
   const hidden = included.length - shown.length;
+  const detailed = included.map((name) => ({ name, ...getServiceIcon(name) }));
   return (
     <div className="grid gap-3.5 min-[700px]:grid-cols-2 min-[700px]:items-stretch">
       <section aria-labelledby="costs-included" className="flex flex-col rounded-card border-[1.5px] border-line bg-paper p-5 shadow-card">
@@ -26,7 +30,12 @@ export function CostsBoard({ included, paid, residenceName }: { included: string
           Incluido en el precio
         </h3>
         {included.length > 0 ? (
-          <ul className="mt-3 grid gap-2.5">
+          <>
+          <div className="mt-2.5 md:hidden">
+            <AmenityGrid layout="checks" items={detailed} />
+            {detailed.some((d) => d.description !== d.name) && <p className="mt-2 text-[13px] text-ink-faint">Tocá un servicio para ver el detalle.</p>}
+          </div>
+          <ul className="mt-3 grid gap-2.5 max-md:hidden">
             {shown.map((item) => (
               <li key={item} className="flex items-start gap-2.5 text-ink">
                 <span aria-hidden="true" className="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-forest-tint text-forest-700">
@@ -44,6 +53,7 @@ export function CostsBoard({ included, paid, residenceName }: { included: string
               </li>
             )}
           </ul>
+          </>
         ) : (
           <p className="mt-3 text-[15px] text-ink-soft">
             {residenceName} todavía no detalló qué servicios incluye el precio. Podés consultarlo en las preguntas frecuentes.

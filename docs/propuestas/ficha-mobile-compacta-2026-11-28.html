@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha mobile compacta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;600;700&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" rel="stylesheet">
+<style>
+/* Tokens copiados de app/globals.css (@theme). Nada de colores literales fuera de este bloque. */
+:root{
+  --color-ink:#1d2722; --color-ink-soft:#44524b; --color-ink-faint:#5f6c65;
+  --color-line:#e8e0d2; --color-line-2:#ded4c2;
+  --color-cream:#fbf6ec; --color-cream-2:#f4ecdc; --color-paper:#fffdf8;
+  --color-forest:#1f7d5c; --color-forest-600:#166349; --color-forest-700:#0f4d39; --color-forest-ink:#0c3a2c; --color-forest-tint:#e2f1ea;
+  --color-orange:#c0521d; --color-orange-700:#9a4118; --color-orange-tint:#fde7da; --color-orange-light:#ef8551;
+  --color-mint:#d7efe2; --color-sky:#d9ebf5; --color-sky-fg:#2a6a91; --color-lilac:#e7e2f8; --color-lilac-fg:#5b4ea8; --color-butter:#fbeec3; --color-butter-fg:#7a5f0c;
+  --color-success-bg:var(--color-forest-tint); --color-success-fg:var(--color-forest-700);
+  --color-warning-bg:var(--color-orange-tint); --color-warning-fg:var(--color-orange-700);
+  --color-info-bg:#e3f0f9; --color-info-fg:#2d6f97;
+  --radius-card:22px; --radius-field:12px;
+  --shadow-card:0 1px 2px rgb(29 39 34 / 0.05), 0 4px 16px rgb(29 39 34 / 0.07);
+  --shadow-float:0 4px 12px rgb(29 39 34 / 0.08), 0 12px 40px rgb(29 39 34 / 0.16);
+  --shadow-forest:0 10px 24px rgb(31 125 92 / 0.32);
+  --ease-out-fresh:cubic-bezier(0.16, 1, 0.3, 1);
+  --glow-ink-25:rgb(29 39 34 / 0.25);
+  --paper-88:rgb(255 253 248 / 0.88); --paper-16:rgb(255 253 248 / 0.16);
+  --forest-ink-80:rgb(12 58 44 / 0.8);
+  --font-sans:"Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-display:"Bricolage Grotesque", "Hanken Grotesk", ui-sans-serif, sans-serif;
+  --fw:min(390px, 100vw);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--color-cream);color:var(--color-ink);font:400 16px/1.5 var(--font-sans);overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--font-display);font-weight:700;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+ul{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--color-forest-ink);outline-offset:2px}
+.ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;line-height:1;display:inline-block;width:1em;overflow:hidden;white-space:nowrap;flex:none;font-feature-settings:"liga";-webkit-font-smoothing:antialiased;letter-spacing:normal;text-transform:none}
+.tab{font-variant-numeric:tabular-nums}
+
+/* ---------- Página del documento ---------- */
+.doc{max-width:1260px;margin:0 auto;padding:24px 16px 64px}
+.doc-head h1{font-size:clamp(28px,6vw,44px);line-height:1.05}
+.doc-head p{margin-top:8px;color:var(--color-ink-soft);max-width:62ch}
+.nav{position:sticky;top:0;z-index:30;background:var(--color-paper);border-bottom:1.5px solid var(--color-line);margin:20px -16px 0;padding:0 16px}
+.nav ul{display:flex;gap:4px;overflow-x:auto;max-width:1228px;margin:0 auto}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;white-space:nowrap;color:var(--color-ink-soft);font-weight:600;font-size:15px;text-decoration:none;border-bottom:3px solid transparent}
+.nav a[aria-current="true"]{color:var(--color-forest-700);border-bottom-color:var(--color-forest)}
+.view{padding-top:40px;scroll-margin-top:52px}
+.view>h2{font-size:clamp(24px,5vw,34px);line-height:1.1}
+.view .lead{margin-top:6px;color:var(--color-ink-soft);max-width:70ch;font-size:15px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;border:1.5px solid var(--color-line-2);border-radius:999px;background:var(--color-paper);padding:2px}
+.seg button{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;color:var(--color-ink-soft);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:var(--color-forest);color:var(--color-paper)}
+.seg-label{font-size:13px;color:var(--color-ink-faint);margin-right:6px}
+.sum{margin-top:14px;border:1.5px solid var(--color-line);border-radius:var(--radius-field);background:var(--color-paper);overflow-x:auto}
+.sum table{border-collapse:collapse;width:100%;font-size:14px}
+.sum th,.sum td{padding:8px 10px;text-align:left;border-top:1.5px solid var(--color-line);white-space:nowrap}
+.sum thead th{border-top:0;font-size:12px;color:var(--color-ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.sum tbody th{white-space:normal}.sum td.n{text-align:right;font-variant-numeric:tabular-nums}
+.sum .save{white-space:normal;color:var(--color-forest-700);font-weight:700}
+.sum .rec{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--color-orange-tint);color:var(--color-orange-700);font-size:12px;font-weight:700}
+.cmp{display:grid;grid-template-columns:repeat(auto-fill,var(--fw));gap:28px;margin-top:18px;align-items:start;position:relative}
+.frame{width:var(--fw);background:var(--color-cream);box-shadow:0 0 0 1.5px var(--color-line);border-radius:var(--radius-card);overflow:hidden;position:relative}
+.frame.off{position:absolute;left:-9999px;top:0;visibility:hidden}
+.fh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;padding:10px 16px;background:var(--color-paper);border-bottom:1.5px solid var(--color-line)}
+.fh b{font-family:var(--font-display);font-size:17px}
+.fh .tag-rec{font-size:12px;font-weight:700;color:var(--color-orange-700);background:var(--color-orange-tint);border-radius:999px;padding:1px 8px;margin-left:6px}
+.fh small{font-size:12px;color:var(--color-ink-faint);font-variant-numeric:tabular-nums}
+.app{padding:16px;position:relative}
+.ctx{font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--color-ink-faint);padding:6px 0;display:flex;gap:8px;align-items:baseline}
+.ctx em{font-style:normal;color:var(--color-orange-700)}
+.stub{border:1.5px dashed var(--color-line-2);border-radius:var(--radius-field);color:var(--color-ink-faint);font-size:13px;padding:10px 12px;margin:8px 0}
+[data-m]{position:relative}
+.mtag{position:absolute;right:-10px;top:-9px;z-index:3;font:700 12px/18px var(--font-sans);padding:0 6px;border-radius:999px;background:var(--color-forest-ink);color:var(--color-paper);font-variant-numeric:tabular-nums;pointer-events:none}
+.mtag::before{content:"";position:absolute;inset:auto}
+[data-m]{outline:1.5px dashed transparent}
+.show-m [data-m]{outline-color:var(--color-orange-light);outline-offset:3px}
+.notes{margin-top:48px;border-top:1.5px solid var(--color-line);padding-top:24px}
+.notes h2{font-size:24px}
+.notes ul{margin-top:10px;display:grid;gap:8px;max-width:80ch;color:var(--color-ink-soft);font-size:15px}
+.notes li{padding-left:16px;position:relative}
+.notes li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%;background:var(--color-forest)}
+@media (max-width:860px){
+  .cmp{grid-template-columns:1fr;gap:20px}
+  .frame{margin-left:-16px;border-radius:0;box-shadow:0 1.5px 0 var(--color-line),0 -1.5px 0 var(--color-line)}
+}
+
+/* ---------- Piezas compartidas de la app ---------- */
+.card{background:var(--color-paper);border:1.5px solid var(--color-line);border-radius:var(--radius-card);box-shadow:var(--shadow-card);padding:20px}
+.h3card{font-family:var(--font-display);font-size:20px;font-weight:700;line-height:1.2}
+.status{display:inline-flex;align-items:center;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;line-height:16px;white-space:nowrap}
+.st-full{background:var(--color-warning-bg);color:var(--color-warning-fg)}
+.st-info{background:var(--color-info-bg);color:var(--color-info-fg)}
+.ri{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;font:700 11px/1 var(--font-sans);margin-left:2px;position:relative;color:var(--color-ink-faint)}
+.ri::after{content:"";position:absolute;inset:-12px}
+.ri b{font-size:12px}
+.tip{position:absolute;z-index:20;max-width:220px;background:var(--color-paper);border:1.5px solid var(--color-line);border-radius:var(--radius-field);box-shadow:var(--shadow-float);padding:10px;font-size:12.5px;line-height:1.45;color:var(--color-ink-soft);opacity:0;transform:translateY(4px);transition:opacity .18s var(--ease-out-fresh),transform .18s var(--ease-out-fresh);pointer-events:none}
+.tip.on{opacity:1;transform:none}
+
+/* Hoy: chips de AmenityGrid (layout chips, tone tag) */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tagchip{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:var(--color-forest-tint);color:var(--color-forest-700);font-size:14px;font-weight:600;line-height:20px}
+/* Hoy: lista «Incluido en el precio» de CostsBoard */
+.incl{margin-top:12px;display:grid;gap:10px}
+.incl li{display:flex;gap:10px;align-items:flex-start;color:var(--color-ink);line-height:1.5}
+.chk{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--color-forest-tint);color:var(--color-forest-700);flex:none;margin-top:1px;font-size:16px}
+.incl .more{padding-left:34px;font-size:15px;color:var(--color-ink-soft)}
+.incl .more a{font-weight:700;color:var(--color-forest-700)}
+
+/* Propuesta A, vista 1 */
+.mini{font-size:13px;color:var(--color-ink-faint);margin-bottom:6px}
+.areachip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 10px;border-radius:999px;background:var(--color-forest-tint);color:var(--color-forest-700);font-size:14px;font-weight:600;line-height:18px}
+.areachip .ms{font-size:18px}
+.incl2{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}
+.incl2 button{display:flex;align-items:center;gap:8px;min-height:44px;width:100%;padding:4px 6px;margin-left:-6px;border-radius:var(--radius-field);font-size:15px;line-height:1.25;color:var(--color-ink)}
+.incl2 button:hover{background:var(--color-cream-2)}
+.incl2 button[aria-expanded="true"]{background:var(--color-forest-tint)}
+.incl2 .chk{width:22px;height:22px;font-size:15px;margin:0}
+.incl2 span.t{min-width:0;overflow-wrap:anywhere}
+.hint{margin-top:6px;font-size:13px;color:var(--color-ink-faint)}
+
+/* Propuesta B, vista 1: patrón CardAmenityLine con 44 px */
+.amen{display:grid;gap:4px}
+.amen button{display:grid;grid-template-columns:6.25rem minmax(0,1fr);align-items:center;gap:8px;min-height:44px;width:calc(100% + 12px);margin-left:-6px;padding:4px 6px;border-radius:var(--radius-field)}
+.amen button:hover{background:var(--color-cream-2)}
+.amen .lab{font-size:13px;font-weight:700;color:var(--color-ink-faint);line-height:1.2}
+.amen .icons{display:flex;gap:4px;align-items:center;min-width:0}
+.amen .sq{display:grid;place-items:center;width:30px;height:30px;border-radius:var(--radius-field);background:var(--color-cream-2);color:var(--color-forest-700);font-size:17px;flex:none}
+.amen .plus{display:inline-flex;align-items:center;height:30px;padding:0 8px;border-radius:var(--radius-field);background:var(--color-forest-tint);color:var(--color-forest-700);font-size:13px;font-weight:700;flex:none}
+.amen .go{margin-left:auto;color:var(--color-ink-faint);font-size:20px}
+
+/* Hoja inferior (Dialog) dentro del marco */
+.scrim{position:absolute;inset:0;z-index:40;background:var(--glow-ink-25);opacity:0;pointer-events:none;transition:opacity .2s var(--ease-out-fresh)}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--color-paper);border-radius:var(--radius-card) var(--radius-card) 0 0;box-shadow:var(--shadow-float);max-height:80%;display:flex;flex-direction:column;transform:translateY(100%);opacity:0;transition:transform .28s var(--ease-out-fresh),opacity .2s var(--ease-out-fresh)}
+.frame.sheet-open .scrim{opacity:1;pointer-events:auto}
+.frame.sheet-open .sheet{transform:none;opacity:1}
+.sheet-h{display:flex;justify-content:space-between;gap:12px;padding:16px 16px 4px}
+.sheet-h h3{font-size:18px}
+.sheet-h p{font-size:13px;color:var(--color-ink-faint)}
+.xbtn{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--color-cream-2);color:var(--color-ink-soft);font-size:20px;flex:none}
+.sheet ul{overflow-y:auto;padding:6px 16px 20px;display:grid;gap:2px}
+.sheet li{display:grid;grid-template-columns:28px 1fr;gap:2px 10px;padding:8px 0;border-top:1.5px solid var(--color-line)}
+.sheet li:first-child{border-top:0}
+.sheet li .ms{font-size:22px;color:var(--color-forest-700);grid-row:span 2;margin-top:1px}
+.sheet li b{font-size:15px;font-weight:600}
+.sheet li span.d{font-size:13px;color:var(--color-ink-soft);line-height:1.4}
+
+/* Vista 2: hero y barra (contexto) */
+.plate{background:var(--color-forest-ink);color:var(--color-paper);border-radius:var(--radius-card);padding:14px 16px;margin:0 16px;position:relative;background-image:radial-gradient(120% 90% at 100% 0%, var(--paper-16), transparent 60%)}
+.plate .loc{font-size:13px;font-weight:600;color:var(--paper-88)}
+.plate h4{font-size:24px;line-height:.95;margin-top:2px}
+.plate .pr{margin-top:10px;padding-top:10px;border-top:1.5px solid var(--paper-16);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.plate .pr .pu{background:var(--color-paper);color:var(--color-forest-ink);border-radius:var(--radius-field);padding:2px 10px;font-weight:700;font-size:15px}
+.plate .pr .pa{font-size:13px;font-weight:600;color:var(--paper-88)}
+.photo{height:96px;background:var(--color-cream-2);display:grid;place-items:center;color:var(--color-ink-faint);font-size:13px;margin-bottom:-40px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1.5px solid var(--color-line-2);background:var(--color-paper);padding:10px 16px}
+.bar .p b{display:block;white-space:nowrap;font-size:15px;font-weight:700}
+.bar .p span{font-size:13px;color:var(--color-ink-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--color-forest);color:var(--color-paper);font-weight:700;font-size:15px;white-space:nowrap}
+.btn-o{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--color-forest-700);background:var(--color-paper);color:var(--color-forest-700);font-weight:700;font-size:15px;white-space:nowrap;width:100%}
+.bar-note{font-size:12px;color:var(--color-ink-faint);text-align:center;padding:4px 0 8px;background:var(--color-paper)}
+
+/* Vista 2 Hoy: EssentialsStrip */
+.strip{background:var(--color-paper);border-bottom:1.5px solid var(--color-line);padding:16px;display:grid;gap:12px}
+.ess{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--color-line);border-radius:var(--radius-field)}
+.ess li{display:grid;align-content:start;gap:2px 0;padding:12px;min-width:0}
+.ess li.l{border-left:1.5px solid var(--color-line)}
+.ess li.t{border-top:1.5px solid var(--color-line)}
+.ess li.wide{grid-column:span 2;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px}
+.ess .lb{display:flex;align-items:center;gap:6px;font-size:13px;line-height:20px;color:var(--color-ink-faint)}
+.ess .lb .ms{font-size:18px;color:var(--color-forest-700)}
+.ess .v{white-space:nowrap;font-family:var(--font-display);font-weight:700;font-size:clamp(16px,5vw,18px);line-height:1.25;font-variant-numeric:tabular-nums}
+.ess .v small{font-family:var(--font-sans);font-weight:400;font-size:13px;color:var(--color-ink-faint);margin-left:2px}
+.ess .s{display:flex;align-items:center;font-size:13px;line-height:20px;color:var(--color-ink-soft);font-variant-numeric:tabular-nums;min-width:0}
+.ess li.wide .v,.ess li.wide .s{text-align:right;justify-content:flex-end}
+.ess li.wide .lb.r2{grid-row:span 2}
+
+/* Vista 2 A: lista de datos */
+.kv{border:1.5px solid var(--color-line);border-radius:var(--radius-field)}
+.kv li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:40px;padding:6px 12px;border-top:1.5px solid var(--color-line)}
+.kv li:first-child{border-top:0}
+.kv .lb{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--color-ink-faint)}
+.kv .lb .ms{font-size:18px;color:var(--color-forest-700)}
+.kv .v{margin-left:auto;font-size:15px;color:var(--color-ink-soft);text-align:right;font-variant-numeric:tabular-nums}
+.kv .v b{font-family:var(--font-display);font-size:16px;color:var(--color-ink)}
+.kv li.faq{padding:0}
+.kv li.faq button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 12px;font-weight:700;font-size:15px;color:var(--color-forest-700);white-space:nowrap}
+.kv li.faq button:hover{background:var(--color-forest-tint)}
+
+/* Vista 2 B: grilla compacta */
+.gc{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--color-line);border-radius:var(--radius-field)}
+.gc li{padding:8px 12px;min-width:0}
+.gc li.l{border-left:1.5px solid var(--color-line)}
+.gc li.t{border-top:1.5px solid var(--color-line)}
+.gc li.wide{grid-column:span 2;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.gc .lb{font-size:13px;color:var(--color-ink-faint);line-height:18px}
+.gc .v{font-family:var(--font-display);font-weight:700;font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums}
+.gc .v small{font-family:var(--font-sans);font-weight:400;font-size:13px;color:var(--color-ink-soft)}
+.gc .s{display:flex;align-items:center;font-size:13px;color:var(--color-ink-soft);line-height:18px;font-variant-numeric:tabular-nums}
+
+/* Vista 3 Hoy: comunidad en la ficha */
+.quote{border-left:4px solid var(--color-forest);border-radius:var(--radius-card);background:var(--color-forest-tint);padding:16px 20px}
+.quote p{font-size:14px;font-style:italic;color:var(--color-ink-soft);line-height:1.6}
+.quote footer{margin-top:8px;font-size:12px;font-weight:700;color:var(--color-forest-700)}
+.statsgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.5px;background:var(--color-line);border:1.5px solid var(--color-line);border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow-card)}
+.statsgrid div{background:var(--color-paper);padding:16px 18px;display:grid}
+.statsgrid dt{order:2;font-size:12.5px;color:var(--color-ink-faint)}
+.statsgrid dd{order:1;margin:0;font-family:var(--font-display);font-size:28px;font-weight:700;color:var(--color-forest-700);line-height:1.4}
+.fwrap{display:flex;flex-wrap:wrap;gap:8px}
+.fbtn{min-height:44px;flex:none;border-radius:999px;border:1.5px solid var(--color-line-2);background:var(--color-paper);padding:0 16px;font-size:13px;font-weight:600;color:var(--color-ink-soft);white-space:nowrap}
+.fbtn[aria-pressed="true"]{border-color:var(--color-forest);background:var(--color-forest);color:var(--color-paper)}
+.fbtn b{display:inline-block;margin-left:6px;border-radius:999px;padding:0 6px;font-size:12px;line-height:20px;background:var(--color-cream-2)}
+.fbtn[aria-pressed="true"] b{background:var(--paper-16)}
+.fscroll{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:2px;margin-right:-16px;padding-right:16px}
+.pcards{display:grid;gap:10px}
+.pcard{display:flex;align-items:center;gap:12px;background:var(--color-paper);border:1px solid var(--color-line);border-radius:var(--radius-card);padding:12px;box-shadow:var(--shadow-card)}
+.av{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-weight:700;font-size:17px;flex:none;position:relative}
+.t0{background:var(--color-forest-tint);color:var(--color-forest-700)}.t1{background:var(--color-orange-tint);color:var(--color-orange-700)}.t2{background:var(--color-mint);color:var(--color-forest-700)}.t3{background:var(--color-sky);color:var(--color-sky-fg)}.t4{background:var(--color-lilac);color:var(--color-lilac-fg)}.t5{background:var(--color-butter);color:var(--color-butter-fg)}
+.pcard .nm{font-size:14px;font-weight:700}
+.pcard .nm span{font-weight:400;color:var(--color-ink-faint)}
+.pcard .o{font-size:12.5px;color:var(--color-ink-faint)}
+.pcard .k{font-size:12.5px;font-weight:600;color:var(--color-ink-soft)}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cta{display:flex;align-items:center;gap:16px;background:var(--color-forest);color:var(--color-paper);border-radius:var(--radius-card);padding:16px 20px;box-shadow:var(--shadow-forest);text-decoration:none}
+.cta .stack{display:flex}
+.cta .stack .av{border:2px solid var(--color-forest);margin-left:-10px;font-size:16px}
+.cta .stack .av:first-child{margin-left:0}
+.cta .tx{flex:1;min-width:0}
+.cta .tx b{display:block;font-family:var(--font-display);font-size:18px;line-height:1.15}
+.cta .tx span{display:block;font-size:13px;color:var(--paper-88)}
+.cta .arr{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--color-paper);color:var(--color-forest-700);font-size:24px;flex:none}
+.note{display:flex;gap:6px;font-size:12.5px;line-height:1.6;color:var(--color-ink-faint)}
+.note .ms{font-size:16px;margin-top:2px}
+.note a{color:var(--color-forest-700);font-weight:600}
+.stack-y>*+*{margin-top:16px}
+
+/* Vista 3 A */
+.facts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--color-paper);border:1.5px solid var(--color-line);border-radius:var(--radius-field);padding:6px 0}
+.facts div{display:grid;justify-items:center;min-width:0;padding:0 2px;border-left:1.5px solid var(--color-line);white-space:nowrap}
+.facts div:first-child{border-left:0}
+.facts dd{margin:0;font-family:var(--font-display);font-weight:700;font-size:18px;color:var(--color-forest-700);font-variant-numeric:tabular-nums}
+.facts dt{font-size:12px;line-height:1.3;color:var(--color-ink-soft)}
+.plist{background:var(--color-paper);border:1.5px solid var(--color-line);border-radius:var(--radius-card)}
+.plist li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:1.5px solid var(--color-line);min-height:56px}
+.plist li:first-child{border-top:0}
+.fav{position:relative;flex:none}
+.fav .av{width:40px;height:40px;font-size:15px}
+.fav .fl{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--color-paper);box-shadow:0 0 0 2px var(--color-paper);font-size:14px;line-height:1}
+.plist .nm{font-size:15px;font-weight:700;line-height:1.25}
+.plist .nm span{font-weight:400;color:var(--color-ink-faint)}
+.plist .sub{font-size:13px;color:var(--color-ink-soft);line-height:1.3}
+.cta2{display:flex;align-items:center;gap:12px;background:var(--color-forest);color:var(--color-paper);border-radius:var(--radius-card);padding:10px 12px 10px 16px;text-decoration:none;min-height:56px}
+.cta2 .stack{display:flex}
+.cta2 .stack .av{width:32px;height:32px;font-size:13px;border:2px solid var(--color-forest);margin-left:-8px}
+.cta2 .stack .av:first-child{margin-left:0}
+.cta2 b{flex:1;font-family:var(--font-display);font-size:17px;line-height:1.15;min-width:0}
+.cta2 .arr{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--color-paper);color:var(--color-forest-700);font-size:22px;flex:none}
+/* Vista 3 B: carrusel */
+.lead-line{font-size:15px;color:var(--color-ink-soft);line-height:1.45}
+.lead-line b{color:var(--color-forest-700);font-variant-numeric:tabular-nums}
+.car{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin-right:-16px;padding:2px 16px 6px 0}
+.car li{scroll-snap-align:start;flex:none;width:150px;background:var(--color-paper);border:1.5px solid var(--color-line);border-radius:var(--radius-card);padding:12px;display:grid;gap:6px}
+.car .nm{font-size:15px;font-weight:700;line-height:1.2}
+.car .nm span{font-weight:400;color:var(--color-ink-faint)}
+.car .sub{font-size:13px;color:var(--color-ink-soft);line-height:1.3}
+.linkrow{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-weight:700;color:var(--color-forest-700);font-size:15px;border-top:1.5px solid var(--color-line)}
+
+/* Vista 4 Hoy */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{display:grid;gap:6px;background:var(--color-paper);border:1px solid var(--color-line);border-radius:var(--radius-card);padding:16px;box-shadow:var(--shadow-card)}
+.metric .lb{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--color-ink-faint)}
+.metric .lb .ms{font-size:18px;color:var(--color-forest)}
+.metric .v{font-family:var(--font-display);font-size:2.1rem;font-weight:700;line-height:1;color:var(--color-forest-ink);font-variant-numeric:tabular-nums}
+.metric .v small{font-family:var(--font-sans);font-size:15px;font-weight:600;color:var(--color-ink-faint);margin-left:4px}
+.metric .h{font-size:12.5px;color:var(--color-ink-faint)}
+.pbar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--color-cream-2)}
+.pbar i{display:block;height:100%}
+.pbar .m{background:var(--color-forest)}.pbar .r{background:var(--color-line-2)}
+.fchips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;margin-right:-16px;padding-right:32px}
+.fchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;flex:none;border-radius:999px;border:1.5px solid var(--color-line-2);background:var(--color-paper);padding:0 14px;font-size:13.5px;font-weight:600;color:var(--color-ink-soft);white-space:nowrap}
+.fchip[aria-pressed="true"]{border-color:var(--color-forest);background:var(--color-forest);color:var(--color-paper)}
+.fchip b{border-radius:999px;padding:0 6px;font-size:12px;line-height:20px;background:var(--color-cream-2)}
+.fchip[aria-pressed="true"] b{background:var(--paper-16)}
+.sec{background:var(--color-paper);border:1.5px solid var(--color-line);border-left:4px solid var(--color-forest);border-radius:var(--radius-card);box-shadow:var(--shadow-card);overflow:hidden}
+.sec>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 20px}
+.sec .tt{display:block;font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.2}
+.sec .cn{display:block;font-size:13px;color:var(--color-ink-faint)}
+.sec .rt{display:flex;align-items:center;gap:12px;flex:none}
+.chev{font-size:24px;color:var(--color-forest-700);transition:transform .25s var(--ease-out-fresh)}
+[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.sec .body{border-top:1px solid var(--color-line);padding:16px;display:grid;gap:12px}
+.sec .body[hidden]{display:none}
+.room{background:var(--color-cream);border:1px solid var(--color-line);border-radius:var(--radius-card);padding:12px}
+.room .rh{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:0 4px;margin-bottom:10px}
+.room .rh p{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.room .rh .ms{font-size:16px;color:var(--color-forest-700)}
+.room .rh span{font-size:12px;font-weight:600;color:var(--color-ink-faint)}
+.room .rh span.free{color:var(--color-success-fg)}
+.cells{display:grid;gap:10px}
+.cell{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;border:1px solid var(--color-line);border-radius:16px;background:var(--color-paper);padding:10px}
+.cell .nm{font-size:14px;font-weight:700}
+.cell .sb{font-size:12px;color:var(--color-ink-soft)}
+.cell .ms.e{margin-left:auto;font-size:16px;color:var(--color-ink-faint)}
+.fav.sm .av{width:40px;height:40px;font-size:14px}
+.fav.sm .fl{width:24px;height:24px;font-size:15px}
+.freecell{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;border:2px dashed var(--color-forest);border-radius:16px;background:var(--color-success-bg);padding:10px}
+.freecell .bi{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--color-paper);color:var(--color-success-fg);font-size:20px;flex:none}
+.freecell b{display:block;font-size:14px;color:var(--color-success-fg)}
+.freecell span.s{display:block;font-size:12px;color:var(--color-success-fg)}
+.freecell[aria-pressed="true"]{border-style:solid;border-color:var(--color-forest)}
+.freecell[aria-pressed="true"] .bi{background:var(--color-forest);color:var(--color-paper)}
+.foot{display:grid;gap:12px;justify-items:center;background:var(--color-cream-2);border:1px solid var(--color-line);border-radius:var(--radius-card);padding:16px}
+.foot p{display:flex;gap:12px;align-items:center;font-size:14px;font-weight:600;color:var(--color-ink-soft)}
+.foot p .ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--color-forest-tint);color:var(--color-forest-700);font-size:16px;flex:none}
+.foot .btn{width:100%}
+
+/* Vista 4 A: franja + lista plana */
+.occ{background:var(--color-paper);border:1.5px solid var(--color-line);border-radius:var(--radius-field);padding:10px 12px;display:grid;gap:8px}
+.occ p{font-size:15px;color:var(--color-ink-soft)}
+.occ p b{font-family:var(--font-display);font-size:18px;color:var(--color-forest-700);font-variant-numeric:tabular-nums}
+.occ small{font-size:12px;color:var(--color-ink-faint)}
+.sec2{background:var(--color-paper);border:1.5px solid var(--color-line);border-left:4px solid var(--color-forest);border-radius:var(--radius-card);overflow:hidden}
+.sec2>button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 12px;width:100%;min-height:56px;padding:10px 12px 10px 16px}
+.sec2 .tt{font-family:var(--font-display);font-size:17px;font-weight:700;line-height:1.2}
+.sec2 .cn{font-size:13px;color:var(--color-ink-faint);margin-top:1px}
+.sec2 .stl{grid-column:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.sec2 .chev{grid-column:2;grid-row:1 / span 3}
+.sec2 .body{border-top:1.5px solid var(--color-line)}
+.sec2 .body[hidden]{display:none}
+.rsub{display:flex;justify-content:space-between;align-items:center;padding:8px 16px 4px;font-size:13px;font-weight:700;color:var(--color-ink-faint)}
+.rsub span{font-weight:600}
+.rsub span.free{color:var(--color-success-fg)}
+.rrow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 16px}
+.rrow+.rrow{border-top:1.5px solid var(--color-line)}
+.rrow .nm{font-size:15px;font-weight:700;line-height:1.25}
+.rrow .sb{font-size:13px;color:var(--color-ink-soft);line-height:1.3}
+.rrow .ms.e{margin-left:auto;color:var(--color-ink-faint);font-size:20px}
+.rgroup{padding-bottom:6px}
+.rgroup+.rgroup{border-top:1.5px solid var(--color-line)}
+.freerow{display:flex;align-items:center;gap:12px;width:calc(100% - 24px);margin:4px 12px;min-height:48px;padding:4px 10px;border:1.5px dashed var(--color-forest);border-radius:var(--radius-field);background:var(--color-success-bg);color:var(--color-success-fg)}
+.freerow .ms{font-size:22px}
+.freerow b{font-size:14px}
+.freerow span.s{font-size:13px}
+.freerow[aria-pressed="true"]{border-style:solid;background:var(--color-forest);color:var(--color-paper)}
+.inforow{display:flex;align-items:center;gap:12px;min-height:48px;margin:4px 12px;padding:4px 10px;border:1.5px dashed var(--color-line-2);border-radius:var(--radius-field);color:var(--color-ink-soft);font-size:14px}
+.pendrow{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 16px;color:var(--color-ink-faint);font-size:14px}
+.pendrow .ms{font-size:22px;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--color-cream-2)}
+.foot2{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--color-cream-2);border-radius:var(--radius-field);padding:10px 12px}
+.foot2 p{font-size:13px;color:var(--color-ink-soft);flex:1 1 160px}
+/* Vista 4 B: mapa de camas */
+.mapline{font-size:15px;color:var(--color-ink-soft)}
+.mapline b{color:var(--color-forest-700);font-variant-numeric:tabular-nums}
+.bedrow{display:grid;grid-template-columns:4.25rem minmax(0,1fr);align-items:center;gap:8px;padding:6px 12px 6px 16px;min-height:56px}
+.bedrow+.bedrow{border-top:1.5px solid var(--color-line)}
+.bedrow .rl{font-size:13px;font-weight:700;color:var(--color-ink-soft);line-height:1.2}
+.bedrow .rl span{display:block;font-weight:400;color:var(--color-ink-faint)}
+.beds{display:flex;flex-wrap:wrap;gap:8px}
+.beds>button{border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.bedfree{border:1.5px dashed var(--color-forest)!important;background:var(--color-success-bg);color:var(--color-success-fg);font-size:20px}
+.bedfree[aria-pressed="true"]{background:var(--color-forest);color:var(--color-paper);border-style:solid!important}
+.pop{margin:0 12px 8px;padding:10px 12px;background:var(--color-cream);border-radius:var(--radius-field);font-size:14px;color:var(--color-ink-soft)}
+.pop b{color:var(--color-ink)}
+.sample{margin-top:14px;font-size:12px;color:var(--color-ink-faint)}
+.sample .sec2{margin-top:6px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="doc">
+  <header class="doc-head">
+    <h1>Ficha en celular, más compacta</h1>
+    <p>Cuatro bloques de la ficha a 390 px (o al ancho de tu pantalla). «Hoy» replica lo que está en staging. Las alturas se miden en vivo en este navegador. Escritorio no cambia.</p>
+    <div class="controls"><label class="seg-label"><input type="checkbox" id="showM"> Marcar los bloques medidos</label></div>
+  </header>
+
+  <nav class="nav" aria-label="Vistas"><ul>
+    <li><a href="#v1" aria-current="true">1. Servicios y áreas</a></li>
+    <li><a href="#v2">2. Franja bajo la foto</a></li>
+    <li><a href="#v3">3. Comunidad en la ficha</a></li>
+    <li><a href="#v4">4. Comunidad completa</a></li>
+  </ul></nav>
+
+  <main id="contenido">
+  <!-- ============ VISTA 1 ============ -->
+  <section class="view" id="v1" data-view="1">
+    <h2>1. Servicios y áreas comunes</h2>
+    <p class="lead">Hoy los servicios salen dos veces: como etiquetas en «Vivir acá» y en «Qué incluye». A: «Vivir acá» muestra solo las áreas comunes y «Qué incluye» lista todos los servicios. B: dos líneas de íconos con «+N», como la tarjeta de /search.</p>
+    <div class="controls">
+      <span><span class="seg-label">Propuesta</span><span class="seg" data-ctl="v1p"><button aria-pressed="true" data-v="a">A, solo áreas</button><button aria-pressed="false" data-v="b">B, íconos +N</button></span></span>
+      <span><span class="seg-label">Datos</span><span class="seg" data-ctl="v1d"><button aria-pressed="true" data-v="real">Real (10)</button><button aria-pressed="false" data-v="stress">Estrés (18)</button></span></span>
+    </div>
+    <div class="sum" data-sum="1"></div>
+    <div class="cmp">
+      <div class="frame" data-variant="hoy"><div class="fh"><b>Hoy</b><small data-out></small></div><div class="app" data-render="v1hoy"></div></div>
+      <div class="frame" data-variant="a"><div class="fh"><b>Propuesta A<span class="tag-rec">recomendada</span></b><small data-out></small></div><div class="app" data-render="v1a"></div></div>
+      <div class="frame off" data-variant="b"><div class="fh"><b>Propuesta B</b><small data-out></small></div><div class="app" data-render="v1b"></div><div class="scrim"></div><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="v1sheet-t"><div class="sheet-h"><div><h3 id="v1sheet-t"></h3><p>Wanna Tango</p></div><button class="xbtn" data-close aria-label="Cerrar"><span class="ms">close</span></button></div><ul></ul></div></div>
+    </div>
+  </section>
+
+  <!-- ============ VISTA 2 ============ -->
+  <section class="view" id="v2" data-view="2">
+    <h2>2. Franja bajo la foto</h2>
+    <p class="lead">El «Desde USD 420» ya está en la placa de la foto y en la barra fija: hoy se ve tres veces. A lo saca de la franja en celular y pasa los datos a una lista de renglones. B conserva el precio, en una grilla más baja.</p>
+    <div class="controls">
+      <span><span class="seg-label">Propuesta</span><span class="seg" data-ctl="v2p"><button aria-pressed="true" data-v="a">A, lista</button><button aria-pressed="false" data-v="b">B, grilla</button></span></span>
+      <span><span class="seg-label">Celdas</span><span class="seg" data-ctl="v2d"><button aria-pressed="true" data-v="5">5 (máximo)</button><button aria-pressed="false" data-v="2">2 (mínimo)</button></span></span>
+    </div>
+    <div class="sum" data-sum="2"></div>
+    <div class="cmp">
+      <div class="frame" data-variant="hoy"><div class="fh"><b>Hoy</b><small data-out></small></div><div data-render="v2hoy"></div></div>
+      <div class="frame" data-variant="a"><div class="fh"><b>Propuesta A<span class="tag-rec">recomendada</span></b><small data-out></small></div><div data-render="v2a"></div></div>
+      <div class="frame off" data-variant="b"><div class="fh"><b>Propuesta B</b><small data-out></small></div><div data-render="v2b"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ VISTA 3 ============ -->
+  <section class="view" id="v3" data-view="3">
+    <h2>3. La comunidad, en la ficha</h2>
+    <p class="lead">Vista de un usuario con cuenta. Las cifras pasan de una grilla de 2×2 a una sola línea. A apila los perfiles en una lista con divisores. B los pone en un carrusel y suma las cifras al texto.</p>
+    <div class="controls">
+      <span><span class="seg-label">Propuesta</span><span class="seg" data-ctl="v3p"><button aria-pressed="true" data-v="a">A, lista</button><button aria-pressed="false" data-v="b">B, carrusel</button></span></span>
+    </div>
+    <div class="sum" data-sum="3"></div>
+    <div class="cmp">
+      <div class="frame" data-variant="hoy"><div class="fh"><b>Hoy</b><small data-out></small></div><div class="app" data-render="v3hoy"></div></div>
+      <div class="frame" data-variant="a"><div class="fh"><b>Propuesta A<span class="tag-rec">recomendada</span></b><small data-out></small></div><div class="app" data-render="v3a"></div></div>
+      <div class="frame off" data-variant="b"><div class="fh"><b>Propuesta B</b><small data-out></small></div><div class="app" data-render="v3b"></div></div>
+    </div>
+  </section>
+
+  <!-- ============ VISTA 4 ============ -->
+  <section class="view" id="v4" data-view="4">
+    <h2>4. Comunidad completa</h2>
+    <p class="lead">Página /residencias/wanna-tango/comunidad. Hoy hay tres cajas anidadas: tipo, habitación y residente. A pasa las métricas a una franja y aplana la lista. B muestra cada habitación como una fila de camas.</p>
+    <div class="controls">
+      <span><span class="seg-label">Propuesta</span><span class="seg" data-ctl="v4p"><button aria-pressed="true" data-v="a">A, lista plana</button><button aria-pressed="false" data-v="b">B, camas</button></span></span>
+    </div>
+    <div class="sum" data-sum="4"></div>
+    <div class="cmp">
+      <div class="frame" data-variant="hoy"><div class="fh"><b>Hoy</b><small data-out></small></div><div class="app" data-render="v4hoy"></div></div>
+      <div class="frame" data-variant="a"><div class="fh"><b>Propuesta A<span class="tag-rec">recomendada</span></b><small data-out></small></div><div class="app" data-render="v4a"></div></div>
+      <div class="frame off" data-variant="b"><div class="fh"><b>Propuesta B</b><small data-out></small></div><div class="app" data-render="v4b"></div></div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <h2>Notas para implementar</h2>
+    <ul>
+      <li>Todo cambia solo debajo de 768 px. Escritorio queda igual.</li>
+      <li>Componentes compartidos: <code>AmenityGrid</code> también vive en <code>app/students/residency</code>; <code>CommunityStatsGrid</code> en el modal de /search; <code>CommunityBrowser</code> en «Mi residencia» con <code>allowSelection=false</code>. Cada cambio entra con una prop nueva (por ejemplo <code>compactMobile</code>), sin tocar los otros usos.</li>
+      <li>Vista 1 A: <code>CostsBoard</code> lista todos los servicios en dos columnas, cada uno con su descripción al tocarlo, y saca el enlace «Verlos en Vivir acá». B reutiliza <code>CardAmenityLine</code> con un alto de 44 px y descripciones en la hoja.</li>
+      <li>Vista 2 A: el precio sigue en la placa (<code>ResidencePlate</code>, con ARS e «i») y en <code>FichaMobileBar</code>. En B la celda de precio conserva ARS y <code>ExchangeRateNote compact</code>.</li>
+      <li>Vista 3: para el visitante sin cuenta no hay cifras y siguen las tarjetas difuminadas. Su aviso usa <code>-mt-32</code>, atado a la altura de las tarjetas: hay que recalcularlo si cambian.</li>
+      <li>Vista 4: <code>StatusTag</code> va intacto, en su propia línea debajo del título. El acordeón no anima el alto. Las filas «Plaza ocupada» y «cama libre informativa» se mantienen (muestra debajo de la propuesta A).</li>
+      <li>Datos de ejemplo: la lista de 18 servicios es un caso de estrés armado con opciones reales de <code>amenityIcons.ts</code>. Los perfiles son ficticios.</li>
+    </ul>
+  </section>
+  </main>
+</div>
+
+<script>
+(() => {
+const ic = (n, c = "") => `<span class="ms ${c}" aria-hidden="true">${n}</span>`;
+const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+
+/* ---------------- Datos ---------------- */
+const S4 = [["Wifi","wifi","Conexión a internet en toda la residencia."],["Cámaras 24 hs","videocam","Monitoreo por cámaras las 24 horas."],["Lavandería","local_laundry_service","Servicio de lavandería disponible."],["Coordinador Presencial","support_agent","Alguien presencial para consultas del día a día."]];
+const A6 = [["Patio","yard","Patio de uso compartido."],["Terraza","deck","Terraza de uso compartido."],["Sala de Juegos","sports_esports","Espacio de juegos y esparcimiento."],["Cocina compartida","kitchen","Cocina compartida disponible para residentes."],["Sala de Estar","weekend","Espacio compartido para relajarte con otros residentes."],["Área de Estudio","school","Espacio tranquilo para estudiar."]];
+const SX = [["Limpieza de habitación","cleaning_services","Limpieza periódica dentro de tu habitación."],["Limpieza de áreas comunes","mop","Limpieza de áreas comunes."],["Seguridad 24 hs","security","Seguridad en la residencia las 24 horas."],["Aire acondicionado","ac_unit","Aire acondicionado en la residencia."],["Ropa de cama","bed","Ropa de cama incluida."],["Toallas","dry_cleaning","Toallas incluidas."],["Locker individual","lock","Locker individual para guardar tus pertenencias."]];
+const AX = [["Gimnasio","fitness_center","Gimnasio disponible dentro de la residencia."]];
+const V1D = { real: { s: S4, a: A6 }, stress: { s: [...S4, ...SX], a: [...A6, ...AX] } };
+
+const P = [
+  ["Brenda",20,"🇦🇷","Argentina","Córdoba","Economía","Individual","Hab. 1"],
+  ["Mateo",22,"🇪🇨","Ecuador","Quito","Ingeniería industrial","Individual","Hab. 2"],
+  ["Gabriela",21,"🇻🇪","Venezuela","Caracas","Medicina","Individual","Hab. 7"],
+  ["Lucía",19,"🇧🇷","Brasil","São Paulo","Diseño gráfico","Doble","Hab. 3"],
+  ["Valentina",23,"🇵🇪","Perú","Lima","Arquitectura","Doble","Hab. 3"],
+  ["Diego",24,"🇦🇷","Argentina","Mendoza","Derecho","Doble","Hab. 4"],
+  ["Camila",20,"🇪🇨","Ecuador","Guayaquil","Psicología","Triple","Hab. 5"],
+  ["Joaquín",25,"🇺🇾","Uruguay","Montevideo","Administración","Triple","Hab. 5"],
+  ["Ana",19,"🇧🇷","Brasil","Porto Alegre","Comunicación","Triple","Hab. 5"],
+  ["Pedro",22,"🇵🇾","Paraguay","Asunción","Sistemas","Cuádruple","Hab. 6"],
+  ["Sofía",21,"🇨🇴","Colombia","Bogotá","Nutrición","Cuádruple","Hab. 6"],
+  ["Tomás",23,"🇦🇷","Argentina","Rosario","Contador público","Cuádruple","Hab. 6"],
+].map(([n,a,f,c,city,k,t,room], i) => ({ n, a, f, c, city, k, t, room, i }));
+const TYPES = [
+  { t: "Individual", st: "full", rooms: [["Hab. 1",1],["Hab. 2",1],["Hab. 7",1]] },
+  { t: "Doble", st: "info", rooms: [["Hab. 3",2],["Hab. 4",2]] },
+  { t: "Triple", st: "full", rooms: [["Hab. 5",3]] },
+  { t: "Cuádruple", st: "info", rooms: [["Hab. 6",4]] },
+];
+const statusTag = (ty) => ty.st === "full" ? `<span class="status st-full">${ty.t}: completa</span>` : `<span class="status st-info">Disponibilidad informada</span>`;
+const inRoom = (r) => P.filter((p) => p.room === r);
+const freeIn = (ty) => ty.rooms.reduce((s, [r, cap]) => s + cap - inRoom(r).length, 0);
+const resIn = (ty) => P.filter((p) => p.t === ty.t).length;
+
+/* ---------------- Estado ---------------- */
+const st = { v1p: "a", v1d: "real", v2p: "a", v2d: "5", v3p: "a", v3f: "all", v3fa: "all", v3fb: "all", v4p: "a", v4f: "all", v4fa: "all", v4fb: "all", open: {}, sel: null, pop: null };
+const avatar = (p, size = "") => `<span class="fav ${size}"><span class="av t${p.i % 4}">${p.n[0]}</span><span class="fl" role="img" aria-label="${p.c}">${p.f}</span></span>`;
+const avPlain = (p) => `<span class="av t${p.i % 6}" aria-hidden="true">${p.n[0]}</span>`;
+
+/* ---------------- Vista 1 ---------------- */
+const inclHoy = (s) => {
+  const shown = s.slice(0, 8), hidden = s.length - shown.length;
+  return `<section class="card" data-m data-name="Incluido en el precio"><h3 class="h3card">Incluido en el precio</h3><ul class="incl">${shown.map(([n]) => `<li><span class="chk">${ic("check")}</span><span>${esc(n)}</span></li>`).join("")}${hidden > 0 ? `<li class="more">Y ${hidden} ${hidden === 1 ? "servicio más" : "servicios más"}. <a href="#v1">Verlos en «Vivir acá»</a></li>` : ""}</ul></section><div class="stub">Sello «Residencia verificada» (sin cambios)</div>`;
+};
+const R = {
+  v1hoy() {
+    const d = V1D[st.v1d];
+    const items = [...d.s, ...d.a];
+    return `<div class="ctx"><em>01</em> Vivir acá</div><div class="stub">Descripción y mosaico de fotos (sin cambios)</div>
+      <div class="chips" data-m data-name="Etiquetas">${items.map(([n,, ds]) => `<button class="tagchip" data-tip="${esc(ds)}">${esc(n)}</button>`).join("")}</div>
+      <div class="ctx" style="margin-top:16px"><em>03</em> Qué incluye</div>${inclHoy(d.s)}`;
+  },
+  v1a() {
+    const d = V1D[st.v1d];
+    return `<div class="ctx"><em>01</em> Vivir acá</div><div class="stub">Descripción y mosaico de fotos (sin cambios)</div>
+      <div data-m data-name="Áreas comunes"><p class="mini">Áreas comunes</p><ul class="chips">${d.a.map(([n, i]) => `<li class="areachip">${ic(i)}${esc(n)}</li>`).join("")}</ul></div>
+      <div class="ctx" style="margin-top:16px"><em>03</em> Qué incluye</div>
+      <section class="card" data-m data-name="Incluido en el precio"><h3 class="h3card">Incluido en el precio</h3><ul class="incl2">${d.s.map(([n,, ds]) => `<li><button data-tip="${esc(ds)}" aria-expanded="false"><span class="chk">${ic("check")}</span><span class="t">${esc(n)}</span></button></li>`).join("")}</ul><p class="hint">Tocá un servicio para ver el detalle.</p></section><div class="stub">Sello «Residencia verificada» (sin cambios)</div>`;
+  },
+  v1b() {
+    const d = V1D[st.v1d];
+    const line = (label, key, list) => {
+      const max = 6, shown = list.slice(0, max), extra = list.length - shown.length;
+      return `<button data-sheet="${key}" aria-haspopup="dialog" aria-label="${label}: ${esc(list.map((x) => x[0]).join(", "))}"><span class="lab">${label}</span><span class="icons">${shown.map(([, i]) => `<span class="sq">${ic(i)}</span>`).join("")}${extra > 0 ? `<span class="plus">+${extra}</span>` : ""}${ic("chevron_right", "go")}</span></button>`;
+    };
+    return `<div class="ctx"><em>01</em> Vivir acá</div><div class="stub">Descripción y mosaico de fotos (sin cambios)</div>
+      <div class="amen" data-m data-name="Servicios y áreas">${line("Servicios", "s", d.s)}${line("Áreas comunes", "a", d.a)}</div>
+      <div class="ctx" style="margin-top:16px"><em>03</em> Qué incluye</div>${inclHoy(d.s)}`;
+  },
+
+  /* ---------------- Vista 2 ---------------- */
+  _cells() {
+    const all = [
+      { k: "desde", icon: "sell", label: "Desde", value: "USD 420", unit: "/mes", sub: "≈ ARS 712.000", ars: true },
+      { k: "hab", icon: "bed", label: "Habitaciones", value: "4 tipos", sub: "20 plazas" },
+      { k: "est", icon: "event_available", label: "Estadía mínima", value: "3 meses", sub: "sin matrícula" },
+      { k: "cerca", icon: "school", label: "Cerca de", value: "0,6 km", sub: "UADE" },
+      { k: "edad", icon: "groups", label: "Edades", value: "18 a 35", unit: "años" },
+    ];
+    return st.v2d === "5" ? all : all.slice(0, 2);
+  },
+  _ctx(top) {
+    return top ? `<div class="photo">Foto principal</div><div class="plate"><p class="loc">CABA</p><h4>Wanna Tango</h4><div class="pr"><span class="tab pu">desde USD 420/mes</span><span class="tab pa">≈ ARS 712.000 <span class="ri" style="color:var(--paper-88)"><b>i</b></span></span></div></div><div style="height:12px"></div>`
+      : `<div class="bar"><div class="p"><b class="tab">desde USD 420/mes</b><span class="tab">≈ ARS 712.000</span></div><span class="btn">Elegir habitación</span></div><p class="bar-note">Barra fija inferior (contexto, no se mide)</p>`;
+  },
+  v2hoy() {
+    const c = this._cells(), odd = c.length % 2 === 1;
+    const li = c.map((x, i) => {
+      const wide = odd && i === c.length - 1;
+      const cls = [i % 2 === 1 ? "l" : "", i >= 2 ? "t" : "", wide ? "wide" : ""].join(" ");
+      return `<li class="${cls}"><span class="lb ${wide && x.sub ? "r2" : ""}">${ic(x.icon)}${x.label}</span><span class="v">${x.value}${x.unit ? `<small>${x.unit}</small>` : ""}</span>${x.sub ? `<span class="s"><span class="trunc">${x.sub}</span>${x.ars ? `<span class="ri"><b>i</b></span>` : ""}</span>` : ""}</li>`;
+    }).join("");
+    return `${this._ctx(true)}<section class="strip" data-m data-name="Franja"><ul class="ess">${li}</ul><button class="btn-o">Leé las 3 respuestas rápidas ${ic("arrow_forward")}</button></section>${this._ctx(false)}`;
+  },
+  v2a() {
+    const c = this._cells().filter((x) => x.k !== "desde");
+    const li = c.map((x) => `<li><span class="lb">${ic(x.icon)}${x.label}</span><span class="v"><b>${x.value}</b>${x.unit ? ` ${x.unit}` : ""}${x.sub ? `, ${x.sub}` : ""}</span></li>`).join("");
+    return `${this._ctx(true)}<section class="strip" data-m data-name="Franja"><ul class="kv">${li}<li class="faq"><button>Leé las 3 respuestas rápidas ${ic("arrow_forward")}</button></li></ul></section>${this._ctx(false)}`;
+  },
+  v2b() {
+    const c = this._cells(), odd = c.length % 2 === 1;
+    const li = c.map((x, i) => {
+      const wide = odd && i === c.length - 1;
+      const cls = [i % 2 === 1 ? "l" : "", i >= 2 ? "t" : "", wide ? "wide" : ""].join(" ");
+      return `<li class="${cls}"><span class="lb">${x.label}</span><span><span class="v">${x.value}${x.unit ? `<small> ${x.unit}</small>` : ""}${x.sub && !x.ars ? `<small>, ${x.sub}</small>` : ""}</span>${x.ars ? `<span class="s">${x.sub}<span class="ri"><b>i</b></span></span>` : ""}</span></li>`;
+    }).join("");
+    return `${this._ctx(true)}<section class="strip" data-m data-name="Franja"><ul class="gc">${li}</ul><button class="btn-o">Leé las 3 respuestas rápidas ${ic("arrow_forward")}</button></section>${this._ctx(false)}`;
+  },
+
+  /* ---------------- Vista 3 ---------------- */
+  _types: ["Individual", "Doble", "Triple", "Cuádruple"],
+  _quote: `<blockquote class="quote" style="margin:0"><p>«Una casa tranquila para estudiar y compartir, con respeto por los tiempos de cada uno.»</p><footer>— La residencia</footer></blockquote>`,
+  _note: `<p class="note">${ic("info")}<span>Los perfiles pueden cambiar antes de tu ingreso. La disponibilidad por habitación está en <a href="#v3">Tarifas</a>.</span></p>`,
+  _filtered(key) { const f = st[key]; return f === "all" ? P : P.filter((p) => p.t === f); },
+  v3hoy() {
+    const f = st.v3f, list = this._filtered("v3f").slice(0, 6);
+    const filters = [["all", `Todos · ${P.length}`], ...this._types.map((t) => [t, t])].map(([v, l]) => `<button class="fbtn" data-f="v3f" data-v="${v}" aria-pressed="${f === v}">${l}</button>`).join("");
+    return `<div class="ctx"><em>05</em> La comunidad</div><div class="stack-y" data-m data-name="Comunidad">${this._quote}
+      <dl class="statsgrid" style="margin-top:16px"><div><dt>residentes hoy</dt><dd>12</dd></div><div><dt>países de origen</dt><dd>8</dd></div><div><dt>años</dt><dd>19–25</dd></div><div><dt>carreras</dt><dd>12</dd></div></dl>
+      <div style="display:grid;gap:12px"><div class="fwrap" role="group" aria-label="Filtrar por tipo de habitación">${filters}</div>
+      <ul class="pcards">${list.map((p, i) => `<li class="pcard"><span class="av t${i % 6}" aria-hidden="true">${p.n[0]}</span><div style="min-width:0"><p class="nm trunc">${p.n}<span>, ${p.a}</span></p><p class="o trunc">${p.f} ${p.city}</p><p class="k trunc">${p.k}</p></div></li>`).join("")}</ul>
+      <a class="cta" href="#v3"><span class="stack">${P.slice(0, 3).map((p, i) => `<span class="av t${i}">${p.n[0]}</span>`).join("")}</span><span class="tx"><b>Ver los ${P.length} perfiles</b><span>Conocé con quién vas a vivir antes de reservar</span></span><span class="arr">${ic("arrow_forward")}</span></a></div>
+      ${this._note}</div>`;
+  },
+  v3a() {
+    const f = st.v3fa, list = this._filtered("v3fa").slice(0, 6);
+    const filters = [["all", "Todos", P.length], ...this._types.map((t) => [t, t, P.filter((p) => p.t === t).length])].map(([v, l, n]) => `<button class="fbtn" data-f="v3fa" data-v="${v}" aria-pressed="${f === v}">${l}<b class="tab">${n}</b></button>`).join("");
+    return `<div class="ctx"><em>05</em> La comunidad</div><div class="stack-y" data-m data-name="Comunidad">${this._quote}
+      <dl class="facts" aria-label="Cifras de la comunidad"><div><dd>12</dd><dt>residentes</dt></div><div><dd>8</dd><dt>países</dt></div><div><dd>19–25</dd><dt>años</dt></div><div><dd>12</dd><dt>carreras</dt></div></dl>
+      <div style="display:grid;gap:10px"><div class="fscroll" role="group" aria-label="Filtrar por tipo de habitación">${filters}</div>
+      <ul class="plist">${list.map((p) => `<li>${avatar(p)}<div style="min-width:0"><p class="nm trunc">${p.n}<span>, ${p.a}</span></p><p class="sub trunc">${p.city}, ${p.k}</p></div></li>`).join("")}</ul>
+      <a class="cta2" href="#v3"><span class="stack">${P.slice(0, 3).map((p, i) => `<span class="av t${i}" aria-hidden="true">${p.n[0]}</span>`).join("")}</span><b>Ver los ${P.length} perfiles</b><span class="arr">${ic("arrow_forward")}</span></a></div>
+      ${this._note}</div>`;
+  },
+  v3b() {
+    const f = st.v3fb, list = this._filtered("v3fb");
+    const filters = [["all", "Todos", P.length], ...this._types.map((t) => [t, t, P.filter((p) => p.t === t).length])].map(([v, l, n]) => `<button class="fbtn" data-f="v3fb" data-v="${v}" aria-pressed="${f === v}">${l}<b class="tab">${n}</b></button>`).join("");
+    return `<div class="ctx"><em>05</em> La comunidad</div><div class="stack-y" data-m data-name="Comunidad">${this._quote}
+      <p class="lead-line">Hoy viven <b>12</b> residentes de <b>8</b> países, de <b>19 a 25</b> años, que estudian <b>12</b> carreras.</p>
+      <div style="display:grid;gap:10px"><div class="fscroll" role="group" aria-label="Filtrar por tipo de habitación">${filters}</div>
+      <ul class="car" aria-label="Perfiles">${list.map((p) => `<li>${avatar(p)}<p class="nm">${p.n}<span>, ${p.a}</span></p><p class="sub">${p.city}<br>${p.k}</p></li>`).join("")}</ul>
+      <a class="linkrow" href="#v3">Ver los ${P.length} perfiles ${ic("arrow_forward")}</a></div>
+      ${this._note}</div>`;
+  },
+
+  /* ---------------- Vista 4 ---------------- */
+  _shownTypes(key) { const f = st[key]; return TYPES.filter((ty) => f === "all" || ty.t === f); },
+  _filters4(key) {
+    const f = st[key];
+    return `<div class="fchips" role="group" aria-label="Filtrar por tipo de habitación">${[["all", "Todos", P.length], ...TYPES.map((ty) => [ty.t, ty.t, resIn(ty)])].map(([v, l, n]) => `<button class="fchip" data-f="${key}" data-v="${v}" aria-pressed="${f === v}">${l}<b class="tab">${n}</b></button>`).join("")}</div>`;
+  },
+  _isOpen(variant, ty, idx) { const k = variant + ty.t; return k in st.open ? st.open[k] : idx === 0; },
+  _freeLabel(n) { return n === 1 ? "1 cama libre" : `${n} camas libres`; },
+  v4hoy() {
+    const types = this._shownTypes("v4f");
+    const secs = types.map((ty, idx) => {
+      const open = this._isOpen("h", ty, st.v4f === "all" ? TYPES.indexOf(ty) : 0);
+      const free = freeIn(ty), res = resIn(ty);
+      const rooms = ty.rooms.map(([r, cap]) => {
+        const ps = inRoom(r), fr = cap - ps.length;
+        return `<div class="room"><div class="rh"><p>${ic("meeting_room")}${r}</p><span class="${fr ? "free" : ""}">${ps.length}/${cap} ${cap === 1 ? "cama" : "camas"}${fr ? ` · ${fr} libre${fr > 1 ? "s" : ""}` : ""}</span></div><div class="cells">${ps.map((p) => `<button class="cell">${avatar(p, "sm")}<span style="min-width:0"><span class="nm trunc" style="display:block">${p.n}</span><span class="sb trunc" style="display:block">${p.a} · ${p.k}</span></span>${ic("expand_more", "e")}</button>`).join("")}${Array.from({ length: fr }, (_, j) => { const key = `h-${r}-${j}`; const on = st.sel === key; return `<button class="freecell" data-sel="${key}" aria-pressed="${on}"><span class="bi">${ic(on ? "check" : "bed")}</span><span><b>${on ? "Plaza seleccionada" : "Cama disponible"}</b><span class="s">${on ? "Completá tu solicitud" : "Elegí este lugar para tu solicitud"}</span></span></button>`; }).join("")}</div></div>`;
+      }).join("");
+      return `<section class="sec"><button data-acc="h${ty.t}" aria-expanded="${open}"><span style="min-width:0"><span class="tt">${ty.t}</span><span class="cn">${res} ${res === 1 ? "residente" : "residentes"}${free ? ` · ${this._freeLabel(free)}` : ""}</span></span><span class="rt">${statusTag(ty)}${ic("expand_more", "chev")}</span></button><div class="body" ${open ? "" : "hidden"}>${rooms}</div></section>`;
+    }).join("");
+    return `<div data-m data-name="Métricas"><div class="mgrid">
+        <div class="metric"><span class="lb">${ic("groups")}Residentes</span><span class="v">12<small>actuales</small></span></div>
+        <div class="metric"><span class="lb">${ic("bed")}Camas libres</span><span class="v">2</span><div class="pbar" role="img" aria-label="12 ocupadas de 14"><i class="m" style="width:85.7%"></i><i class="r" style="width:14.3%"></i></div><span class="h">Informadas por la residencia.</span></div>
+        <div class="metric" style="grid-column:span 2"><span class="lb">${ic("category")}Tipos de habitación</span><span class="v">4</span><span class="h">Individual · Doble · Triple</span></div>
+      </div></div>
+      <div data-m data-name="Filtros y lista" style="margin-top:20px;display:grid;gap:16px">${this._filters4("v4f")}<div style="display:grid;gap:16px">${secs}</div>
+      <div class="foot"><p><span class="ic">${ic("info")}</span>Hay lugares informados como libres. Toda solicitud está sujeta a confirmación de la residencia.</p><span class="btn">Enviar solicitud</span></div></div>`;
+  },
+  v4a() {
+    const types = this._shownTypes("v4fa");
+    const secs = types.map((ty) => {
+      const open = this._isOpen("a", ty, st.v4fa === "all" ? TYPES.indexOf(ty) : 0);
+      const free = freeIn(ty), res = resIn(ty);
+      const rooms = ty.rooms.map(([r, cap]) => {
+        const ps = inRoom(r), fr = cap - ps.length;
+        return `<div class="rgroup"><p class="rsub">${r}<span class="${fr ? "free" : ""}">${ps.length} de ${cap} ${cap === 1 ? "cama" : "camas"}${fr ? `, ${fr} libre${fr > 1 ? "s" : ""}` : ""}</span></p>${ps.map((p) => `<button class="rrow">${avatar(p, "sm")}<span style="min-width:0"><span class="nm trunc" style="display:block">${p.n}</span><span class="sb trunc" style="display:block">${p.a}, ${p.k}</span></span>${ic("chevron_right", "e")}</button>`).join("")}${Array.from({ length: fr }, (_, j) => { const key = `a-${r}-${j}`; const on = st.sel === key; return `<button class="freerow" data-sel="${key}" aria-pressed="${on}">${ic(on ? "check_circle" : "bed")}<span><b>${on ? "Plaza seleccionada" : "Cama disponible"}</b> <span class="s">${on ? "Completá tu solicitud" : "Elegí este lugar"}</span></span></button>`; }).join("")}</div>`;
+      }).join("");
+      return `<section class="sec2"><button data-acc="a${ty.t}" aria-expanded="${open}"><span class="tt">${ty.t}</span><span class="cn">${res} ${res === 1 ? "residente" : "residentes"}${free ? `, ${this._freeLabel(free)}` : ""}</span><span class="stl">${statusTag(ty)}</span>${ic("expand_more", "chev")}</button><div class="body" ${open ? "" : "hidden"}>${rooms}</div></section>`;
+    }).join("");
+    return `<div data-m data-name="Métricas"><div class="occ"><p><b>12</b> residentes, <b>2</b> camas libres, <b>4</b> tipos</p><div class="pbar" role="img" aria-label="12 ocupadas de 14"><i class="m" style="width:85.7%"></i><i class="r" style="width:14.3%"></i></div><small>Camas libres informadas por la residencia.</small></div></div>
+      <div data-m data-name="Filtros y lista" style="margin-top:12px;display:grid;gap:12px">${this._filters4("v4fa")}<div style="display:grid;gap:10px">${secs}</div>
+      <div class="foot2"><p>Toda solicitud está sujeta a confirmación de la residencia.</p><span class="btn">Enviar solicitud</span></div></div>
+      <div class="sample">Otras filas que se mantienen (no se miden):<div class="sec2"><div class="pendrow"><span class="ms" aria-hidden="true">person</span><span><b style="display:block;color:var(--color-ink-soft)">Plaza ocupada</b>Residente pendiente de activar cuenta</span></div><div class="inforow">${ic("bed")}<span><b>Plaza libre</b>, en «Mi residencia» (sin elegir lugar)</span></div></div></div>`;
+  },
+  v4b() {
+    const types = this._shownTypes("v4fb");
+    const secs = types.map((ty) => {
+      const open = this._isOpen("b", ty, st.v4fb === "all" ? TYPES.indexOf(ty) : 0);
+      const free = freeIn(ty), res = resIn(ty);
+      const rooms = ty.rooms.map(([r, cap]) => {
+        const ps = inRoom(r), fr = cap - ps.length;
+        const popP = ps.find((p) => st.pop === p.n);
+        return `<div class="bedrow"><p class="rl">${r}<span>${ps.length} de ${cap}</span></p><div class="beds">${ps.map((p) => `<button data-pop="${p.n}" aria-expanded="${st.pop === p.n}" aria-label="${p.n}, ${p.a}, ${p.k}">${avatar(p, "sm")}</button>`).join("")}${Array.from({ length: fr }, (_, j) => { const key = `b-${r}-${j}`; const on = st.sel === key; return `<button class="bedfree" data-sel="${key}" aria-pressed="${on}" aria-label="${on ? "Plaza seleccionada" : "Cama disponible, elegí este lugar"}">${ic(on ? "check" : "bed")}</button>`; }).join("")}</div></div>${popP ? `<p class="pop"><b>${popP.n}, ${popP.a}</b>. ${popP.city}, ${popP.k}.</p>` : ""}`;
+      }).join("");
+      return `<section class="sec2"><button data-acc="b${ty.t}" aria-expanded="${open}"><span class="tt">${ty.t}</span><span class="cn">${res} ${res === 1 ? "residente" : "residentes"}${free ? `, ${this._freeLabel(free)}` : ""}</span><span class="stl">${statusTag(ty)}</span>${ic("expand_more", "chev")}</button><div class="body" ${open ? "" : "hidden"}>${rooms}</div></section>`;
+    }).join("");
+    return `<div data-m data-name="Métricas"><p class="mapline"><b>12</b> residentes y <b>2</b> camas libres, en <b>4</b> tipos de habitación.</p></div>
+      <div data-m data-name="Filtros y lista" style="margin-top:12px;display:grid;gap:12px">${this._filters4("v4fb")}<div style="display:grid;gap:10px">${secs}</div>
+      <div class="foot2"><p>Tocá una cama libre para elegirla. Toda solicitud está sujeta a confirmación de la residencia.</p><span class="btn">Enviar solicitud</span></div></div>`;
+  },
+};
+
+/* ---------------- Render, medición e interacción ---------------- */
+function render() {
+  document.querySelectorAll("[data-render]").forEach((el) => { el.innerHTML = R[el.dataset.render](); });
+  // Propuesta visible por vista
+  [["1", st.v1p], ["2", st.v2p], ["3", st.v3p], ["4", st.v4p]].forEach(([v, p]) => {
+    document.querySelectorAll(`[data-view="${v}"] .frame`).forEach((f) => {
+      if (f.dataset.variant === "hoy") return;
+      f.classList.toggle("off", f.dataset.variant !== p);
+    });
+  });
+  requestAnimationFrame(measure);
+}
+const LETTER = { hoy: "Hoy", a: "A", b: "B" };
+function measure() {
+  const out = {};
+  document.querySelectorAll("[data-view]").forEach((view) => {
+    const v = view.dataset.view; out[v] = {};
+    view.querySelectorAll(".frame").forEach((f) => {
+      const blocks = [...f.querySelectorAll("[data-m]")].map((b) => ({ name: b.dataset.name, h: Math.round(b.getBoundingClientRect().height) }));
+      const total = blocks.reduce((s, b) => s + b.h, 0);
+      out[v][f.dataset.variant] = { blocks, total, width: Math.round(f.getBoundingClientRect().width) };
+      f.querySelector("[data-out]").textContent = blocks.length > 1 ? `${blocks.map((b) => `${b.name} ${b.h}`).join(", ")}; total ${total} px` : `${total} px`;
+      f.querySelectorAll(".mtag").forEach((t) => t.remove());
+      f.querySelectorAll("[data-m]").forEach((b, i) => { const t = document.createElement("span"); t.className = "mtag"; t.textContent = `${blocks[i].h} px`; b.appendChild(t); });
+    });
+    const d = out[v], rec = "a";
+    const row = (k) => { const delta = d.hoy.total - d[k].total; const pct = Math.round((delta / d.hoy.total) * 100); return `<tr><th>Propuesta ${LETTER[k]}${k === rec ? '<span class="rec">recomendada</span>' : ""}</th><td class="n">${d[k].total} px</td><td class="n save">${delta >= 0 ? "−" : "+"}${Math.abs(delta)} px (${Math.abs(pct)} %)</td></tr>`; };
+    view.querySelector("[data-sum]").innerHTML = `<table><thead><tr><th>Medido a ${d.hoy.width} px</th><th style="text-align:right">Alto</th><th style="text-align:right">Ahorro</th></tr></thead><tbody><tr><th>Hoy</th><td class="n">${d.hoy.total} px</td><td class="n">—</td></tr>${row("a")}${row("b")}</tbody></table>`;
+  });
+  window.__heights = out;
+  document.documentElement.dataset.measured = "1";
+}
+
+let tipEl = null;
+function hideTip() { if (tipEl) { tipEl.remove(); tipEl = null; } document.querySelectorAll("[data-tip][aria-expanded='true']").forEach((b) => b.setAttribute("aria-expanded", "false")); }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, a");
+  if (!t) { hideTip(); return; }
+  if (t.tagName === "A" && t.getAttribute("href") === "#v1" || t.closest(".cta, .cta2, .linkrow")) e.preventDefault();
+  const seg = t.closest("[data-ctl]");
+  if (seg) { st[seg.dataset.ctl] = t.dataset.v; seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === t))); hideTip(); render(); return; }
+  if (t.dataset.f) { st[t.dataset.f] = t.dataset.v; render(); return; }
+  if (t.dataset.acc) { st.open[t.dataset.acc] = t.getAttribute("aria-expanded") !== "true"; render(); return; }
+  if (t.dataset.sel) { st.sel = st.sel === t.dataset.sel ? null : t.dataset.sel; render(); return; }
+  if (t.dataset.pop) { st.pop = st.pop === t.dataset.pop ? null : t.dataset.pop; render(); return; }
+  if (t.dataset.sheet) { openSheet(t); return; }
+  if (t.hasAttribute("data-close")) { closeSheet(t.closest(".frame")); return; }
+  if (t.dataset.tip) {
+    const was = t.getAttribute("aria-expanded") === "true" || (tipEl && tipEl._owner === t);
+    hideTip(); if (was) return;
+    const frame = t.closest(".frame"), fr = frame.getBoundingClientRect(), r = t.getBoundingClientRect();
+    tipEl = document.createElement("div"); tipEl.className = "tip"; tipEl.setAttribute("role", "tooltip"); tipEl.textContent = t.dataset.tip; tipEl._owner = t;
+    frame.appendChild(tipEl);
+    const w = Math.min(220, fr.width - 24);
+    tipEl.style.width = w + "px";
+    tipEl.style.left = Math.max(12, Math.min(r.left - fr.left, fr.width - w - 12)) + "px";
+    tipEl.style.top = (r.top - fr.top - tipEl.offsetHeight - 6) + "px";
+    t.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => tipEl && tipEl.classList.add("on"));
+    return;
+  }
+  hideTip();
+});
+let sheetOwner = null;
+function openSheet(btn) {
+  const frame = btn.closest(".frame"), d = V1D[st.v1d], key = btn.dataset.sheet;
+  const list = key === "s" ? d.s : d.a;
+  frame.querySelector(".sheet h3").textContent = key === "s" ? `Servicios (${list.length})` : `Áreas comunes (${list.length})`;
+  frame.querySelector(".sheet ul").innerHTML = list.map(([n, i, ds]) => `<li>${ic(i)}<b>${esc(n)}</b><span class="d">${esc(ds)}</span></li>`).join("");
+  frame.classList.add("sheet-open"); sheetOwner = btn;
+  frame.querySelector("[data-close]").focus();
+}
+function closeSheet(frame) { frame.classList.remove("sheet-open"); if (sheetOwner) sheetOwner.focus(); sheetOwner = null; }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTip(); document.querySelectorAll(".sheet-open").forEach(closeSheet); } });
+document.querySelectorAll(".scrim").forEach((s) => s.addEventListener("click", () => closeSheet(s.closest(".frame"))));
+document.getElementById("showM").addEventListener("change", (e) => document.body.classList.toggle("show-m", e.target.checked));
+
+// Navegación activa
+const links = [...document.querySelectorAll(".nav a")];
+const io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + en.target.id))); }), { rootMargin: "-40% 0px -55% 0px" });
+document.querySelectorAll(".view").forEach((v) => io.observe(v));
+
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(measure, 120); });
+render();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { window.__fontsOk = ["Bricolage Grotesque", "Hanken Grotesk", "Material Symbols Outlined"].map((f) => document.fonts.check(`700 16px "${f}"`) || document.fonts.check(`16px "${f}"`)); measure(); });
+window.__state = st; window.__render = render;
+})();
+</script>
+</body>
+</html>

@@ -540,14 +540,20 @@ export async function FichaView({
               <div className={residence.description ? "mt-6" : ""}>
                 <VivirMosaic photos={photos} name={residence.name} zone={residence.public_area ?? ""} />
               </div>
-              {/* Servicios y áreas comunes: una sola fila de etiquetas, como en el mockup (cada una con su tooltip al hover). */}
+              {/* Servicios y áreas comunes: una sola fila de etiquetas (cada una con su tooltip). En móvil, solo las áreas comunes: los
+                  servicios están completos en «Qué incluye». */}
               {hasServices && (
-                <div className="mt-4">
+                <div className={`mt-4 ${commonAreas.length === 0 ? "max-md:hidden" : ""}`}>
+                  {commonAreas.length > 0 && <p className="mb-1.5 text-[13px] text-ink-faint md:hidden">Áreas comunes</p>}
                   <AmenityGrid
                     layout="chips"
                     tone="tag"
                     items={[
-                      ...services.map((s) => ({ name: amenityDisplayName(s, amenityDetails), ...getServiceIcon(s) })),
+                      ...services.map((s) => {
+                        const name = amenityDisplayName(s, amenityDetails);
+                        const alsoArea = commonAreas.some((a) => amenityDisplayName(a, amenityDetails) === name);
+                        return { name, ...getServiceIcon(s), mobileHidden: !alsoArea };
+                      }),
                       ...commonAreas.map((a) => ({ name: amenityDisplayName(a, amenityDetails), ...getCommonAreaIcon(a) })),
                     ].filter((item, i, all) => all.findIndex((o) => o.name === item.name) === i)}
                   />
