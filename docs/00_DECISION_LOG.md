@@ -2144,4 +2144,4 @@ Escritorio no cambia. Alcanza también al modal de plazas de `/search` y a la co
 
 La palanca para captar residencias pasa a ser el número real de estudiantes registrados (DR47).
 
-**Estado:** en `staging` (2026-11-29), sin publicar.
+**Estado:** publicado en producción el 2026-11-29 (`c953b95`).
