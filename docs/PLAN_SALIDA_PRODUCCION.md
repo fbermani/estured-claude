@@ -395,7 +395,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - [x] **[Vos]** (2026-11-26: se sube la versión; `PREAPERTURA_LEGAL` = `2026-11-26` en `lib/legal/versions.ts`) Revisar el cambio en los Términos de la preapertura (`/terms`, `/consentimientos`): ya no nombran el rótulo «Ejemplo», hablan del número de registro y el retiro es «desde tu perfil». No cambié `PREAPERTURA_CONSENT_VERSION` ni la fecha en `lib/legal/versions.ts`: decidilo.
   - [x] **[Vos]** Autorizar la publicación en `main`. Hecho el 2026-11-26 (`77c5533`), con los otros puntos todavía abiertos.
 
-- [x] **Publicado el 2026-11-29:** ficha y comunidad compactas en celular (DR77), `8801e7a` (cherry-pick de `f9b3792` y `34528e5` sobre `31ba321`). Probado en teléfono y autorizado por el dueño. Antes, en worktree limpio: typecheck, lint, tests de lo tocado (224), build y `npm audit`. Verificado en `estured.com`: sirve el CSS nuevo y las páginas públicas probadas dan 200. Sin fichas en prod: la vista no se pudo mirar ahí. Rollback: *Instant Rollback* en Vercel al deploy anterior.
+- [x] **Publicado el 2026-11-29:** ficha y comunidad compactas en celular (DR77), `8801e7a` (cherry-pick de `f9b3792` y `34528e5` sobre `31ba321`). Probado en teléfono y autorizado por el dueño. Antes, en worktree limpio: typecheck, lint, tests de lo tocado (224), build y `npm audit`. Verificado en `estured.com`: sirve el CSS nuevo y las páginas públicas probadas dan 200. Sin fichas en prod: la vista no se pudo mirar ahí. Deploy `dpl_8GzFSW5rHxvvzwmmAf42NMNFotRp` *Ready*. Rollback: *Instant Rollback* en Vercel a `dpl_2NrQjK5xPfgHTzGBk8E4QVvnX1mZ` (`31ba321`).
 
 ## G. Post-deploy
 
