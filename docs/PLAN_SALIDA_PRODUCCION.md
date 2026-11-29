@@ -400,6 +400,8 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
 - [x] **Publicado el 2026-11-29:** encabezado a 320 px con sesión, `14b33e2` (cherry-pick de `533ad9e` y `e2d4218` sobre `8801e7a`). Probado en teléfono y autorizado por el dueño. Antes, en worktree limpio: typecheck, lint, build y `npm audit`. Deploy `dpl_HdHaHj4m85FmTCCWLTNKt9UXXDH2` *Ready*. Rollback: *Instant Rollback* a `dpl_8GzFSW5rHxvvzwmmAf42NMNFotRp` (`8801e7a`).
   - [x] **[Vos]** (2026-11-29) `estured.com/guias` carga bien en el teléfono con datos móviles. El 403 con desafío (`x-vercel-mitigated: challenge`) se vio desde esta Mac; causa probable: consultas automáticas repetidas (sin confirmar). Desde esta Mac volvió a responder 200. Sin comprobar: buscadores y rastreador de Meta.
   - [ ] [Yo] No sondear `estured.com` en bucle: esperar el estado del deploy por la API de Vercel.
+  - Con `PREAPERTURA=on` las páginas públicas usan `PreaperturaHeader`: este arreglo no actúa ahí. Sí en la `Navbar` (404 y sitio abierto).
+  - [ ] `PreaperturaHeader` corta «Ingresar» a 360 px o menos. Medido el 29/11 con el HTML de prod y el CSS de `staging`; falta verlo en un teléfono.
 
 ## G. Post-deploy
 
