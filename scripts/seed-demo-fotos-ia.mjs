@@ -1,13 +1,14 @@
 /**
- * Seed SOLO DEV (estured-dev): suma fotos generadas con IA a residencias ficticias (`slug` termina en `-demo`).
+ * Seed SOLO DEV (estured-dev): completa las galerías de las residencias ficticias (`slug` termina en `-demo`) con fotos generadas con IA.
  * Regla del dueño (2026-11-29): nunca fotos de residencias reales. Origen y prompts: `marketing/fotos-ia/README.md`.
  *
  * - Las fotos salen de `marketing/fotos-ia/canva/ia-*.jpg`. Las de `higgsfield-solo-prueba/` no se cargan (sin uso comercial).
- * - Qué foto va a qué residencia y sección: `PLAN`, más abajo. Para sumar una tanda, agregá líneas y volvé a correr.
- * - Se agregan al final de la galería.
- * - Oculta la ilustración (`ilustracion-*`, estado `rejected`) de la misma sección y la foto nueva hereda su portada o destacada.
- *   Si no reemplaza a ninguna, queda sin destacar y la portada no cambia. `--remove` repone todo.
- * - Idempotente: salta la foto que la residencia ya tiene (mismo nombre de archivo).
+ * - Cada demo recibe: foto de presentación, sus áreas comunes, sus tipos de habitación, baño y lavadero. Las fotos se repiten entre demos.
+ * - Oculta las ilustraciones (`ilustracion-*`, estado `rejected`): todas si no falta ningún archivo; si falta alguno, solo las reemplazadas.
+ * - Con fotos de stock activas (Norte y Río de la Plata): solo agrega, sin tocar portada ni destacadas.
+ * - En el resto fija portada (`PORTADA`) y hasta cinco destacadas.
+ * - Idempotente: no vuelve a subir lo cargado.
+ * - `--remove` borra las fotos `ia-*`. Sin stock, repone las ilustraciones: portada la primera y destacadas las primeras cinco.
  *
  * Uso:
  *   node --env-file=.env.local scripts/seed-demo-fotos-ia.mjs            (aplica)
@@ -19,19 +20,49 @@ import { createClient } from "@supabase/supabase-js";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-// `area`: sección de área común («entrada» = foto principal o de presentación). `roomType`: nombre del tipo de habitación.
-const PLAN = {
-  "residencia-norte-demo": [
-    { file: "ia-fachada.jpg", area: "entrada" },
-    { file: "ia-sala-de-estar.jpg", area: "living" },
-    { file: "ia-zona-de-estudio.jpg", area: "estudio" },
-    { file: "ia-habitacion-doble.jpg", roomType: "Doble" },
-    { file: "ia-habitacion-triple.jpg", roomType: "Triple" },
-    { file: "ia-patio.jpg", area: "patio" },
-  ],
-  "residencia-palermo-soho-demo": [{ file: "ia-cocina.jpg", area: "cocina" }],
-  "residencia-recoleta-plaza-demo": [{ file: "ia-comedor.jpg", area: "comedor" }],
-  "casa-colegiales-demo": [{ file: "ia-bano.jpg", area: "bano" }],
+const FOTOS = {
+  fachada: { file: "ia-fachada.jpg", area: "entrada" },
+  living: { file: "ia-sala-de-estar.jpg", area: "living" },
+  estudio: { file: "ia-zona-de-estudio.jpg", area: "estudio" },
+  comedor: { file: "ia-comedor.jpg", area: "comedor" },
+  patio: { file: "ia-patio.jpg", area: "patio" },
+  terraza: { file: "ia-terraza.jpg", area: "terraza" },
+  gimnasio: { file: "ia-gimnasio.jpg", area: "gimnasio" },
+  cocina: { file: "ia-cocina.jpg", area: "cocina" },
+  bano: { file: "ia-bano.jpg", area: "bano" },
+  lavadero: { file: "ia-lavadero.jpg", area: "lavadero" },
+};
+// Área común declarada por la residencia → foto. «Sala de Juegos» queda sin foto: la generación se cortó el 2026-11-30.
+const AREA_COMUN = {
+  "Sala de Estar": "living",
+  "Sala de Estudio": "estudio",
+  "Área de Estudio": "estudio",
+  Comedor: "comedor",
+  Patio: "patio",
+  Terraza: "terraza",
+  Gimnasio: "gimnasio",
+  "Cocina compartida": "cocina",
+};
+const HABITACIONES = {
+  Individual: "ia-habitacion-individual.jpg",
+  Doble: "ia-habitacion-doble.jpg",
+  Triple: "ia-habitacion-triple.jpg",
+  Cuádruple: "ia-habitacion-cuadruple.jpg",
+  Compartida: "ia-habitacion-cuadruple.jpg",
+};
+// Portada distinta en cada demo, para que el buscador no repita tarjetas. Clave de FOTOS o nombre del tipo de habitación.
+const PORTADA = {
+  "casa-almagro-demo": "fachada",
+  "casa-almagro-estudiantes-demo": "patio",
+  "casa-colegiales-demo": "comedor",
+  "casa-san-telmo-demo": "cocina",
+  "residencia-balvanera-centro-demo": "living",
+  "residencia-belgrano-r-demo": "terraza",
+  "residencia-caballito-parque-demo": "estudio",
+  "residencia-nunez-rio-demo": "Triple",
+  "residencia-palermo-soho-demo": "Individual",
+  "residencia-recoleta-plaza-demo": "Doble",
+  "residencia-villa-crespo-demo": "fachada",
 };
 
 const DRY = process.argv.includes("--dry-run");
@@ -53,10 +84,37 @@ function check(error, label) {
   process.exit(1);
 }
 
-for (const [slug, fotos] of Object.entries(PLAN)) {
-  if (!slug.endsWith("-demo")) check({ message: "no es una residencia ficticia" }, slug);
-  const { data: r, error } = await admin.from("residences").select("id, created_by").eq("slug", slug).single();
-  check(error, slug);
+// Una tanda puede estar incompleta: se carga lo que hay y se avisa lo que falta.
+const archivos = [...Object.values(FOTOS).map((f) => f.file), ...Object.values(HABITACIONES)];
+const ausentes = [...new Set(archivos)].filter((f) => !existsSync(join(DIR, f)));
+if (ausentes.length && !REMOVE) console.warn("Faltan archivos (se saltan):", ausentes.join(", "));
+
+const { data: residencias, error: resErr } = await admin.from("residences").select("id, slug, created_by").like("slug", "%-demo").order("slug");
+check(resErr, "residencias");
+
+for (const r of residencias) {
+  const { slug } = r;
+  const { data: types, error: typesErr } = await admin
+    .from("room_types")
+    .select("id, name")
+    .eq("residence_id", r.id)
+    .eq("is_active", true)
+    .order("name");
+  check(typesErr, `${slug} tipos`);
+  const { data: secciones, error: secErr } = await admin
+    .from("residence_profile_sections")
+    .select("content")
+    .eq("residence_id", r.id)
+    .eq("section_type", "common_areas");
+  check(secErr, `${slug} áreas`);
+  const areas = secciones.flatMap((s) => s.content?.items ?? []);
+
+  const claves = [...new Set(["fachada", ...areas.map((a) => AREA_COMUN[a]).filter(Boolean), "bano", "lavadero"])];
+  const completo = [
+    ...claves.map((k) => ({ clave: k, ...FOTOS[k], roomTypeId: null })),
+    ...types.filter((t) => HABITACIONES[t.name]).map((t) => ({ clave: t.name, file: HABITACIONES[t.name], area: null, roomTypeId: t.id })),
+  ];
+  const plan = completo.filter((p) => !ausentes.includes(p.file));
 
   const { data: files, error: filesErr } = await admin
     .from("files")
@@ -67,64 +125,62 @@ for (const [slug, fotos] of Object.entries(PLAN)) {
   check(filesErr, slug);
   const { data: metas, error: metaErr } = await admin
     .from("residence_photo_meta")
-    .select("file_id, area, room_type_id, sort_order, is_cover, is_featured, cover_order")
+    .select("file_id, sort_order, area, room_type_id")
     .eq("residence_id", r.id);
   check(metaErr, slug);
-  const { data: types, error: typesErr } = await admin.from("room_types").select("id, name").eq("residence_id", r.id).eq("is_active", true);
-  check(typesErr, `${slug} tipos`);
 
-  const destino = fotos.map((foto) => {
-    const roomTypeId = foto.roomType ? types.find((t) => t.name === foto.roomType)?.id : null;
-    if (foto.roomType && !roomTypeId) check({ message: `no tiene el tipo «${foto.roomType}»` }, slug);
-    return { ...foto, roomTypeId, area: foto.roomType ? null : foto.area };
-  });
-  // Ilustraciones que comparten sección con alguna foto del plan.
-  const metaDe = (id) => metas.find((x) => x.file_id === id);
-  const comparte = (m, d) => Boolean(m) && (d.roomTypeId ? m.room_type_id === d.roomTypeId : m.area === d.area);
-  const mismas = files.filter((f) => f.filename.startsWith("ilustracion-") && destino.some((d) => comparte(metaDe(f.id), d)));
-  const cargadas = files.filter((f) => destino.some((d) => d.file === f.filename));
-  const faltan = destino.filter((d) => !files.some((f) => f.filename === d.file));
+  const mias = files.filter((f) => f.filename.startsWith("ia-"));
+  const ilustraciones = files.filter((f) => f.filename.startsWith("ilustracion-"));
+  const conStock = files.some((f) => f.filename.startsWith("stock-") && f.status === "approved");
+  // Dos tipos pueden compartir archivo (Compartida y Cuádruple): se distingue por tipo.
+  const yaEsta = (p) => mias.find((f) => f.filename === p.file && (metas.find((m) => m.file_id === f.id)?.room_type_id ?? null) === p.roomTypeId);
+  const faltan = plan.filter((p) => !yaEsta(p));
 
   if (DRY) {
-    console.log("•", slug, REMOVE ? `borraría ${cargadas.length}` : `cargaría ${faltan.length}, ocultaría ${mismas.filter((f) => f.status === "approved").length} ilustraciones`);
+    const ocultaria = ilustraciones.filter((f) => f.status === "approved").length;
+    console.log("•", slug, REMOVE ? `borraría ${mias.length}` : `cargaría ${faltan.length} de ${plan.length}, ocultaría ${ocultaria}${conStock ? " (con stock)" : ""}`);
     continue;
   }
 
-  // Pasa portada y destacada de una foto a otra: primero las quita, porque la portada es única por residencia.
-  async function pasarLugar(deId, aId) {
-    const m = (await admin.from("residence_photo_meta").select("is_cover, is_featured, cover_order").eq("file_id", deId).single()).data;
-    if (!m || (!m.is_cover && !m.is_featured)) return;
-    check((await admin.from("residence_photo_meta").update({ is_cover: false, is_featured: false, cover_order: null }).eq("file_id", deId)).error, `${slug} quitar lugar`);
-    check((await admin.from("residence_photo_meta").update(m).eq("file_id", aId)).error, `${slug} pasar lugar`);
-  }
+  // La portada es única por residencia: primero se limpia todo.
+  const destacar = async (ids) => {
+    const limpio = await admin.from("residence_photo_meta").update({ is_cover: false, is_featured: false, cover_order: null }).eq("residence_id", r.id);
+    check(limpio.error, `${slug} limpiar`);
+    for (const [i, id] of ids.entries()) {
+      const res = await admin.from("residence_photo_meta").update({ is_featured: true, cover_order: i + 1, is_cover: i === 0 }).eq("file_id", id);
+      check(res.error, `${slug} destacar`);
+    }
+  };
 
   if (REMOVE) {
-    // Con fotos de stock activas, las ilustraciones las ocultó el otro seed: no se tocan.
-    const conStock = files.some((f) => f.filename.startsWith("stock-") && f.status === "approved");
-    const ocultas = conStock ? [] : mismas.filter((f) => f.status === "rejected");
-    for (const vieja of ocultas) {
-      const nueva = cargadas.find((f) => comparte(metaDe(vieja.id), destino.find((d) => d.file === f.filename)));
-      if (nueva) await pasarLugar(nueva.id, vieja.id);
-    }
-    if (cargadas.length) {
-      const ids = cargadas.map((f) => f.id);
+    if (mias.length) {
+      const ids = mias.map((f) => f.id);
       check((await admin.from("residence_photo_meta").delete().in("file_id", ids)).error, `${slug} meta`);
-      check((await admin.storage.from(BUCKET).remove(cargadas.map((f) => f.storage_path))).error, `${slug} storage`);
+      check((await admin.storage.from(BUCKET).remove(mias.map((f) => f.storage_path))).error, `${slug} storage`);
       check((await admin.from("files").delete().in("id", ids)).error, `${slug} files`);
     }
-    if (ocultas.length) check((await admin.from("files").update({ status: "approved" }).in("id", ocultas.map((f) => f.id))).error, `${slug} reponer`);
-    console.log("✓", slug, `borradas ${cargadas.length}, repuestas ${ocultas.length}`);
+    // Con fotos de stock activas, las ilustraciones las ocultó el otro seed: no se tocan.
+    if (!conStock && ilustraciones.length) {
+      check((await admin.from("files").update({ status: "approved" }).in("id", ilustraciones.map((f) => f.id))).error, `${slug} reponer`);
+      const orden = new Map(metas.map((m) => [m.file_id, m.sort_order ?? 0]));
+      await destacar([...ilustraciones].sort((a, b) => orden.get(a.id) - orden.get(b.id)).slice(0, 5).map((f) => f.id));
+    }
+    console.log("✓", slug, `borradas ${mias.length}`);
     continue;
   }
 
-  const nuevas = [];
-  let orden = Math.max(-1, ...metas.map((m) => m.sort_order ?? 0));
-  for (const foto of faltan) {
-    const path = join(DIR, foto.file);
-    if (!existsSync(path)) check({ message: "no está el archivo" }, foto.file);
-    const storagePath = `${r.id}/${Date.now()}-${foto.file}`;
+  let ultimo = Math.max(-1, ...metas.map((m) => m.sort_order ?? 0));
+  const idDe = new Map();
+  for (const p of plan) {
+    const previa = yaEsta(p);
+    if (previa) {
+      idDe.set(p.clave, previa.id);
+      continue;
+    }
+    const path = join(DIR, p.file);
+    const storagePath = `${r.id}/${Date.now()}-${p.file}`;
     const up = await admin.storage.from(BUCKET).upload(storagePath, readFileSync(path), { contentType: "image/jpeg", upsert: false });
-    check(up.error, `${slug} ${foto.file}`);
+    check(up.error, `${slug} ${p.file}`);
     const { data: f, error: insErr } = await admin
       .from("files")
       .insert({
@@ -133,7 +189,7 @@ for (const [slug, fotos] of Object.entries(PLAN)) {
         related_entity_id: r.id,
         bucket: BUCKET,
         storage_path: storagePath,
-        filename: foto.file,
+        filename: p.file,
         mime_type: "image/jpeg",
         size_bytes: statSync(path).size,
         visibility: "public",
@@ -143,32 +199,39 @@ for (const [slug, fotos] of Object.entries(PLAN)) {
       })
       .select("id")
       .single();
-    check(insErr, `${slug} ${foto.file}`);
+    check(insErr, `${slug} ${p.file}`);
     const meta = await admin.from("residence_photo_meta").upsert(
       {
         file_id: f.id,
         residence_id: r.id,
-        category: foto.roomTypeId ? "room_type" : "area",
-        area: foto.area,
-        room_type_id: foto.roomTypeId,
+        category: p.roomTypeId ? "room_type" : "area",
+        area: p.area,
+        room_type_id: p.roomTypeId,
         is_featured: false,
         cover_order: null,
         is_cover: false,
         section: null,
-        sort_order: ++orden,
+        sort_order: ++ultimo,
       },
       { onConflict: "file_id" },
     );
-    check(meta.error, `${slug} meta ${foto.file}`);
-    nuevas.push({ ...foto, id: f.id });
+    check(meta.error, `${slug} meta ${p.file}`);
+    idDe.set(p.clave, f.id);
   }
-  const ocultar = mismas.filter((f) => f.status === "approved");
-  // También las ya cargadas: si otro seed repuso una ilustración, su lugar vuelve a pasar a la foto.
-  const previas = destino.flatMap((d) => cargadas.filter((f) => f.filename === d.file && f.status === "approved").map((f) => ({ ...d, id: f.id })));
-  for (const vieja of ocultar) {
-    const nueva = [...nuevas, ...previas].find((d) => comparte(metaDe(vieja.id), d));
-    if (nueva) await pasarLugar(vieja.id, nueva.id);
-  }
+
+  const reemplazada = (f) => {
+    const m = metas.find((x) => x.file_id === f.id);
+    return plan.some((p) => (p.roomTypeId ? m?.room_type_id === p.roomTypeId : m?.area === p.area));
+  };
+  const ocultar = ilustraciones.filter((f) => f.status === "approved" && (plan.length === completo.length || reemplazada(f)));
   if (ocultar.length) check((await admin.from("files").update({ status: "rejected" }).in("id", ocultar.map((f) => f.id))).error, `${slug} ocultar`);
-  console.log("✓", slug, `cargadas ${faltan.length}, ocultas ${ocultar.length}`);
+
+  if (!conStock) {
+    const portada = idDe.has(PORTADA[slug]) ? PORTADA[slug] : "fachada";
+    const habitaciones = plan.filter((p) => p.roomTypeId).map((p) => p.clave);
+    const comunes = claves.filter((k) => !["fachada", "bano", "lavadero"].includes(k));
+    const orden = [portada, "fachada", habitaciones[0], comunes[0], habitaciones[1], comunes[1], habitaciones[2]];
+    await destacar([...new Set(orden.filter((k) => idDe.has(k)))].slice(0, 5).map((k) => idDe.get(k)));
+  }
+  console.log("✓", slug, `cargadas ${faltan.length}, ocultas ${ocultar.length}${conStock ? " (con stock: portada sin cambios)" : ""}`);
 }
