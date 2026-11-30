@@ -25,6 +25,7 @@ Las dos fotos con referencia usaron fotos de una residencia real, por pedido del
 | `canva/ia-patio.jpg` | Canva | no | Residencia Norte | Patio |
 | `canva/ia-cocina.jpg` | Canva | no | Residencia Palermo Soho | Cocina compartida |
 | `canva/ia-comedor.jpg` | Canva | no | Residencia Recoleta Plaza | Comedor |
+| `canva/ia-bano.jpg` | Canva | no | Casa Colegiales | Baño |
 | `higgsfield-solo-prueba/hf-habitacion-doble.jpg` | Higgsfield, Nano Banana Pro, 1K | no | ninguna | prueba |
 
 Carga y borrado en dev: `scripts/seed-demo-fotos-ia.mjs`.
@@ -45,7 +46,7 @@ Cierre común a todos: tomada con un buen celular, a la altura de los ojos, con 
 - **Cocina:** mesada de granito, bajomesada verde salvia, seis hornallas, dos heladeras sin papeles, estantes con frascos y vajilla, piso calcáreo.
 - **Comedor:** mesa larga con ocho sillas, aparador, lámparas colgantes, puerta ventana a un patio con plantas.
 - **Patio:** baldosas calcáreas, enredadera, macetas, mesa de hierro con cuatro sillas, banco, guirnalda de luces.
-- **Baño** (generado, sin bajar): dos bachas, espejos sin reflejos de personas, azulejos biselados, piso blanco y negro, ducha con mampara.
+- **Baño:** dos bachas, espejos sin reflejos de personas, azulejos biselados, piso blanco y negro, ducha con mampara.
 - **Lavadero** (generado, sin bajar): dos lavarropas, mesada de madera, canastos, tender, pileta.
 
-IDs en Canva de las pendientes: baño `MAHcWUqgF-E`, lavadero `MAHcWbI1BIw`.
+ID en Canva de la pendiente: lavadero `MAHcWbI1BIw`.

@@ -31,6 +31,7 @@ const PLAN = {
   ],
   "residencia-palermo-soho-demo": [{ file: "ia-cocina.jpg", area: "cocina" }],
   "residencia-recoleta-plaza-demo": [{ file: "ia-comedor.jpg", area: "comedor" }],
+  "casa-colegiales-demo": [{ file: "ia-bano.jpg", area: "bano" }],
 };
 
 const DRY = process.argv.includes("--dry-run");
