@@ -163,8 +163,10 @@ for (const [slug, fotos] of Object.entries(PLAN)) {
     nuevas.push({ ...foto, id: f.id });
   }
   const ocultar = mismas.filter((f) => f.status === "approved");
+  // También las ya cargadas: si otro seed repuso una ilustración, su lugar vuelve a pasar a la foto.
+  const previas = destino.flatMap((d) => cargadas.filter((f) => f.filename === d.file && f.status === "approved").map((f) => ({ ...d, id: f.id })));
   for (const vieja of ocultar) {
-    const nueva = nuevas.find((d) => comparte(metaDe(vieja.id), d));
+    const nueva = [...nuevas, ...previas].find((d) => comparte(metaDe(vieja.id), d));
     if (nueva) await pasarLugar(vieja.id, nueva.id);
   }
   if (ocultar.length) check((await admin.from("files").update({ status: "rejected" }).in("id", ocultar.map((f) => f.id))).error, `${slug} ocultar`);

@@ -25,7 +25,7 @@ Las dos fotos con referencia usaron fotos de una residencia real, por pedido del
 | `canva/ia-patio.jpg` | Canva | no | Residencia Norte | Patio |
 | `canva/ia-cocina.jpg` | Canva | no | Residencia Palermo Soho | Cocina compartida |
 | `canva/ia-comedor.jpg` | Canva | no | Residencia Recoleta Plaza | Comedor |
-| `canva/ia-bano.jpg` | Canva | no | Casa Colegiales | Baño |
+| `canva/ia-bano.jpg` | Canva | no | Casa Colegiales | Fotos adicionales (baño) |
 | `higgsfield-solo-prueba/hf-habitacion-doble.jpg` | Higgsfield, Nano Banana Pro, 1K | no | ninguna | prueba |
 
 Carga y borrado en dev: `scripts/seed-demo-fotos-ia.mjs`.
