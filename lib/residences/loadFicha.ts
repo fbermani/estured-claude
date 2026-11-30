@@ -9,6 +9,7 @@ import { loadResidencePromotions } from "@/lib/residences/promotions";
 import { loadVacancyOutlooks } from "@/lib/residences/vacancy";
 import { pickActivePromotion, todayIso } from "@/lib/applications/reservationMoney";
 import { computeCapacity } from "@/lib/residences/occupancy";
+import { sortRoomTypesByPriceDesc } from "@/lib/residences/sortRoomTypesByPrice";
 import { effectiveRoomGender, policyFromGender, summarizeTypeGenders } from "@/lib/residences/roomGender";
 import { findPreviewResidence, findPublicResidence, type ResidenceRow } from "@/lib/residences/fichaResidence";
 
@@ -99,7 +100,7 @@ async function buildFichaData(admin: SupabaseClient, residence: ResidenceRow) {
     // Disponibilidad por género (migración 0075): sin ella no hay detalle por género (queda por tipo).
     loadGenderAvailability(admin, roomTypeIds),
   ]);
-  const normalizedRoomTypes = (roomTypesRes.data ?? []).map((rt) => {
+  const normalizedRoomTypes = sortRoomTypesByPriceDesc(roomTypesRes.data ?? []).map((rt) => {
     // Género por habitación (0057). Sin la columna o sin habitaciones: queda el género del tipo.
     const genders = ((roomsRes.data ?? []) as { room_type_id: string; gender?: string | null }[])
       .filter((r) => r.room_type_id === rt.id)
