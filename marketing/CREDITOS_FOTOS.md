@@ -1,7 +1,7 @@
 # Créditos de fotos
 
 Regla del dueño (2026-11-29): ninguna captura ni pieza usa fotos de residencias reales.
-El mismo día aprobó fotos de stock gratuitas.
+El mismo día aprobó fotos de stock gratuitas y fotos generadas con IA (detalle: [`fotos-ia/README.md`](fotos-ia/README.md)).
 
 Licencia: [Unsplash License](https://unsplash.com/license). Uso comercial gratuito, atribución no obligatoria.
 No permite revender las fotos sin cambios ni armar un servicio similar. Descarga: 2026-11-29, 1600 px de ancho.
