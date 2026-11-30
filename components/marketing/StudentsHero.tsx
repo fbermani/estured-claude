@@ -1,9 +1,8 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { ResidencePhoto } from "@/components/residences/ResidencePhoto";
-import type { Residence } from "@/types/domain";
 import "./hero-motion.css";
 
 const style = (vars: Record<string, string>) => vars as CSSProperties;
@@ -48,15 +47,7 @@ function FloatCard({
 /**
  * Hero de /for-students (propuesta A, "collage vivo"; contraste AA, 2 fotos + 2 tarjetas decorativas). Todo el movimiento es CSS.
  */
-export function StudentsHero({ residences }: { residences: Residence[] }) {
-  const first = residences[0] ?? null;
-  // Dos fotos distintas: primero las de la primera residencia y, si faltan, las de las siguientes.
-  const photos = Array.from(new Set(residences.flatMap((r) => r.photos))).slice(0, 2);
-  const frames = [
-    { src: photos[0] ?? null, name: first?.name ?? "Residencia verificada", zone: first?.zone },
-    { src: photos[1] ?? null, name: residences[1]?.name ?? first?.name ?? "Residencia verificada", zone: residences[1]?.zone ?? first?.zone },
-  ];
-
+export function StudentsHero() {
   return (
     <section className="relative overflow-hidden bg-[linear-gradient(175deg,var(--color-forest-ink)_0%,#0e4434_62%,var(--color-forest-700)_100%)] text-white">
       <i
@@ -107,24 +98,23 @@ export function StudentsHero({ residences }: { residences: Residence[] }) {
           </div>
         </div>
 
-        {/* Collage: fotos reales del catálogo + tarjetas decorativas (en móvil va después de la fila de confianza) */}
+        {/* Collage: fotos de ejemplo (nunca de residencias reales) + tarjetas decorativas (en móvil va después de la fila de confianza) */}
         <div
           className="hero-rise relative order-3 mx-4 mb-8 mt-1 h-[300px] md:order-none md:col-start-2 md:row-start-1 md:mx-0 md:mb-0 md:mt-0 md:h-[470px]"
           style={style({ "--d": "0.3s" })}
         >
           <figure className="absolute left-0 top-0 m-0 h-full w-[64%] overflow-hidden rounded-t-[200px] rounded-b-[26px] bg-sand-200 shadow-float md:left-[4%] md:h-[84%] md:w-[70%]">
-            <ResidencePhoto
-              src={frames[0].src}
-              name={frames[0].name}
-              zone={frames[0].zone}
-              alt={first ? `Residencia ${first.name}` : "Residencia verificada"}
+            <Image
+              src="/landing/estudiantes-hero-estudio.webp"
+              alt="Sala de estudio de una residencia, imagen de ejemplo"
+              fill
               sizes="(max-width: 768px) 60vw, 34vw"
-              variant="hero"
               priority
+              className="object-cover"
             />
           </figure>
           <figure className="absolute -bottom-[2%] right-0 m-0 h-[46%] w-[46%] overflow-hidden rounded-l-full rounded-r-[26px] border-4 border-[#0e4434] bg-sand-200 shadow-float md:bottom-[2%] md:h-[36%] md:w-[42%]">
-            <ResidencePhoto src={frames[1].src} name={frames[1].name} zone={frames[1].zone} alt="" sizes="(max-width: 768px) 46vw, 20vw" variant="card" />
+            <Image src="/landing/estudiantes-hero-habitacion.webp" alt="" fill sizes="(max-width: 768px) 46vw, 20vw" className="object-cover" />
           </figure>
 
           <FloatCard

@@ -4,7 +4,7 @@ Fecha: 2026-11-29 y 30. El 30 el dueño cortó la generación: las fotos guardad
 
 ## Reglas de uso
 
-- Solo en residencias ficticias (`slug` termina en `-demo`).
+- Solo en residencias ficticias (`slug` termina en `-demo`) y en el hero de `/for-students`, como imagen de ejemplo.
 - Nunca presentarlas como fotos reales o verificadas.
 - Las fotos pueden repetirse entre demos (decisión del dueño, 2026-11-30).
 - `canva/`: cargables en las demos. Antes de publicarlas en Instagram, confirmar en las [condiciones de IA de Canva](https://www.canva.com/policies/ai-product-terms/) si hay que avisar que son IA.
@@ -40,6 +40,13 @@ Aparte: `higgsfield-solo-prueba/hf-habitacion-doble.jpg` (Higgsfield, Nano Banan
 ## Carga en dev
 
 `scripts/seed-demo-fotos-ia.mjs` reparte las fotos según las áreas y habitaciones de cada demo. Oculta las ilustraciones y fija una portada por demo (`PORTADA`). Norte y Río de la Plata conservan su portada de stock. La variante `--remove` no se probó desde la última reescritura.
+
+## Hero de /for-students
+
+Pedido del dueño (2026-11-30): reemplaza fotos de una residencia real. Son recortes en `public/landing/`:
+
+- `estudiantes-hero-estudio.webp` sale de `ia-zona-de-estudio.jpg`.
+- `estudiantes-hero-habitacion.webp` sale de `ia-habitacion-individual.jpg`.
 
 ## Cómo bajar una foto de Canva en tamaño completo
 

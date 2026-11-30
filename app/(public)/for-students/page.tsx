@@ -7,7 +7,6 @@ import { Reveal } from "@/components/ui/Reveal";
 import { STUDENT_BENEFITS } from "@/components/marketing/BenefitBento";
 import { BenefitCompare } from "@/components/marketing/BenefitCompare";
 import { CommunityPreview } from "@/components/marketing/CommunityPreview";
-import { getCatalogResidences } from "@/lib/residences/catalog";
 import { getSessionUser } from "@/lib/auth/session";
 import { FamilyHighlight } from "@/components/marketing/FamilyHighlight";
 import { StayChangeHighlight } from "@/components/marketing/StayChangeHighlight";
@@ -44,11 +43,10 @@ export const dynamic = "force-dynamic";
 
 export default async function ForStudentsPage() {
   const sessionUser = await getSessionUser();
-  const catalog = await getCatalogResidences();
 
   return (
     <>
-      <StudentsHero residences={catalog} />
+      <StudentsHero />
 
       {/* Beneficios — comparativo «A ciegas → Con EstuRed» (tabla real) */}
       <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
