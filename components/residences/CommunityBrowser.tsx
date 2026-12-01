@@ -523,6 +523,9 @@ export function CommunityBrowser({
   const sections = summary.byRoomType.filter(
     (rt) => rt.occupiedCount > 0 || (rt.availableCount ?? 0) > 0,
   );
+  // Panel de escritorio: el grupo "Sin tipo asignado" no es un tipo real, no se lista ni se cuenta.
+  const typedSections = sections.filter((rt) => rt.roomTypeId !== null);
+  const totalRooms = typedSections.reduce((n, rt) => n + rt.rooms.length, 0);
 
   // Índice de arranque por sección para variar los colores de avatar.
   let runningIndex = 0;
@@ -560,19 +563,20 @@ export function CommunityBrowser({
         )}
       </div>
       {/* Escritorio: un solo panel. Izquierda, totales de la casa; derecha, desglose por tipo. */}
-      <div className="grid overflow-hidden rounded-card border border-line bg-paper shadow-card max-md:hidden md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className={`grid overflow-hidden rounded-card border border-line bg-paper shadow-card max-md:hidden ${typedSections.length > 0 ? "md:grid-cols-2" : ""}`}>
         <div className="flex flex-col justify-center gap-4 p-5 lg:p-6">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft">
             <Icon name="groups" className="text-lg text-forest-700" />
             Ocupación de la casa
           </p>
-          <dl className="flex flex-wrap gap-x-8 gap-y-3">
+          <dl className="flex flex-wrap gap-x-7 gap-y-3">
             {[
               { value: summary.totalResidents, label: summary.totalResidents === 1 ? "residente" : "residentes" },
               ...(summary.totalAvailable > 0
                 ? [{ value: summary.totalAvailable, label: summary.totalAvailable === 1 ? "cama libre" : "camas libres" }]
                 : []),
-              { value: sections.length, label: sections.length === 1 ? "tipo de habitación" : "tipos de habitación" },
+              ...(totalRooms > 0 ? [{ value: totalRooms, label: totalRooms === 1 ? "habitación" : "habitaciones" }] : []),
+              { value: typedSections.length, label: typedSections.length === 1 ? "tipo de habitación" : "tipos de habitación" },
             ].map((stat) => (
               <div key={stat.label} className="flex flex-col-reverse">
                 <dt className="text-[13px] text-ink-faint">{stat.label}</dt>
@@ -594,16 +598,25 @@ export function CommunityBrowser({
             </div>
           )}
         </div>
+        {typedSections.length > 0 && (
         <div className="border-l border-line px-5 py-4 lg:px-6">
           <p className="text-sm font-semibold text-ink-soft">Por tipo de habitación</p>
           <ul className="mt-1 divide-y divide-line">
-            {sections.map((rt) => {
+            {typedSections.map((rt) => {
               const free = rt.availableCount ?? 0;
               const places = rt.occupiedCount + free;
               const name = rt.genderPolicyLabel ? `${rt.roomTypeName} ${rt.genderPolicyLabel}` : rt.roomTypeName;
+              const rooms = rt.rooms.length;
               return (
                 <li key={typeKey(rt)} className="grid grid-cols-[minmax(0,1fr)_minmax(4rem,7rem)_10rem] items-center gap-4 py-2">
-                  <span className="truncate text-sm font-semibold text-ink">{name}</span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-semibold text-ink">{name}</span>
+                    {rooms > 0 && (
+                      <span className="block text-xs tabular-nums text-ink-faint">
+                        {rooms} {rooms === 1 ? "habitación" : "habitaciones"}
+                      </span>
+                    )}
+                  </span>
                   <span
                     role="img"
                     aria-label={`${rt.occupiedCount} ocupadas de ${places}`}
@@ -620,6 +633,7 @@ export function CommunityBrowser({
             })}
           </ul>
         </div>
+        )}
       </div>
 
       {sections.length > 1 && (
