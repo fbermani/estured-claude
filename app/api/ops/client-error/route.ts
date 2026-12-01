@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { recordOpsEventNow } from "@/lib/ops/record";
+import { recordOpsEventNow, seenRecently, underDailyCap } from "@/lib/ops/record";
 import { isBotUserAgent, pathOnly, scrubText } from "@/lib/ops/sanitize";
 import { clientKeyFromHeaders, createRateLimiter } from "@/lib/receipts/verifyRateLimit";
 
@@ -15,6 +15,9 @@ export async function POST(request: Request) {
   if (raw.length === 0 || raw.length > 6000) return NO_CONTENT();
   const ua = request.headers.get("user-agent");
   if (isBotUserAgent(ua)) return NO_CONTENT();
+  // Solo pedidos del propio sitio (el navegador manda `Sec-Fetch-Site`; un script externo no puede falsearlo desde otra página).
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return NO_CONTENT();
   if (!errorAllowed(clientKeyFromHeaders(request.headers))) return NO_CONTENT();
 
   let body: { message?: unknown; stack?: unknown; path?: unknown; name?: unknown; source?: unknown } = {};
@@ -26,6 +29,8 @@ export async function POST(request: Request) {
   const message = scrubText(body.message, 500);
   if (!message) return NO_CONTENT();
   const code = typeof body.name === "string" && /^[A-Za-z]{1,40}$/.test(body.name) ? body.name : "Error";
+  if (seenRecently(`client:${code}:${message.slice(0, 120)}`)) return NO_CONTENT();
+  if (!(await underDailyCap("client_error", 300))) return NO_CONTENT();
 
   await recordOpsEventNow({
     kind: "client_error",

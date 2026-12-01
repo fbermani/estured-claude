@@ -24,6 +24,10 @@ describe("scrubText", () => {
     expect(out).toContain("Bearer [oculto]");
     expect(out).toContain("[jwt]");
   });
+  it("enmascara invite=, token_hash= y la forma codificada", () => {
+    const out = scrubText("a?invite=AAA b&token_hash=BBB c%3Finvitacion%3DCCC");
+    expect(out).not.toMatch(/AAA|BBB|CCC/);
+  });
   it("corta textos largos", () => {
     expect(scrubText("x".repeat(50), 10)).toHaveLength(10);
   });

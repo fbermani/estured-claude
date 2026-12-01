@@ -87,7 +87,8 @@ export async function sendEmail(entry: {
     console.error("[email] envío falló:", error.name, error.message);
     // DR83: salud del sistema (mails del día contra el cupo de Resend) y detalle para diagnosticar.
     bumpCounter("email", "failed");
-    recordOpsEvent({ kind: "failure", flow: "mail", code: error.name || "error", email: to, message: error.message, detail: { asunto: entry.subject } });
+    // Sin el asunto: algunos llevan el nombre de pila (p. ej. «Ana te invitó a EstuRed»).
+    recordOpsEvent({ kind: "failure", flow: "mail", code: error.name || "error", email: to, message: error.message });
     return false;
   }
   bumpCounter("email", "sent");

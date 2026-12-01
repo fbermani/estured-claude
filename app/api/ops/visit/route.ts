@@ -19,6 +19,8 @@ export async function POST(request: Request) {
   const raw = await request.text().catch(() => "");
   if (raw.length > 300) return NO_CONTENT();
   if (isBotUserAgent(request.headers.get("user-agent"))) return NO_CONTENT();
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return NO_CONTENT();
   if (!visitAllowed(clientKeyFromHeaders(request.headers))) return NO_CONTENT();
 
   let body: { p?: unknown; s?: unknown; n?: unknown } = {};

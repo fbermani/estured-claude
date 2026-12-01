@@ -89,6 +89,28 @@ export function recordOpsEvent(input: OpsEventInput): void {
   runLater(() => insertEvent(input));
 }
 
+/**
+ * Tope diario global por tipo (DR83, revisión de seguridad): pasado el tope, el evento solo suma al contador `capped`. Así un endpoint
+ * público o un error provocable no llenan la tabla aunque el freno por IP sea por instancia.
+ */
+export async function underDailyCap(kind: string, cap: number): Promise<boolean> {
+  if (process.env.VITEST) return false;
+  const admin = getSupabaseAdmin();
+  if (!admin) return false;
+  try {
+    const { data } = await admin.from("ops_daily_counters").select("count").eq("day", dayInBuenosAires()).eq("metric", "events").eq("key", kind).maybeSingle();
+    const used = (data as { count: number } | null)?.count ?? 0;
+    if (used >= cap) {
+      await increment("capped", kind);
+      return false;
+    }
+    await increment("events", kind);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Variante que espera la escritura (la usan rutas que ya respondieron o el cron). Nunca lanza. */
 export async function recordOpsEventNow(input: OpsEventInput): Promise<void> {
   if (process.env.VITEST) return;
@@ -127,7 +149,7 @@ const lastSeen = new Map<string, number>();
 const REPEAT_WINDOW_MS = 60_000;
 
 /** Un mismo error en ráfaga (p. ej. una falla de configuración en cada pedido) se guarda una vez por minuto y por instancia. */
-function seenRecently(fingerprint: string): boolean {
+export function seenRecently(fingerprint: string): boolean {
   const now = Date.now();
   const last = lastSeen.get(fingerprint);
   if (last !== undefined && now - last < REPEAT_WINDOW_MS) return true;

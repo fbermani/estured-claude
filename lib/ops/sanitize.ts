@@ -13,7 +13,7 @@ export function maskEmail(value: string | null | undefined): string | null {
 }
 
 const EMAIL_IN_TEXT = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const TOKEN_PARAM = /([?&](?:invitacion|token|code|access_token|refresh_token)=)[^&\s#"']+/gi;
+const TOKEN_PARAM = /((?:[?&]|%3F|%26)(?:invitacion|invite|token|token_hash|code|access_token|refresh_token)(?:=|%3D))[^&\s#"'%]+/gi;
 const BEARER = /Bearer\s+[A-Za-z0-9._~+/=-]+/gi;
 const JWT = /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g;
 
