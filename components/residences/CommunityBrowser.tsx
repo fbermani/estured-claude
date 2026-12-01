@@ -548,6 +548,18 @@ export function CommunityBrowser({
   const totalRooms = typedSections.reduce((n, rt) => n + rt.rooms.length, 0);
   // Cifras de personas con los mismos mínimos de privacidad que la ficha (el visitante no recibe esos datos: dan null).
   const peopleStats = useMemo(() => computeCommunityStats(summary.cards), [summary.cards]);
+  // Países de origen con bandera, de más a menos residentes. Solo si la cifra de países pasó el mínimo de privacidad.
+  const origins = useMemo(() => {
+    const map = new Map<string, { flag: string; name: string; count: number }>();
+    for (const card of summary.cards) {
+      if (card.kind !== "profile" || !card.countryFlag || !card.nationality) continue;
+      const entry = map.get(card.nationality) ?? { flag: card.countryFlag, name: card.nationality, count: 0 };
+      entry.count += 1;
+      map.set(card.nationality, entry);
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "es"));
+  }, [summary.cards]);
+  const MAX_ORIGINS = 8;
 
   // Índice de arranque por sección para variar los colores de avatar.
   let runningIndex = 0;
@@ -611,6 +623,25 @@ export function CommunityBrowser({
                 : []),
             ]}
           />
+          {peopleStats?.countries != null && origins.length > 0 && (
+            <div>
+              <p className="text-[13px] text-ink-faint">De dónde son</p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {origins.slice(0, MAX_ORIGINS).map((o) => (
+                  <li key={o.name} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-cream px-2.5 py-1 text-[13px] text-ink-soft">
+                    <span aria-hidden="true">{o.flag}</span>
+                    {o.name}
+                    <span className="tabular-nums text-ink-faint">{o.count}</span>
+                  </li>
+                ))}
+                {origins.length > MAX_ORIGINS && (
+                  <li className="inline-flex items-center rounded-full border border-line px-2.5 py-1 text-[13px] tabular-nums text-ink-faint">
+                    +{origins.length - MAX_ORIGINS}
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
           {statement && (
             <blockquote className="mt-auto rounded-field border-l-4 border-forest bg-forest-tint/45 px-4 py-3">
               <p className="text-sm italic leading-relaxed text-ink-soft">&ldquo;{statement}&rdquo;</p>
