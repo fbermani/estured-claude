@@ -86,3 +86,7 @@ Titulares recomendados: estudiantes A (§3.1); fundadoras «Menos mensajes, más
 - **Invitación familiar:** el token sale solo por mail al email del invitado (fijo al canjear); sin mail no se emite (solo en desarrollo se muestra el link); el familiar declara ser mayor de 18. Un menor invitado no da la opción C ni la comunidad.
 - **`/register/residence` con `address`** aplica también con el flag apagado (DR46.4). La 0080 debe aplicarse en prod ANTES de desplegar: el fallback pre-0080 guarda la dirección en `neighborhood`.
 - Con el flag encendido `/register/student` y `/register/family` quedan cerrados (redirect + corte en servidor); las invitaciones de residencias (DR19) no operan durante la preapertura.
+
+## 10. Panel del superadmin (DR83)
+
+`/admin/preapertura` reúne visitas, embudo, registros de estudiantes, familiares y residencias, mapa de demanda, eventos fallidos y salud del sistema. Las visitas son totales diarios sin cookies ni IP. Los eventos guardan el email enmascarado y se borran a los 90 días. Detalle: `docs/00` DR83.

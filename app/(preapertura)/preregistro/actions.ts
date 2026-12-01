@@ -8,6 +8,7 @@ import { getSupabaseServer } from "@/lib/supabase/server";
 import { readAttribution } from "@/lib/attribution/server";
 import { getSafeUser } from "@/lib/supabase/safe-get-user";
 import { createAuditLog } from "@/lib/audit";
+import { trackFailure, trackSubmit } from "@/lib/ops/record";
 import { CONTACT_EMAIL } from "@/lib/constants/contact";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { validatePassword } from "@/lib/auth/password";
@@ -47,6 +48,7 @@ async function sendStudentWelcome(admin: SupabaseClient, userId: string, email: 
     });
   } catch (error) {
     console.error("[preapertura] welcome mail failed:", error instanceof Error ? error.name : "sin detalle");
+    trackFailure("estudiante", "mail_bienvenida", { detailed: true, email, userId, route: "/preregistro" });
   }
 }
 
@@ -76,36 +78,63 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
     acceptTerms = true;
   }
   const values = { email: typedEmail, birth_date: birthRaw };
+  // DR83: intento y fallos del paso 1 para el panel. Los baratos solo cuentan; los que conviene revisar guardan el email enmascarado.
+  if (!devAuto) trackSubmit("estudiante");
 
   const admin = getSupabaseAdmin();
-  if (!admin) return stepError(UNAVAILABLE, values);
+  if (!admin) {
+    trackFailure("estudiante", "sin_base", { detailed: true, route: "/preregistro" });
+    return stepError(UNAVAILABLE, values);
+  }
 
   let invitation: ResolvedInvitation | null = null;
   if (invitationToken) {
     const resolved = await resolveInvitation(admin, invitationToken);
-    if (!resolved.ok) return stepError(INVITE_MESSAGES[resolved.reason], values);
+    if (!resolved.ok) {
+      trackFailure("estudiante", `invitacion_${resolved.reason}`);
+      return stepError(INVITE_MESSAGES[resolved.reason], values);
+    }
     invitation = resolved.invitation;
   }
   // Con invitación, el mail es el de la invitación (el link es la prueba, igual que DR19): lo que llegue del formulario no cuenta.
   const email = invitation ? normalizeEmail(invitation.email) : typedEmail;
 
-  if (!isPlausibleEmail(email)) return stepError("Escribí un email completo, por ejemplo nombre@gmail.com.", values, "email");
+  if (!isPlausibleEmail(email)) {
+    trackFailure("estudiante", "email_invalido");
+    return stepError("Escribí un email completo, por ejemplo nombre@gmail.com.", values, "email");
+  }
   const passwordError = validatePassword(password);
-  if (passwordError) return stepError(passwordError, values, "password");
+  if (passwordError) {
+    trackFailure("estudiante", "contrasena_invalida");
+    return stepError(passwordError, values, "password");
+  }
 
   const birth = checkBirthDate(birthRaw, { invited: Boolean(invitation) });
-  if (birth.kind === "invalid") return stepError(birth.message, values, "birth_date");
-  // Menor de 18 sin invitación: NO se crea cuenta ni se guarda nada (DR43.2).
+  if (birth.kind === "invalid") {
+    trackFailure("estudiante", "fecha_invalida");
+    return stepError(birth.message, values, "birth_date");
+  }
+  // Menor de 18 sin invitación: NO se crea cuenta ni se guarda nada (DR43.2). El panel solo suma al contador, sin email.
   if (birth.kind === "minor_blocked") {
+    trackFailure("estudiante", "menor_bloqueado");
     return { status: "minor", values, fieldErrors: { birth_date: "Tenés menos de 18 años." } };
   }
 
-  if (!acceptTerms) return stepError("Necesitamos que aceptes los Términos y la Privacidad para sumarte.", values, "accept_terms");
+  if (!acceptTerms) {
+    trackFailure("estudiante", "sin_terminos");
+    return stepError("Necesitamos que aceptes los Términos y la Privacidad para sumarte.", values, "accept_terms");
+  }
 
   // CAPTCHA solo en el alta abierta: con invitación familiar el token ya gatea el alta.
-  if (!invitation && !(await verifyTurnstile(formData, clientIpFromHeaders(headerStore)))) return stepError(TURNSTILE_ERROR_MESSAGE, values);
+  if (!invitation && !(await verifyTurnstile(formData, clientIpFromHeaders(headerStore)))) {
+    trackFailure("estudiante", "captcha");
+    return stepError(TURNSTILE_ERROR_MESSAGE, values);
+  }
 
-  if (!devAuto && !(await signupAllowed(headerStore, email))) return stepError(PREAPERTURA_TOO_MANY_ATTEMPTS, values);
+  if (!devAuto && !(await signupAllowed(headerStore, email))) {
+    trackFailure("estudiante", "limite_intentos");
+    return stepError(PREAPERTURA_TOO_MANY_ATTEMPTS, values);
+  }
 
   const result = await createStudentAccount(admin, {
     email,
@@ -119,6 +148,12 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
     attribution: await readAttribution(),
   });
   if (!result.ok) {
+    trackFailure("estudiante", result.reason === "email_exists" ? "email_existente" : `cuenta_${result.reason}`, {
+      detailed: true,
+      email,
+      route: "/preregistro",
+      detail: { conInvitacion: Boolean(invitation), menorInvitado: birth.isMinor },
+    });
     if (result.reason === "email_exists") {
       return stepError("Ya hay una cuenta con ese email.", values, invitation ? undefined : "email", "email_exists");
     }
@@ -131,6 +166,9 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
   // Sesión iniciada: el cliente sigue a «Mi lugar» (DR67). Si el inicio de sesión fallara, la cuenta ya existe: se va a ingresar.
   const supabase = await getSupabaseServer();
   const signedIn = supabase ? await supabase.auth.signInWithPassword({ email, password }) : null;
+  if (!signedIn || signedIn.error) {
+    trackFailure("estudiante", "inicio_sesion", { detailed: true, email, userId: result.userId, route: "/preregistro", message: signedIn?.error?.message ?? "sin cliente" });
+  }
   return {
     status: "success",
     redirectTo: signedIn && !signedIn.error ? "/mi-lugar" : "/login",
@@ -178,8 +216,15 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
   if (!isPreaperturaOn()) return { status: "error", message: UNAVAILABLE };
   const supabase = await getSupabaseServer();
   const user = supabase ? await getSafeUser(supabase) : null;
-  if (!user) return { status: "error", code: "no_session", message: "Tu sesión venció. Ingresá de nuevo para guardar tu perfil." };
-  if (!(await profileSaveAllowed(user.id))) return { status: "error", message: PREAPERTURA_TOO_MANY_ATTEMPTS };
+  trackSubmit("perfil");
+  if (!user) {
+    trackFailure("perfil", "sin_sesion");
+    return { status: "error", code: "no_session", message: "Tu sesión venció. Ingresá de nuevo para guardar tu perfil." };
+  }
+  if (!(await profileSaveAllowed(user.id))) {
+    trackFailure("perfil", "limite_intentos");
+    return { status: "error", message: PREAPERTURA_TOO_MANY_ATTEMPTS };
+  }
 
   const admin = getSupabaseAdmin();
   if (!admin) return { status: "error", message: UNAVAILABLE };
@@ -189,7 +234,10 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     .select("role, birth_date, consent_comunidad")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (readError || !row) return { status: "error", message: "No pudimos encontrar tu registro. Probá de nuevo en unos minutos." };
+  if (readError || !row) {
+    trackFailure("perfil", "registro_no_encontrado", { detailed: true, userId: user.id, route: "/preregistro/perfil", message: readError?.message ?? "sin fila en preapertura_estudiantes" });
+    return { status: "error", message: "No pudimos encontrar tu registro. Probá de nuevo en unos minutos." };
+  }
   // El paso 2 es del estudiante: un familiar no tiene perfil de búsqueda.
   if ((row as { role: string }).role !== "student") return { status: "error", message: "Este paso es solo para estudiantes." };
 
@@ -200,6 +248,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     const { error } = await admin.from("preapertura_estudiantes").update({ consent_comunidad: false }).eq("user_id", user.id);
     if (error) {
       console.error("[preapertura] community withdrawal failed:", error.code);
+      trackFailure("perfil", "retiro_comunidad", { detailed: true, userId: user.id, route: "/preregistro/perfil", message: error.message });
       return { status: "error", message: PROFILE_SAVE_ERROR };
     }
     await recordCommunityConsent(admin, user.id, false);
@@ -227,6 +276,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     { isMinor },
   );
   if (!result.ok) {
+    trackFailure("perfil", "validacion", { detail: { campos: Object.keys(result.fieldErrors ?? {}).join(",") } });
     return { status: "error", message: result.message, fieldErrors: result.fieldErrors, ...(withdrawing ? { communityRemoved: true } : {}) };
   }
   const v = result.value;
@@ -251,6 +301,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
     .eq("user_id", user.id);
   if (updateError) {
     console.error("[preapertura] profile update failed:", updateError.code);
+    trackFailure("perfil", "guardado", { detailed: true, userId: user.id, route: "/preregistro/perfil", message: `${updateError.code ?? ""} ${updateError.message}` });
     return { status: "error", message: PROFILE_SAVE_ERROR };
   }
 

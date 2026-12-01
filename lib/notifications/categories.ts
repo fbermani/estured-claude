@@ -30,5 +30,5 @@ export const PUSH_CATEGORY_LABELS: Record<PushCategory, { label: string; hint: s
   payments_fee: { label: "Pagos y fee", hint: "Cuando hay un pago o un fee por revisar." },
   deadlines: { label: "Plazos y vencimientos", hint: "Cuando un plazo está por vencer o venció." },
   admin_requests: { label: "Administración", hint: "Verificaciones, Soporte, revocaciones y pagos por revisar." },
-  admin_signups: { label: "Registros nuevos", hint: "Cuando se registra un estudiante o una residencia." },
+  admin_signups: { label: "Registros nuevos", hint: "Cuando se registra un estudiante, un familiar o una residencia." },
 };

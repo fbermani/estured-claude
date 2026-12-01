@@ -119,9 +119,11 @@ describe("registerFamilyInvite: la invitación sale solo por mail", () => {
     expect(state.status).toBe("success");
     expect(state).not.toHaveProperty("invitePath");
     expect(JSON.stringify(state)).not.toMatch(/invitacion|token/i);
-    expect(sent).toHaveLength(1);
-    expect(sent[0].to).toBe(fields.student_email);
-    const token = /invitacion=([A-Za-z0-9_-]+)/.exec(sent[0].html)?.[1];
+    // La invitación sale una sola vez y solo al invitado. La bienvenida del familiar (DR82) nunca lleva el token.
+    const invites = sent.filter((m) => m.to === fields.student_email);
+    expect(invites).toHaveLength(1);
+    expect(sent.filter((m) => m.to !== fields.student_email).every((m) => m.to === fields.email && !/invitacion=/.test(m.html))).toBe(true);
+    const token = /invitacion=([A-Za-z0-9_-]+)/.exec(invites[0].html)?.[1];
     expect(token).toBeTruthy();
     // El hash guardado corresponde al token que viajó por mail (y a ningún otro dato de la respuesta).
     const familyId = await userIdByEmail(fields.email);

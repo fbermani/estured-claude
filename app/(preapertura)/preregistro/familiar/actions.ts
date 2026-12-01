@@ -14,6 +14,8 @@ import { buildFamilyInviteEmail } from "@/lib/preapertura/familyInviteEmail";
 import { buildFamilyWelcomeEmail } from "@/lib/preapertura/familyWelcomeEmail";
 import { INVITE_TTL_DAYS } from "@/lib/preapertura/invitations";
 import { CONTACT_EMAIL } from "@/lib/constants/contact";
+import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
+import { trackFailure, trackSubmit } from "@/lib/ops/record";
 import { PREAPERTURA_TOO_MANY_ATTEMPTS, familyInviteMailAllowed, signupAllowed } from "@/lib/preapertura/throttle";
 import { clientIpFromHeaders } from "@/lib/receipts/verifyRateLimit";
 import { TURNSTILE_ERROR_MESSAGE, verifyTurnstile } from "@/lib/security/turnstile";
@@ -38,6 +40,7 @@ async function sendFamilyWelcome(email: string, studentEmail: string): Promise<v
     });
   } catch (error) {
     console.error("[preapertura] family welcome mail failed:", error instanceof Error ? error.name : "sin detalle");
+    trackFailure("familiar", "mail_bienvenida", { detailed: true, email, route: "/preregistro/familiar" });
   }
 }
 
@@ -73,27 +76,39 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
     declaredAdult = true;
   }
   const values = { email, student_email: studentEmail };
+  // DR83: intento y fallos del alta familiar para el panel. Los baratos solo cuentan; los que conviene revisar guardan el email enmascarado.
+  if (!devAuto) trackSubmit("familiar");
+  const cheap = (code: string, state: FamilyState): FamilyState => {
+    trackFailure("familiar", code);
+    return state;
+  };
 
-  if (!isPlausibleEmail(email)) return fail("Escribí tu email completo, por ejemplo nombre@gmail.com.", values, "email");
+  if (!isPlausibleEmail(email)) return cheap("email_invalido", fail("Escribí tu email completo, por ejemplo nombre@gmail.com.", values, "email"));
   const passwordError = validatePassword(password);
-  if (passwordError) return fail(passwordError, values, "password");
-  if (!isPlausibleEmail(studentEmail)) return fail("Escribí un email completo, por ejemplo nombre@gmail.com.", values, "student_email");
-  if (studentEmail === email) return fail("Ese es tu email. Escribí el de tu hijo/a.", values, "student_email");
-  if (!declaredAdult) return fail("Tenés que declarar que sos mayor de 18 años.", values, "accept_adult");
-  if (!acceptTerms) return fail("Necesitamos que aceptes los Términos y la Privacidad para sumarte.", values, "accept_terms");
-  if (!(await verifyTurnstile(formData, clientIpFromHeaders(headerStore)))) return fail(TURNSTILE_ERROR_MESSAGE, values);
-  if (!devAuto && !(await signupAllowed(headerStore, email))) return fail(PREAPERTURA_TOO_MANY_ATTEMPTS, values);
+  if (passwordError) return cheap("contrasena_invalida", fail(passwordError, values, "password"));
+  if (!isPlausibleEmail(studentEmail)) return cheap("email_hijo_invalido", fail("Escribí un email completo, por ejemplo nombre@gmail.com.", values, "student_email"));
+  if (studentEmail === email) return cheap("mismo_email", fail("Ese es tu email. Escribí el de tu hijo/a.", values, "student_email"));
+  if (!declaredAdult) return cheap("sin_mayoria", fail("Tenés que declarar que sos mayor de 18 años.", values, "accept_adult"));
+  if (!acceptTerms) return cheap("sin_terminos", fail("Necesitamos que aceptes los Términos y la Privacidad para sumarte.", values, "accept_terms"));
+  if (!(await verifyTurnstile(formData, clientIpFromHeaders(headerStore)))) return cheap("captcha", fail(TURNSTILE_ERROR_MESSAGE, values));
+  if (!devAuto && !(await signupAllowed(headerStore, email))) return cheap("limite_intentos", fail(PREAPERTURA_TOO_MANY_ATTEMPTS, values));
   // Tope de invitaciones a un mismo destinatario (3 por día): el formulario no puede usarse para llenar el buzón de un tercero. Va antes
   // de crear la cuenta para no dejar un alta sin invitación.
   if (!devAuto && !(await familyInviteMailAllowed(studentEmail))) {
-    return fail("No podemos mandar más invitaciones a ese email por hoy. Probá de nuevo mañana.", values, "student_email");
+    return cheap("tope_invitaciones", fail("No podemos mandar más invitaciones a ese email por hoy. Probá de nuevo mañana.", values, "student_email"));
   }
 
   // Sin proveedor de mail no hay forma de entregar la invitación: no se crea nada (solo en desarrollo se sigue, para probar con el link).
-  if (!isDev && !isEmailProviderConfigured()) return fail(MAIL_UNAVAILABLE, values);
+  if (!isDev && !isEmailProviderConfigured()) {
+    trackFailure("familiar", "sin_proveedor_mail", { detailed: true, email, route: "/preregistro/familiar" });
+    return fail(MAIL_UNAVAILABLE, values);
+  }
 
   const admin = getSupabaseAdmin();
-  if (!admin) return fail(UNAVAILABLE, values);
+  if (!admin) {
+    trackFailure("familiar", "sin_base", { detailed: true, route: "/preregistro/familiar" });
+    return fail(UNAVAILABLE, values);
+  }
 
   const result = await createFamilyAccount(admin, {
     email,
@@ -105,6 +120,7 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
     attribution: await readAttribution(),
   });
   if (!result.ok) {
+    trackFailure("familiar", result.reason === "email_exists" ? "email_existente" : `cuenta_${result.reason}`, { detailed: true, email, route: "/preregistro/familiar" });
     if (result.reason === "email_exists") return fail("Ya hay una cuenta con ese email.", values, "email", "email_exists");
     return fail(result.reason === "unavailable" ? UNAVAILABLE : GENERIC, values);
   }
@@ -119,7 +135,24 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
   if (!emailSent && !isDev) {
     // El mail no salió: sin entrega no hay invitación. Se deshace el alta (cascada) para que el familiar pueda reintentar con el mismo email.
     await admin.auth.admin.deleteUser(result.userId).catch(() => {});
+    trackFailure("familiar", "invitacion_no_enviada_alta_deshecha", {
+      detailed: true,
+      email,
+      route: "/preregistro/familiar",
+      detail: { emailHijo: studentEmail.replace(/^(.).*@/, "$1***@") },
+    });
     return fail(MAIL_UNAVAILABLE, values);
+  }
+
+  // DR83 (e): aviso al admin solo con la invitación enviada (si el mail falló, la cuenta ya se deshizo arriba). Texto sin datos personales.
+  if (emailSent) {
+    await notifyAdminsSafe(admin, {
+      title: "Se registró un familiar nuevo",
+      body: "Un familiar creó su cuenta e invitó a su hijo/a (preapertura).",
+      entityType: "preapertura_familiares",
+      entityId: result.userId,
+      category: "admin_signups",
+    });
   }
 
   // Bienvenida al familiar (DR82). Va después del control de la invitación: si falla, el alta sigue (nunca dispara el `deleteUser`).

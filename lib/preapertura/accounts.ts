@@ -158,7 +158,7 @@ export async function createStudentAccount(
   await notifyAdminsSafe(admin, {
     title: "Se registró un estudiante nuevo",
     body: "Hay una cuenta de estudiante nueva en EstuRed (preapertura).",
-    entityType: "users",
+    entityType: "preapertura_estudiantes",
     entityId: userId,
     category: "admin_signups",
   });

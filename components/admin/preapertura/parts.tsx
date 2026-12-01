@@ -1,0 +1,106 @@
+import type { ReactNode } from "react";
+import { AdminCard } from "@/components/admin/ui/AdminCard";
+import { cmd } from "@/components/admin/ui/tokens";
+
+/** Piezas chicas del panel de preapertura (DR83): métricas, barras y tablas. Solo servidor. */
+
+export const fmtDateTime = (iso: string | null | undefined) =>
+  iso
+    ? new Date(iso).toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+    : "—";
+
+export const fmtNumber = (n: number) => n.toLocaleString("es-AR");
+
+export function Stat({ label, value, hint, tone }: { label: string; value: number | string; hint?: string; tone?: "rose" | "amber" }) {
+  const color = tone === "rose" ? cmd.rose : tone === "amber" ? cmd.amber : cmd.onSurface;
+  return (
+    <AdminCard className="p-4">
+      <p className="text-xs font-bold" style={{ color: cmd.outline }}>{label}</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums" style={{ color }}>{typeof value === "number" ? fmtNumber(value) : value}</p>
+      {hint && <p className="mt-1 text-xs tabular-nums" style={{ color: cmd.onSurfaceVariant }}>{hint}</p>}
+    </AdminCard>
+  );
+}
+
+export function Section({ title, children, aside }: { title: string; children: ReactNode; aside?: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="text-base font-bold" style={{ color: cmd.onSurface }}>{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function Empty({ children }: { children: ReactNode }) {
+  return <p className="text-sm" style={{ color: cmd.outline }}>{children}</p>;
+}
+
+/** Barra horizontal con etiqueta y número (rankings de demanda, embudo). */
+export function BarRow({ label, value, max, suffix }: { label: string; value: number; max: number; suffix?: string }) {
+  const pct = max > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
+  return (
+    <li className="space-y-1">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="min-w-0 truncate" style={{ color: cmd.onSurface }}>{label}</span>
+        <span className="shrink-0 font-bold tabular-nums" style={{ color: cmd.onSurface }}>
+          {fmtNumber(value)}
+          {suffix && <span className="ml-1 text-xs font-normal" style={{ color: cmd.outline }}>{suffix}</span>}
+        </span>
+      </div>
+      <div className="h-2 rounded-full" style={{ backgroundColor: cmd.surfaceContainer }} aria-hidden="true">
+        <div className="h-2 rounded-full" style={{ width: `${pct}%`, backgroundColor: cmd.primary }} />
+      </div>
+    </li>
+  );
+}
+
+/** Columnas diarias (últimos días): alto proporcional, número accesible en el título. */
+export function DailyBars({ days, values, label }: { days: string[]; values: number[]; label: string }) {
+  const max = Math.max(1, ...values);
+  const total = values.reduce((a, b) => a + b, 0);
+  return (
+    <figure className="space-y-2">
+      <figcaption className="flex items-baseline justify-between text-xs" style={{ color: cmd.outline }}>
+        <span className="font-bold" style={{ color: cmd.onSurface }}>{label}</span>
+        <span className="tabular-nums">{fmtNumber(total)} en {days.length} días</span>
+      </figcaption>
+      <div className="flex h-24 items-end gap-[2px]" role="img" aria-label={`${label}: ${values.map((v, i) => `${days[i]} ${v}`).join(", ")}`}>
+        {values.map((v, i) => (
+          <div key={days[i]} className="flex-1 rounded-t-sm" title={`${days[i]}: ${v}`} style={{ height: `${v === 0 ? 2 : Math.max(6, (v / max) * 100)}%`, backgroundColor: v === 0 ? cmd.border : cmd.primary }} />
+        ))}
+      </div>
+      <div className="flex justify-between text-[11px] tabular-nums" style={{ color: cmd.outline }}>
+        <span>{days[0]?.slice(5)}</span>
+        <span>{days[days.length - 1]?.slice(5)}</span>
+      </div>
+    </figure>
+  );
+}
+
+export function Table({ head, children }: { head: string[]; children: ReactNode }) {
+  return (
+    <div className="overflow-x-auto rounded-card bg-paper" style={{ border: `1.5px solid ${cmd.border}` }}>
+      <table className="w-full min-w-[720px] text-left text-xs">
+        <thead style={{ backgroundColor: cmd.surfaceContainerLow, color: cmd.onSurfaceVariant }}>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col" className="whitespace-nowrap px-3 py-2 font-bold">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody style={{ color: cmd.onSurface }}>{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Td({ children, nowrap, muted }: { children: ReactNode; nowrap?: boolean; muted?: boolean }) {
+  return (
+    <td className={`px-3 py-2 align-top ${nowrap ? "whitespace-nowrap" : ""}`} style={{ borderTop: `1px solid ${cmd.border}`, ...(muted ? { color: cmd.outline } : {}) }}>
+      {children ?? "—"}
+    </td>
+  );
+}

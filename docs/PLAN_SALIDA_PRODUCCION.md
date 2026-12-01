@@ -373,6 +373,15 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
 
 ---
 
+## Panel de preapertura (DR83, 2026-12-01)
+
+- [ ] **[Yo]** Migración `db/migrations/0113_preapertura_panel.sql` en dev ([SQL Editor dev](https://supabase.com/dashboard/project/gyfbtsuibmecefwovdgh/sql/new)). Después: `node --env-file=.env.local scripts/seed-demo-preapertura-panel.mjs` y probar `/admin/preapertura` en `estured.vercel.app`.
+- [ ] **[Yo]** 0113 en prod ([SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new)) **antes** de publicar el código en `main`. Sin la 0113 el registro sigue funcionando: solo el panel muestra un aviso de error.
+- [ ] **[Vos]** Crear el superadmin en prod y enrolar MFA (§G). Sin eso no hay panel ni avisos en producción.
+- [ ] **[Vos]** En el teléfono: entrar a `estured.com/admin/dashboard`, «Avisos en este dispositivo» y dejar prendida la categoría «Registros nuevos». Los push salen desde las 9:00 de Argentina; lo de la noche llega a esa hora (el aviso en la app es inmediato).
+- [ ] **[Yo]** Verificar en prod tras publicar: una visita suma en «Resumen», un alta de prueba aparece en «Estudiantes» y se marca «Es prueba», el cron deja su corrida en «Salud».
+- Vuelta atrás: revertir el commit del panel. Las tablas nuevas no afectan a nada más; `drop table ops_events, ops_daily_counters` y `alter table … drop column is_test` solo si se abandona el panel.
+
 ## Publicar cambios después del primer deploy
 1. El cambio se commitea y se sube a `staging`; se aprueba en `estured.vercel.app`.
 2. [Yo] Listo los archivos de código que cambian y valido el commit exacto (typecheck, lint, build). Si trae migración: aplicarla en el Supabase de prod **antes** de publicar. Las variables nuevas se cargan en Vercel Production.

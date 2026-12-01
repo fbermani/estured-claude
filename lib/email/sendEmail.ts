@@ -2,6 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { INSTAGRAM_URL } from "@/lib/constants/contact";
 import { instagramBlock } from "@/lib/email/layout";
+import { bumpCounter, recordOpsEvent } from "@/lib/ops/record";
 
 /**
  * Remitente. Producción: definir `EMAIL_FROM` con una dirección de un dominio verificado en Resend (p. ej.
@@ -84,7 +85,11 @@ export async function sendEmail(entry: {
   });
   if (error) {
     console.error("[email] envío falló:", error.name, error.message);
+    // DR83: salud del sistema (mails del día contra el cupo de Resend) y detalle para diagnosticar.
+    bumpCounter("email", "failed");
+    recordOpsEvent({ kind: "failure", flow: "mail", code: error.name || "error", email: to, message: error.message, detail: { asunto: entry.subject } });
     return false;
   }
+  bumpCounter("email", "sent");
   return true;
 }

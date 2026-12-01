@@ -135,6 +135,7 @@ const NAV_GROUPS = [
     title: null,
     items: [
     { href: "/admin/dashboard", label: "Dashboard", Icon: DashboardIcon },
+    { href: "/admin/preapertura", label: "Preapertura", Icon: ActivityIcon },
     ],
   },
   {

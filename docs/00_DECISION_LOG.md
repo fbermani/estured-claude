@@ -2195,3 +2195,20 @@ La palanca para captar residencias pasa a ser el número real de estudiantes reg
 
 **Código:** `lib/preapertura/familyWelcomeEmail.ts`, envío en `app/(preapertura)/preregistro/familiar/actions.ts`.
 **Estado:** implementado en `staging`.
+
+### DR83: panel de preapertura del superadmin (2026-12-01)
+
+**Fuente:** pedido del dueño del 2026-12-01. Extras elegidos: embudo por paso, mapa de demanda y salud del sistema. Descartado: fuente por pieza y costo por registro. Protocolo `docs/13` §5.
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR83 (a) | `/admin/preapertura`, solo superadmin con MFA: resumen, estudiantes, familiares, residencias, demanda, eventos y salud. Listas en orden de llegada, con todos sus datos y exportación CSV. | decisión del dueño |
+| DR83 (b) | Visitas propias: totales diarios por página, sin cookies, sin IP y sin identificadores. Una marca en `sessionStorage` evita contar dos veces la misma pestaña. No cuenta bots ni admins. No requiere consentimiento ni cambio de `/privacy`. | supuesto reversible |
+| DR83 (c) | Eventos: fallos del registro, errores del servidor y del navegador. Guardan el email enmascarado (`j***@gmail.com`), nunca la contraseña ni la fecha de nacimiento. Un menor bloqueado solo suma al contador. Se borran a los 90 días. Base legal: «Datos técnicos… para seguridad» de `/privacy` §2. | supuesto reversible |
+| DR83 (d) | Los fallos baratos de repetir (CAPTCHA, límites, validaciones, trampa) solo suman a un contador diario: no crean filas. | supuesto reversible |
+| DR83 (e) | Aviso al admin por cada registro: estudiante, familiar (nuevo) y residencia, en la app y por push. Sin mail a `hola@`. El aviso del familiar sale solo si la invitación salió. | decisión del dueño |
+| DR83 (f) | Cuentas y solicitudes de prueba: el superadmin las marca en el panel y quedan fuera de los contadores. | supuesto reversible |
+| DR83 (g) | Cada evento trae «Copiar para Claude»: ruta, código, mensaje, commit y contexto sin datos personales. | decisión del dueño |
+
+**Código:** migración `0113_preapertura_panel.sql`, `lib/ops/*`, `app/api/ops/*`, `app/admin/preapertura/*`, `components/admin/preapertura/*`.
+**Estado:** en construcción en `staging`.

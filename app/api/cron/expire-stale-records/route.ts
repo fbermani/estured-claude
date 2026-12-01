@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { runExpirationJobs } from "@/lib/jobs/runExpirationJobs";
+import { recordOpsEventNow } from "@/lib/ops/record";
 
 export const runtime = "nodejs";
 
@@ -35,6 +36,22 @@ export async function GET(request: Request) {
   const admin = getSupabaseAdmin();
   if (!admin) return NextResponse.json({ error: "No disponible en este momento." }, { status: 503 });
 
-  const result = await runExpirationJobs(admin);
+  const startedAt = Date.now();
+  let result: Awaited<ReturnType<typeof runExpirationJobs>>;
+  try {
+    result = await runExpirationJobs(admin);
+  } catch (error) {
+    // DR83: la corrida fallida queda en el panel (salud del sistema) y el error sigue su curso.
+    await recordOpsEventNow({ kind: "cron_run", flow: "cron", code: "fallo", message: error instanceof Error ? error.message : String(error), detail: { ms: Date.now() - startedAt } });
+    throw error;
+  }
+  // DR83: corrida registrada para «Salud del sistema» y limpieza de eventos de más de 90 días.
+  const purge = await admin.from("ops_events").delete().lt("created_at", new Date(Date.now() - 90 * 86_400_000).toISOString());
+  await recordOpsEventNow({
+    kind: "cron_run",
+    flow: "cron",
+    code: "ok",
+    detail: { ms: Date.now() - startedAt, resumen: JSON.stringify(result).slice(0, 1200), purgaFallo: purge.error ? purge.error.code ?? "error" : null },
+  });
   return NextResponse.json({ ok: true, ...result });
 }

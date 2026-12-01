@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { SkipLink } from "@/components/ui/SkipLink";
 import { isPreaperturaOn } from "@/lib/preapertura/flag";
 import { AttributionCapture } from "@/components/analytics/AttributionCapture";
+import { OpsBeacon } from "@/components/analytics/OpsBeacon";
 import { CookieNotice } from "@/components/analytics/CookieNotice";
 import { MetaPixel } from "@/components/analytics/MetaPixel";
 import { resolveMetaPixelId } from "@/lib/analytics/metaPixel";
@@ -37,6 +38,8 @@ export default async function PreaperturaLayout({ children }: { children: React.
     <>
       <SkipLink />
       <AttributionCapture />
+      {/* DR83: visitas sin cookies y errores del navegador para el panel del superadmin. */}
+      <OpsBeacon />
       <MetaPixel pixelId={pixelId} />
       {/* Fuera del contenido inerte y por encima del popup (z-70): ver `CookieNotice`. */}
       <CookieNotice pixelId={pixelId} />

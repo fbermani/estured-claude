@@ -46,6 +46,9 @@ const ADMIN_LIST: Record<string, string> = {
   stay_followups: "/admin/followups",
   users: "/admin/users",
   residence_signup_requests: "/admin/solicitudes-alta",
+  // DR83: avisos de registros de la preapertura al panel del superadmin.
+  preapertura_estudiantes: "/admin/preapertura?tab=estudiantes",
+  preapertura_familiares: "/admin/preapertura?tab=familiares",
   residence_profile_edits: "/admin/profile-edits",
 };
 
