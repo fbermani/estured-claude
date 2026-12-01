@@ -61,7 +61,7 @@ No uses el agente ilustrador ni personajes.
 | 8 | P7 | Carrusel ficha por dentro (era reel; el reel queda para después) | CAP | Hecho (2026-12-01): carrusel de 8 en `publicar/08-P7-ficha-por-dentro/`. Guion: `produccion/P7/guion.md`. Reel pendiente |
 | 9 | P8 | Carrusel checklist | CAP | Hecho (2026-12-01): carrusel de 7 en `publicar/09-P8-checklist/`. Guion: `produccion/P8/guion.md` |
 | 10 | P9 | Reel comunidad | P4 | En curso: guion v2 aprobado (2026-12-01), `produccion/P9/guion.md`. Storyboard v1 aprobado (2026-12-01). Falta voz, música y render: traspaso al final de `produccion/P9/guion.md` |
-| 11 | P10 | Reel lista de espera | P4 | Pendiente |
+| 11 | P10 | Reel lista de espera | P4 | En curso: guion v1 aprobado (2026-12-01), `produccion/P10/guion.md`. Storyboard v1 aprobado (2026-12-01). Falta voz, música y render: traspaso al final de `produccion/P10/guion.md` y prompt en `produccion/P10/PROMPT_SESION_VOZ.md` |
 | 12 | P11 | Carrusel antes de viajar (guías 02, 03 y 07). Reemplaza al P11 original, acompañar (`archivo/`) | Plantilla de P1 | Pendiente. Estructura propuesta en `GUIONES_Y_POSTS.md` §5; falta el texto exacto |
 | 13 | P12 | Carrusel pagos. Plantilla naranja | CAP | Pendiente |
 

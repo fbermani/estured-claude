@@ -82,7 +82,7 @@ export const Lienzo: React.FC<{ w: number; h: number; keys: Key[]; src: string; 
 };
 
 /* ---------- Burbuja de consulta (mismo estilo que P3, diapositiva 2) ---------- */
-const Burbuja: React.FC<{ text: string; at: number; left?: number; right?: number; top: number; rot: number; mint?: boolean; size?: number }> = ({ text, at, left, right, top, rot, mint, size = 46 }) => {
+export const Burbuja: React.FC<{ text: string; at: number; left?: number; right?: number; top: number; rot: number; mint?: boolean; size?: number }> = ({ text, at, left, right, top, rot, mint, size = 46 }) => {
   const f = useCurrentFrame();
   const p = pop(f, at);
   return (
@@ -205,7 +205,7 @@ const P40: React.FC = () => (
 );
 
 /* ---------- 4.1 Perfil Verificado gratis: sello que se estampa (como P5 2.1) ---------- */
-const P41: React.FC = () => {
+export const P41: React.FC = () => {
   const f = useCurrentFrame();
   const golpe = 62;
   const e = ease(f, golpe - 8, golpe + 2);
@@ -228,7 +228,7 @@ const P41: React.FC = () => {
 };
 
 /* ---------- 4.2 Cierre: logo, «Quiero ser fundadora» y link en la bio (sin cupo) ---------- */
-const Cierre: React.FC = () => {
+export const Cierre: React.FC = () => {
   const f = useCurrentFrame();
   return (
     <>
