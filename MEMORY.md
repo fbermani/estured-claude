@@ -19,6 +19,8 @@ Demo: selector "Simular usuario" (solo con `DEMO_LOGIN_ENABLED=true` en `.env.lo
 
 ## 2. Estado reciente (2026-11-17 a 2026-11-19)
 
+- **Mail de bienvenida al familiar (DR82, 2026-12-01), en `staging`:** `lib/preapertura/familyWelcomeEmail.ts`; sale tras la invitación. Falta prueba real del alta familiar y llevarlo a `main`. Pendiente: qué cambia del mail de fundadora.
+
 - **WhatsApp API (2026-11-29), propuesta sin código:** `docs/propuestas/WHATSAPP_CONEXION_2026-11-29.md`. Recomendado: Cloud API directa con número nuevo. Meta sin cuenta de WhatsApp, app ni verificación. **Elegido (2026-11-30): número nuevo.** Sigue: registro de desarrollador. Existe el conector oficial «WhatsApp Business Tools» (beta; pide app con WhatsApp). App «EstuRed Mensajes» creada (`1133799176228435`), términos aceptados y número de prueba. Prueba desde la consola leída en el celular (2026-11-30). Sigue: diseño corto de envío y webhook; 2FA pendiente.
 
 - **DR80 aprobado (2026-11-29), sin código:** avisos del fee, visibilidad, señales y términos. Plan: `docs/superpowers/plans/2026-11-29-avisos-fee-visibilidad-cierre-por-fuera.md`. Mapa de avisos: `docs/propuestas/MAPA_AVISOS_2026-11-29.md`.

@@ -16,11 +16,13 @@ const REASONS: ReadonlyArray<readonly [string, string]> = [
   ["Soporte.", "Si algo importante no coincide con lo publicado, abrís un caso de Soporte."],
 ];
 
-function heading(text: string): string {
+/** Subtítulo de los mails de bienvenida (estudiante y familiar). */
+export function welcomeHeading(text: string): string {
   return `<h2 style="margin:24px 0 10px;font-size:20px;line-height:1.3;color:${C.ink}">${text}</h2>`;
 }
 
-function reasons(): string {
+/** «¿Por qué EstuRed?»: los cuatro motivos, compartidos con la bienvenida del familiar. */
+export function welcomeReasons(): string {
   const rows = REASONS.map(
     ([title, text]) =>
       `<tr><td width="28" style="vertical-align:top;padding:0 0 10px;font-weight:700;color:${C.forest}">&#10003;</td><td style="vertical-align:top;padding:0 0 10px"><b>${title}</b><br>${text}</td></tr>`,
@@ -55,10 +57,10 @@ export function buildStudentWelcomeEmail(input: {
     emailParagraph("Hola:"),
     emailParagraph("Creaste tu cuenta en EstuRed. Todavía no abrimos: te avisamos por mail y por WhatsApp."),
     highlight(input.registrationNumber),
-    heading("¿Por qué EstuRed?"),
+    welcomeHeading("¿Por qué EstuRed?"),
     emailParagraph(`Cuando abramos, <b style="color:${C.forest700}">reservar por EstuRed te da más que reservar por fuera</b>:`),
-    reasons(),
-    heading(input.isMinor ? "Completá tu perfil" : "Completá tu perfil y sumate a la comunidad"),
+    welcomeReasons(),
+    welcomeHeading(input.isMinor ? "Completá tu perfil" : "Completá tu perfil y sumate a la comunidad"),
     emailParagraph("Con tu perfil completo, vas a tener más chances de reservar tu residencia elegida."),
     emailParagraph("En la comunidad vas a ver quiénes viven en cada residencia antes de elegir."),
     room(),

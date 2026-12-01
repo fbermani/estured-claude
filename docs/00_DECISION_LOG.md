@@ -2181,3 +2181,17 @@ La palanca para captar residencias pasa a ser el número real de estudiantes reg
 **Docs pendientes de actualizar:** `docs/04` §8.8 y §8.10; `docs/07` §17.2 y §17.9; `docs/08` §8.10; `docs/09` §14.3, §23 y §35; `docs/19` (revocaciones); `docs/20` §28 y §29.
 
 **Estado:** aprobado, sin implementar.
+
+### DR82: mail de bienvenida al familiar de la preapertura (2026-12-01)
+
+**Fuente:** el dueño aprobó el texto el 2026-12-01. Protocolo `docs/13` §5. Completa DR43.2 y DR67 (j).
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR82 (a) | El familiar que se registra en la preapertura recibe un mail de bienvenida propio. Asunto: «¡Listo! Ya estás en EstuRed». | decisión del dueño |
+| DR82 (b) | Contenido: cuenta creada, «Todavía no abrimos: te avisamos por mail», recuadro con el mail invitado y el vencimiento de 30 días, «¿Por qué EstuRed?» con los 4 motivos de DR67 (j) y botón «Ver mi lugar». | decisión del dueño |
+| DR82 (c) | Sin número de registro (DR67 d), sin el link de la invitación (el token va solo al invitado) y sin decir que el familiar aprueba por el estudiante. | supuesto ratificado |
+| DR82 (d) | Sale solo si la invitación salió. Mejor esfuerzo: si falla, el alta queda. | supuesto ratificado |
+
+**Código:** `lib/preapertura/familyWelcomeEmail.ts`, envío en `app/(preapertura)/preregistro/familiar/actions.ts`.
+**Estado:** implementado en `staging`.

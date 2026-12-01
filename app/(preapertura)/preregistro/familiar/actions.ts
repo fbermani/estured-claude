@@ -11,6 +11,9 @@ import { devAutoAccountsEnabled, devCredentials } from "@/lib/preapertura/devAcc
 import { isPreaperturaOn } from "@/lib/preapertura/flag";
 import { clientIpOf, createFamilyAccount } from "@/lib/preapertura/accounts";
 import { buildFamilyInviteEmail } from "@/lib/preapertura/familyInviteEmail";
+import { buildFamilyWelcomeEmail } from "@/lib/preapertura/familyWelcomeEmail";
+import { INVITE_TTL_DAYS } from "@/lib/preapertura/invitations";
+import { CONTACT_EMAIL } from "@/lib/constants/contact";
 import { PREAPERTURA_TOO_MANY_ATTEMPTS, familyInviteMailAllowed, signupAllowed } from "@/lib/preapertura/throttle";
 import { clientIpFromHeaders } from "@/lib/receipts/verifyRateLimit";
 import { TURNSTILE_ERROR_MESSAGE, verifyTurnstile } from "@/lib/security/turnstile";
@@ -23,6 +26,19 @@ const GENERIC = "No pudimos crear tu cuenta. Probá de nuevo en un rato. Lo que 
 
 function fail(message: string, values: FamilyState["values"], field?: string, code?: FamilyState["code"]): FamilyState {
   return { status: "error", message, values, ...(field ? { fieldErrors: { [field]: message } } : {}), ...(code ? { code } : {}) };
+}
+
+/** Mejor esfuerzo: un error del proveedor no frena ni deshace el alta. El link usa el sitio configurado, nunca el Host del pedido. */
+async function sendFamilyWelcome(email: string, studentEmail: string): Promise<void> {
+  try {
+    await sendEmail({
+      to: email,
+      replyTo: CONTACT_EMAIL,
+      ...buildFamilyWelcomeEmail({ studentEmail, inviteDays: INVITE_TTL_DAYS, miLugarUrl: `${SITE_URL}/mi-lugar` }),
+    });
+  } catch (error) {
+    console.error("[preapertura] family welcome mail failed:", error instanceof Error ? error.name : "sin detalle");
+  }
 }
 
 /**
@@ -105,6 +121,9 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
     await admin.auth.admin.deleteUser(result.userId).catch(() => {});
     return fail(MAIL_UNAVAILABLE, values);
   }
+
+  // Bienvenida al familiar (DR82). Va después del control de la invitación: si falla, el alta sigue (nunca dispara el `deleteUser`).
+  if (emailSent) await sendFamilyWelcome(email, studentEmail);
 
   const supabase = await getSupabaseServer();
   if (supabase) await supabase.auth.signInWithPassword({ email, password });
