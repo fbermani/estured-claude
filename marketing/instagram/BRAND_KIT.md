@@ -118,6 +118,22 @@ Verificá recortes en la vista previa de Instagram antes de producir en serie.
 - Voz en primer plano. Música 18 dB por debajo.
 - Mezcla final cerca de -14 LUFS.
 - Usá solo audio propio o con licencia. El audio de tendencia se agrega desde Instagram.
+
+### 8.1 Música de carruseles (dueño, 2026-12-01)
+Cada público tiene un ambiente propio. No se persiguen tendencias en carruseles.
+
+| Público | Carruseles | Ambiente |
+|---|---|---|
+| Familias | P1, P5, P8 | Piano o guitarra acústica, cálida y tranquila |
+| Estudiantes | P2, P7 | Lo-fi o indie pop suave, con más ritmo |
+| Residencias | P3 | Electrónica mínima, sobria |
+
+- Instrumental, sin letra: la letra compite con el texto de las diapositivas.
+- De 100 a 115 pulsos por minuto.
+- Elegí dos o tres temas por público y repetilos. El sonido tiene que volverse reconocible.
+- Se agrega al publicar, con «Añadir música» de Instagram. Usá solo temas de la biblioteca disponible para la cuenta de empresa.
+- Anotá el tema elegido en el campo «Música» del `texto.md` de cada pieza. Así se repite el mismo en las siguientes.
+- Tendencias: solo en reels, si el tema está disponible para empresas y encaja con el tono. Siempre debajo de la voz.
 - Subtítulos siempre. El reel debe entenderse sin sonido.
 - Voz: «Santo» de ElevenLabs, modelo v4, masculina joven argentina (dueño, 2026-11-28). Reemplaza a Cande. Números en letras en el texto de la voz.
 - Tono de la voz: problema neutral, solución cálida y segura, sin euforia.

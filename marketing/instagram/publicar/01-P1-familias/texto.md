@@ -3,6 +3,12 @@
 Ocho diapositivas: `01.png` a `08.png`, en ese orden. Formato 1080×1350.
 Fuente: `produccion/P1/guion.md`. OK definitivo del dueño: 2026-11-27. Diapositivas actualizadas con OK del 2026-11-30 (cierre permanente).
 
+## Música
+
+- Ambiente de familias: piano o guitarra acústica, cálida y tranquila. Instrumental, sin letra, de 100 a 115 pulsos por minuto (`BRAND_KIT.md` §8.1).
+- Se agrega al publicar, con «Añadir música».
+- Tema elegido: _(anotalo al publicar)_
+
 ## Texto del post
 
 Elegir dónde va a vivir en Buenos Aires, sin estar ahí, es una decisión grande.

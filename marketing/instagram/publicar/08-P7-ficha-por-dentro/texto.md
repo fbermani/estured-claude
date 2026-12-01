@@ -13,6 +13,12 @@ Fuente: `produccion/P7/guion.md`. OK definitivo del dueño: 2026-12-01.
 2. Pegá el texto del post.
 3. Cargá el texto alternativo de cada imagen en «Configuración avanzada».
 
+## Música
+
+- Ambiente de estudiantes: lo-fi o indie pop suave, con más ritmo. Instrumental, sin letra, de 100 a 115 pulsos por minuto (`BRAND_KIT.md` §8.1).
+- Se agrega al publicar, con «Añadir música».
+- Tema elegido: _(anotalo al publicar)_
+
 ## Texto del post
 
 5 preguntas que la ficha te responde antes de viajar.

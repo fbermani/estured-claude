@@ -8,6 +8,12 @@ Fuente: `produccion/P3/guion.md`. OK definitivo del dueño: 2026-11-27. Diaposit
 - Pasá a producción el arreglo de la vista previa del link (`f8b5a33`). La diapositiva 4 la muestra.
 - Revisá que el programa de 15 fundadoras siga abierto en `estured.com/fundadoras`.
 
+## Música
+
+- Ambiente de residencias: electrónica mínima, sobria. Instrumental, sin letra, de 100 a 115 pulsos por minuto (`BRAND_KIT.md` §8.1).
+- Se agrega al publicar, con «Añadir música».
+- Tema elegido: _(anotalo al publicar)_
+
 ## Texto del post
 
 Menos tiempo respondiendo lo mismo. Más tiempo para tu residencia.

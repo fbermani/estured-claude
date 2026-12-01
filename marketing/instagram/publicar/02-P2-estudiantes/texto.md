@@ -3,6 +3,12 @@
 Siete diapositivas: `01.png` a `07.png`, en ese orden. Formato 1080×1350.
 Fuente: `produccion/P2/guion.md`. OK definitivo del dueño: 2026-11-27.
 
+## Música
+
+- Ambiente de estudiantes: lo-fi o indie pop suave, con más ritmo. Instrumental, sin letra, de 100 a 115 pulsos por minuto (`BRAND_KIT.md` §8.1).
+- Se agrega al publicar, con «Añadir música».
+- Tema elegido: _(anotalo al publicar)_
+
 ## Texto del post
 
 Mirar antes de viajar cambia la elección.

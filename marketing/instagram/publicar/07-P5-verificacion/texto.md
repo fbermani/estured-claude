@@ -13,6 +13,12 @@ Fuente: `produccion/P5/guion.md`. OK definitivo del dueño: 2026-11-30.
 2. Pegá el texto del post.
 3. Cargá el texto alternativo de cada imagen en «Configuración avanzada».
 
+## Música
+
+- Ambiente de familias: piano o guitarra acústica, cálida y tranquila. Instrumental, sin letra, de 100 a 115 pulsos por minuto (`BRAND_KIT.md` §8.1).
+- Se agrega al publicar, con «Añadir música».
+- Tema elegido: _(anotalo al publicar)_
+
 ## Texto del post
 
 ¿Y si la residencia no es como en las fotos?
