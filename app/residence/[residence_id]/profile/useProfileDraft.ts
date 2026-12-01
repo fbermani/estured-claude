@@ -22,6 +22,7 @@ type CustomItemDraft = { id?: string; kind: CustomAmenityKind; label: string; st
 export type ProfileDraftSetters<Room extends object, Conditions extends object> = {
   setTagline: (v: string) => void;
   setDescription: (v: string) => void;
+  setCommunityStatement: (v: string) => void;
   setServices: (v: Set<string>) => void;
   setCommonAreas: (v: Set<string>) => void;
   setKitchens: (v: number) => void;
@@ -68,6 +69,7 @@ export function useProfileDraft<Room extends object, Conditions extends object>(
     (data: Partial<ProfileDraftData>) => {
       if (data.tagline !== undefined) setters.setTagline(data.tagline);
       if (data.description !== undefined) setters.setDescription(data.description);
+      if (data.communityStatement !== undefined) setters.setCommunityStatement(data.communityStatement);
       if (data.services) setters.setServices(new Set(data.services));
       if (data.commonAreas) setters.setCommonAreas(new Set(data.commonAreas));
       if (data.kitchens !== undefined) setters.setKitchens(data.kitchens);

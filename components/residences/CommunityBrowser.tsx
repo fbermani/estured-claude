@@ -10,6 +10,7 @@ import { useReservationSelection } from "@/components/residences/reservationSele
 import { StatusTag } from "@/components/ui/StatusTag";
 import { FilterChips } from "@/components/ui/FilterChips";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { computeCommunityStats } from "@/lib/residents/communityStats";
 import { canOfferBedSelection, typeAvailabilityMode } from "@/lib/availability/typeAvailability";
 import type { CommunityProfileCard, CommunityRoomTypeSummary, CommunitySummary } from "@/lib/residents/communityVisibility";
 
@@ -497,15 +498,34 @@ function RoomTypeSection({
   );
 }
 
+/** Fila de cifras del panel de escritorio: número grande arriba, etiqueta abajo. */
+function PanelStats({ stats }: { stats: { value: string; label: string }[] }) {
+  return (
+    <dl className="flex flex-wrap gap-x-7 gap-y-3">
+      {stats.map((stat) => (
+        <div key={stat.label} className="flex flex-col-reverse">
+          <dt className="text-[13px] text-ink-faint">{stat.label}</dt>
+          <dd className="whitespace-nowrap font-display text-[1.9rem] font-bold leading-none tracking-tight tabular-nums text-forest-700">
+            {stat.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function CommunityBrowser({
   summary,
   slug,
   isGuest,
   allowSelection = true,
+  statement = "",
 }: {
   summary: CommunitySummary;
   slug: string;
   isGuest: boolean;
+  /** Frase de la residencia («Qué estudiantes buscan»); vacía si no la cargó. */
+  statement?: string;
   /** `false` donde no se está buscando lugar (p. ej. "Mi residencia"): sin "Elegí este lugar" ni "Enviar solicitud". */
   allowSelection?: boolean;
 }) {
@@ -526,6 +546,8 @@ export function CommunityBrowser({
   // Panel de escritorio: el grupo "Sin tipo asignado" no es un tipo real, no se lista ni se cuenta.
   const typedSections = sections.filter((rt) => rt.roomTypeId !== null);
   const totalRooms = typedSections.reduce((n, rt) => n + rt.rooms.length, 0);
+  // Cifras de personas con los mismos mínimos de privacidad que la ficha (el visitante no recibe esos datos: dan null).
+  const peopleStats = useMemo(() => computeCommunityStats(summary.cards), [summary.cards]);
 
   // Índice de arranque por sección para variar los colores de avatar.
   let runningIndex = 0;
@@ -562,30 +584,54 @@ export function CommunityBrowser({
           </>
         )}
       </div>
-      {/* Escritorio: un solo panel. Izquierda, totales de la casa; derecha, desglose por tipo. */}
-      <div className={`grid overflow-hidden rounded-card border border-line bg-paper shadow-card max-md:hidden ${typedSections.length > 0 ? "md:grid-cols-2" : ""}`}>
-        <div className="flex flex-col justify-center gap-4 p-5 lg:p-6">
+      {/* Escritorio: un panel en dos mitades. Izquierda, quiénes viven (cifras + frase de la residencia); derecha, habitaciones. */}
+      <div className="grid overflow-hidden rounded-card border border-line bg-paper shadow-card max-md:hidden md:grid-cols-2">
+        <div className="flex flex-col gap-4 p-5 lg:p-6">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft">
             <Icon name="groups" className="text-lg text-forest-700" />
-            Ocupación de la casa
+            La comunidad
           </p>
-          <dl className="flex flex-wrap gap-x-7 gap-y-3">
-            {[
-              { value: summary.totalResidents, label: summary.totalResidents === 1 ? "residente" : "residentes" },
-              ...(summary.totalAvailable > 0
-                ? [{ value: summary.totalAvailable, label: summary.totalAvailable === 1 ? "cama libre" : "camas libres" }]
+          <PanelStats
+            stats={[
+              { value: String(summary.totalResidents), label: summary.totalResidents === 1 ? "residente" : "residentes" },
+              ...(peopleStats?.countries != null
+                ? [{ value: String(peopleStats.countries), label: peopleStats.countries === 1 ? "país de origen" : "países de origen" }]
                 : []),
-              ...(totalRooms > 0 ? [{ value: totalRooms, label: totalRooms === 1 ? "habitación" : "habitaciones" }] : []),
-              { value: typedSections.length, label: typedSections.length === 1 ? "tipo de habitación" : "tipos de habitación" },
-            ].map((stat) => (
-              <div key={stat.label} className="flex flex-col-reverse">
-                <dt className="text-[13px] text-ink-faint">{stat.label}</dt>
-                <dd className="font-display text-[1.9rem] font-bold leading-none tracking-tight tabular-nums text-forest-700">
-                  {stat.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+              ...(peopleStats?.ageRange
+                ? [{
+                    value:
+                      peopleStats.ageRange.min === peopleStats.ageRange.max
+                        ? String(peopleStats.ageRange.min)
+                        : `${peopleStats.ageRange.min}–${peopleStats.ageRange.max}`,
+                    label: "años de edad",
+                  }]
+                : []),
+              ...(peopleStats?.careers != null
+                ? [{ value: String(peopleStats.careers), label: peopleStats.careers === 1 ? "carrera" : "carreras" }]
+                : []),
+            ]}
+          />
+          {statement && (
+            <blockquote className="mt-auto rounded-field border-l-4 border-forest bg-forest-tint/45 px-4 py-3">
+              <p className="text-sm italic leading-relaxed text-ink-soft">&ldquo;{statement}&rdquo;</p>
+              <footer className="mt-1.5 text-xs font-bold text-forest-700">— La residencia</footer>
+            </blockquote>
+          )}
+        </div>
+        <div className="flex flex-col gap-4 border-l border-line p-5 lg:p-6">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft">
+            <Icon name="bed" className="text-lg text-forest-700" />
+            Habitaciones
+          </p>
+          <PanelStats
+            stats={[
+              ...(totalRooms > 0 ? [{ value: String(totalRooms), label: totalRooms === 1 ? "habitación" : "habitaciones" }] : []),
+              ...(summary.totalAvailable > 0
+                ? [{ value: String(summary.totalAvailable), label: summary.totalAvailable === 1 ? "cama libre" : "camas libres" }]
+                : []),
+              { value: String(typedSections.length), label: typedSections.length === 1 ? "tipo" : "tipos" },
+            ]}
+          />
           {summary.totalAvailable > 0 && (
             <div>
               <div role="img" aria-label={`${summary.totalResidents} ocupadas de ${totalPlaces}`} className="flex h-2 overflow-hidden rounded-full bg-cream-2">
@@ -597,43 +643,40 @@ export function CommunityBrowser({
               </p>
             </div>
           )}
+          {typedSections.length > 0 && (
+            <ul className="divide-y divide-line border-t border-line">
+              {typedSections.map((rt) => {
+                const free = rt.availableCount ?? 0;
+                const places = rt.occupiedCount + free;
+                const name = rt.genderPolicyLabel ? `${rt.roomTypeName} ${rt.genderPolicyLabel}` : rt.roomTypeName;
+                const rooms = rt.rooms.length;
+                return (
+                  <li key={typeKey(rt)} className="grid grid-cols-[minmax(0,1fr)_minmax(3rem,6rem)_9.5rem] items-center gap-4 py-2">
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-semibold text-ink">{name}</span>
+                      {rooms > 0 && (
+                        <span className="block text-xs tabular-nums text-ink-faint">
+                          {rooms} {rooms === 1 ? "habitación" : "habitaciones"}
+                        </span>
+                      )}
+                    </span>
+                    <span
+                      role="img"
+                      aria-label={`${rt.occupiedCount} ocupadas de ${places}`}
+                      className="flex h-1.5 overflow-hidden rounded-full bg-cream-2"
+                    >
+                      <i className="block h-full bg-forest" style={{ width: places > 0 ? `${(rt.occupiedCount / places) * 100}%` : "0%" }} />
+                    </span>
+                    <span className="whitespace-nowrap text-right text-[13px] tabular-nums text-ink-soft">
+                      {rt.occupiedCount} {rt.occupiedCount === 1 ? "residente" : "residentes"}
+                      {free > 0 && <span className="text-success-fg"> · {free} {free === 1 ? "libre" : "libres"}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
-        {typedSections.length > 0 && (
-        <div className="border-l border-line px-5 py-4 lg:px-6">
-          <p className="text-sm font-semibold text-ink-soft">Por tipo de habitación</p>
-          <ul className="mt-1 divide-y divide-line">
-            {typedSections.map((rt) => {
-              const free = rt.availableCount ?? 0;
-              const places = rt.occupiedCount + free;
-              const name = rt.genderPolicyLabel ? `${rt.roomTypeName} ${rt.genderPolicyLabel}` : rt.roomTypeName;
-              const rooms = rt.rooms.length;
-              return (
-                <li key={typeKey(rt)} className="grid grid-cols-[minmax(0,1fr)_minmax(4rem,7rem)_10rem] items-center gap-4 py-2">
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-semibold text-ink">{name}</span>
-                    {rooms > 0 && (
-                      <span className="block text-xs tabular-nums text-ink-faint">
-                        {rooms} {rooms === 1 ? "habitación" : "habitaciones"}
-                      </span>
-                    )}
-                  </span>
-                  <span
-                    role="img"
-                    aria-label={`${rt.occupiedCount} ocupadas de ${places}`}
-                    className="flex h-1.5 overflow-hidden rounded-full bg-cream-2"
-                  >
-                    <i className="block h-full bg-forest" style={{ width: places > 0 ? `${(rt.occupiedCount / places) * 100}%` : "0%" }} />
-                  </span>
-                  <span className="whitespace-nowrap text-right text-[13px] tabular-nums text-ink-soft">
-                    {rt.occupiedCount} {rt.occupiedCount === 1 ? "residente" : "residentes"}
-                    {free > 0 && <span className="text-success-fg"> · {free} {free === 1 ? "libre" : "libres"}</span>}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        )}
       </div>
 
       {sections.length > 1 && (

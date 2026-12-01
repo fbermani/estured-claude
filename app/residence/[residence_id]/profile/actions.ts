@@ -51,6 +51,7 @@ import { parseMoneyConditionsInput, type DepositMode } from "@/lib/applications/
 import { describeInitialPaymentForLog, initialPaymentConfigFromRow, parseInitialPaymentInput, type InitialPaymentConfig } from "@/lib/reservations/initialPayment";
 import { safeFilename } from "@/lib/files/safeFilename";
 import { publishRegulationPdfVersion } from "@/lib/regulations/publish";
+import { COMMUNITY_STATEMENT_MAX } from "@/lib/residences/profileDraft";
 
 /** Mensaje cuando un staff con `profile.edit` (sin `operations.rooms_availability`) intenta cambiar la estructura de habitaciones o plazas. */
 const ROOM_STRUCTURE_PERMISSION_MESSAGE =
@@ -233,6 +234,8 @@ export async function saveResidenceProfile(
 
   const tagline = String(formData.get("tagline") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
+  // Frase de «La comunidad» (qué estudiantes busca). Si el formulario no la manda, no se toca lo guardado.
+  const communityStatement = formData.has("community_statement") ? String(formData.get("community_statement") ?? "").trim() : null;
   const rulesSummaryRaw = String(formData.get("rules_summary") ?? "").trim();
   const customAmenityDrafts = parseCustomAmenityDrafts(String(formData.get("custom_amenities_json") ?? "[]"));
   if (!customAmenityDrafts) return { status: "error", message: "Hubo un problema con los ítems propios de servicios y áreas." };
@@ -250,6 +253,8 @@ export async function saveResidenceProfile(
     return { status: "error", message: `La descripción es demasiado larga (máximo ${MAX_LONG_TEXT_CHARS} caracteres).` };
   if (rulesSummaryRaw.length > MAX_LONG_TEXT_CHARS)
     return { status: "error", message: `El resumen del reglamento es demasiado largo (máximo ${MAX_LONG_TEXT_CHARS} caracteres).` };
+  if (communityStatement !== null && communityStatement.length > COMMUNITY_STATEMENT_MAX)
+    return { status: "error", message: `La frase de la comunidad es demasiado larga (máximo ${COMMUNITY_STATEMENT_MAX} caracteres).` };
   if (tagline.length > 80)
     return { status: "error", message: "El eslogan no puede superar los 80 caracteres." };
 
@@ -642,12 +647,13 @@ export async function saveResidenceProfile(
       }
     }
 
-    // Secciones no críticas: áreas comunes, universidades cercanas, FAQ —
+    // Secciones no críticas: áreas comunes, universidades cercanas, FAQ, frase de la comunidad —
     // siempre directo.
     for (const section of [
       { section_type: "common_areas", content: { items: commonAreas } },
       { section_type: "near_universities", content: { items: nearUniversities } },
       ...(faqItems !== null ? [{ section_type: "faq", content: { items: faqItems } }] : []),
+      ...(communityStatement !== null ? [{ section_type: "community_statement", content: { quote: communityStatement } }] : []),
     ]) {
       const { error } = await admin
         .from("residence_profile_sections")

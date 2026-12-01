@@ -10,9 +10,14 @@ import { OWN_FAQ_ANSWER_MAX, OWN_FAQ_MAX, OWN_FAQ_QUESTION_MAX } from "@/lib/res
 
 export const PROFILE_DRAFT_SCOPE = "profile";
 
+/** Largo máximo de la frase de la comunidad (qué estudiantes busca la residencia). */
+export const COMMUNITY_STATEMENT_MAX = 300;
+
 export type ProfileDraftData = {
   tagline: string;
   description: string;
+  /** Frase de la residencia en «La comunidad»: qué estudiantes busca. Opcional para no romper borradores viejos. */
+  communityStatement?: string;
   services: string[];
   commonAreas: string[];
   kitchens: number;
@@ -34,6 +39,7 @@ export type ProfileDraftData = {
 export type ProfileDraftSource = {
   tagline: string;
   description: string;
+  communityStatement?: string;
   services: Iterable<string>;
   commonAreas: Iterable<string>;
   kitchens: number;
@@ -57,6 +63,7 @@ export function toProfileDraftData(src: ProfileDraftSource): ProfileDraftData {
   return {
     tagline: src.tagline,
     description: src.description,
+    communityStatement: src.communityStatement ?? "",
     services: sorted(src.services),
     commonAreas: sorted(src.commonAreas),
     kitchens: src.kitchens,
@@ -148,6 +155,8 @@ export function sanitizeProfileDraft(raw: unknown): Partial<ProfileDraftData> | 
   if (tagline !== undefined) out.tagline = tagline;
   const description = str(raw.description);
   if (description !== undefined) out.description = description;
+  const communityStatement = str(raw.communityStatement, COMMUNITY_STATEMENT_MAX);
+  if (communityStatement !== undefined) out.communityStatement = communityStatement;
   const services = strList(raw.services, SERVICES);
   if (services) out.services = services;
   const commonAreas = strList(raw.commonAreas, COMMON_AREAS);
@@ -208,6 +217,7 @@ export function saveImpactNote(status: string): string | null {
 export type ProfileStampInput = {
   tagline: string;
   description: string;
+  communityStatement?: string;
   services: readonly string[];
   commonAreas: readonly string[];
   amenityDetails: unknown;
@@ -239,6 +249,8 @@ export function profileStamp(input: ProfileStampInput): string {
     input.faqItems,
     input.roomTypes,
     input.conditions,
+    // Al final y solo con texto: las residencias sin frase conservan la huella de antes (sus borradores siguen valiendo).
+    ...(input.communityStatement ? [input.communityStatement] : []),
   ]);
   // FNV-1a de 32 bits: alcanza para detectar cambios y no depende de módulos de Node (corre igual en el navegador).
   let hash = 0x811c9dc5;

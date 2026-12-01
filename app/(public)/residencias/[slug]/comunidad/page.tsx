@@ -37,7 +37,16 @@ export default async function ResidenceCommunityPage({ params }: { params: Promi
 
   const sessionUser = await getSessionUser();
   const viewerType = sessionUser ? "registered" : "guest";
-  const summary = await getCommunityVisibility(admin, residence.id, viewerType);
+  const [summary, { data: statementSection }] = await Promise.all([
+    getCommunityVisibility(admin, residence.id, viewerType),
+    admin
+      .from("residence_profile_sections")
+      .select("content")
+      .eq("residence_id", residence.id)
+      .eq("section_type", "community_statement")
+      .maybeSingle(),
+  ]);
+  const statement = ((statementSection?.content as { quote?: string } | null)?.quote ?? "").trim();
 
   return (
     // Esta página no tiene panel "Tu solicitud de reserva" propio (no
@@ -71,7 +80,7 @@ export default async function ResidenceCommunityPage({ params }: { params: Promi
               description="La residencia todavía no cargó a nadie en su comunidad visible."
             />
           ) : (
-            <CommunityBrowser summary={summary} slug={slug} isGuest={!sessionUser} />
+            <CommunityBrowser summary={summary} slug={slug} isGuest={!sessionUser} statement={statement} />
           )}
         </div>
 

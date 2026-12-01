@@ -15,7 +15,7 @@ import { SaveStatus } from "@/components/forms/SaveStatus";
 import { DraftNotice } from "@/components/forms/DraftNotice";
 import { UnsavedChangesGuard } from "@/components/forms/UnsavedChangesGuard";
 import { useProfileDraft } from "@/app/residence/[residence_id]/profile/useProfileDraft";
-import { profileStamp, saveImpactNote } from "@/lib/residences/profileDraft";
+import { COMMUNITY_STATEMENT_MAX, profileStamp, saveImpactNote } from "@/lib/residences/profileDraft";
 import { formatArs, usdToArsRounded } from "@/lib/mock/exchange";
 import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
 import { strengthFromReadiness } from "@/lib/residences/profileStrength";
@@ -126,6 +126,8 @@ interface ProfileInitial {
   addressLine: string;
   zone: string;
   description: string;
+  /** Frase de «La comunidad» en la ficha: qué estudiantes busca la residencia. */
+  communityStatement: string;
   status: string;
   services: string[];
   commonAreas: string[];
@@ -282,6 +284,7 @@ export function ResidenceProfileForm({
 
   const [tagline, setTagline] = useState(initial.tagline);
   const [description, setDescription] = useState(initial.description);
+  const [communityStatement, setCommunityStatement] = useState(initial.communityStatement);
   const [services, setServices] = useState<Set<string>>(new Set(initial.services));
   const [commonAreas, setCommonAreas] = useState<Set<string>>(new Set(initial.commonAreas));
   const [kitchens, setKitchens] = useState<number>(initial.amenityDetails.kitchens ?? 1);
@@ -418,8 +421,8 @@ export function ResidenceProfileForm({
     userId: draftScope?.userId ?? "",
     stamp: draftStamp,
     enabled: !readOnly && draftScope !== undefined,
-    source: { tagline, description, services, commonAreas, kitchens, cleaningMode, cleaningPerWeek, nearUniversities, stayDocKeys, stayDocOther, rulesRows, rulesDirty, customItems, faqItems, roomTypes, conditions },
-    setters: { setTagline, setDescription, setServices, setCommonAreas, setKitchens, setCleaningMode, setCleaningPerWeek, setNearUniversities, setStayDocKeys, setStayDocOther, setRulesRows, setRulesDirty, setCustomItems, setFaqItems, setRoomTypes, setConditions },
+    source: { tagline, description, communityStatement, services, commonAreas, kitchens, cleaningMode, cleaningPerWeek, nearUniversities, stayDocKeys, stayDocOther, rulesRows, rulesDirty, customItems, faqItems, roomTypes, conditions },
+    setters: { setTagline, setDescription, setCommunityStatement, setServices, setCommonAreas, setKitchens, setCleaningMode, setCleaningPerWeek, setNearUniversities, setStayDocKeys, setStayDocOther, setRulesRows, setRulesDirty, setCustomItems, setFaqItems, setRoomTypes, setConditions },
     roomTemplate: emptyRoomType(),
   });
   const formRef = useRef<HTMLFormElement>(null);
@@ -734,7 +737,19 @@ export function ResidenceProfileForm({
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
               className="mt-4"
-              hint="Contá lo que hace distinta a tu residencia: el ambiente, la convivencia, el barrio, qué tipo de estudiantes viven ahí. No repitas lo que ya figura en servicios, áreas comunes o precios, ni pongas teléfonos, enlaces externos o promesas (por ejemplo, «siempre habrá lugar»)."
+              hint="Contá lo que hace distinta a tu residencia: el ambiente, la convivencia, el barrio. No repitas lo que ya figura en servicios, áreas comunes o precios, ni pongas teléfonos, enlaces externos o promesas (por ejemplo, «siempre habrá lugar»)."
+            />
+            <Textarea
+              label="Qué estudiantes buscan"
+              id="community_statement"
+              name="community_statement"
+              value={communityStatement}
+              onChange={(e) => setCommunityStatement(e.target.value)}
+              rows={3}
+              maxLength={COMMUNITY_STATEMENT_MAX}
+              placeholder="Somos una casa tranquila: se estudia mucho y se comparte la cocina. Buscamos estudiantes ordenados que respeten el descanso."
+              className="mt-4"
+              hint={`Se ve en tu ficha, en «La comunidad», firmada por la residencia. Una o dos oraciones: cómo es la convivencia y a quién buscan. Sin teléfonos, enlaces ni promesas. ${communityStatement.length}/${COMMUNITY_STATEMENT_MAX} caracteres.`}
             />
           </Card>
 

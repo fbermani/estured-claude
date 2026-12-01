@@ -158,6 +158,7 @@ export default async function ResidenceProfilePage({
         addressLine: residence.address_line ?? "",
         zone: residence.public_area ?? "",
         description: residence.description ?? "",
+        communityStatement: (sectionMap.community_statement?.quote as string) ?? "",
         status: residence.status,
         ...normalizeAmenityLists({
           services: (sectionMap.services?.items as string[]) ?? [],
