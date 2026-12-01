@@ -408,6 +408,12 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - Con `PREAPERTURA=on` las páginas públicas usan `PreaperturaHeader`: este arreglo no actúa ahí. Sí en la `Navbar` (404 y sitio abierto).
   - [ ] `PreaperturaHeader` corta «Ingresar» a 360 px o menos. Medido el 29/11 con el HTML de prod y el CSS de `staging`; falta verlo en un teléfono.
 
+- [ ] **Bienvenida al familiar (DR82), en `staging` (`fc8951c`).** Sin migración ni variables. Staging no tiene `RESEND_API_KEY`: el alta familiar solo se prueba en prod. Versión desde `main` validada en worktree limpio: `0367411` (cherry-pick sin docs; typecheck, lint, 89 tests de `lib/preapertura`, build).
+  - [ ] **[Vos]** Autorizar `git push origin 0367411:main`.
+  - [ ] **[Vos]** En `estured.com/preregistro/familiar`, alta con un mail tuyo y otro mail tuyo como hijo/a. Deben llegar la bienvenida al familiar y la invitación al hijo/a.
+  - [ ] **[Yo]** Borrar la cuenta de prueba en prod, con tu OK.
+  - [ ] **[Yo]** Mergear `main` en `staging` y pushear.
+
 ## G. Post-deploy
 
 - [ ] **Crear el admin real y el superadmin** (contraseñas de 12+ caracteres; credenciales del proyecto nuevo solo en esa invocación): **Camino sin Terminal (recomendado):** [Vos] Supabase → Authentication → Users → *Add user* → *Create new user* (email, contraseña de 12+ y *Auto Confirm User*; usar un email distinto al del preregistro de prueba). [Yo] En SQL Editor, con ese email: `with u as (select id, lower(email) email from auth.users where email = lower('TU-EMAIL')), a as (insert into public.users (id, email, primary_role) select id, email, 'superadmin' from u on conflict (id) do update set primary_role = 'superadmin' returning id, email), r as (insert into public.user_roles (user_id, role, scope_type) select id, 'superadmin', 'global' from a on conflict (user_id, role, scope_type, scope_id) do nothing) insert into public.audit_logs (actor_role, action, entity_type, entity_id, is_system_action, source, new_value) select 'system', 'admin_user_created', 'users', id, true, 'admin', jsonb_build_object('email', email, 'role', 'superadmin') from a returning entity_id;` (devuelve 1 fila). Después, enrolar MFA en `/admin-mfa`. Alternativa por Terminal:
