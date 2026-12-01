@@ -16,6 +16,10 @@ Fuente: `produccion/HL/como-funciona/GUION_v5.md`. OK definitivo del dueño: 202
 3. Sumá las otras cuatro historias a la misma destacada.
 4. Editá la destacada y poné `portada.png` como portada.
 
+## Ubicación
+
+- Sticker de ubicación «Buenos Aires, Argentina» en la primera historia (`BRAND_KIT.md` §10.1).
+
 ## Nombre de la destacada
 
 Cómo funciona

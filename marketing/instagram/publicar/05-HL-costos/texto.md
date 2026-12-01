@@ -22,6 +22,10 @@ Fuente: `produccion/HL/costos/GUION_v2.md`. OK definitivo del dueño: 2026-11-29
 
 - La historia 6 es la única con «antes de la apertura». Al abrir, se reemplaza solo esa (`HL-costos-6`, `video/src/hl/Costos.tsx`).
 
+## Ubicación
+
+- Sticker de ubicación «Buenos Aires, Argentina» en la primera historia (`BRAND_KIT.md` §10.1).
+
 ## Nombre de la destacada
 
 Costos

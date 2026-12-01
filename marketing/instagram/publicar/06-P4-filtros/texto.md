@@ -16,6 +16,10 @@ Fuente: `produccion/P4/GUION_v1.md`. OK definitivo del dueño: 2026-11-30 (v3).
 3. Pegá el texto del post.
 4. Activá «Compartir también en el feed».
 
+## Ubicación
+
+- «Buenos Aires, Argentina», con «Agregar ubicación» al publicar (`BRAND_KIT.md` §10.1).
+
 ## Texto del post
 
 ¿Cerca de tu facu, en tu barrio y dentro de tu presupuesto?

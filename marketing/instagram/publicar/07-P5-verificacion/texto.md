@@ -19,6 +19,10 @@ Fuente: `produccion/P5/guion.md`. OK definitivo del dueño: 2026-11-30.
 - Se agrega al publicar, con «Añadir música».
 - Tema elegido: _(anotalo al publicar)_
 
+## Ubicación
+
+- «Buenos Aires, Argentina», con «Agregar ubicación» al publicar (`BRAND_KIT.md` §10.1).
+
 ## Texto del post
 
 ¿Y si la residencia no es como en las fotos?

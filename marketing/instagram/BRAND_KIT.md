@@ -161,3 +161,11 @@ Excepción registrada: la bio usa «Reservá» (`ESTRATEGIA_INSTAGRAM.md` §2).
 5. ¿Cada afirmación cumple las reglas de veracidad (`GUIONES_Y_POSTS.md` §1)?
 6. ¿El contraste figura como permitido en `../BRAND_KIT.md` §3.5?
 7. ¿Hay una sola acción?
+8. ¿Tiene la ubicación «Buenos Aires, Argentina» (§10.1)?
+
+### 10.1 Ubicación (dueño, 2026-12-01)
+- Toda publicación lleva la ubicación **«Buenos Aires, Argentina»**, la de la ciudad.
+- Carruseles y reels: «Agregar ubicación» al publicar. Historias: sticker de ubicación.
+- «Argentina» sola es demasiado amplia y no suma búsquedas útiles.
+- Barrios: solo si la pieza habla de ese barrio, como una guía.
+- Nunca universidades: pueden leerse como un acuerdo. Nunca residencias reales: favorecen a una.

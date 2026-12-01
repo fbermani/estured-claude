@@ -9,6 +9,10 @@ Fuente: `produccion/P1/guion.md`. OK definitivo del dueño: 2026-11-27. Diaposit
 - Se agrega al publicar, con «Añadir música».
 - Tema elegido: _(anotalo al publicar)_
 
+## Ubicación
+
+- «Buenos Aires, Argentina», con «Agregar ubicación» al publicar (`BRAND_KIT.md` §10.1).
+
 ## Texto del post
 
 Elegir dónde va a vivir en Buenos Aires, sin estar ahí, es una decisión grande.
