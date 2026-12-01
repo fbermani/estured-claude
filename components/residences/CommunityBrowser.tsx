@@ -9,7 +9,6 @@ import { FlagAvatar } from "@/components/residences/FlagAvatar";
 import { useReservationSelection } from "@/components/residences/reservationSelection";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { FilterChips } from "@/components/ui/FilterChips";
-import { MetricCard } from "@/components/ui/MetricCard";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { canOfferBedSelection, typeAvailabilityMode } from "@/lib/availability/typeAvailability";
 import type { CommunityProfileCard, CommunityRoomTypeSummary, CommunitySummary } from "@/lib/residents/communityVisibility";
@@ -560,35 +559,67 @@ export function CommunityBrowser({
           </>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 max-md:hidden sm:gap-3.5 lg:grid-cols-3">
-        <MetricCard
-          icon="groups"
-          label="Residentes"
-          value={summary.totalResidents}
-          unit="actuales"
-        />
-        {summary.totalAvailable > 0 && (
-          <MetricCard
-            icon="bed"
-            label="Camas libres"
-            value={summary.totalAvailable}
-            hint="Informadas por la residencia."
-            progress={{
-              label: `${summary.totalResidents} ocupadas de ${totalPlaces}`,
-              parts: [
-                { pct: (summary.totalResidents / totalPlaces) * 100, kind: "main" },
-                { pct: (summary.totalAvailable / totalPlaces) * 100, kind: "rest" },
-              ],
-            }}
-          />
-        )}
-        <MetricCard
-          className="col-span-2 lg:col-span-1"
-          icon="category"
-          label="Tipos de habitación"
-          value={sections.length}
-          hint={sections.map((rt) => rt.roomTypeName).slice(0, 3).join(" · ")}
-        />
+      {/* Escritorio: un solo panel. Izquierda, totales de la casa; derecha, desglose por tipo. */}
+      <div className="grid overflow-hidden rounded-card border border-line bg-paper shadow-card max-md:hidden md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="flex flex-col justify-center gap-4 p-5 lg:p-6">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-ink-soft">
+            <Icon name="groups" className="text-lg text-forest-700" />
+            Ocupación de la casa
+          </p>
+          <dl className="flex flex-wrap gap-x-8 gap-y-3">
+            {[
+              { value: summary.totalResidents, label: summary.totalResidents === 1 ? "residente" : "residentes" },
+              ...(summary.totalAvailable > 0
+                ? [{ value: summary.totalAvailable, label: summary.totalAvailable === 1 ? "cama libre" : "camas libres" }]
+                : []),
+              { value: sections.length, label: sections.length === 1 ? "tipo de habitación" : "tipos de habitación" },
+            ].map((stat) => (
+              <div key={stat.label} className="flex flex-col-reverse">
+                <dt className="text-[13px] text-ink-faint">{stat.label}</dt>
+                <dd className="font-display text-[1.9rem] font-bold leading-none tracking-tight tabular-nums text-forest-700">
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {summary.totalAvailable > 0 && (
+            <div>
+              <div role="img" aria-label={`${summary.totalResidents} ocupadas de ${totalPlaces}`} className="flex h-2 overflow-hidden rounded-full bg-cream-2">
+                <i className="block h-full bg-forest" style={{ width: `${(summary.totalResidents / totalPlaces) * 100}%` }} />
+                <i className="block h-full bg-line-2" style={{ width: `${(summary.totalAvailable / totalPlaces) * 100}%` }} />
+              </div>
+              <p className="mt-1.5 text-xs tabular-nums text-ink-faint">
+                {summary.totalResidents} de {totalPlaces} lugares ocupados. Camas libres informadas por la residencia.
+              </p>
+            </div>
+          )}
+        </div>
+        <div className="border-l border-line px-5 py-4 lg:px-6">
+          <p className="text-sm font-semibold text-ink-soft">Por tipo de habitación</p>
+          <ul className="mt-1 divide-y divide-line">
+            {sections.map((rt) => {
+              const free = rt.availableCount ?? 0;
+              const places = rt.occupiedCount + free;
+              const name = rt.genderPolicyLabel ? `${rt.roomTypeName} ${rt.genderPolicyLabel}` : rt.roomTypeName;
+              return (
+                <li key={typeKey(rt)} className="grid grid-cols-[minmax(0,1fr)_minmax(4rem,7rem)_auto] items-center gap-4 py-2">
+                  <span className="truncate text-sm font-semibold text-ink">{name}</span>
+                  <span
+                    role="img"
+                    aria-label={`${rt.occupiedCount} ocupadas de ${places}`}
+                    className="flex h-1.5 overflow-hidden rounded-full bg-cream-2"
+                  >
+                    <i className="block h-full bg-forest" style={{ width: places > 0 ? `${(rt.occupiedCount / places) * 100}%` : "0%" }} />
+                  </span>
+                  <span className="whitespace-nowrap text-right text-[13px] tabular-nums text-ink-soft">
+                    {rt.occupiedCount} {rt.occupiedCount === 1 ? "residente" : "residentes"}
+                    {free > 0 && <span className="text-success-fg"> · {free} {free === 1 ? "libre" : "libres"}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </div>
 
       {sections.length > 1 && (
