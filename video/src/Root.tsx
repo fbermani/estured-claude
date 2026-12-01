@@ -8,6 +8,7 @@ import { Portada } from "./hl/Portada";
 import { COMO } from "./hl/Como";
 import { COSTOS } from "./hl/Costos";
 import { duracion } from "./hl/tiempos";
+import { P4_COMPOS, P4_DURACION } from "./reel/P4";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -20,6 +21,11 @@ export const RemotionRoot: React.FC = () => (
     ))}
     <Still id="HL-portada-como" component={Portada} width={1080} height={1080} defaultProps={{ icon: "como" as const }} />
     <Still id="HL-portada-costos" component={Portada} width={1080} height={1080} defaultProps={{ icon: "costos" as const }} />
+  </Folder>
+  <Folder name="P4">
+    {P4_COMPOS.map(({ id, component }) => (
+      <Composition key={id} id={id} component={component} durationInFrames={P4_DURACION} fps={30} width={1080} height={1920} />
+    ))}
   </Folder>
   <Folder name="EstuRed">
     <Composition

@@ -19,6 +19,8 @@ Demo: selector "Simular usuario" (solo con `DEMO_LOGIN_ENABLED=true` en `.env.lo
 
 ## 2. Estado reciente (2026-11-17 a 2026-11-19)
 
+- **WhatsApp API (2026-11-29), propuesta sin código:** `docs/propuestas/WHATSAPP_CONEXION_2026-11-29.md`. Recomendado: Cloud API directa con número nuevo. Meta sin cuenta de WhatsApp, app ni verificación. **Elegido (2026-11-30): número nuevo.** Sigue: registro de desarrollador. Existe el conector oficial «WhatsApp Business Tools» (beta; pide app con WhatsApp). App «EstuRed Mensajes» creada (`1133799176228435`), términos aceptados y número de prueba. Prueba desde la consola leída en el celular (2026-11-30). Sigue: diseño corto de envío y webhook; 2FA pendiente.
+
 - **DR80 aprobado (2026-11-29), sin código:** avisos del fee, visibilidad, señales y términos. Plan: `docs/superpowers/plans/2026-11-29-avisos-fee-visibilidad-cierre-por-fuera.md`. Mapa de avisos: `docs/propuestas/MAPA_AVISOS_2026-11-29.md`.
   - Pendiente del dueño: qué grupo del mapa entra (DR81). Fallo leído sin reproducir: cola promovida o solicitud reabierta no renueva las 48 h. Falta la cascada en `docs/04`–`09`, `19` y `20`.
 El detalle de ciclos anteriores (62–87, preapertura, ficha «placa porteña», DR12–DR48, auditorías) está en `docs/archive/MEMORY_HISTORICO_2026-11-19.md` §B. Lo vigente:
@@ -71,6 +73,7 @@ El detalle de ciclos anteriores (62–87, preapertura, ficha «placa porteña»,
 - **SEO bloque técnico base (2026-11-18):** informe `docs/audits/SEO_2026-11-18.md` (59/100); aplicado metadataBase, JSON-LD, canonical/OG, noindex en /login, sitemap. Pendiente: copy C-01…C-09, schema de ficha/guías, ISR, peso de /search, llms.txt. Runbook §J.
 - **Ficha «placa porteña» y fase 5 (2026-11-17/18):** compartir por WhatsApp (0095), FAQ destacadas (0096), foto principal (0097); fichas completas demo con `scripts/seed-dev-fichas-completas.mjs`.
 - **Logo (2026-11-12):** fuente única en `marketing/instagram/assets/logo/`; la web usa `components/ui/BrandMark.tsx` y `public/brand/`.
+- **Brand kit general (2026-12-01):** `marketing/BRAND_KIT.md` es la fuente única de marca (voz, logo, paleta, tipografía, fotografía, aplicaciones, prompts). El de Instagram (v2) solo aplica. Logo reteñido (2026-12-01, `e68d23c` en `staging`): favicon y app forest, web crema con «Red» forest, Instagram bosque; carruseles reexportados. Pendiente: barra E4 sin puntos, logo horizontal en archivo y pasar a producción. SPEC de identidad 2026-10-30 marcado superado.
 - **`/waitlist` borrada (2026-11-12, DR31):** solo queda el redirect a `/preregistro`.
 
 ## 3. Migraciones (estado real, 2026-11-26)

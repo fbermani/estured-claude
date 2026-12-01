@@ -1,0 +1,650 @@
+[
+ {
+  "tag": "BUTTON",
+  "t": "photo_libraryVer las 15 fotos",
+  "x": 1226,
+  "y": 101,
+  "w": 170,
+  "h": 44
+ },
+ {
+  "tag": "H1",
+  "t": "Residencia Norte",
+  "x": 72,
+  "y": 704,
+  "w": 356,
+  "h": 38
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 323,
+  "y": 763,
+  "w": 36,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Elegir habitación",
+  "x": 1207,
+  "y": 724,
+  "w": 185,
+  "h": 56
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 252,
+  "y": 936,
+  "w": 36,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Leé las 11 respuestas rápidasarrow_forward",
+  "x": 1002,
+  "y": 906,
+  "w": 270,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "favorite_borderGuardar",
+  "x": 1159,
+  "y": 1079,
+  "w": 113,
+  "h": 38
+ },
+ {
+  "tag": "SECTION",
+  "t": "01Vivir acáResidencia Norte es una casa de estilo racionalis",
+  "x": 168,
+  "y": 1141,
+  "w": 704,
+  "h": 668
+ },
+ {
+  "tag": "H2",
+  "t": "Vivir acá",
+  "x": 200,
+  "y": 1197,
+  "w": 185,
+  "h": 50
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Leer más",
+  "x": 164,
+  "y": 1349,
+  "w": 66,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Foto principal o de presentación",
+  "x": 168,
+  "y": 1417,
+  "w": 464,
+  "h": 240
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Sala de Estudio",
+  "x": 640,
+  "y": 1417,
+  "w": 232,
+  "h": 116
+ },
+ {
+  "tag": "BUTTON",
+  "t": "+ 12 fotos",
+  "x": 640,
+  "y": 1541,
+  "w": 232,
+  "h": 116
+ },
+ {
+  "tag": "BUTTON",
+  "t": "photo_libraryVer todas las fotos (15)",
+  "x": 168,
+  "y": 1669,
+  "w": 226,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "wifiWiFi de alta velocidad",
+  "x": 168,
+  "y": 1729,
+  "w": 168,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "mopLimpieza semanal de áreas comunes · Todos los días",
+  "x": 344,
+  "y": 1729,
+  "w": 359,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "check_circleLavadero",
+  "x": 711,
+  "y": 1729,
+  "w": 87,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "weekendSala de Estar",
+  "x": 168,
+  "y": 1773,
+  "w": 111,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "schoolSala de Estudio",
+  "x": 287,
+  "y": 1773,
+  "w": 125,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "yardPatio",
+  "x": 420,
+  "y": 1773,
+  "w": 60,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "deckTerraza",
+  "x": 488,
+  "y": 1773,
+  "w": 76,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "kitchenCocina compartida",
+  "x": 572,
+  "y": 1773,
+  "w": 148,
+  "h": 36
+ },
+ {
+  "tag": "SECTION",
+  "t": "02Habitaciones y precioPrecios mensuales por tipo de habitac",
+  "x": 168,
+  "y": 1809,
+  "w": 704,
+  "h": 1143
+ },
+ {
+  "tag": "H2",
+  "t": "Habitaciones y precio",
+  "x": 200,
+  "y": 1865,
+  "w": 466,
+  "h": 50
+ },
+ {
+  "tag": "BUTTON",
+  "t": "chevron_left",
+  "x": 776,
+  "y": 1968,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "chevron_right",
+  "x": 828,
+  "y": 1968,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 311,
+  "y": 2164,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "H3",
+  "t": "Individual",
+  "x": 177,
+  "y": 2206,
+  "w": 192,
+  "h": 28
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Pedir esta habitación",
+  "x": 177,
+  "y": 2351,
+  "w": 192,
+  "h": 48
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 543,
+  "y": 2164,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "H3",
+  "t": "Doble",
+  "x": 409,
+  "y": 2206,
+  "w": 192,
+  "h": 28
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Pedir esta habitación",
+  "x": 409,
+  "y": 2351,
+  "w": 192,
+  "h": 48
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 775,
+  "y": 2164,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "H3",
+  "t": "Triple",
+  "x": 641,
+  "y": 2206,
+  "w": 192,
+  "h": 28
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Pedir esta habitación",
+  "x": 641,
+  "y": 2351,
+  "w": 192,
+  "h": 48
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 1008,
+  "y": 2164,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "H3",
+  "t": "Cuádruple",
+  "x": 874,
+  "y": 2206,
+  "w": 192,
+  "h": 28
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Pedir esta habitación",
+  "x": 874,
+  "y": 2351,
+  "w": 192,
+  "h": 48
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 573,
+  "y": 2443,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "SECTION",
+  "t": "Condiciones de la reservaEstadía mínimaPodés pedir una estad",
+  "x": 168,
+  "y": 2495,
+  "w": 704,
+  "h": 457
+ },
+ {
+  "tag": "H3",
+  "t": "Condiciones de la reserva",
+  "x": 189,
+  "y": 2516,
+  "w": 662,
+  "h": 28
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 815,
+  "y": 2731,
+  "w": 36,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Ver más en las preguntas frecuentes",
+  "x": 189,
+  "y": 3135,
+  "w": 231,
+  "h": 44
+ },
+ {
+  "tag": "SECTION",
+  "t": "03Qué incluye y qué se paga aparteIncluido en el preciocheck",
+  "x": 168,
+  "y": 2952,
+  "w": 704,
+  "h": 1540
+ },
+ {
+  "tag": "H2",
+  "t": "Qué incluye y qué se paga aparte",
+  "x": 200,
+  "y": 3008,
+  "w": 672,
+  "h": 101
+ },
+ {
+  "tag": "SECTION",
+  "t": "Incluido en el preciocheckWiFi de alta velocidadcheckLimpiez",
+  "x": 168,
+  "y": 3129,
+  "w": 345,
+  "h": 644
+ },
+ {
+  "tag": "H3",
+  "t": "Incluido en el precio",
+  "x": 189,
+  "y": 3150,
+  "w": 303,
+  "h": 28
+ },
+ {
+  "tag": "SECTION",
+  "t": "Se paga aparteA la residenciaPago inicial para reservarPago ",
+  "x": 527,
+  "y": 3129,
+  "w": 345,
+  "h": 644
+ },
+ {
+  "tag": "H3",
+  "t": "Se paga aparte",
+  "x": 551,
+  "y": 3150,
+  "w": 300,
+  "h": 28
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 815,
+  "y": 3363,
+  "w": 36,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 815,
+  "y": 3594,
+  "w": 36,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "i",
+  "x": 819,
+  "y": 3659,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "SECTION",
+  "t": "Cómo y cuándo pagás1HoyPedís la habitación.2Si la residencia",
+  "x": 168,
+  "y": 3786,
+  "w": 704,
+  "h": 229
+ },
+ {
+  "tag": "H3",
+  "t": "Cómo y cuándo pagás",
+  "x": 193,
+  "y": 3807,
+  "w": 654,
+  "h": 28
+ },
+ {
+  "tag": "SECTION",
+  "t": "logoutSi te vas antesLo informa la residencia y lo ves antes",
+  "x": 168,
+  "y": 4036,
+  "w": 704,
+  "h": 376
+ },
+ {
+  "tag": "H3",
+  "t": "logoutSi te vas antes",
+  "x": 189,
+  "y": 4057,
+  "w": 662,
+  "h": 28
+ },
+ {
+  "tag": "SECTION",
+  "t": "04Preguntas que más nos hacenRespondidas por Residencia Nort",
+  "x": 168,
+  "y": 4492,
+  "w": 704,
+  "h": 769
+ },
+ {
+  "tag": "H2",
+  "t": "Preguntas que más nos hacen",
+  "x": 236,
+  "y": 4584,
+  "w": 600,
+  "h": 101
+ },
+ {
+  "tag": "BUTTON",
+  "t": "¿Qué es una Residencia Verificada?add",
+  "x": 204,
+  "y": 4741,
+  "w": 632,
+  "h": 56
+ },
+ {
+  "tag": "BUTTON",
+  "t": "¿Hay toque de queda?add",
+  "x": 204,
+  "y": 4899,
+  "w": 632,
+  "h": 56
+ },
+ {
+  "tag": "BUTTON",
+  "t": "¿Cuáles son los horarios de silencio?add",
+  "x": 204,
+  "y": 4963,
+  "w": 632,
+  "h": 56
+ },
+ {
+  "tag": "BUTTON",
+  "t": "¿Puedo usar la cocina y la heladera?add",
+  "x": 204,
+  "y": 5027,
+  "w": 632,
+  "h": 56
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Pregunta de un visitante¿Se puede cocinar en la habitación o",
+  "x": 204,
+  "y": 5091,
+  "w": 632,
+  "h": 66
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Leé las respuestas rápidasarrow_forward",
+  "x": 564,
+  "y": 5177,
+  "w": 272,
+  "h": 48
+ },
+ {
+  "tag": "SECTION",
+  "t": "05La comunidadDe 18 a 26 años, promedio 22 añosQuiénes viven",
+  "x": 168,
+  "y": 5261,
+  "w": 704,
+  "h": 879
+ },
+ {
+  "tag": "H2",
+  "t": "La comunidad",
+  "x": 200,
+  "y": 5317,
+  "w": 303,
+  "h": 50
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Todos · 2828",
+  "x": 168,
+  "y": 5685,
+  "w": 94,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Individual7",
+  "x": 270,
+  "y": 5685,
+  "w": 91,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Doble7",
+  "x": 369,
+  "y": 5685,
+  "w": 68,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Triple7",
+  "x": 445,
+  "y": 5685,
+  "w": 67,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Cuádruple7",
+  "x": 521,
+  "y": 5685,
+  "w": 96,
+  "h": 44
+ },
+ {
+  "tag": "SECTION",
+  "t": "06Reglas de casa23 a 7SilencioPara música o videos, auricula",
+  "x": 168,
+  "y": 6140,
+  "w": 704,
+  "h": 458
+ },
+ {
+  "tag": "H2",
+  "t": "Reglas de casa",
+  "x": 200,
+  "y": 6196,
+  "w": 320,
+  "h": 50
+ },
+ {
+  "tag": "BUTTON",
+  "t": "articleLeer reglamento",
+  "x": 168,
+  "y": 6554,
+  "w": 177,
+  "h": 44
+ },
+ {
+  "tag": "SECTION",
+  "t": "07Dónde estáAv. Santa Fe 4120, Palermo (demo), Palermo, CABA",
+  "x": 168,
+  "y": 6598,
+  "w": 704,
+  "h": 658
+ },
+ {
+  "tag": "H2",
+  "t": "Dónde está",
+  "x": 200,
+  "y": 6654,
+  "w": 244,
+  "h": 50
+ },
+ {
+  "tag": "SECTION",
+  "t": "¿Te ves viviendo acá?Enviar la solicitud es gratis y queda s",
+  "x": 168,
+  "y": 7304,
+  "w": 704,
+  "h": 166
+ },
+ {
+  "tag": "H2",
+  "t": "¿Te ves viviendo acá?",
+  "x": 204,
+  "y": 7340,
+  "w": 412,
+  "h": 38
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Elegir habitación",
+  "x": 651,
+  "y": 7359,
+  "w": 185,
+  "h": 56
+ },
+ {
+  "tag": "H2",
+  "t": "Tu solicitud de reserva",
+  "x": 929,
+  "y": 1259,
+  "w": 240,
+  "h": 25
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Continuar",
+  "x": 929,
+  "y": 1764,
+  "w": 318,
+  "h": 56
+ }
+]

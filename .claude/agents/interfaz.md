@@ -15,7 +15,7 @@ Sos el especialista en UI/Frontend de **EstuRed** (Next.js 15 App Router + Tailw
 
 ## Sistema visual
 
-- Tokens en `app/globals.css` bajo `@theme` (no hay `tailwind.config.js`): `petrol-*` primario, `sage-*` comunidad, `sand-*` fondos, `amber-soft-*` acento; semánticos `ink*`, `success/warning/danger/info-*`; `rounded-card`/`rounded-field`; `shadow-card`/`shadow-card-hover`/`shadow-float`. Panel admin: sistema FRESH (`design-references/fresh-style.md`, tokens en `components/admin/ui/tokens.ts`).
+- Tokens en `app/globals.css` bajo `@theme` (no hay `tailwind.config.js`): `forest` primario, `orange` acento, `cream`/`paper` fondos, `ink*` texto (`petrol-*`, `sage-*`, `sand-*` y `amber-soft-*` son legacy); semánticos, `success/warning/danger/info-*`; `rounded-card`/`rounded-field`; `shadow-card`/`shadow-card-hover`/`shadow-float`. Panel admin: sistema FRESH (`design-references/fresh-style.md`, tokens en `components/admin/ui/tokens.ts`).
 - No agregues tokens a `globals.css` sin necesidad clara (archivo sensible).
 - `className` se concatena a mano (sin tailwind-merge): no pases clases que colisionen.
 - Reutilizá `components/ui/*` antes de crear algo nuevo. `Badge` es visual genérico; `StatusTag` y `TrustBadge` llevan reglas de producto: no los intercambies. El copy de disponibilidad vive solo en `StatusTag.tsx`.

@@ -1,89 +1,38 @@
 # Brand kit de Instagram de EstuRed
 
-Versión 1, 2026-11-25. En validación. Muestra visual: `brand/muestra.html` y `brand/muestra.png`.
+Versión 2, 2026-12-01. En validación. Aplica a Instagram el brand kit general (`../BRAND_KIT.md`). Muestra visual: `brand/muestra.html` y `brand/muestra.png`.
 
-Base: los mismos tokens de la app (`app/globals.css`). Una pieza y una captura deben verse como la misma marca.
+- Colores, contraste, tipografía, logo, fotografía y tono viven solo en `../BRAND_KIT.md`. Acá no se repiten.
+- Este documento fija lo propio de Instagram: color por público, lienzos, elementos, plantillas, movimiento, sonido y control.
 
 ## 1. Idea de marca
 
-- **Promesa:** elegí tu residencia con todo a la vista.
+- **Promesa:** «Elegí tu residencia en Buenos Aires con todo a la vista.»
 - **Rasgos:** cercana, clara y seria.
 - **Regla central:** el texto tranquiliza a la familia. La imagen entusiasma al estudiante.
-- **Material:** capturas reales de la app, tipografía y motion graphics. Sin personajes animados ni ilustraciones de personas.
+- **Material:** capturas reales de la app, tipografía, motion graphics y fotos de ambientes (`../BRAND_KIT.md` §5). Sin personajes animados ni ilustraciones de personas.
 
 ## 2. Colores
 
-### Primarios
-| Nombre | Hex | Uso |
-|---|---|---|
-| Forest | `#1f7d5c` | Marca, acciones, tildes |
-| Forest oscuro | `#0c3a2c` | Fondos de residencias y cierres |
-| Crema | `#fbf6ec` | Fondo claro base |
-| Tinta | `#1d2722` | Texto principal |
-
-### Secundarios
-| Nombre | Hex | Uso |
-|---|---|---|
-| Naranja | `#c0521d` | Gancho, palabra destacada, fondo de estudiantes |
-| Naranja oscuro | `#9a4118` | Texto naranja chico sobre crema |
-| Naranja claro | `#ef8551` | Acento solo sobre forest oscuro |
-| Dorado | `#e9b84b` | Acento solo sobre forest oscuro |
-| Papel | `#fffdf8` | Tarjetas, marcos y texto sobre color |
-| Gris texto | `#5f6c65` | Notas y rótulos |
-
-### Apoyo (fondos de etiquetas, nunca base)
-| Menta `#d7efe2` | Durazno `#fde1d2` | Manteca `#fbeec3` | Cielo `#d9ebf5` | Lila `#e7e2f8` |
-|---|---|---|---|---|
+Paleta, valores y contraste permitido: `../BRAND_KIT.md` §3.
 
 ### Color por público
 | Público | Fondo de portada | Texto | Acento |
 |---|---|---|---|
-| Familias | Crema | Tinta | Forest |
-| Estudiantes | Naranja | Papel | Manteca |
-| Residencias | Forest oscuro | Papel | Dorado |
+| Familias | Crema (propuesto: con textura suave) | Tinta | Forest |
+| Estudiantes | Naranja (propuesto: con textura suave) | Papel | Manteca |
+| Residencias | Forest oscuro con textura `surface-forest` | Papel | Dorado |
 
-### Contraste medido
-| Combinación | Ratio | Permitido para |
-|---|---|---|
-| Tinta sobre crema | 14,28 | Todo |
-| Papel sobre forest oscuro | 12,47 | Todo |
-| Tinta sobre dorado | 8,36 | Todo |
-| Dorado sobre forest oscuro | 6,89 | Todo |
-| Gris texto sobre crema | 5,10 | Todo |
-| Papel sobre forest | 4,98 | Todo |
-| Naranja claro sobre forest oscuro | 4,91 | Todo |
-| Forest sobre crema | 4,70 | Todo |
-| Papel sobre naranja | 4,63 | Todo |
-| Naranja sobre crema | 4,37 | Solo titulares de 48 px o más |
-| Dorado sobre forest o naranja | menos de 3 | Prohibido |
-
-Proporción por pieza: 60% fondo, 30% texto y capturas, 10% acento.
+Ningún fondo va plano (dueño, 2026-11-27).
 
 ### Colores que salen
-- Arena `#f1d9a8`: se retira. No está en la app.
-- Gris `#252A31` y crema `#F0EAE4`: quedan solo dentro del logo y el avatar.
-- Portadas de destacadas: propongo cambiar el círculo gris por forest oscuro.
+- Arena `#f1d9a8`: retirada. No está en la app.
+- Logo y avatar: reteñidos a la paleta el 2026-12-01 (`../BRAND_KIT.md` §2.6). Firma: tinta en familias, sobre naranja en estudiantes, crema con cama dorada en residencias. «Red» va en el color de acento.
+- Portadas de destacadas: propuesta pendiente, forest oscuro en vez del círculo gris (`HISTORIAS_DESTACADAS.md` §2).
 
 ## 3. Tipografía
 
-| Rol | Fuente | Peso |
-|---|---|---|
-| Titulares y ganchos | Bricolage Grotesque | 800 |
-| Apoyo | Hanken Grotesk | 500 |
-| Botones, rótulos y números | Hanken Grotesk | 700 |
-
-| Nivel (lienzo de 1080 px) | Tamaño | Interlineado | Límite |
-|---|---|---|---|
-| Gancho de portada | 104 a 128 px | 1,02 | 10 palabras |
-| Titular de diapositiva | 72 a 88 px | 1,08 | 8 palabras |
-| Texto cinético en reel | 88 a 120 px | 1,05 | 5 palabras por golpe |
-| Apoyo | 40 a 46 px | 1,35 | 25 palabras |
-| Rótulo | 34 px | 1,2 | 6 palabras |
-
-- Nunca menos de 34 px.
-- Alineá a la izquierda.
-- Sin mayúsculas sostenidas, sin signos de exclamación, sin sombras en texto.
-- Una sola palabra destacada por titular.
+Fuentes, pesos y tamaños para el lienzo de 1080 px: `../BRAND_KIT.md` §4.2 y §4.3.
 
 ## 4. Grilla y medidas
 
@@ -104,10 +53,10 @@ Verificá recortes en la vista previa de Instagram antes de producir en serie.
 | E1 | Firma | Logo (`assets/logo/`) arriba a la izquierda, 64 px de alto |
 | E2 | Etiqueta de público | Píldora: «Para familias», «Para estudiantes», «Para residencias» |
 | E3 | Marco de celular | Genérico, sin marca. Borde tinta de 14 px, radio 64 px |
-| E4 | Marco de escritorio | Barra con tres puntos, radio 28 px |
+| E4 | Marco de escritorio | Barra con tres puntos, radio 28 px. Ver nota de §5 |
 | E5 | Lupa | Recorte ampliado, borde naranja de 6 px, radio 28 px |
 | E6 | Resaltador | Bloque de color detrás de una palabra |
-| E7 | Rótulo de honestidad | «Así va a funcionar · datos de ejemplo». Obligatorio en capturas |
+| E7 | Retirado | No se usa en ninguna pieza (dueño, 2026-11-27) |
 | E8 | Contador | «2/8» abajo a la derecha |
 | E9 | Deslizar | «Deslizá →» abajo, solo en portada |
 | E10 | Toque | Círculo con onda donde se toca la pantalla |
@@ -116,7 +65,10 @@ Verificá recortes en la vista previa de Instagram antes de producir en serie.
 - Radios: tarjetas 48 px, interiores 28 px, píldoras completas.
 - Sombras cálidas (tinta al 16%), nunca negras.
 - Íconos: Material Symbols Outlined, los de la app.
-- Sin degradados de lavado, sin emojis dentro de las piezas, sin fotos de banco.
+- Sin degradados de lavado ni emojis dentro de las piezas.
+- Fotos: solo ambientes de stock libre o IA, nunca residencias reales (`../BRAND_KIT.md` §5.2).
+
+- **Nota E4 (propuesta, 2026-12-01):** `.claude/agents/disenador.md` prohíbe dibujar la barra con tres puntos de colores. Propuesta: barra neutra en crema 2, sin puntos.
 
 ## 6. Plantillas
 
@@ -125,10 +77,10 @@ Verificá recortes en la vista previa de Instagram antes de producir en serie.
 | T1 | Portada fijada | Color del público, etiqueta, gancho grande, captura cortada abajo, «Deslizá →» |
 | T2 | Portada de dolor | Crema, pregunta grande, palabra en naranja, captura chica |
 | T3 | Portada de función | Captura protagonista con lupa y gancho arriba |
-| T4 | Captura y titular | Titular arriba, apoyo, captura en marco, rótulo |
+| T4 | Captura y titular | Titular arriba, apoyo, captura en marco |
 | T5 | Lista | Titular y hasta 4 renglones con ícono |
 | T6 | Cierre | Una sola acción |
-| T7 | Cuadro de reel | Captura a pantalla, texto cinético arriba, rótulo abajo |
+| T7 | Cuadro de reel | Captura a pantalla, texto cinético arriba |
 | T8 | Historia | Captura, una frase y espacio libre para el sticker |
 
 ## 7. Movimiento (reels)
@@ -142,6 +94,16 @@ Verificá recortes en la vista previa de Instagram antes de producir en serie.
 - **Lectura:** cada frase queda 1,2 s más 0,3 s por palabra.
 - Animá solo posición, escala, giro y opacidad.
 - Capturá en 3x para que el zoom no pixele.
+
+**Gramática de planos (aprobada por el dueño con «Cómo funciona» v3, 2026-11-28):**
+- Un plano dura 1 a 2,5 s y muestra una sola cosa: una frase gigante, una pieza de la app en primerísimo plano o una ventana inclinada en 3D.
+- La transición es un movimiento de cámara de 0,33 s con desenfoque de movimiento.
+- **Reels con capturas (dueño, 2026-11-30):** cada plano se sostiene legible 1,5 a 2 s, con deriva lenta. Transiciones de 0,4 a 0,5 s. Un plano por línea de voz. 25 a 30 s está bien.
+- Ningún tramo queda quieto más de 0,8 s: cada plano deriva mientras dura.
+- La frase clave del relato va enorme y centrada. No hay subtítulo de la frase completa.
+- Las piezas en primer plano se rehacen en React con los tokens de la app. Las capturas van en las ventanas 3D.
+- Esta gramática reemplaza para los videos los topes de arriba: zoom de 1,8, entrada de 250 ms y desfase de 70 ms.
+- Motor: `video/src/hl/motion.tsx`.
 
 ## 8. Sonido
 
@@ -157,7 +119,10 @@ Verificá recortes en la vista previa de Instagram antes de producir en serie.
 - Mezcla final cerca de -14 LUFS.
 - Usá solo audio propio o con licencia. El audio de tendencia se agrega desde Instagram.
 - Subtítulos siempre. El reel debe entenderse sin sonido.
-- Voz: `es-AR-ElenaNeural` o voz humana. Falta elegir.
+- Voz: «Santo» de ElevenLabs, modelo v4, masculina joven argentina (dueño, 2026-11-28). Reemplaza a Cande. Números en letras en el texto de la voz.
+- Tono de la voz: problema neutral, solución cálida y segura, sin euforia.
+- Guion: primero el problema con empatía, después la solución con hechos. El cierre responde a la apertura.
+- Efectos: CC0 de Freesound con créditos en `video/public/hl/sfx/FREESOUND-CREDITS.md`.
 
 ## 9. Tono por público
 
@@ -167,23 +132,16 @@ Verificá recortes en la vista previa de Instagram antes de producir en serie.
 | Estudiantes | Corto, activo y visual | filtrar, mirar, elegir, sumarte | «Filtrá, mirá y elegí.» |
 | Residencias | Concreto y centrado en tiempo | publicar, ordenar, avisar, compartir | «Tu ficha responde lo de siempre.» |
 
-| Usá | No uses |
-|---|---|
-| Sumate gratis | Reservá ya |
-| Enviar tu solicitud de reserva | El verbo «solicitar» |
-| Visitada en persona | 100% segura, garantizada |
-| Solicitud sujeta a confirmación | Reserva asegurada |
-| Soporte | Mediación |
-| Fee EstuRed (5%) | Comisión |
-| Residencias fundadoras | Pioneras, beta |
+Lista completa de qué decir y qué no: `../BRAND_KIT.md` §1.4.
 
 Excepción registrada: la bio usa «Reservá» (`ESTRATEGIA_INSTAGRAM.md` §2).
 
 ## 10. Control antes de publicar
 
 1. ¿La portada se lee en miniatura?
-2. ¿Las capturas llevan el rótulo E7?
-3. ¿Hay precios, nombres, contadores de resultados o datos personales visibles?
-4. ¿Cada afirmación cumple las reglas de veracidad (`GUIONES_Y_POSTS.md` §1)?
-5. ¿El contraste figura como permitido en §2?
-6. ¿Hay una sola acción?
+2. ¿El cierre de la imagen o el video dice «Creá tu cuenta y sumate ya»? «Sumate antes de la apertura» va solo en el pie o en historias.
+3. ¿El tono remarca beneficios y, si habla de dinero, transmite seguridad?
+4. ¿Hay precios, nombres, contadores de resultados o datos personales visibles?
+5. ¿Cada afirmación cumple las reglas de veracidad (`GUIONES_Y_POSTS.md` §1)?
+6. ¿El contraste figura como permitido en `../BRAND_KIT.md` §3.5?
+7. ¿Hay una sola acción?

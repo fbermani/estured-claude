@@ -3,7 +3,7 @@
 Documento vivo, 2026-11-25. Reemplaza a `archivo/GUIONES_v1_con_personajes.md`.
 Diseño: `BRAND_KIT.md`. Estrategia: `ESTRATEGIA_INSTAGRAM.md`.
 
-**Estado:** las 12 piezas aprobadas (2026-11-25). Guion final y producción: una por chat (`PRODUCCION.md`).
+**Estado:** las 12 piezas aprobadas (2026-11-25). Reordenadas el 2026-12-01: el P11 original (acompañar) sale y su número lo toma «antes de viajar». Guion final y producción: una por chat (`PRODUCCION.md`).
 
 ## 1. Reglas de veracidad (obligatorias)
 
@@ -11,8 +11,9 @@ La app todavía no está abierta. El público solo ve el popup de preapertura.
 
 | Tema | Decí | No digas |
 |---|---|---|
-| Estado | «Así va a funcionar» sobre cada captura de funciones | «Ya podés buscar», «Entrá y reservá» |
-| Datos de ejemplo | Rótulo «Datos de ejemplo» en residencias y perfiles ficticios | Cantidad de resultados («43 residencias») |
+| Estado | Decí en positivo que estamos en preapertura: «Sumate antes de la apertura», solo en lo que se puede editar o reemplazar (pie de post, historias). En lo que no se edita (video de reels, diapositivas): «Creá tu cuenta y sumate ya» (dueño, 2026-11-29). Sin rótulo E7 (dueño, 2026-11-27) | «Todavía no abrimos» (negativo, dueño 2026-11-27), «Ya podés buscar», «Entrá y reservá» |
+| Tono | Por la positiva: nombrá y remarcá beneficios. Si hablás de dinero, transmití seguridad y confianza (dueño, 2026-11-27) | Avisos negativos o defensivos en primer plano |
+| Datos de ejemplo | Sin chip «Ejemplo»: el dueño lo descartó (2026-11-27). Banderas solo latinoamericanas, mayoría Argentina, Ecuador, Brasil, Venezuela y Perú (DR67 k) | Cantidad de resultados («43 residencias») |
 | Verificación | «Cada residencia se visita en persona antes de publicarse» | «Ya visitamos…», «residencia segura» |
 | Alcance | «Identidad, ubicación y fotos revisadas por EstuRed mediante control presencial» | Que garantiza calidad, legalidad o convivencia |
 | Datos de la ficha | «Precios y disponibilidad los informa cada residencia» | «Todo está verificado» |
@@ -20,7 +21,7 @@ La app todavía no está abierta. El público solo ve el popup de preapertura.
 | Costo para estudiantes | «Sumarte es gratis». «5% de la estadía inicial, sin depósito. Solo si la residencia confirma» | «Todo gratis», «comisión» |
 | Costo para residencias | «El Perfil Verificado es gratis. Fundadoras: Plan Premium bonificado el primer año» | «Todas las herramientas sin costo» |
 | Vacantes | «Si se libera un lugar, avisás a tu lista de espera» | «Llenás tus vacantes» |
-| Comunidad | «Cada persona elige qué mostrar. Los menores no aparecen» | «Elegí a tus compañeros» |
+| Comunidad | «Los menores no aparecen». No aclares quién elige qué mostrar (DR67 k) | «Elegí a tus compañeros» |
 | Nunca | | Sin Fronteras, nombres de residencias, precios |
 
 **Contadores (mismos umbrales que la app)**
@@ -41,7 +42,7 @@ La app todavía no está abierta. El público solo ve el popup de preapertura.
 | Ver quiénes viven en una residencia | Después: solo residencias con Plan Premium y residentes que eligen mostrarse | «En las residencias que la activen» |
 | Elegir compañeros o afinidad automática | No prometerlo | No se dice |
 
-- Los perfiles de ejemplo llevan el rótulo «Ejemplo» (DR44).
+- Los perfiles de ejemplo ya no llevan el rótulo «Ejemplo» en Instagram (dueño, 2026-11-27; antes DR44).
 - Revisá el énfasis cuando haya 12 perfiles reales.
 - Sumá a la lista del asesor legal: difundir en Instagram la comunidad pública.
 
@@ -51,6 +52,20 @@ Tres carruseles fijados, de izquierda a derecha: **Familias, Estudiantes, Reside
 
 Publicá y fijá en orden inverso: Residencias, Estudiantes, Familias. Supuesto sin confirmar: el último fijado queda primero. Revisá el perfil y volvé a fijar si hace falta.
 
+**Grilla por importancia (dueño, 2026-12-01; filas 3 y 4 intercambiadas el mismo día).** Las 6 primeras son las más importantes sobre EstuRed. Maqueta: `grilla.html`.
+
+| Fila | Izquierda | Centro | Derecha |
+|---|---|---|---|
+| 1 (fijados) | P1 familias | P2 estudiantes | P3 residencias |
+| 2 | P4 filtros | P5 verificación | P12 pagos |
+| 3 | P6 consultas repetidas | P9 comunidad | P10 lista de espera |
+| 4 | P8 checklist | P7 la ficha por dentro | P11 antes de viajar |
+
+Orden de publicación: P3 → P2 → P1 (fijar) → P11 → P7 → P8 → P10 → P9 → P6 → P12 → P5 → P4.
+- Lo último que se publica queda arriba a la izquierda.
+- La fila 2 cambia con cada posteo nuevo. Solo los fijados son permanentes.
+- Supuesto: todavía no se publicó nada. Si ya salió alguna pieza, ajustá el orden.
+
 | # | Formato | Público | Dolor | Mensaje único | Portada | CTA |
 |---|---|---|---|---|---|---|
 | P1 | Carrusel fijado | Familias | Elegir a distancia | Acompañás con información clara | «¿Cómo elegir residencia sin estar ahí?» | Sumate gratis |
@@ -59,18 +74,18 @@ Publicá y fijá en orden inverso: Residencias, Estudiantes, Familias. Supuesto 
 | P4 | Reel | Estudiantes | Buscar entre mil datos | Filtrás por lo que te importa | «¿Cerca de tu facu? Filtralo» | Sumate gratis |
 | P5 | Carrusel | Familias | Fotos que engañan | Se revisa en persona | «¿Y si no es como en las fotos?» | Guardalo |
 | P6 | Reel | Residencias | Responder lo mismo | Un link responde | «¿Cuántas veces contestaste esto hoy?» | Quiero ser fundadora |
-| P7 | Reel | Estudiantes | No conocer el lugar | Recorrés la ficha completa | «Recorrela antes de armar la valija» | Sumate gratis |
+| P7 | Carrusel | Estudiantes | No conocer el lugar | La ficha responde antes de viajar | «5 preguntas que la ficha te responde antes de viajar» | Guardalo |
 | P8 | Carrusel | Familias | No saber qué preguntar | Checklist de 5 puntos | «5 cosas que revisar antes de elegir residencia» | Guardalo |
 | P9 | Reel | Estudiantes | Llegar sin conocer a nadie | Podés mostrarte antes | «Tu perfil llega antes que tu valija» | Sumate gratis |
 | P10 | Reel | Residencias | Vacantes de golpe | Tenés a quién avisar | «Se liberó un lugar. ¿A quién avisás?» | Quiero ser fundadora |
-| P11 | Carrusel | Familias | Acompañar sin controlar | Acuerdos, no vigilancia | «¿Cuánto preguntar sin controlar?» | Compartilo |
+| P11 | Carrusel | Estudiantes y familias | Llegar a las apuradas | Tres decisiones antes de viajar | «Tu primer año empieza antes de la primera clase» | Guardalo |
 | P12 | Carrusel | Familias y estudiantes | Pagos sin claridad | Sabés a quién pagás y cuándo | «Antes de mandar una seña, mirá esto» | Guardalo |
 
-Reparto: 3 piezas a residencias, 9 a estudiantes y familias. Formatos: 7 carruseles y 5 reels.
+Reparto: 3 piezas a residencias, 9 a estudiantes y familias. Formatos: 8 carruseles y 4 reels. P7 pasó a carrusel el 2026-11-30; su reel queda como material extra. El P11 original (acompañar) salió el 2026-12-01: `archivo/P11_acompanar_fuera_del_plan.md`.
 
 ## 4. Fijados, diapositiva por diapositiva
 
-Capturas: códigos K en §7. Toda captura lleva el rótulo «Así va a funcionar · datos de ejemplo».
+Capturas: códigos K en §7. Sin rótulo E7 (dueño, 2026-11-27).
 
 ### P1. Familias (8 diapositivas, plantilla en crema)
 | # | Titular | Apoyo | Visual |
@@ -82,7 +97,7 @@ Capturas: códigos K en §7. Toda captura lleva el rótulo «Así va a funcionar
 | 5 | El proceso queda registrado | Solicitud, respuesta y comprobante, con fecha y estado | K09 |
 | 6 | Acompañás sin decidir por tu estudiante | Con la cuenta vinculada seguís el avance y sugerís opciones | K11 |
 | 7 | Soltar también se aprende | Guías para conversar antes de la mudanza | K13 |
-| 8 | Sumate gratis como familia | Enterate primero cuando abramos. Link en la bio | K01 |
+| 8 | Sumate gratis como familia | Creá tu cuenta y sumate ya. Link en la bio | K01 |
 
 **Texto del post:**
 > Elegir dónde va a vivir en Buenos Aires, sin estar ahí, es una decisión grande.
@@ -97,14 +112,14 @@ Capturas: códigos K en §7. Toda captura lleva el rótulo «Así va a funcionar
 | 2 | Filtrá a tu manera | Barrio, universidad, habitación, servicios y presupuesto | K03 con toques |
 | 3 | Miralo en el mapa | Y compará a cuántas cuadras queda tu facultad | K02 |
 | 4 | Entrá a cada ficha | Fotos, habitaciones, áreas comunes y reglas | K04 y K06 |
-| 5 | Mirá quiénes viven ahí | En las residencias que activan la comunidad. Cada persona elige qué mostrar | K07 |
+| 5 | Mirá quiénes viven ahí | En las residencias que activan la comunidad | K07 |
 | 6 | Pedí y seguí cada paso | Enviar tu solicitud de reserva es gratis. La residencia confirma | K08 y K09 |
-| 7 | Enterate primero | Sumate gratis. Si querés, aparecé en la comunidad (18+) | K12 |
+| 7 | Creá tu cuenta | Sumate ya y, si querés, aparecé en la comunidad (18+) | K12 |
 
 **Texto del post:**
 > Mirar antes de viajar cambia la elección.
 > Así vas a buscar residencia en Buenos Aires: filtros, mapa, fichas con fotos y reglas, y tu solicitud paso a paso.
-> Todavía no abrimos. Sumate gratis desde el link en la bio y enterate primero.
+> Sumate antes de la apertura desde el link en la bio y enterate primero.
 > Si acompañás a alguien que se muda, mandale este post.
 
 ### P3. Residencias (7 diapositivas, plantilla en forest oscuro)
@@ -128,6 +143,9 @@ Capturas: códigos K en §7. Toda captura lleva el rótulo «Así va a funcionar
 Voz en off concisa. Texto en pantalla distinto y más corto que la voz.
 
 ### P4. Reel, estudiantes, 22 s: filtros
+
+Producido y aprobado (2026-11-30): versión final de 26,3 s en `produccion/P4/GUION_v1.md`, archivada en `publicar/06-P4-filtros/`. La tabla de abajo es el plan original.
+
 | Segundos | Texto en pantalla | Captura y movimiento | Voz |
 |---|---|---|---|
 | 0-3 | ¿Cerca de tu facu? | K02, zoom rápido a un punto del mapa | «¿Buscás residencia cerca de tu facultad?» |
@@ -135,9 +153,12 @@ Voz en off concisa. Texto en pantalla distinto y más corto que la voz.
 | 7-11 | Barrio y presupuesto | K03, deslizador con montos difuminados | «Sumás barrio y presupuesto» |
 | 11-15 | Habitación y servicios | K03, etiquetas que se activan | «Tipo de habitación y servicios» |
 | 15-18 | Mirá el mapa | K02, alejamiento | «Y lo ves en el mapa» |
-| 18-22 | Sumate gratis | K01 | «Todavía no abrimos. Sumate y enterate primero» |
+| 18-22 | Creá tu cuenta y sumate ya | K01 | «Creá tu cuenta y sumate ya» |
 
 ### P5. Carrusel, familias: verificación (7)
+
+Producido y aprobado (2026-11-30): carrusel de 6 en `produccion/P5/guion.md`, archivado en `publicar/07-P5-verificacion/`. El reel queda pendiente. La lista de abajo es el plan original.
+
 1. ¿Y si no es como en las fotos?
 2. Por eso vamos en persona, antes de publicar.
 3. Revisamos quién es responsable.
@@ -160,7 +181,20 @@ Visual: K05 y K04 con lupa en cada punto.
 
 El contador es ilustrativo: no se presenta como dato.
 
-### P7. Reel, estudiantes, 24 s: la ficha por dentro
+### P7. Carrusel, estudiantes: la ficha por dentro (8)
+Era reel; pasó a carrusel (dueño, 2026-11-30). Preguntas en el orden de la ficha, capturas de escritorio (dueño, 2026-12-01). Hecho (2026-12-01): `publicar/08-P7-ficha-por-dentro/`. Guion: `produccion/P7/guion.md`.
+1. 5 preguntas que la ficha te responde antes de viajar.
+2. ¿Cómo es la residencia y qué áreas comunes tiene?
+3. ¿Qué condiciones tiene la reserva y qué incluye?
+4. ¿Cuántas habitaciones hay y quiénes son tus compañeros? Resumen de la comunidad y perfil de Luciana en una habitación doble.
+5. ¿Cuáles son las reglas de la casa?
+6. ¿Dónde queda y a cuántas cuadras está tu facu?
+7. ¿Te queda otra duda? Preguntas frecuentes y formulario para la residencia.
+8. Creá tu cuenta y sumate ya. Guardalo para cuando elijas.
+
+### P7 reel (material extra, después del carrusel), 24 s
+Portada (2026-12-01): «Reglas, servicios y espacios: miralos antes de viajar». El anterior no decía qué se recorre.
+
 | Segundos | Texto en pantalla | Captura y movimiento | Voz |
 |---|---|---|---|
 | 0-3 | Antes de armar la valija | K04, foto que se abre a pantalla | «Recorré la residencia antes de viajar» |
@@ -168,9 +202,10 @@ El contador es ilustrativo: no se presenta como dato.
 | 7-11 | Las habitaciones | K04, tipos y disponibilidad informada | «Los tipos de habitación» |
 | 11-15 | Lo que se comparte | K04, íconos de áreas comunes | «Qué se comparte» |
 | 15-19 | Las reglas | K06 | «Y las reglas, antes de preguntar» |
-| 19-24 | Sumate gratis | K01 | «Sumate gratis y enterate primero» |
+| 19-24 | Creá tu cuenta y sumate ya | K01 | «Creá tu cuenta y sumate ya» |
 
 ### P8. Carrusel, familias: checklist (7)
+Hecho (2026-12-01): `publicar/09-P8-checklist/`. Guion final con retoques: `produccion/P8/guion.md`.
 1. 5 cosas que revisar antes de elegir residencia.
 2. Prioridades: presupuesto, tiempo a la facultad, habitación, privacidad y estudio.
 3. Recorrido real, en los horarios en que va a viajar.
@@ -199,16 +234,25 @@ Fuente: guía 01. Visual: plantilla de lista con una captura chica por punto.
 | 12-17 | Avisás desde el panel | K17, toque en avisar | «Cuando se libera, avisás desde tu panel» |
 | 17-22 | Quiero ser fundadora | K19 | «Sumate como residencia fundadora» |
 
-### P11. Carrusel, familias: acompañar (7)
-1. ¿Cuánto preguntar sin controlar?
-2. Antes de la mudanza: armen la llegada en conjunto.
-3. Acuerden cómo y cada cuánto hablar.
-4. Acuerdos, no vigilancia.
-5. Si hay un conflicto, primero escuchá. La decisión sigue siendo suya.
-6. En EstuRed podés seguir el proceso y sugerir opciones.
-7. Compartilo con quien acompaña. Sumate gratis.
+### P11. Carrusel, estudiantes y familias: antes de viajar (7) · estructura propuesta
+Fuentes: guía 02 (§Planificá), guía 03 (errores 1 y 5) y guía 07. No suma nada que las guías no digan.
+Plantilla crema. Sin capturas: tipografía, íconos lineales y una tabla.
 
-Fuente: guía 05. Revisá los textos contra la guía en la versión final.
+Estructura: gancho → problema → tres decisiones, cada una con su «por qué» → cierre para guardar.
+
+| # | Rol | Título | Cuerpo | Visual |
+|---|---|---|---|---|
+| 1 | Gancho | Tu primer año empieza antes de la primera clase | 3 decisiones para mudarte a estudiar · Deslizá | Un «3» grande en naranja |
+| 2 | Problema | Viaje, mudanza, trámites y clases en la misma semana | Así arrancan muchos. Tres decisiones lo ordenan. | Semana con cuatro bloques superpuestos |
+| 3 | Decisión 1 | Llegá dos o tres semanas antes | Conocés la residencia y a tus compañeros. Probás el camino a la facultad. Resolvés trámites sin apuro. Pie: «¿No podés? Dejá libres los primeros días.» | Tres tildes forest |
+| 4 | Decisión 2 | Empezá por una residencia | Reglas escritas y una persona responsable. Estudiantes con quienes compartir desde el primer día. La casa la administra la residencia. | Tres tildes forest |
+| 5 | Por qué 2 | Residencia o departamento | Tabla: reglas, gestión y qué pasa si hay un conflicto. Pie: «El departamento llega mejor después, con práctica.» | Tabla de dos columnas |
+| 6 | Decisión 3 | Compará el costo total | Residencia: reserva, depósito, ajustes y servicios de la ficha. Departamento: alquiler, expensas, servicios, depósito y garantía. Pie: «Lo barato en el papel puede salir caro.» | Dos listas enfrentadas |
+| 7 | Cierre | Guardalo para cuando armes la valija | Las guías completas están en estured.com/guias. Creá tu cuenta y sumate ya. | Link y botón |
+
+- Texto del post: suma una línea para quien acompaña («Si acompañás a alguien que se muda, revisalo juntos»).
+- Veracidad: sin precios ni barrios; «servicios de la ficha», porque cada residencia los informa.
+- Diapositiva 5 sale de la tabla de la guía 07 («Cómo se ve en el día a día»).
 
 ### P12. Carrusel, familias y estudiantes: pagos (7)
 1. Antes de mandar una seña, mirá esto.
@@ -219,7 +263,7 @@ Fuente: guía 05. Revisá los textos contra la guía en la versión final.
 6. Recibís un Comprobante de Reserva Confirmada verificable.
 7. Guardalo. Sumate gratis.
 
-Visual: K08, K09 y K10, con montos difuminados. El comprobante no es factura fiscal.
+Visual: K08, K09 y K10, con montos difuminados. El comprobante no es factura fiscal. Plantilla naranja (2026-12-01), para no quedar junto a P5 en la grilla.
 
 ## 6. Historias
 
@@ -262,13 +306,13 @@ Una por día. Los stickers se agregan desde Instagram.
 
 **Cómo capturar**
 - Fuente: Preview de `staging` con cuentas demo. Automatizar con Playwright.
-- Celular 390×844 en 3x. Escritorio 1440×900 en 2x.
+- Celular 390×844 en 3x. Escritorio 1440×900 en 2x. Cada código, en las dos vistas (decisión del dueño, 2026-11-26): escritorio para carruseles, celular para reels e historias.
 - Antes: crear una residencia ficticia de ejemplo, sin nombres reales.
 - Datos solo en `estured-dev`, nunca en producción. Sin Sin Fronteras ni residencias del CRM.
-- Fotos de esa residencia: propias o con permiso por escrito.
-- Difuminá precios. No uses bloques sólidos.
-- Ocultá contadores (resultados y cifras por filtro), datos personales y la barra de herramientas demo.
-- Perfiles ficticios, mayores de 18, con rótulo «Ejemplo».
+- Fotos: ilustraciones planas de ambientes (`produccion/CAP/fotos/`). Nunca fotos de residencias reales.
+- Sin difuminado: todos los datos son ficticios (decisión del dueño, 2026-11-26). Mostrá siempre estados positivos.
+- Ocultá contadores (resultados, cifras por filtro y cupo de fundadoras) y la barra de herramientas demo.
+- Perfiles ficticios, mayores de 18, sin rótulo. Banderas solo latinoamericanas (DR67 k).
 - Las capturas `assets/capturas/c1…c5` no sirven así: muestran bloques y el contador de resultados.
 
 ## 8. Antes de producir
@@ -277,7 +321,7 @@ Una por día. Los stickers se agregan desde Instagram.
 2. Crear la residencia de ejemplo y conseguir las fotos.
 3. Publicar recién cuando el link de la bio abra el popup en producción.
 4. Confirmar que el programa de fundadoras sigue abierto al publicar P3 y P10. Si cierra, quitá el fijado P3. La web tiene que mostrar 15 lugares (DR67).
-5. Decidir la voz: sintética o humana.
+5. ~~Decidir la voz~~: resuelto, voz «Santo» de ElevenLabs (2026-11-28).
 6. Decidir el titular del popup: dice «sin ir a ciegas» y el lema dice «con todo a la vista».
 7. Decidir el segundo link de la bio («Soy residencia») y el color de las destacadas.
 8. Validar cuánto énfasis lleva la comunidad (§2).

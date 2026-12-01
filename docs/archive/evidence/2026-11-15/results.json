@@ -1,6 +1,6 @@
 {
   "tag": "sanitizado",
-  "generated": "2026-11-19T13:22:03.519Z",
+  "generated": "2026-11-27T03:34:30.905Z",
   "evidence": [
     {
       "id": "A1:application_requests:anon",
@@ -517,49 +517,49 @@
       "id": "A1:document_access_log:studentA",
       "control": "lectura de document_access_log como studentA",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:document_access_log:studentB",
       "control": "lectura de document_access_log como studentB",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:document_access_log:owner1",
       "control": "lectura de document_access_log como owner1",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:document_access_log:owner2",
       "control": "lectura de document_access_log como owner2",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:document_access_log:staff1",
       "control": "lectura de document_access_log como staff1",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:document_access_log:staff0",
       "control": "lectura de document_access_log como staff0",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:document_access_log:staffX",
       "control": "lectura de document_access_log como staffX",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
@@ -573,49 +573,49 @@
       "id": "A1:audit_logs:studentA",
       "control": "lectura de audit_logs como studentA",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:audit_logs:studentB",
       "control": "lectura de audit_logs como studentB",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:audit_logs:owner1",
       "control": "lectura de audit_logs como owner1",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:audit_logs:owner2",
       "control": "lectura de audit_logs como owner2",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:audit_logs:staff1",
       "control": "lectura de audit_logs como staff1",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:audit_logs:staff0",
       "control": "lectura de audit_logs como staff0",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {
       "id": "A1:audit_logs:staffX",
       "control": "lectura de audit_logs como staffX",
       "expected": "sin filas / denegado",
-      "got": "0 filas",
+      "got": "0 filas (error)",
       "status": "comprobado"
     },
     {

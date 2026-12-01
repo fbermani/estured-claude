@@ -1,0 +1,10 @@
+{
+ "etiqueta": "Mapa con la ubicación de Residencia Norte, en Av. Santa Fe 4120, Palermo (demo), y las universidades cercanas",
+ "ancho": 1398,
+ "alto": 642,
+ "pin": {
+  "x": 444,
+  "y": 147
+ },
+ "teselas": true
+}

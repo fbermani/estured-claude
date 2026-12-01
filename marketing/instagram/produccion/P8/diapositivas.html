@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>P8 · Carrusel para familias: checklist</title>
+<link rel="stylesheet" href="../../plantillas/carrusel/carrusel.css">
+<style>
+  /* Ajustes propios de P8. Todo lo común vive en la plantilla. */
+  .q { font-size: 76px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; margin-right: 22px; border-radius: 50%; background: var(--forest); color: var(--paper); font-size: 54px; vertical-align: 8px; }
+  .chips { position: absolute; z-index: 6; left: var(--safe); right: var(--safe); display: flex; flex-wrap: wrap; gap: 14px; }
+  .chips span { font-size: 31px; font-weight: 700; line-height: 1.2; padding: 10px 24px; border-radius: 999px; background: var(--paper); color: var(--ink); border: 3px solid var(--forest); }
+
+  /* Lista de la portada y del cierre */
+  .check { position: absolute; z-index: 3; left: 150px; right: 150px; background: var(--paper); border-radius: 28px; padding: 40px 56px; box-shadow: var(--shadow); display: grid; gap: 26px; }
+  .check li { list-style: none; display: flex; align-items: center; gap: 30px; font: 800 54px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+  .check li i { flex: none; width: 64px; height: 64px; border-radius: 16px; border: 5px solid var(--forest); position: relative; }
+  .check li em { font-style: normal; width: 44px; color: var(--forest); }
+  .check.done li i { background: var(--forest); }
+  .check.done li i::after { content: ""; position: absolute; left: 18px; top: 6px; width: 14px; height: 28px; border: solid var(--paper); border-width: 0 7px 7px 0; transform: rotate(45deg); }
+</style>
+</head>
+<body class="familias">
+
+<!-- 1 · Portada: la lista vacía -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <span class="tag">Para familias</span>
+  <h1 class="d hook" style="top:210px;font-size:108px">5 cosas que revisar <span class="hl">antes de elegir residencia</span></h1>
+  <ul class="check" style="top:640px;transform:rotate(-2deg)">
+    <li><i></i><em>1</em>Prioridades</li>
+    <li><i></i><em>2</em>Recorrido real</li>
+    <li><i></i><em>3</em>Convivencia</li>
+    <li><i></i><em>4</em>Reglamento</li>
+    <li><i></i><em>5</em>Costo total</li>
+  </ul>
+  <span class="swipe">Deslizá →</span>
+</section>
+
+<!-- 2 · Prioridades: filtros de la búsqueda -->
+<section class="slide">
+  <h2 class="d title q"><span class="num">1</span>Primero, <span class="hl">las prioridades</span></h2>
+  <p class="support" style="top:250px">Anotalas antes de mirar fotos.</p>
+  <div class="chips" style="top:340px"><span>Presupuesto</span><span>Tiempo a la facu</span><span>Habitación</span><span>Privacidad</span><span>Lugar para estudiar</span></div>
+  <div class="panel" style="left:80px;top:520px;width:460px;transform:rotate(-1.5deg)">
+    <div class="shot" data-src="../CAP/export/K03-filtros-elegidos-escritorio.png" data-crop="234,700,560,420" style="width:432px"></div>
+  </div>
+  <div class="panel" style="left:80px;top:900px;width:460px;transform:rotate(1deg)">
+    <div class="shot" data-src="../CAP/export/K03-filtros-elegidos-escritorio.png" data-crop="234,2820,560,420" style="width:432px"></div>
+  </div>
+  <div class="panel" style="left:560px;top:560px;width:440px;transform:rotate(1.5deg)">
+    <div class="shot" data-src="../CAP/export/K03-filtros-elegidos-escritorio.png" data-crop="234,1960,560,700" style="width:412px"></div>
+  </div>
+  <span class="count">2/7</span>
+</section>
+
+<!-- 3 · Recorrido real: mapa y universidades -->
+<section class="slide">
+  <h2 class="d title q"><span class="num">2</span>El recorrido <span class="hl">real</span></h2>
+  <p class="support" style="top:250px">Calculalo en su horario de cursada.</p>
+  <div class="chips" style="top:340px"><span>Más de un transporte</span><span>Las cuadras a pie</span></div>
+  <div class="desk" style="left:110px;top:430px;width:860px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../P7/capturas/ficha.png" data-crop="280,13390,1480,1226" style="width:860px"></div>
+  </div>
+  <span class="count">3/7</span>
+</section>
+
+<!-- 4 · Habitación y convivencia -->
+<section class="slide">
+  <h2 class="d title q" style="font-size:66px"><span class="num">3</span>Habitación y <span class="hl">convivencia</span></h2>
+  <p class="support" style="top:250px">Cuántos comparten cada espacio.</p>
+  <div class="chips" style="top:340px"><span>Baños</span><span>Cocina</span><span>Heladera</span><span>Lavandería</span><span>Lugar para estudiar</span></div>
+  <div class="panel" style="left:90px;top:500px;width:900px">
+    <div class="shot" data-src="../P7/capturas/ficha.png" data-crop="800,4170,880,490" style="width:872px"></div>
+  </div>
+  <div class="lens" style="left:130px;top:1040px;width:880px">
+    <div class="shot" data-src="../P7/capturas/ficha.png" data-crop="560,3640,890,92" style="width:868px"></div>
+  </div>
+  <span class="count">4/7</span>
+</section>
+
+<!-- 5 · Reglamento y salida anticipada -->
+<section class="slide">
+  <h2 class="d title q"><span class="num">4</span>El <span class="hl">reglamento</span></h2>
+  <p class="support" style="top:250px">Leelo completo, antes de decidir.</p>
+  <div class="chips" style="top:340px"><span>Descanso</span><span>Visitas</span><span>Limpieza</span><span>Salida anticipada</span><span>Renovación</span></div>
+  <div class="desk" style="left:90px;top:510px;width:900px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../P7/capturas/ficha.png" data-crop="280,12384,1480,916" style="width:900px"></div>
+  </div>
+  <div class="lens" style="left:60px;top:1050px;width:880px">
+    <div class="shot" data-src="../P7/capturas/ficha.png" data-crop="280,13214,900,92" style="width:868px"></div>
+  </div>
+  <span class="count">5/7</span>
+</section>
+
+<!-- 6 · Costo total -->
+<section class="slide">
+  <h2 class="d title q"><span class="num">5</span>El costo <span class="hl">total</span></h2>
+  <p class="support" style="top:250px">Lo que se paga y lo que se devuelve.</p>
+  <div class="chips" style="top:340px"><span>Mensual</span><span>Pago para reservar</span><span>Depósito</span><span>Ajustes</span><span>Extras</span><span>Devolución</span></div>
+  <div class="panel" style="left:90px;top:560px;width:900px">
+    <div class="shot" data-src="../P7/capturas/ficha.png" data-crop="336,5094,1408,914" style="width:872px"></div>
+  </div>
+  <div class="lens" style="left:400px;top:930px;width:600px">
+    <div class="shot" data-src="../P7/capturas/ficha.png" data-crop="1053,8383,648,250" style="width:588px"></div>
+  </div>
+  <span class="count">6/7</span>
+</section>
+
+<!-- 7 · Cierre: la lista completa -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <h2 class="d title" style="top:200px;font-size:96px">Guardalo y <span class="hl">revisalo en familia</span></h2>
+  <ul class="check done" style="top:470px;transform:rotate(-2deg)">
+    <li><i></i><em>1</em>Prioridades</li>
+    <li><i></i><em>2</em>Recorrido real</li>
+    <li><i></i><em>3</em>Convivencia</li>
+    <li><i></i><em>4</em>Reglamento</li>
+    <li><i></i><em>5</em>Costo total</li>
+  </ul>
+  <div class="cta" style="top:1110px"><span>Link en la bio</span><em>Creá tu cuenta y sumate ya</em></div>
+  <span class="count">7/7</span>
+</section>
+
+<script src="../../plantillas/carrusel/carrusel.js"></script>
+</body>
+</html>

@@ -1,0 +1,604 @@
+{
+  "p4-1": {
+    "audio": "hl/voz-santo/p4-1.mp3",
+    "seconds": 2.56,
+    "aligned": false,
+    "segments": {
+      "s11": [
+        {
+          "text": "¿Buscás",
+          "start": 0.0,
+          "end": 0.48
+        },
+        {
+          "text": "residencia",
+          "start": 0.48,
+          "end": 1.16
+        },
+        {
+          "text": "cerca",
+          "start": 1.16,
+          "end": 1.41
+        },
+        {
+          "text": "de",
+          "start": 1.48,
+          "end": 1.64
+        },
+        {
+          "text": "tu",
+          "start": 1.64,
+          "end": 1.74
+        },
+        {
+          "text": "facultad?",
+          "start": 1.74,
+          "end": 2.26
+        }
+      ]
+    }
+  },
+  "p4-2": {
+    "audio": "hl/voz-santo/p4-2.mp3",
+    "seconds": 5.68,
+    "aligned": true,
+    "segments": {
+      "s12": [
+        {
+          "text": "Elegís",
+          "start": 0.0,
+          "end": 0.4
+        },
+        {
+          "text": "tu",
+          "start": 0.4,
+          "end": 0.54
+        },
+        {
+          "text": "universidad,",
+          "start": 0.54,
+          "end": 1.22
+        }
+      ],
+      "s13": [
+        {
+          "text": "sumás",
+          "start": 1.48,
+          "end": 1.72
+        },
+        {
+          "text": "barrio",
+          "start": 1.72,
+          "end": 2.1
+        },
+        {
+          "text": "y",
+          "start": 2.1,
+          "end": 2.22
+        },
+        {
+          "text": "presupuesto",
+          "start": 2.22,
+          "end": 2.66
+        },
+        {
+          "text": "mensual,",
+          "start": 2.66,
+          "end": 3.16
+        }
+      ],
+      "s14": [
+        {
+          "text": "y",
+          "start": 3.16,
+          "end": 3.5
+        },
+        {
+          "text": "el",
+          "start": 3.5,
+          "end": 3.66
+        },
+        {
+          "text": "tipo",
+          "start": 3.66,
+          "end": 3.84
+        },
+        {
+          "text": "de",
+          "start": 3.84,
+          "end": 4.04
+        },
+        {
+          "text": "habitación",
+          "start": 4.04,
+          "end": 4.44
+        },
+        {
+          "text": "y",
+          "start": 4.44,
+          "end": 4.58
+        },
+        {
+          "text": "los",
+          "start": 4.58,
+          "end": 4.74
+        },
+        {
+          "text": "servicios",
+          "start": 4.74,
+          "end": 5.0
+        },
+        {
+          "text": "que",
+          "start": 5.0,
+          "end": 5.24
+        },
+        {
+          "text": "querés.",
+          "start": 5.24,
+          "end": 5.5
+        }
+      ]
+    }
+  },
+  "p4-3": {
+    "audio": "hl/voz-santo/p4-3.mp3",
+    "seconds": 5.92,
+    "aligned": true,
+    "segments": {
+      "s21": [
+        {
+          "text": "En",
+          "start": 0.0,
+          "end": 0.2
+        },
+        {
+          "text": "el",
+          "start": 0.2,
+          "end": 0.36
+        },
+        {
+          "text": "mapa",
+          "start": 0.36,
+          "end": 0.54
+        },
+        {
+          "text": "ves",
+          "start": 0.54,
+          "end": 0.78
+        },
+        {
+          "text": "cuáles",
+          "start": 0.78,
+          "end": 1.04
+        },
+        {
+          "text": "te",
+          "start": 1.04,
+          "end": 1.26
+        },
+        {
+          "text": "quedan",
+          "start": 1.26,
+          "end": 1.48
+        },
+        {
+          "text": "cerca.",
+          "start": 1.48,
+          "end": 1.9
+        }
+      ],
+      "s22": [
+        {
+          "text": "Y",
+          "start": 2.3,
+          "end": 2.34
+        },
+        {
+          "text": "en",
+          "start": 2.34,
+          "end": 2.44
+        },
+        {
+          "text": "cada",
+          "start": 2.44,
+          "end": 2.62
+        },
+        {
+          "text": "ficha,",
+          "start": 2.62,
+          "end": 3.04
+        },
+        {
+          "text": "fotos,",
+          "start": 3.44,
+          "end": 3.58
+        },
+        {
+          "text": "habitaciones",
+          "start": 3.8,
+          "end": 4.26
+        },
+        {
+          "text": "y",
+          "start": 4.26,
+          "end": 4.48
+        },
+        {
+          "text": "reglas,",
+          "start": 4.48,
+          "end": 4.9
+        },
+        {
+          "text": "antes",
+          "start": 5.08,
+          "end": 5.3
+        },
+        {
+          "text": "de",
+          "start": 5.3,
+          "end": 5.46
+        },
+        {
+          "text": "viajar.",
+          "start": 5.46,
+          "end": 5.78
+        }
+      ]
+    }
+  },
+  "p4-4": {
+    "audio": "hl/voz-santo/p4-4.mp3",
+    "seconds": 2.32,
+    "aligned": true,
+    "segments": {
+      "s31": [
+        {
+          "text": "Creá",
+          "start": 0.0,
+          "end": 0.4
+        },
+        {
+          "text": "tu",
+          "start": 0.4,
+          "end": 0.52
+        },
+        {
+          "text": "cuenta",
+          "start": 0.52,
+          "end": 0.94
+        },
+        {
+          "text": "y",
+          "start": 0.94,
+          "end": 1.28
+        },
+        {
+          "text": "sumate",
+          "start": 1.28,
+          "end": 1.68
+        },
+        {
+          "text": "ya.",
+          "start": 1.68,
+          "end": 1.98
+        }
+      ]
+    }
+  },
+  "clips": {
+    "p4-1": {
+      "audio": "hl/voz-santo/p4-1.mp3",
+      "seconds": 2.56,
+      "words": [
+        {
+          "text": "¿Buscás",
+          "start": 0,
+          "end": 0.48
+        },
+        {
+          "text": "residencia",
+          "start": 0.48,
+          "end": 1.16
+        },
+        {
+          "text": "cerca",
+          "start": 1.16,
+          "end": 1.41
+        },
+        {
+          "text": "de",
+          "start": 1.48,
+          "end": 1.64
+        },
+        {
+          "text": "tu",
+          "start": 1.64,
+          "end": 1.74
+        },
+        {
+          "text": "facultad?",
+          "start": 1.74,
+          "end": 2.26
+        }
+      ]
+    },
+    "p4-2a": {
+      "audio": "hl/voz-santo/p4-2a.mp3",
+      "seconds": 1.15,
+      "words": [
+        {
+          "text": "Elegís",
+          "start": 0,
+          "end": 0.4
+        },
+        {
+          "text": "tu",
+          "start": 0.4,
+          "end": 0.54
+        },
+        {
+          "text": "universidad,",
+          "start": 0.54,
+          "end": 1.22
+        }
+      ]
+    },
+    "p4-2b": {
+      "audio": "hl/voz-santo/p4-2b.mp3",
+      "seconds": 1.85,
+      "words": [
+        {
+          "text": "sumás",
+          "start": 0.18,
+          "end": 0.42
+        },
+        {
+          "text": "barrio",
+          "start": 0.42,
+          "end": 0.8
+        },
+        {
+          "text": "y",
+          "start": 0.8,
+          "end": 0.92
+        },
+        {
+          "text": "presupuesto",
+          "start": 0.92,
+          "end": 1.36
+        },
+        {
+          "text": "mensual,",
+          "start": 1.36,
+          "end": 1.86
+        }
+      ]
+    },
+    "p4-2c": {
+      "audio": "hl/voz-santo/p4-2c.mp3",
+      "seconds": 2.4,
+      "words": [
+        {
+          "text": "y",
+          "start": 0,
+          "end": 0.22
+        },
+        {
+          "text": "el",
+          "start": 0.22,
+          "end": 0.38
+        },
+        {
+          "text": "tipo",
+          "start": 0.38,
+          "end": 0.56
+        },
+        {
+          "text": "de",
+          "start": 0.56,
+          "end": 0.76
+        },
+        {
+          "text": "habitación",
+          "start": 0.76,
+          "end": 1.16
+        },
+        {
+          "text": "y",
+          "start": 1.16,
+          "end": 1.3
+        },
+        {
+          "text": "los",
+          "start": 1.3,
+          "end": 1.46
+        },
+        {
+          "text": "servicios",
+          "start": 1.46,
+          "end": 1.72
+        },
+        {
+          "text": "que",
+          "start": 1.72,
+          "end": 1.96
+        },
+        {
+          "text": "querés.",
+          "start": 1.96,
+          "end": 2.22
+        }
+      ]
+    },
+    "p4-3a": {
+      "audio": "hl/voz-santo/p4-3a.mp3",
+      "seconds": 1.85,
+      "words": [
+        {
+          "text": "En",
+          "start": 0,
+          "end": 0.2
+        },
+        {
+          "text": "el",
+          "start": 0.2,
+          "end": 0.36
+        },
+        {
+          "text": "mapa",
+          "start": 0.36,
+          "end": 0.54
+        },
+        {
+          "text": "ves",
+          "start": 0.54,
+          "end": 0.78
+        },
+        {
+          "text": "cuáles",
+          "start": 0.78,
+          "end": 1.04
+        },
+        {
+          "text": "te",
+          "start": 1.04,
+          "end": 1.26
+        },
+        {
+          "text": "quedan",
+          "start": 1.26,
+          "end": 1.48
+        },
+        {
+          "text": "cerca.",
+          "start": 1.48,
+          "end": 1.9
+        }
+      ]
+    },
+    "p4-3b": {
+      "audio": "hl/voz-santo/p4-3b.mp3",
+      "seconds": 3.77,
+      "words": [
+        {
+          "text": "Y",
+          "start": 0.15,
+          "end": 0.19
+        },
+        {
+          "text": "en",
+          "start": 0.19,
+          "end": 0.29
+        },
+        {
+          "text": "cada",
+          "start": 0.29,
+          "end": 0.47
+        },
+        {
+          "text": "ficha,",
+          "start": 0.47,
+          "end": 0.89
+        },
+        {
+          "text": "fotos,",
+          "start": 1.29,
+          "end": 1.43
+        },
+        {
+          "text": "habitaciones",
+          "start": 1.65,
+          "end": 2.11
+        },
+        {
+          "text": "y",
+          "start": 2.11,
+          "end": 2.33
+        },
+        {
+          "text": "reglas,",
+          "start": 2.33,
+          "end": 2.75
+        },
+        {
+          "text": "antes",
+          "start": 2.93,
+          "end": 3.15
+        },
+        {
+          "text": "de",
+          "start": 3.15,
+          "end": 3.31
+        },
+        {
+          "text": "viajar.",
+          "start": 3.31,
+          "end": 3.63
+        }
+      ]
+    },
+    "p4-4": {
+      "audio": "hl/voz-santo/p4-4.mp3",
+      "seconds": 2.32,
+      "words": [
+        {
+          "text": "Creá",
+          "start": 0,
+          "end": 0.4
+        },
+        {
+          "text": "tu",
+          "start": 0.4,
+          "end": 0.52
+        },
+        {
+          "text": "cuenta",
+          "start": 0.52,
+          "end": 0.94
+        },
+        {
+          "text": "y",
+          "start": 0.94,
+          "end": 1.28
+        },
+        {
+          "text": "sumate",
+          "start": 1.28,
+          "end": 1.68
+        },
+        {
+          "text": "ya.",
+          "start": 1.68,
+          "end": 1.98
+        }
+      ]
+    },
+    "p4-5": {
+      "audio": "hl/voz-santo/p4-5.mp3",
+      "seconds": 2.56,
+      "words": [
+        {
+          "text": "Elegís,",
+          "start": 0.0,
+          "end": 0.78
+        },
+        {
+          "text": "reservás",
+          "start": 1.04,
+          "end": 1.58
+        },
+        {
+          "text": "y",
+          "start": 1.58,
+          "end": 1.88
+        },
+        {
+          "text": "listo.",
+          "start": 1.88,
+          "end": 2.3
+        }
+      ]
+    }
+  }
+}

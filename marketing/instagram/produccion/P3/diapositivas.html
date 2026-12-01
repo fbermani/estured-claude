@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>P3 · Carrusel para residencias</title>
+<link rel="stylesheet" href="../../plantillas/carrusel/carrusel.css">
+<style>
+  /* Ajustes propios de P3. Todo lo común vive en la plantilla. */
+  .bubble { position: absolute; z-index: 2; font-size: 48px; font-weight: 700; line-height: 1.2; color: var(--ink); background: var(--paper); padding: 38px 52px; border-radius: 48px 48px 48px 10px; box-shadow: 0 18px 44px rgb(0 0 0 / .22); white-space: nowrap; }
+  .bubble.r { border-radius: 48px 48px 10px 48px; background: var(--mint); }
+  .stack { background: #1b4a3a; }
+  /* 4 · Envío de la ficha: mensaje con la vista previa real del link. Sin marca de ninguna app de mensajería. */
+  .send { position: absolute; z-index: 2; right: 90px; top: 548px; width: 800px; padding: 16px 16px 24px; background: var(--mint); color: var(--ink); border-radius: 44px 44px 10px 44px; box-shadow: 0 22px 52px rgb(0 0 0 / .26); }
+  .send .ogp { background: var(--paper); border-radius: 30px; overflow: hidden; }
+  .send .meta { padding: 14px 28px 18px; }
+  .send .meta b { display: block; font-size: 34px; line-height: 1.25; }
+  .send .meta span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 28px; line-height: 1.3; color: var(--muted); }
+  .send p { margin: 18px 18px 14px; font-size: 34px; line-height: 1.3; }
+  .send .link { margin: 0 6px; padding: 10px 14px; border: 5px solid var(--gold); border-radius: 22px; background: var(--paper); font-size: 36px; font-weight: 700; line-height: 1.3; color: var(--forest-ink); text-align: center; white-space: nowrap; }
+</style>
+</head>
+<body class="residencias">
+
+<!-- 1 · Portada (T1): mensaje listo para compartir, cortado a la derecha -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <span class="tag">Para residencias</span>
+  <h1 class="d hook" style="font-size:112px">Menos mensajes<br>repetidos,<br><span class="hl">mejor gestión</span></h1>
+  <div class="desk" style="left:130px;top:622px;width:980px;transform:rotate(-5deg)">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../CAP/export/K18-compartir-sin-montos-escritorio.png" data-crop="1724,690,944,466" style="width:980px"></div>
+  </div>
+  <span class="swipe">Deslizá →</span>
+</section>
+
+<!-- 2 · Dolor: consultas que se apilan -->
+<section class="slide">
+  <h2 class="d title">¿Otra vez<br><span class="hl">la misma pregunta</span>?</h2>
+  <p class="support" style="top:320px">Habitaciones, reglas, servicios y disponibilidad.</p>
+  <span class="bubble" style="left:90px;top:450px;transform:rotate(-2deg)">¿Qué habitaciones tienen?</span>
+  <span class="bubble r" style="right:90px;top:590px;transform:rotate(1.5deg)">¿Hay horario de llegada?</span>
+  <span class="bubble" style="left:130px;top:735px;transform:rotate(1deg)">¿Tienen wifi?</span>
+  <span class="bubble r" style="right:130px;top:875px;transform:rotate(-1.5deg)">¿Se puede cocinar?</span>
+  <span class="bubble" style="left:90px;top:1020px;transform:rotate(-1deg)">¿Queda lugar para marzo?</span>
+  <span class="count">2/7</span>
+</section>
+
+<!-- 3 · Ficha: galería, servicios y preguntas frecuentes -->
+<section class="slide">
+  <h2 class="d title">Tu ficha responde<br><span class="hl">lo de siempre</span></h2>
+  <p class="support" style="top:310px">Fotos, servicios, habitaciones, reglamento<br>y preguntas frecuentes.</p>
+  <div class="desk" style="left:90px;top:455px;width:900px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../CAP/export/K04-ficha-escritorio-completa.png" data-crop="312,2776,1460,836" style="width:900px"></div>
+  </div>
+  <div class="lens stack" style="left:400px;top:718px;width:590px">
+    <div class="shot" data-src="../CAP/export/K06-preguntas-angostas-escritorio.png" data-crop="380,598,850,706" style="width:578px"></div>
+  </div>
+  <span class="count">3/7</span>
+</section>
+
+<!-- 4 · Link propio -->
+<section class="slide">
+  <h2 class="d title">Tu ficha tiene <span class="hl">link propio</span></h2>
+  <p class="support" style="top:240px">Compartilo en redes y mensajes,<br>como tu propia página.</p>
+  <span class="bubble" style="left:90px;top:414px;font-size:42px;padding:28px 44px">¿Qué habitaciones tienen?</span>
+  <div class="send">
+    <div class="ogp">
+      <!-- Recorte desde y=198: deja afuera los montos de la esquina superior derecha. -->
+      <div class="shot" data-src="../CAP/export/K18-vista-previa-link.jpg" data-crop="0,198,1200,402" style="width:768px"></div>
+      <div class="meta"><b>Residencia Norte</b><span>Residencia Norte: residencia estudiantil verificada en Palermo, CABA. Mirá fotos, servicios y reglas…</span></div>
+    </div>
+    <p>¡Hola! Gracias por escribirnos<br>a Residencia Norte.</p>
+    <div class="link">estured.com/r/residencia-norte-demo</div>
+  </div>
+  <span class="count">4/7</span>
+</section>
+
+<!-- 5 · Solicitudes -->
+<section class="slide">
+  <h2 class="d title">Cada solicitud, <span class="hl">ordenada</span></h2>
+  <p class="support" style="top:240px">Con fecha y estado,<br>sin depender de tu memoria.</p>
+  <div class="desk" style="left:90px;top:420px;width:900px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../CAP/export/K15-solicitud-positiva-escritorio.png" data-crop="1350,490,1424,634" style="width:900px"></div>
+  </div>
+  <div class="lens" style="left:130px;top:896px;width:820px">
+    <div class="shot" data-src="../CAP/export/K15-solicitud-positiva-escritorio.png" data-crop="592,727,674,220" style="width:808px"></div>
+  </div>
+  <span class="count">5/7</span>
+</section>
+
+<!-- 6 · Lista de espera con toque en «Avisar» -->
+<section class="slide">
+  <h2 class="d title" style="font-size:76px">Si se libera un lugar,<br><span class="hl">avisás</span></h2>
+  <p class="support" style="top:305px">Tu lista de espera reúne a quienes se anotaron.</p>
+  <div class="desk" style="left:90px;top:420px;width:900px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../CAP/export/K17-lista-positiva-escritorio.png" data-crop="562,745,1213,853" style="width:900px"></div>
+  </div>
+  <span class="tap" style="left:945px;top:804px;width:38px;height:38px;margin:-19px 0 0 -19px;border-width:4px;box-shadow:0 0 0 5px rgb(192 82 29 / .20)"></span>
+  <span class="count">6/7</span>
+</section>
+
+<!-- 7 · Cierre (T6) -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <h2 class="d title" style="top:182px;font-size:76px">Programa de 15<br>residencias <span class="hl">fundadoras</span></h2>
+  <ul class="bullets" style="top:382px">
+    <li>Perfil Verificado gratis.</li>
+    <li>Fundadoras: Plan Premium bonificado<br>el primer año.</li>
+  </ul>
+  <p class="support" style="top:576px">Pedí que te contactemos.</p>
+  <div class="desk" style="left:90px;top:668px;width:660px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../CAP/export/K19-fundadoras-15-escritorio.png" data-crop="480,884,890,516" style="width:660px"></div>
+  </div>
+  <div class="cta" style="top:1140px"><span>Quiero ser fundadora</span><em>Link en la bio</em></div>
+  <span class="count">7/7</span>
+</section>
+
+<script src="../../plantillas/carrusel/carrusel.js"></script>
+</body>
+</html>

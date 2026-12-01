@@ -1,0 +1,42 @@
+[
+ {
+  "tag": "BUTTON",
+  "t": "notifications38",
+  "x": 191,
+  "y": 20,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "logoutSalir",
+  "x": 16,
+  "y": 840,
+  "w": 223,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "chevron_left",
+  "x": 243,
+  "y": 28,
+  "w": 24,
+  "h": 24
+ },
+ {
+  "tag": "H1",
+  "t": "Soporte",
+  "x": 488,
+  "y": 56,
+  "w": 720,
+  "h": 36
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Abrir caso",
+  "x": 513,
+  "y": 694,
+  "w": 114,
+  "h": 48
+ }
+]

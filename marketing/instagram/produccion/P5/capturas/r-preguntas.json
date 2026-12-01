@@ -1,0 +1,50 @@
+[
+ {
+  "t": "¿Qué es una Residencia Verificada?add",
+  "abierta": "true",
+  "x": 48,
+  "y": 549,
+  "w": 1248,
+  "h": 168
+ },
+ {
+  "t": "¿Hay toque de queda?add",
+  "abierta": "false",
+  "x": 48,
+  "y": 1101,
+  "w": 1248,
+  "h": 168
+ },
+ {
+  "t": "¿Cuáles son los horarios de silencio?add",
+  "abierta": "false",
+  "x": 48,
+  "y": 1293,
+  "w": 1248,
+  "h": 168
+ },
+ {
+  "t": "¿Puedo usar la cocina y la heladera?add",
+  "abierta": "false",
+  "x": 48,
+  "y": 1485,
+  "w": 1248,
+  "h": 168
+ },
+ {
+  "t": "Pregunta de un visitante¿Se puede cocinar en la habitación o solo en la cocina común?add",
+  "abierta": "false",
+  "x": 48,
+  "y": 1677,
+  "w": 1248,
+  "h": 270
+ },
+ {
+  "t": "Leé las respuestas rápidasarrow_forward",
+  "abierta": null,
+  "x": 48,
+  "y": 2111,
+  "w": 815,
+  "h": 144
+ }
+]

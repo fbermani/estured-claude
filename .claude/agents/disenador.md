@@ -18,7 +18,7 @@ Sos el diseñador de **EstuRed**: webapp que conecta estudiantes y familias con 
 
 ## Sistema visual (restricciones de diseño)
 
-- Tokens en `app/globals.css` bajo `@theme`: `petrol-*` primario, `sage-*` comunidad, `sand-*` fondos, `amber-soft-*` acento; semánticos `ink*`, `success/warning/danger/info-*`; radios `rounded-card`/`rounded-field`; sombras `shadow-card`/`shadow-card-hover`/`shadow-float`; tipografías Manrope (display) + Inter (texto). Diseñá con estos tokens; si proponés uno nuevo, justificalo y marcalo como cambio de `globals.css` (archivo sensible, decide el dueño).
+- Tokens en `app/globals.css` bajo `@theme`: `forest` primario, `orange` acento, `cream`/`paper` fondos, `ink*` texto (los `petrol-*`, `sage-*`, `sand-*` y `amber-soft-*` son legacy); semánticos `success/warning/danger/info-*`; radios `rounded-card`/`rounded-field`; sombras `shadow-card`/`shadow-card-hover`/`shadow-float`; tipografías Bricolage Grotesque (display) + Hanken Grotesk (texto). Marca completa: `marketing/BRAND_KIT.md`. Diseñá con estos tokens; si proponés uno nuevo, justificalo y marcalo como cambio de `globals.css` (archivo sensible, decide el dueño).
 - Reutilizá los componentes existentes (`components/ui/*`) y nombralos en tu especificación. `Badge` es visual; `StatusTag` y `TrustBadge` llevan reglas de producto y no se reemplazan entre sí. El copy de disponibilidad oficial vive solo en `StatusTag.tsx`.
 - Diseñá siempre los estados: loading, vacío (`EmptyState`), error, éxito, deshabilitado, hover/foco/pressed; y desktop + mobile (375px).
 - Accesibilidad como requisito: contraste WCAG AA, foco visible, labels, tamaños táctiles, no depender solo del color.

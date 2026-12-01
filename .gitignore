@@ -60,3 +60,13 @@ video-hf/**/.media/
 
 # Archivos de trabajo temporales de las sesiones de agentes
 scratchpad/
+
+# Medios pesados de Instagram y video: quedan solo en el disco del dueño (decisión 2026-12-01).
+# Se versionan el texto, el código, los guiones y las diapositivas finales de publicar/.
+marketing/**/*.mp4
+marketing/**/*.wav
+video/public/**/*.mp4
+video/public/**/*.wav
+marketing/instagram/produccion/**/*.png
+marketing/instagram/archivo/**/*.png
+video/public/hl/**/*.png

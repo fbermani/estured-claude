@@ -1,0 +1,119 @@
+{
+ "puntero": {
+  "x": 1031,
+  "y": 866
+ },
+ "boton": {
+  "x": 919,
+  "y": 834.75,
+  "width": 319,
+  "height": 62
+ },
+ "perfil": {
+  "x": 934.5,
+  "y": 480.75,
+  "width": 288,
+  "height": 345.5
+ },
+ "texto": "N\n🇵🇾\n\nNadia\n\n20 · Medicina\n\nDe Asunción\n\nperson\nSOBRE MÍ\n\nEstudiante de Medicina, de Asunción.\n\nfavorite\nINTERESES\nMúsica\nLectura\nschedule\nHÁBITOS\ncheck_circle\nEscucho música para estudiar",
+ "cajas": [
+  {
+   "t": "Comunidad actual de la residencia",
+   "x": 168,
+   "y": 209,
+   "w": 1104,
+   "h": 36
+  },
+  {
+   "t": "Todos34",
+   "x": 168,
+   "y": 567,
+   "w": 98,
+   "h": 44
+  },
+  {
+   "t": "Individual8",
+   "x": 274,
+   "y": 567,
+   "w": 114,
+   "h": 44
+  },
+  {
+   "t": "Doble7",
+   "x": 395,
+   "y": 567,
+   "w": 90,
+   "h": 44
+  },
+  {
+   "t": "Triple7",
+   "x": 494,
+   "y": 567,
+   "w": 89,
+   "h": 44
+  },
+  {
+   "t": "Cuádruple7",
+   "x": 591,
+   "y": 567,
+   "w": 119,
+   "h": 44
+  },
+  {
+   "t": "Sin tipo asignado5",
+   "x": 718,
+   "y": 567,
+   "w": 158,
+   "h": 44
+  },
+  {
+   "t": "Doble7 residentes · 2 camas libresDispon",
+   "x": 172,
+   "y": 634,
+   "w": 1099,
+   "h": 65
+  },
+  {
+   "t": "D🇵🇾Delfina23 · Odontologíaexpand_morec",
+   "x": 205,
+   "y": 763,
+   "w": 319,
+   "h": 62
+  },
+  {
+   "t": "bedCama disponibleElegí este lugar para ",
+   "x": 205,
+   "y": 835,
+   "w": 319,
+   "h": 64
+  },
+  {
+   "t": "G🇧🇷Guadalupe18 · Psicologíaexpand_more",
+   "x": 562,
+   "y": 763,
+   "w": 319,
+   "h": 62
+  },
+  {
+   "t": "J🇪🇨Josefina22 · Letrasexpand_morechevr",
+   "x": 562,
+   "y": 835,
+   "w": 319,
+   "h": 62
+  },
+  {
+   "t": "L🇨🇴Luciana25 · Relaciones Internaciona",
+   "x": 919,
+   "y": 763,
+   "w": 319,
+   "h": 62
+  },
+  {
+   "t": "N🇵🇾Nadia20 · Medicinaexpand_morechevro",
+   "x": 919,
+   "y": 835,
+   "w": 319,
+   "h": 62
+  }
+ ]
+}

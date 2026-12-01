@@ -1,0 +1,30 @@
+{
+ "ancho": 1218,
+ "alto": 375,
+ "frases": {
+  "identidad del responsable": [
+   {
+    "x": 408,
+    "y": 226,
+    "w": 522,
+    "h": 60
+   }
+  ],
+  "la dirección": [
+   {
+    "x": 952,
+    "y": 226,
+    "w": 233,
+    "h": 60
+   }
+  ],
+  "que las fotos coincidan": [
+   {
+    "x": 395,
+    "y": 288,
+    "w": 462,
+    "h": 60
+   }
+  ]
+ }
+}

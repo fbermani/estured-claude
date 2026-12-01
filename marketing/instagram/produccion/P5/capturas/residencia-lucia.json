@@ -1,0 +1,106 @@
+[
+ {
+  "tag": "BUTTON",
+  "t": "notifications38",
+  "x": 191,
+  "y": 20,
+  "w": 44,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "logoutSalir",
+  "x": 16,
+  "y": 2116,
+  "w": 223,
+  "h": 44
+ },
+ {
+  "tag": "BUTTON",
+  "t": "chevron_left",
+  "x": 243,
+  "y": 28,
+  "w": 24,
+  "h": 24
+ },
+ {
+  "tag": "H1",
+  "t": "Mi residencia",
+  "x": 332,
+  "y": 114,
+  "w": 1000,
+  "h": 39
+ },
+ {
+  "tag": "H2",
+  "t": "Residencia Test Integración (Ciclo 19 — fee manual)",
+  "x": 762,
+  "y": 570,
+  "w": 613,
+  "h": 25
+ },
+ {
+  "tag": "H2",
+  "t": "Tu estadía",
+  "x": 321,
+  "y": 860,
+  "w": 675,
+  "h": 16
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Iniciar renovación",
+  "x": 845,
+  "y": 1109,
+  "w": 156,
+  "h": 46
+ },
+ {
+  "tag": "SECTION",
+  "t": "TILo que te informó Residencia Test Integración (Ciclo 19 — ",
+  "x": 296,
+  "y": 1200,
+  "w": 725,
+  "h": 551
+ },
+ {
+  "tag": "H3",
+  "t": "Lo que te informó Residencia Test Integración (Ciclo 19 — fe",
+  "x": 369,
+  "y": 1217,
+  "w": 537,
+  "h": 24
+ },
+ {
+  "tag": "H2",
+  "t": "Cambio de habitación",
+  "x": 373,
+  "y": 1801,
+  "w": 623,
+  "h": 24
+ },
+ {
+  "tag": "BUTTON",
+  "t": "Pedir cambio de habitación",
+  "x": 321,
+  "y": 1913,
+  "w": 220,
+  "h": 44
+ },
+ {
+  "tag": "H2",
+  "t": "Sobre tu residencia",
+  "x": 296,
+  "y": 2006,
+  "w": 725,
+  "h": 28
+ },
+ {
+  "tag": "H3",
+  "t": "Reglas de convivencia",
+  "x": 296,
+  "y": 2054,
+  "w": 725,
+  "h": 20
+ }
+]

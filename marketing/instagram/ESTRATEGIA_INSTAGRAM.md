@@ -1,19 +1,19 @@
 # Estrategia de marketing e Instagram de EstuRed
 
-Documento vivo. Se actualiza al cerrar cada etapa. Última actualización: 2026-11-25.
-Fuentes: `docs/23_PREAPERTURA.md`, `design-proposals/voz-y-tono/GUIA_DE_VOZ.md`, `design-proposals/identidad-marca-2026-10-30/SPEC.md`. Ante contradicción manda `docs/00_DECISION_LOG.md`.
+Documento vivo. Se actualiza al cerrar cada etapa. Última actualización: 2026-12-01.
+Fuentes: `docs/23_PREAPERTURA.md`, `design-proposals/voz-y-tono/GUIA_DE_VOZ.md`, `marketing/BRAND_KIT.md` (marca general). Ante contradicción manda `docs/00_DECISION_LOG.md`.
 
 ## Estado de las etapas
 | Etapa | Estado |
 |---|---|
-| 1. Identidad | Reabierta en lo visual (2026-11-25): brand kit en validación (`BRAND_KIT.md`) |
+| 1. Identidad | En validación: brand kit general v1 (2026-12-01, `../BRAND_KIT.md`) y de Instagram v2 (`BRAND_KIT.md`). Colores del logo decididos (2026-12-01) |
 | 2. Bio y perfil | Cerrada (hay una propuesta de segundo link) |
 | 3. Historias destacadas | Cerrada (2026-11-25): seis destacadas y 29 historias (`HISTORIAS_DESTACADAS.md`) |
-| 4. Posteos | Cerrada (2026-11-25): 12 piezas aprobadas (`GUIONES_Y_POSTS.md`); producción en `PRODUCCION.md` |
+| 4. Posteos | Cerrada (2026-11-25), reordenada el 2026-12-01: el P11 original sale, su número lo toma «antes de viajar» y la grilla va por importancia (`GUIONES_Y_POSTS.md` §3) |
 | 5. Éxito desde el día 1 (hashtags, interacción, métricas, lanzamiento, automatización) | En validación |
 
 ## 0. Contexto y decisiones del dueño
-- **Cuenta:** Instagram nueva, todavía no creada. Hay que crearla ya para ponerla en el formulario de fundadoras y en el footer (`docs/23` §9 la deja pendiente).
+- **Cuenta:** `@estured.residencias` creada el 2026-12-01: profesional, «Producto/servicio», verificación en dos pasos, avatar, bio y link cargados. La web y los mails ya enlazan a ese usuario (`lib/constants/contact.ts`). Filtros de palabras ocultas y tres respuestas guardadas (`/abrimos`, `/precio`, `/residencia`) cargados. **Pendiente:** reservar `estured.residencias` en TikTok y YouTube.
 - **Dominio para la bio:** `estured.com` (provisorio; el repo hoy usa `estured.vercel.app`).
 - **Publicidad en Meta:** dirigida a estudiantes que buscan alojamiento en Buenos Aires (el público más fácil de encontrar).
 - **Objetivo:** captar preregistros de estudiantes y familias y, como consecuencia del tráfico, la atención de residencias fundadoras. Reparto **60/40**: 60% estudiantes y familias, 40% relato de EstuRed y propuesta a residencias.
@@ -55,11 +55,11 @@ Fuentes: `docs/23_PREAPERTURA.md`, `design-proposals/voz-y-tono/GUIA_DE_VOZ.md`,
 | 5. Hacer las cosas mejor | 15% | Para dueños: previsibilidad, anticipación, mejor comunicación, residencias fundadoras. Sin nombrar ninguna |
 
 ### Lineamientos visuales
-- La fuente única es `BRAND_KIT.md`: colores, tipografía, elementos, movimiento, sonido y tono.
+- Marca general (logo, paleta, tipografía, fotografía, tono): `../BRAND_KIT.md`. Lo propio de Instagram (elementos, plantillas, movimiento, sonido): `BRAND_KIT.md`.
 - Base: tokens de la app. Se suma el naranja `#c0521d` para ganchos. Se retira la arena `#f1d9a8`.
-- Capturas con datos de ejemplo, precios difuminados y rótulo «Así va a funcionar».
+- Capturas con datos de ejemplo, sin difuminar y sin rótulo E7.
 - **Logo definitivo:** casa con R y cama (`assets/logo/`). Marca única: **EstuRed**. El módulo de gestión queda fuera.
-- Colores propios del logo y el avatar: `#252A31`, `#F0EAE3`, `#1A1F26`, `#F0EAE4`, `#A89484`, `#B09D8F`.
+- Logo y avatar reteñidos a la paleta (2026-12-01): avatar Bosque (forest oscuro, trazo crema, cama dorada). Detalle en `../BRAND_KIT.md` §2.6.
 - Regla de copy: "fee EstuRed (5%)", nunca "comisión".
 
 ## 2. Bio y perfil (cerrada)
@@ -102,11 +102,16 @@ Detalle y textos: `GUIONES_Y_POSTS.md`. Producción, una pieza por chat: `PRODUC
 | Grupo | Piezas |
 |---|---|
 | Fijados | P1 familias, P2 estudiantes, P3 residencias (carruseles) |
-| Estudiantes | P4 filtros, P7 ficha por dentro, P9 comunidad (reels) |
-| Familias | P5 verificación, P8 checklist, P11 acompañar, P12 pagos (carruseles) |
+| Estudiantes | P4 filtros, P9 comunidad (reels); P7 ficha por dentro (carrusel) |
+| Familias | P5 verificación, P8 checklist, P12 pagos (carruseles) |
+| Estudiantes y familias | P11 antes de viajar, mezcla de guías (carrusel) |
 | Residencias | P6 consultas repetidas, P10 lista de espera (reels) |
 
 - Total: 12 piezas, 7 carruseles y 5 reels. Residencias: 3 de 12.
+- **Orden por importancia (dueño, 2026-12-01):** las 6 primeras de la grilla son las más importantes sobre EstuRed. Fila 1: los 3 fijados. Fila 2: P4, P5 y P12, las últimas en publicarse. Orden completo en `GUIONES_Y_POSTS.md` §3.
+- La fila 2 cambia con cada posteo nuevo. Importa sobre todo al arrancar Meta Ads.
+- Títulos de portada: tienen que despertar interés, plantear un problema clave o mostrar un beneficio.
+- Maqueta de la grilla: `grilla.html`.
 - Historias: una por día, en cinco series.
 - Comunidad: motivo para sumarse, no promesa central.
 - Publicar recién cuando el link de la bio abra el popup en producción.
@@ -114,11 +119,12 @@ Detalle y textos: `GUIONES_Y_POSTS.md`. Producción, una pieza por chat: `PRODUC
 - Meta Ads arranca **después** de las 12 piezas.
 
 ### Banco de ideas para más adelante
+- Acompañar sin controlar (guía 05). Era P11; salió del plan el 2026-12-01. Guion: `archivo/P11_acompanar_fuera_del_plan.md`.
 - Alertas al visitar una residencia.
-- Barrios para estudiar.
-- Errores comunes al mudarte (guía 03).
-- Residencia o departamento compartido (guía 07).
+- Errores comunes al mudarte (guía 03). P11 usa dos.
+- Residencia o departamento compartido (guía 07). P11 usa una parte.
 - Miniacuerdo de convivencia (guía 04).
+- **Descartado (dueño, 2026-12-01):** recomendar barrios. Cada uno tiene pros y contras; es arriesgado y tendencioso.
 
 ## 5. Éxito desde el día 1 (puntos 3, 4 y 5 se definen más adelante)
 Decisión del dueño: métricas (5.3), plan de lanzamiento (5.4) y automatización (5.5) quedan como borrador hasta después de armar los guiones y de elegir la herramienta de producción. Los guiones están en `GUIONES_Y_POSTS.md`.

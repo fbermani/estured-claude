@@ -1,0 +1,177 @@
+[
+ {
+  "t": "Preguntas frecuentes",
+  "x": 384,
+  "y": 57,
+  "w": 298,
+  "h": 25
+ },
+ {
+  "t": "11 preguntas respondidas por Residencia Norte",
+  "x": 384,
+  "y": 82,
+  "w": 298,
+  "h": 21
+ },
+ {
+  "t": "closeCerrar",
+  "x": 958,
+  "y": 57,
+  "w": 98,
+  "h": 44
+ },
+ {
+  "t": "Sí, de 7:00 a 23:00. Cada habitación tiene un frigobar chico",
+  "x": 385,
+  "y": -34,
+  "w": 670,
+  "h": 62
+ },
+ {
+  "t": "Qué llevar",
+  "x": 384,
+  "y": -21,
+  "w": 672,
+  "h": 32
+ },
+ {
+  "t": "¿Qué cosas tengo que llevar?expand_more",
+  "x": 385,
+  "y": 24,
+  "w": 670,
+  "h": 56
+ },
+ {
+  "t": "Llevá ropa de cama, toallas, artículos de higiene personal y",
+  "x": 385,
+  "y": 80,
+  "w": 670,
+  "h": 84
+ },
+ {
+  "t": "¿Hay lavandería?expand_more",
+  "x": 385,
+  "y": 94,
+  "w": 670,
+  "h": 56
+ },
+ {
+  "t": "Sí, hay lavandería con cronograma en el cartel del primer pi",
+  "x": 385,
+  "y": 150,
+  "w": 670,
+  "h": 39
+ },
+ {
+  "t": "Otras preguntas",
+  "x": 384,
+  "y": 163,
+  "w": 672,
+  "h": 32
+ },
+ {
+  "t": "¿La cocina está equipada?expand_more",
+  "x": 385,
+  "y": 208,
+  "w": 670,
+  "h": 56
+ },
+ {
+  "t": "Sí, con heladera, anafe, microondas y utensilios básicos com",
+  "x": 385,
+  "y": 264,
+  "w": 670,
+  "h": 39
+ },
+ {
+  "t": "¿Hay estacionamiento?expand_more",
+  "x": 385,
+  "y": 278,
+  "w": 670,
+  "h": 56
+ },
+ {
+  "t": "No contamos con estacionamiento propio, pero hay opciones a ",
+  "x": 385,
+  "y": 334,
+  "w": 670,
+  "h": 39
+ },
+ {
+  "t": "¿Puedo cambiar de habitación una vez que ingreso?expand_more",
+  "x": 385,
+  "y": 348,
+  "w": 670,
+  "h": 56
+ },
+ {
+  "t": "Sujeto a disponibilidad — coordinalo directamente con la adm",
+  "x": 385,
+  "y": 404,
+  "w": 670,
+  "h": 39
+ },
+ {
+  "t": "Pregunta de un visitante¿Se puede cocinar en la habitación o",
+  "x": 385,
+  "y": 418,
+  "w": 670,
+  "h": 74
+ },
+ {
+  "t": "Solo en la cocina común, que está abierta de 7 a 23 hs. Cada",
+  "x": 385,
+  "y": 492,
+  "w": 670,
+  "h": 39
+ },
+ {
+  "t": "¿No encontraste lo que buscabas?",
+  "x": 384,
+  "y": 526,
+  "w": 231,
+  "h": 44
+ },
+ {
+  "t": "¿Tenés otra pregunta?",
+  "x": 405,
+  "y": 599,
+  "w": 630,
+  "h": 24
+ },
+ {
+  "t": "Escribila acá y se la hacemos llegar a la residencia. La res",
+  "x": 405,
+  "y": 627,
+  "w": 630,
+  "h": 40
+ },
+ {
+  "t": "fact_checkAsegurate de que la respuesta no esté ya en esta f",
+  "x": 405,
+  "y": 679,
+  "w": 630,
+  "h": 56
+ },
+ {
+  "t": "TEXTAREA",
+  "x": 405,
+  "y": 747,
+  "w": 630,
+  "h": 108
+ },
+ {
+  "t": "0/500 caracteres. No incluyas datos personales ni de contact",
+  "x": 405,
+  "y": 868,
+  "w": 630,
+  "h": 16
+ },
+ {
+  "t": "Enviar pregunta",
+  "x": 405,
+  "y": 896,
+  "w": 151,
+  "h": 48
+ }
+]

@@ -6,7 +6,7 @@ Reglas: `GUIONES_Y_POSTS.md` §1. Diseño: `BRAND_KIT.md`. Capturas K01 a K19: `
 ## 1. Reglas
 - 6 destacadas, 29 historias de imagen fija. Lienzo 1080×1920, contenido dentro de 1080×1420.
 - Una idea y un sticker como máximo por historia. Los stickers se agregan desde Instagram.
-- Toda captura lleva «Así va a funcionar · datos de ejemplo».
+- Sin rótulo E7 (dueño, 2026-11-27).
 - Sin contadores, cupos restantes, precios ni nombres: una destacada dura meses.
 - Link: ruta + `?utm_source=instagram&utm_medium=destacada&utm_content=<código>`.
 - Publicá con el popup abierto en producción. Verificá antes cada link.
