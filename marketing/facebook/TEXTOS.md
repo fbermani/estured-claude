@@ -1,6 +1,6 @@
 # Página de Facebook de EstuRed
 
-Estado: propuesta, 2026-12-01. Falta el OK del dueño.
+Estado: aprobada por el dueño, 2026-12-01.
 
 ## Portada
 - Archivo: `export/portada-facebook.png` (1640×924). Fuente: `portada.html`. Exportar: `node marketing/facebook/render.mjs`.
