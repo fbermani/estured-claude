@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { BackBar } from "@/components/layout/BackBar";
 import { getSessionUser, hasAnyRole, roleHome } from "@/lib/auth/session";
 import { ADMIN_MFA_PATH, isAdminMfaSatisfied } from "@/lib/auth/adminMfa";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
@@ -29,7 +30,10 @@ export default async function AdminLayout({
     <div className="tone-admin flex h-screen flex-col md:flex-row" style={{ backgroundColor: cmd.surface }}>
       <SkipLink />
       <AdminSidebar userEmail={user.email} roleLabel={roleLabel} />
-      <main id="contenido" tabIndex={-1} className="min-w-0 focus:outline-none flex-1 overflow-y-auto">{children}</main>
+      <main id="contenido" tabIndex={-1} className="min-w-0 focus:outline-none flex-1 overflow-y-auto">
+        <BackBar className="px-4 pt-3 sm:px-6" />
+        {children}
+      </main>
     </div>
   );
 }

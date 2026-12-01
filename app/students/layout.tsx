@@ -4,6 +4,7 @@ import { getSupabaseServer } from "@/lib/supabase/server";
 import { getIsHoused } from "@/lib/students/isHoused";
 import { StudentSidebar } from "@/components/layout/StudentSidebar";
 import { SkipLink } from "@/components/ui/SkipLink";
+import { BackBar } from "@/components/layout/BackBar";
 import { InstallBanner } from "@/components/install/InstallBanner";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { type MinorHold, loadMinorHold, loadPendingGuardianConsents, minorHoldMessage } from "@/lib/students/minorHold";
@@ -61,6 +62,7 @@ export default async function StudentsLayout({
       <StudentSidebar userEmail={user.email} isHoused={isHoused} searchingChange={searchingChange} />
       <main id="contenido" tabIndex={-1} className="min-w-0 focus:outline-none flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
         <InstallBanner />
+        <BackBar className="px-4 pt-3 sm:px-6" />
         {hold?.onHold && (
           <div role="status" className="mx-4 mt-4 rounded-card border-[1.5px] border-amber-soft-300 bg-paper px-4 py-3 text-sm text-ink sm:mx-6">
             {minorHoldMessage(hold)}

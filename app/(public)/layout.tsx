@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SkipLink } from "@/components/ui/SkipLink";
+import { BackBar } from "@/components/layout/BackBar";
 import { PreaperturaHeader } from "@/components/preapertura/PreaperturaHeader";
 import { PreaperturaFooter } from "@/components/preapertura/PreaperturaFooter";
 import { isPreaperturaLocked } from "@/lib/preapertura/flag";
@@ -19,7 +20,10 @@ export default function PublicLayout({
     <div className="flex min-h-screen flex-col">
       <SkipLink />
       {preapertura ? <PreaperturaHeader /> : <Navbar />}
-      <main id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
+      <main id="contenido" tabIndex={-1} className="flex-1 focus:outline-none">
+        <BackBar className="mx-auto max-w-6xl px-4 pt-2 max-[359px]:px-3 sm:px-6" />
+        {children}
+      </main>
       {preapertura ? <PreaperturaFooter /> : <Footer />}
     </div>
   );

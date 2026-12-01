@@ -33,6 +33,7 @@ export function QueueLayout({
       <div className={`${explicit ? "block" : "hidden xl:block"} min-w-0 flex-1 overflow-y-auto ${detailClassName}`}>
         <Link
           href={backHref}
+          data-own-back
           className="mb-3 inline-flex min-h-12 items-center gap-1.5 text-sm font-bold xl:hidden"
           style={{ color: cmd.primary }}
         >

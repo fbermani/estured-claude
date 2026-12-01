@@ -5,6 +5,7 @@ import { DemoSwitcherGate } from "@/components/dev/DemoSwitcherGate";
 import { isDemoLoginEnabled } from "@/lib/demoLogin";
 import "./globals.css";
 import { FormKeyboardFlow } from "@/components/ui/FormKeyboardFlow";
+import { NavTracker } from "@/components/layout/NavTracker";
 import { SITE_URL } from "@/lib/siteUrl";
 import { siteJsonLd } from "@/lib/seo/siteJsonLd";
 
@@ -69,6 +70,10 @@ export default function RootLayout({
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd() }} />
         {children}
         <FormKeyboardFlow />
+        {/* Pila de páginas visitadas para el «Volver» global (BackBar). Suspense: lee los query params sin volver dinámica la página. */}
+        <Suspense fallback={null}>
+          <NavTracker />
+        </Suspense>
         {isDemoLoginEnabled() && (
           // Suspense evita que la lectura de cookies() del switcher (solo
           // dev) fuerce rendering dinámico en toda página pública que use
