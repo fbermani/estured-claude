@@ -3,7 +3,7 @@ import Image from "next/image";
 /**
  * Logo DEFINITIVO de EstuRed: casa + R + cama (vectorizado, 2026-11-11).
  * Fuente única: `marketing/instagram/assets/logo/`; las copias que usa la web viven en `public/brand/`
- * (`estured-icon.svg` con tile crema, `estured-mark.svg` / `estured-mark-crema.svg` marca sola, recortada).
+ * (`estured-icon.svg` con tile forest, `estured-mark.svg` / `estured-mark-crema.svg` marca sola, recortada).
  * Para cambiarlo: reemplazar esos archivos + `app/icon.svg` + `app/apple-icon.png` + `public/icon-*.png`.
  *
  * Recursos derivados del logo (viñeta, glifo, divisor) más abajo: úsenlos con medida —
@@ -19,14 +19,14 @@ type BrandMarkProps = {
   tone?: "default" | "dark";
   /** Oculta el wordmark en pantallas chicas (variant horizontal). */
   hideTextOnMobile?: boolean;
-  /** Dibuja el símbolo como ícono de app (marca sobre tile crema). Pensado para sellos grandes. */
+  /** Dibuja el símbolo como ícono de app (marca sobre tile forest). Pensado para sellos grandes. */
   tile?: boolean;
   className?: string;
 };
 
 /**
  * Símbolo del logo. Por defecto es la marca sola (más presencia a tamaños chicos: header, barras laterales);
- * `tile` lo dibuja como ícono de app (marca sobre tile crema), para sellos grandes (login, 404).
+ * `tile` lo dibuja como ícono de app (marca sobre tile forest), para sellos grandes (login, 404).
  * `tone="dark"`: marca crema para fondos oscuros.
  */
 export function BrandSymbol({
@@ -99,10 +99,11 @@ export function BrandMark({
       <BrandSymbol size={size} tone={tone} tile={tile} />
       <span
         aria-hidden="true"
-        className={`font-display font-bold tracking-tight ${hideTextOnMobile ? "hidden sm:inline" : ""} ${dark ? "text-white" : "text-ink"}`}
+        className={`font-display font-bold tracking-tight ${hideTextOnMobile ? "hidden sm:inline" : ""} ${dark ? "text-paper" : "text-ink"}`}
         style={{ fontSize: Math.round(size * 0.68) }}
       >
-        Estu<span className={dark ? "text-white/60" : "text-ink-faint"}>Red</span>
+        {/* «Red» toma el color de la cama del logo: forest sobre claro, dorado sobre oscuro (decisión del dueño, 2026-12-01). */}
+        Estu<span className={dark ? "text-gold" : "text-forest"}>Red</span>
       </span>
     </span>
   );

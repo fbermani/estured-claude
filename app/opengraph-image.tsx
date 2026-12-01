@@ -16,7 +16,6 @@ export const alt = DEFAULT_OG_IMAGE.alt;
 
 const CREAM = "#fbf6ec";
 const INK = "#1d2722";
-const INK_FAINT = "#5f6c65";
 const FOREST = "#1f7d5c";
 const PAPER = "#fffdf8";
 
@@ -36,7 +35,7 @@ export default async function Image() {
         <div style={{ display: "flex", flexDirection: "column", flexGrow: 1, alignItems: "center", justifyContent: "center" }}>
           <img src={mark} alt="" width={274} height={280} />
           <div style={{ display: "flex", marginTop: 8, fontFamily: "Bricolage", fontSize: 128, letterSpacing: -4, lineHeight: 1.1, color: INK }}>
-            Estu<span style={{ color: INK_FAINT }}>Red</span>
+            Estu<span style={{ color: FOREST }}>Red</span>
           </div>
         </div>
         <div
