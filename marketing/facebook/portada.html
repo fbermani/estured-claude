@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Portada de Facebook</title>
+<link rel="stylesheet" href="../instagram/plantillas/carrusel/carrusel.css">
+<style>
+  /* Portada de Facebook 1640×924. Escritorio muestra la franja central (~1640×592, y 166–758); celular, la imagen entera.
+     Mismo fondo y frase que el hero de la web (components/marketing/HomeHero.tsx). Márgenes laterales iguales: 130 px. */
+  body { padding: 0; gap: 0; }
+  .slide { width: 1640px; height: 924px; color: var(--paper);
+    background-color: var(--forest-ink);
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(rgb(255 255 255 / .08) 1.5px, transparent 1.8px),
+      radial-gradient(38% 60% at 92% 0%, rgb(239 133 81 / .26), transparent 70%),
+      radial-gradient(45% 70% at 0% 100%, rgb(233 184 75 / .12), transparent 70%),
+      linear-gradient(120deg, #0c3a2c 0%, #145a43 60%, #1a6b50 100%);
+    background-size: 160px 160px, 30px 30px, 100% 100%, 100% 100%, 100% 100%;
+  }
+  .texto { position: absolute; left: 130px; width: 690px; top: 166px; bottom: 166px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+  .hook { position: static; text-wrap: balance; font-size: 72px; line-height: 1.06; color: var(--paper); }
+  .hook span { color: #f9d48a; } /* amber-soft-300, el mismo acento del hero */
+  .support { position: static; font-size: 32px; line-height: 1.4; color: #d7efe2; font-weight: 500; }
+  .desk { right: 130px; top: 218px; width: 640px; box-shadow: 0 30px 80px rgb(0 0 0 / .35), 0 8px 20px rgb(0 0 0 / .2); }
+  .desk .bar { height: 36px; padding-left: 20px; gap: 9px; }
+  .desk .bar i { width: 13px; height: 13px; }
+</style>
+</head>
+<body class="residencias" data-fondo="liso">
+<section class="slide">
+  <div class="texto">
+    <h1 class="d hook">Encontrá y reservá tu residencia, <span>con la seguridad de elegir bien.</span></h1>
+    <p class="support">Visitamos y verificamos residencias estudiantiles, para que vos elijas con tranquilidad y confianza.</p>
+  </div>
+  <div class="desk">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../instagram/produccion/CAP/export/K02-busqueda-grilla-escritorio.png" data-crop="815,820,1260,900" style="width:640px"></div>
+  </div>
+</section>
+<script src="../instagram/plantillas/carrusel/carrusel.js"></script>
+</body>
+</html>
