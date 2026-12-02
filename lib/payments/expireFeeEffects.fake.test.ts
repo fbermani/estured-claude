@@ -11,8 +11,11 @@ import { createInMemorySupabase } from "@/lib/testing/inMemorySupabase";
 import { applyFeeExpiryEffects } from "@/lib/payments/expireFeeEffects";
 
 const fee = { id: "fee-1", reservation_id: "r1", payer_user_id: "u-payer" };
-const world = (status = "pending_estured_fee") =>
-  createInMemorySupabase({ reservations: [{ id: "r1", status, student_profile_id: "sp-1", application_request_id: "a1", residence_id: "res-1" }] });
+const world = (status = "pending_estured_fee", options: Parameters<typeof createInMemorySupabase>[1] = {}) =>
+  createInMemorySupabase(
+    { reservations: [{ id: "r1", status, student_profile_id: "sp-1", application_request_id: "a1", residence_id: "res-1" }], estured_fee_payments: [{ id: "fee-1", status: "expired", admin_disputed_at: null }] },
+    options,
+  );
 
 beforeEach(() => {
   calls.outcome.length = calls.residence.length = calls.audit.length = calls.reactivated.length = 0;
@@ -50,5 +53,27 @@ describe("applyFeeExpiryEffects (DR80)", () => {
     await applyFeeExpiryEffects(w.client, fee, { source: "job" });
     expect(calls.outcome).toHaveLength(1);
     expect(calls.residence).toHaveLength(1);
+  });
+  it("no audita si la reserva ya no estaba en pending_estured_fee", async () => {
+    const w = world("confirmed");
+    await applyFeeExpiryEffects(w.client, fee, { source: "job" });
+    expect(calls.audit).toEqual([]);
+  });
+  it("si falla el UPDATE de la reserva, revierte el fee a su estado previo y no avisa ni audita", async () => {
+    const w = world("pending_estured_fee", { failUpdate: { reservations: { code: "XX000", message: "boom" } } });
+    const result = await applyFeeExpiryEffects(w.client, { ...fee, revertTo: { status: "pending_payment_method" } }, { source: "job" });
+    expect(result).toEqual({ failed: true });
+    expect(w.tables.estured_fee_payments[0].status).toBe("pending_payment_method");
+    expect(w.tables.reservations[0].status).toBe("pending_estured_fee");
+    expect(calls.audit).toEqual([]);
+    expect(calls.outcome).toEqual([]);
+    expect(calls.residence).toEqual([]);
+    expect(calls.reactivated).toEqual([]);
+  });
+  it("el revert no pisa un fee que ya cambió de estado", async () => {
+    const w = world("pending_estured_fee", { failUpdate: { reservations: { code: "XX000", message: "boom" } } });
+    w.tables.estured_fee_payments[0].status = "paid";
+    await applyFeeExpiryEffects(w.client, { ...fee, revertTo: { status: "pending_payment_method" } }, { source: "job" });
+    expect(w.tables.estured_fee_payments[0].status).toBe("paid");
   });
 });

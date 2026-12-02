@@ -132,7 +132,7 @@ describe("confirmRenewalAfterFeePaid (cliente falso)", () => {
     const real = admin.from.bind(admin);
     let reads = 0;
     (admin as unknown as { from: unknown }).from = (t: string) => {
-      const b = real(t) as Record<string, unknown>;
+      const b = real(t) as unknown as Record<string, unknown>;
       if (t === "renewal_offers") {
         const single = b.single as () => Promise<unknown>;
         b.single = () => {

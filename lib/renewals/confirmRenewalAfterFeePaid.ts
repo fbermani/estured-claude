@@ -60,6 +60,7 @@ export async function confirmRenewalAfterFeePaid(
 
   // DR80 (a2): UPDATE condicional por estado. Quien pierde la carrera (o reintenta) no repite nada ni avisa de nuevo.
   if (offer.status === "confirmed") {
+    // Reintento: el comprobante ya existe. El único llamador (recordRenewalManualFeePayment) solo lee `ok`; receiptId/verificationCode vacíos son inocuos.
     return { ok: true, renewalOfferId: offer.id, receiptId: "", verificationCode: "" };
   }
   const { data: confirmedRows, error: offerError } = await admin

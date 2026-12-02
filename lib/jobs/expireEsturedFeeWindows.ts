@@ -19,11 +19,22 @@ const PENDING_FEE_STATUSES = ["pending_payment_method", "pending_auto_charge", "
  * notificación real (pendiente, docs/00 §29).
  */
 export async function expireEsturedFeeWindows(admin: SupabaseClient): Promise<{ expiredCount: number }> {
+  const nowIso = new Date().toISOString();
+  // Se leen primero los estados previos: si después no se puede cerrar la reserva u oferta, el fee vuelve a su estado (sin quedar `expired` trabado).
+  const { data: candidates } = await admin
+    .from("estured_fee_payments")
+    .select("id, status")
+    .in("status", PENDING_FEE_STATUSES)
+    .lt("expires_at", nowIso)
+    .or("student_payment_issue_at.is.null,student_payment_issue_resolved_at.not.is.null")
+    .is("admin_disputed_at", null);
+  const previousStatus = new Map((candidates ?? []).map((c) => [c.id as string, c.status as string]));
+
   const { data: staleFees, error } = await admin
     .from("estured_fee_payments")
     .update({ status: "expired" })
     .in("status", PENDING_FEE_STATUSES)
-    .lt("expires_at", new Date().toISOString())
+    .lt("expires_at", nowIso)
     // DR64 (e): con «No pude realizar el pago» abierto (sin responder) el plazo se frena hasta que el admin responda.
     .or("student_payment_issue_at.is.null,student_payment_issue_resolved_at.not.is.null")
     // DR64 (d): con «No recibí el pago» abierto el fee tampoco vence (ya está en pending_manual_payment, excluido arriba; defensa en profundidad).
@@ -37,8 +48,9 @@ export async function expireEsturedFeeWindows(admin: SupabaseClient): Promise<{ 
 
   let expiredCount = 0;
   for (const fee of staleFees ?? []) {
-    await applyFeeExpiryEffects(admin, fee as ExpiredFee, { source: "job" });
-    expiredCount += 1;
+    const prev = previousStatus.get(fee.id as string);
+    const result = await applyFeeExpiryEffects(admin, { ...(fee as ExpiredFee), ...(prev ? { revertTo: { status: prev } } : {}) }, { source: "job" });
+    if (!result?.failed) expiredCount += 1;
   }
 
   return { expiredCount };

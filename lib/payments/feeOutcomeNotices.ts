@@ -89,6 +89,8 @@ export async function notifyFeeOutcome(
     const { data: users } = await admin.from("users").select("id, email, is_active, is_blocked").in("id", [...audienceByUser.keys()]);
     // El mail es igual para todos y sin nombres de personas.
     const copy = buildFeeOutcomeCopy({ ...base, audience: "self" });
+    // Destinos: estudiante, familiar vinculado y pagador tienen rol `student` o `family_member`; app/students/layout.tsx admite ambos
+    // y /students/dashboard es el home real de los dos (roleHome), así que un solo destino es válido para todos los destinatarios.
     const html = renderEmail({
       preheader: copy.body,
       title: copy.title,

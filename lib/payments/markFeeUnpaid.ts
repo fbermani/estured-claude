@@ -23,7 +23,7 @@ export async function markFeeUnpaidCore(
 
   const { data: fee, error } = await admin
     .from("estured_fee_payments")
-    .select("id, status, reservation_id, renewal_offer_id, payer_user_id, admin_disputed_at")
+    .select("id, status, reservation_id, renewal_offer_id, payer_user_id, admin_disputed_at, admin_dispute_reason, admin_disputed_by_user_id")
     .eq("id", params.feePaymentId)
     .maybeSingle();
   if (error) {
@@ -40,7 +40,11 @@ export async function markFeeUnpaidCore(
     return { ok: false, error: "Todavía no pasaron 48 horas desde «No recibí el pago». Esperá antes de cerrar la reserva." };
   }
 
-  const { data: reservation } = await admin.from("reservations").select("id, status").eq("id", fee.reservation_id).maybeSingle();
+  const { data: reservation, error: reservationError } = await admin.from("reservations").select("id, status").eq("id", fee.reservation_id).maybeSingle();
+  if (reservationError) {
+    console.error("[mark-unpaid] reservation read failed:", reservationError.code, reservationError.message);
+    return { ok: false, error: SAVE_FAILED };
+  }
   if (!reservation || reservation.status !== "pending_estured_fee") {
     return { ok: false, error: "La reserva ya no está esperando el pago del fee. Recargá la pantalla." };
   }
@@ -59,10 +63,22 @@ export async function markFeeUnpaidCore(
   }
   if (!claimed || claimed.length === 0) return { ok: false, error: STALE };
 
-  await applyFeeExpiryEffects(
+  const effects = await applyFeeExpiryEffects(
     admin,
-    { id: fee.id as string, reservation_id: fee.reservation_id as string, payer_user_id: (fee.payer_user_id as string | null) ?? null },
+    {
+      id: fee.id as string,
+      reservation_id: fee.reservation_id as string,
+      payer_user_id: (fee.payer_user_id as string | null) ?? null,
+      // Si la reserva no se puede cerrar, el fee vuelve a este estado (con su disputa) y el admin puede reintentar.
+      revertTo: {
+        status: fee.status,
+        admin_disputed_at: fee.admin_disputed_at,
+        admin_dispute_reason: fee.admin_dispute_reason ?? null,
+        admin_disputed_by_user_id: fee.admin_disputed_by_user_id ?? null,
+      },
+    },
     { source: "admin", actorUserId: params.actorUserId, actorRole: params.actorRole, reason: reason.value },
   );
+  if (effects?.failed) return { ok: false, error: SAVE_FAILED };
   return { ok: true };
 }

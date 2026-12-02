@@ -168,6 +168,16 @@ async function loadCatalogResidencesUncached(
     residentsCountById.set(stay.residence_id, (residentsCountById.get(stay.residence_id) ?? 0) + 1);
   }
 
+  // DR81 (n): una residencia con tipos pero TODOS ocultos por datos vencidos no se muestra (no aparece con precio 0). Sin ningún tipo se mantiene como hoy.
+  const isHiddenType = (rt: { profile_availability: unknown }) => !!(rt.profile_availability as { hidden_from_search_at?: string | null } | null)?.hidden_from_search_at;
+  const allTypesHidden = new Set(
+    ids.filter((id) => {
+      const types = (roomTypes ?? []).filter((rt) => rt.residence_id === id);
+      return types.length > 0 && types.every(isHiddenType);
+    }),
+  );
+  if (allTypesHidden.size > 0) residences = residences.filter((r) => !allTypesHidden.has(r.id));
+
   const result = residences.map((r): Residence => {
     const rts = (roomTypes ?? [])
       .filter((rt) => rt.residence_id === r.id)

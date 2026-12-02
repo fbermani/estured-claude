@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const effects = vi.hoisted(() => [] as { fee: unknown; cause: unknown }[]);
-vi.mock("@/lib/payments/expireFeeEffects", () => ({ applyFeeExpiryEffects: async (_a: unknown, fee: unknown, cause: unknown) => void effects.push({ fee, cause }) }));
+const effectsResult = vi.hoisted(() => ({ failed: false }));
+vi.mock("@/lib/payments/expireFeeEffects", () => ({
+  applyFeeExpiryEffects: async (_a: unknown, fee: unknown, cause: unknown) => {
+    effects.push({ fee, cause });
+    return { failed: effectsResult.failed };
+  },
+}));
 
 import { createInMemorySupabase, type Row } from "@/lib/testing/inMemorySupabase";
 import { markFeeUnpaidCore } from "@/lib/payments/markFeeUnpaid";
@@ -23,6 +29,7 @@ const fee = () => db.tables.estured_fee_payments[0];
 
 beforeEach(() => {
   effects.length = 0;
+  effectsResult.failed = false;
   boot();
 });
 
@@ -61,5 +68,24 @@ describe("markFeeUnpaidCore (DR80 f, g)", () => {
     const [a, b] = await Promise.all([run(), run()]);
     expect([a.ok, b.ok].filter(Boolean)).toHaveLength(1);
     expect(effects).toHaveLength(1);
+  });
+  it("pasa a los efectos cómo revertir el fee (estado y marcas de disputa previos)", async () => {
+    await run();
+    expect(effects[0].fee).toMatchObject({
+      revertTo: { status: "pending_manual_payment", admin_disputed_at: OLD, admin_dispute_reason: "x", admin_disputed_by_user_id: "u-admin" },
+    });
+  });
+  it("si los efectos fallan (la reserva no se cerró), devuelve el error de guardado", async () => {
+    effectsResult.failed = true;
+    expect(await run()).toEqual({ ok: false, error: "No pudimos guardar el cambio. Intentá de nuevo en unos minutos." });
+  });
+  it("si falla la lectura de la reserva, devuelve el error de guardado y no toca el fee", async () => {
+    db = createInMemorySupabase(
+      { estured_fee_payments: [{ id: "fee-1", status: "pending_manual_payment", reservation_id: "r1", renewal_offer_id: null, payer_user_id: "u-payer", admin_disputed_at: OLD, admin_dispute_reason: "x", admin_disputed_by_user_id: "u-admin" }] },
+      { missingTables: ["reservations"] },
+    );
+    expect(await run()).toEqual({ ok: false, error: "No pudimos guardar el cambio. Intentá de nuevo en unos minutos." });
+    expect(fee().status).toBe("pending_manual_payment");
+    expect(effects).toHaveLength(0);
   });
 });
