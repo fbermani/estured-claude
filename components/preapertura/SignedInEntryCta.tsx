@@ -22,7 +22,7 @@ export function SignedInEntryCta({ children }: { children: ReactNode }) {
       .then((r) => (r.ok ? r.json() : null))
       .then((s: { signedIn?: boolean; href?: string } | null) => {
         if (!alive || !s?.signedIn || typeof s.href !== "string") return;
-        setTarget(s.href.startsWith("/students") ? { href: "/mi-lugar", label: "Ver mi lugar" } : { href: s.href, label: "Ir a mi panel" });
+        setTarget(s.href.startsWith("/students") ? { href: "/preregistro/listo", label: "Ver mi registro" } : { href: s.href, label: "Ir a mi panel" });
       })
       .catch(() => {});
     return () => {

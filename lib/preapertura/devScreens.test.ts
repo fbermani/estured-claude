@@ -19,10 +19,10 @@ describe("mapa de pantallas del navegador «Pantallas (dev)»", () => {
       expect(devPrepareHref(s)).toBe(`/dev-preapertura/preparar?estado=${s.state}&next=${encodeURIComponent(s.path)}`);
     }
   });
-  it("cubre las pantallas del flujo: entrada, paso 1, perfil, familiar, Mi lugar (4 variantes), fundadoras, datos, éxito y legales", () => {
+  it("cubre las pantallas del flujo: entrada, paso 1, perfil, familiar, Registro listo (4 variantes), fundadoras, datos, éxito y legales", () => {
     const paths = DEV_SCREENS.map((s) => s.path.split("?")[0]);
-    for (const p of ["/", "/preregistro", "/preregistro/perfil", "/preregistro/familiar", "/mi-lugar", "/fundadoras", "/register/residence", "/consentimientos"]) expect(paths).toContain(p);
-    expect(paths.filter((p) => p === "/mi-lugar")).toHaveLength(4);
+    for (const p of ["/", "/preregistro", "/preregistro/perfil", "/preregistro/familiar", "/preregistro/listo", "/fundadoras", "/register/residence", "/consentimientos"]) expect(paths).toContain(p);
+    expect(paths.filter((p) => p === "/preregistro/listo")).toHaveLength(4);
     expect(DEV_SCREENS.filter((s) => s.path.startsWith("/register/residence?dev=")).length).toBeGreaterThanOrEqual(2);
   });
   it("reconoce la pantalla actual por ruta y variante", () => {
@@ -30,7 +30,7 @@ describe("mapa de pantallas del navegador «Pantallas (dev)»", () => {
     expect(at("/")).toBe("entrada");
     expect(at("/register/residence")).toBe("datos");
     expect(at("/register/residence", "dev=lleno")).toBe("exito-lleno");
-    expect(at("/mi-lugar", "v=fam-pend")).toBe("lugar-fam-pend");
+    expect(at("/preregistro/listo", "v=fam-pend")).toBe("lugar-fam-pend");
     expect(at("/ruta-ajena")).toBeUndefined();
   });
 });

@@ -2,7 +2,7 @@ import { isDevUi } from "@/lib/dev/devUi";
 
 /**
  * Interruptor de la preapertura (DR42). `PREAPERTURA=on` enciende la capa de preapertura: `/` muestra el popup y sus pantallas
- * (`/preregistro`, `/fundadoras`, `/mi-lugar`…) y las altas clásicas quedan cortadas. Apagado, la app se comporta exactamente como antes.
+ * (`/preregistro`, `/fundadoras`, `/preregistro/listo`…) y las altas clásicas quedan cortadas. Apagado, la app se comporta exactamente como antes.
  * Va en las env vars de Vercel de producción; nunca en un archivo versionado con valores reales. Sin `server-only`: lo leen también
  * tests y layouts.
  */

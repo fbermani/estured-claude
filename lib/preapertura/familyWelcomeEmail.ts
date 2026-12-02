@@ -11,7 +11,7 @@ function invitationBox(studentEmail: string, inviteDays: number): string {
   return `<div style="margin:4px 0 18px;padding:14px 16px;background:${C.butter};border-left:4px solid ${C.gold};border-radius:12px;font-size:15px"><b>Invitamos a <span style="word-break:break-all">${escapeHtml(studentEmail)}</span>.</b><br>Le mandamos un mail con el link para sumarse. Avisale que lo revise, también en Spam. La invitación vence en ${inviteDays} días. Cuando acepte, sus cuentas quedan vinculadas.</div>`;
 }
 
-export function buildFamilyWelcomeEmail(input: { studentEmail: string; inviteDays: number; miLugarUrl: string }): { subject: string; html: string } {
+export function buildFamilyWelcomeEmail(input: { studentEmail: string; inviteDays: number; homeUrl: string }): { subject: string; html: string } {
   const bodyHtml = [
     emailParagraph("Hola:"),
     emailParagraph("Creaste tu cuenta de familiar en EstuRed. Todavía no abrimos: te avisamos por mail."),
@@ -19,8 +19,7 @@ export function buildFamilyWelcomeEmail(input: { studentEmail: string; inviteDay
     welcomeHeading("¿Por qué EstuRed?"),
     emailParagraph(`Cuando abramos, <b style="color:${C.forest700}">reservar por EstuRed le da a tu hijo/a más que reservar por fuera</b>:`),
     welcomeReasons(),
-    emailParagraph("En «Mi lugar» ves si tu hijo/a ya aceptó la invitación."),
-    emailButton(input.miLugarUrl, "Ver mi lugar"),
+    emailButton(input.homeUrl, "Ir a EstuRed"),
   ].join("\n");
   return {
     subject: "¡Listo! Ya estás en EstuRed",

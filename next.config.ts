@@ -94,8 +94,9 @@ const nextConfig: NextConfig = {
             { source: "/register", destination: "/preregistro", permanent: false },
             { source: "/search", destination: "/preregistro", permanent: false },
             { source: "/waitlist", destination: "/preregistro", permanent: false },
-            // DR42.3: el área de estudiante/familiar no existe en preapertura; «Mi lugar» es su único destino.
-            { source: "/students/:path*", destination: "/mi-lugar", permanent: false },
+            // DR42.3: el área de estudiante/familiar no existe en preapertura; «Registro listo» es su único destino.
+            { source: "/students/:path*", destination: "/preregistro/listo", permanent: false },
+            { source: "/mi-lugar", destination: "/preregistro/listo", permanent: false },
           ]
         : []),
       { source: "/r/:slug", destination: "/residencias/:slug", permanent: false },

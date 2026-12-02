@@ -38,11 +38,11 @@ export default async function PerfilPage() {
   if (!user) redirect(`/login?next=${encodeURIComponent("/preregistro/perfil")}`);
 
   const admin = getSupabaseAdmin();
-  if (!admin) redirect("/mi-lugar");
+  if (!admin) redirect("/preregistro/listo");
   const { data } = await admin.from("preapertura_estudiantes").select("*").eq("user_id", user.id).maybeSingle();
   const row = data as Row | null;
   // Familiares y cuentas que no son de la preapertura no tienen perfil de búsqueda.
-  if (!row || row.role !== "student") redirect("/mi-lugar");
+  if (!row || row.role !== "student") redirect("/preregistro/listo");
 
   const careerKnown = row.career != null && (CAREER_OPTIONS as readonly string[]).includes(row.career);
   const universityKnown = row.university != null && (UNIVERSITY_OPTIONS as readonly string[]).includes(row.university);

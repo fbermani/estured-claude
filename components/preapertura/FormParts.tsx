@@ -249,8 +249,8 @@ export function AlreadyIn({ titleId = "pre-signup-title" }: { titleId?: string }
         Ya estás adentro
       </h1>
       <p className="mt-3 text-ink-soft">Ya tenés una cuenta iniciada. Si querés registrar a otra persona, primero salí desde «Mi lugar».</p>
-      <Button href="/mi-lugar" variant="secondary" size="lg" className="mt-5 w-full shadow-orange">
-        Ir a Mi lugar
+      <Button href="/preregistro/listo" variant="secondary" size="lg" className="mt-5 w-full shadow-orange">
+        Ver mi registro
       </Button>
     </div>
   );

@@ -29,7 +29,7 @@ const INITIAL: FamilyState = { status: "idle" };
 /**
  * Registro familiar (SPEC pantalla 4, mockup v4): una sola pantalla con la cuenta del familiar, el mail del hijo/a y el casillero
  * de Términos y Privacidad. CTA «Crear cuenta e invitar». Al terminar se muestra el link de
- * la invitación para copiar (y si el mail salió, se dice); recién ahí se pasa a «Mi lugar». Una sola invitación, sin recordatorios.
+ * la invitación para copiar (y si el mail salió, se dice); recién ahí se pasa a «Registro listo». Una sola invitación, sin recordatorios.
  */
 export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
   const [state, formAction, isPending] = useActionState<FamilyState, FormData>(async (prev, formData) => {
@@ -53,7 +53,7 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
 
   // Al llegar el resultado el foco pasa al título de la pantalla de éxito (el formulario desaparece).
   const tracked = useRef(false);
-  // Solo en desarrollo hay algo que mostrar acá (link de la invitación o cuenta automática): en producción se pasa directo a «Mi lugar».
+  // Solo en desarrollo hay algo que mostrar acá (link de la invitación o cuenta automática): en producción se pasa directo a «Registro listo».
   const stayOnDone = state.status === "success" && Boolean(state.invitePath || state.devEmail);
   useEffect(() => {
     if (state.status !== "success") return;
@@ -67,7 +67,7 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
       return;
     }
     // Carga completa: el layout vuelve a decidir, ya con sesión, si hay pixel (igual que el alta del estudiante con invitación).
-    window.location.replace(state.redirectTo ?? "/mi-lugar");
+    window.location.replace(state.redirectTo ?? "/preregistro/listo");
   }, [state, stayOnDone]);
 
   // Ver el comentario de `Step1Form`: el aviso no puede depender de un redirect de servidor porque la sesión nace con este mismo envío.
@@ -105,7 +105,7 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
               <CopyLinkButton path={state.invitePath} label="Copiar link (solo desarrollo)" copiedLabel="¡Link copiado!" />
             </div>
           )}
-          <Button href={state.redirectTo ?? "/mi-lugar"} variant="secondary" size="lg" className="w-full shadow-orange">
+          <Button href={state.redirectTo ?? "/preregistro/listo"} variant="secondary" size="lg" className="w-full shadow-orange">
             Continuar
             <Icon name="arrow_forward" className="text-xl" />
           </Button>

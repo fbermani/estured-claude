@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { buildFamilyWelcomeEmail } from "@/lib/preapertura/familyWelcomeEmail";
 
-const miLugarUrl = "https://estured.com/mi-lugar";
-const { subject, html } = buildFamilyWelcomeEmail({ studentEmail: "hijo@gmail.com", inviteDays: 30, miLugarUrl });
+const homeUrl = "https://estured.com";
+const { subject, html } = buildFamilyWelcomeEmail({ studentEmail: "hijo@gmail.com", inviteDays: 30, homeUrl });
 
 describe("mail de bienvenida al familiar", () => {
-  it("lleva asunto, botón a «Mi lugar» e imagen de bienvenida", () => {
+  it("lleva asunto, botón a la home e imagen de bienvenida", () => {
     expect(subject).toBe("¡Listo! Ya estás en EstuRed");
-    expect(html).toContain(`href="${miLugarUrl}"`);
-    expect(html).toContain("Ver mi lugar");
+    expect(html).toContain(`href="${homeUrl}"`);
+    expect(html).toContain("Ir a EstuRed");
     expect(html).toContain("/email/bienvenida.png");
     expect(html).toContain("Todavía no abrimos: te avisamos por mail.");
     expect(html).toContain("Si no fuiste vos");
@@ -28,7 +28,7 @@ describe("mail de bienvenida al familiar", () => {
   });
 
   it("escapa el mail escrito por el familiar", () => {
-    const evil = buildFamilyWelcomeEmail({ studentEmail: '<img src=x onerror="a">@x.com', inviteDays: 30, miLugarUrl }).html;
+    const evil = buildFamilyWelcomeEmail({ studentEmail: '<img src=x onerror="a">@x.com', inviteDays: 30, homeUrl }).html;
     expect(evil).not.toContain("<img src=x");
     expect(evil).toContain("&lt;img src=x");
   });

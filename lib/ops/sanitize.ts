@@ -50,7 +50,7 @@ export const VISIT_PATHS = [
   "/preregistro",
   "/preregistro/familiar",
   "/preregistro/perfil",
-  "/mi-lugar",
+  "/preregistro/listo",
   "/fundadoras",
   "/fundadoras/datos",
   "/register/residence",

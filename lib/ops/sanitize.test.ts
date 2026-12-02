@@ -36,7 +36,7 @@ describe("scrubText", () => {
 describe("rutas", () => {
   it("pathOnly saca query, hash y dominio", () => {
     expect(pathOnly("https://estured.com/preregistro?invitacion=tok#a")).toBe("/preregistro");
-    expect(pathOnly("/mi-lugar?x=1")).toBe("/mi-lugar");
+    expect(pathOnly("/preregistro/listo?x=1")).toBe("/preregistro/listo");
     expect(pathOnly("javascript:alert(1)")).toBeNull();
   });
   it("visitPath acepta solo páginas de la preapertura", () => {

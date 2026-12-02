@@ -9,13 +9,13 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { getSafeUser } from "@/lib/supabase/safe-get-user";
 
-export const metadata: Metadata = { title: "Mi lugar", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Registro listo", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 const EMPTY: MiLugarData = { role: null, firstName: null, createdAt: null, profilePercent: null, profileComplete: false, registrationNumber: null, invitation: null };
 
 /**
- * «Mi lugar» (DR67): registro listo con el número guardado, el perfil como siguiente paso e Instagram. Variantes: perfil incompleto o
+ * «Registro listo» (DR67): registro listo con el número guardado, el perfil como siguiente paso e Instagram. Variantes: perfil incompleto o
  * completo y familiar (invitación esperando, vencida o vinculados). Todo sale de la sesión (`getSafeUser`): sin sesión vuelve al
  * registro; nunca se lee nada por un id que mande el cliente.
  */

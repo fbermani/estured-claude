@@ -68,7 +68,7 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
   let acceptTerms = formData.get("accept_terms") === "on";
 
   // SOLO DESARROLLO: el envío completamente vacío crea una cuenta de prueba (`test-preap-est-…@estured.test`, 18+, términos aceptados) y
-  // sigue a «Mi lugar». Con cualquier campo escrito, con invitación, o fuera de desarrollo (producción y tests), la validación normal queda intacta.
+  // sigue a «Registro listo». Con cualquier campo escrito, con invitación, o fuera de desarrollo (producción y tests), la validación normal queda intacta.
   const devAuto = devAutoAccountsEnabled() && !invitationToken && !typedEmail && !password && !birthRaw;
   if (devAuto) {
     const creds = devCredentials("est");
@@ -163,7 +163,7 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
   // La cuenta de prueba autogenerada (`.test`) no manda mail.
   if (!devAuto) await sendStudentWelcome(admin, result.userId, email, birth.isMinor);
 
-  // Sesión iniciada: el cliente sigue a «Mi lugar» (DR67). Si el inicio de sesión fallara, la cuenta ya existe: se va a ingresar.
+  // Sesión iniciada: el cliente sigue a «Registro listo» (DR67). Si el inicio de sesión fallara, la cuenta ya existe: se va a ingresar.
   const supabase = await getSupabaseServer();
   const signedIn = supabase ? await supabase.auth.signInWithPassword({ email, password }) : null;
   if (!signedIn || signedIn.error) {
@@ -171,7 +171,7 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
   }
   return {
     status: "success",
-    redirectTo: signedIn && !signedIn.error ? "/mi-lugar" : "/login",
+    redirectTo: signedIn && !signedIn.error ? "/preregistro/listo" : "/login",
     ...(devAuto ? { devEmail: email } : {}),
   };
 }
@@ -314,5 +314,5 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
   if (!withdrawing && before !== v.consentComunidad) await recordCommunityConsent(admin, user.id, v.consentComunidad);
   refreshCommunityRail();
 
-  return { status: "success", redirectTo: "/mi-lugar" };
+  return { status: "success", redirectTo: "/preregistro/listo" };
 }

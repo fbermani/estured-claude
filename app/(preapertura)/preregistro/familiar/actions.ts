@@ -36,7 +36,7 @@ async function sendFamilyWelcome(email: string, studentEmail: string): Promise<v
     await sendEmail({
       to: email,
       replyTo: CONTACT_EMAIL,
-      ...buildFamilyWelcomeEmail({ studentEmail, inviteDays: INVITE_TTL_DAYS, miLugarUrl: `${SITE_URL}/mi-lugar` }),
+      ...buildFamilyWelcomeEmail({ studentEmail, inviteDays: INVITE_TTL_DAYS, homeUrl: SITE_URL }),
     });
   } catch (error) {
     console.error("[preapertura] family welcome mail failed:", error instanceof Error ? error.name : "sin detalle");
@@ -165,7 +165,7 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
     status: "success",
     inviteeEmail: studentEmail,
     emailSent,
-    redirectTo: "/mi-lugar",
+    redirectTo: "/preregistro/listo",
     // Solo desarrollo: el link para probar sin mail. En producción el token no sale del servidor ni del mail al invitado.
     ...(isDev ? { invitePath } : {}),
     ...(devAuto ? { devEmail: email } : {}),

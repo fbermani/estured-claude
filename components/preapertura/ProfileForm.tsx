@@ -130,7 +130,7 @@ export function ProfileForm({ initial, age, isMinor, devAccount = false }: { ini
     <div className="grid grid-cols-[minmax(0,1fr)] @min-[1080px]:grid-cols-[minmax(0,1fr)_290px]">
       <div className="p-5 @min-[640px]:px-7 @min-[640px]:py-5">
         <div className="@min-[760px]:flex @min-[760px]:items-center @min-[760px]:gap-4">
-          <BackNav href="/mi-lugar">Volver a Mi lugar</BackNav>
+          <BackNav href="/preregistro/listo">Volver</BackNav>
           <h1 id="pre-profile-title" className="mt-1 font-display text-3xl leading-tight tracking-tight text-ink @min-[760px]:mt-0 @min-[760px]:text-2xl">
             Completá tu perfil
           </h1>

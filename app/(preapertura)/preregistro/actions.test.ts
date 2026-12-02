@@ -347,7 +347,7 @@ describe("envío vacío: cuenta de prueba SOLO en desarrollo", () => {
     vi.stubEnv("NODE_ENV", "development");
     const state = await registerStudentStep1(STEP1, form(EMPTY_STEP1));
     expect(state.status).toBe("success");
-    expect(state.redirectTo).toBe("/mi-lugar");
+    expect(state.redirectTo).toBe("/preregistro/listo");
     expect(state.devEmail).toMatch(/^test-preap-est-[0-9a-f]{8}@estured\.test$/);
     known.push(state.devEmail!);
     const id = await userIdByEmail(state.devEmail!);
