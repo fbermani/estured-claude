@@ -124,6 +124,9 @@ export function notificationHref(
     case "residence_collection_accounts":
       // DR63 2b: el id es el de la residencia; la pantalla valida que sea el dueño (el staff no la ve).
       return id ? `/residence/${id}/collection` : "/residence/dashboard";
+    case "residence_availability":
+      // DR81 (l): el id es el de la residencia; avisos de disponibilidad sin actualizar u oculta.
+      return id ? `/residence/${id}/availability` : "/residence/dashboard";
     case "residence_team":
       // DR10: el id es el de la residencia; la pantalla Equipo valida que sea el dueño.
       return id ? `/residence/${id}/team` : "/residence/dashboard";

@@ -47,7 +47,10 @@ export type ResidenceTeamEvent = "new_application" | "new_waitlist_entry" | "new
   | "reservation_cancelled"
   | "renewal_offer_expiring"
   | "renewal_offer_accepted"
-  | "renewal_offer_rejected";
+  | "renewal_offer_rejected"
+  // DR81 (l), Ola 5b: disponibilidad a 30 días sin actualizar (Q5) y habitaciones ocultas de las búsquedas a los 45 días (Q6).
+  | "availability_stale"
+  | "availability_hidden";
 
 /**
  * DR81 Ola 4 (b): mail solo cuando hay un plazo para actuar o un resultado final. Estos avisos son un estado intermedio: salen en la app y por push.
@@ -109,6 +112,9 @@ export const PERMISSION_BY_EVENT: Partial<Record<ResidenceTeamEvent, ResidencePe
   renewal_offer_expiring: "renewals.manage",
   renewal_offer_accepted: "renewals.manage",
   renewal_offer_rejected: "renewals.manage",
+  // DR81 (l): la disponibilidad la edita quien tiene «Habitaciones y disponibilidad» (el dueño siempre).
+  availability_stale: "operations.rooms_availability",
+  availability_hidden: "operations.rooms_availability",
 };
 
 /** DR61: categoría de push por evento. `none` = solo in-app. */
@@ -145,6 +151,8 @@ export const CATEGORY_BY_EVENT: Record<ResidenceTeamEvent, NotificationCategory>
   renewal_offer_expiring: "deadlines",
   renewal_offer_accepted: "requests_reservations",
   renewal_offer_rejected: "requests_reservations",
+  availability_stale: "deadlines",
+  availability_hidden: "deadlines",
 };
 
 const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
@@ -182,6 +190,9 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
   renewal_offer_expiring: "renewal_offers",
   renewal_offer_accepted: "renewal_offers",
   renewal_offer_rejected: "renewal_offers",
+  // Ola 5b: el id es el de la residencia; la campana lleva a la pantalla de disponibilidad (`notificationHref`).
+  availability_stale: "residence_availability",
+  availability_hidden: "residence_availability",
 };
 
 function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: string): string {
@@ -202,6 +213,9 @@ function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: strin
     case "reservation_fee_paid_unconfirmed":
     case "reservation_cancelled":
       return `/residence/${residenceId}/applications/${entityId}`;
+    case "availability_stale":
+    case "availability_hidden":
+      return `/residence/${residenceId}/availability`;
     case "new_waitlist_entry":
       return `/residence/${residenceId}/waitlist`;
     case "new_renewal_request":
@@ -417,6 +431,23 @@ export function buildResidenceTeamMessage(
         subject: "EstuRed: no aceptaron tu oferta de renovación",
         intro: `No aceptaron tu oferta de renovación en ${residenceName} y la oferta se cerró. No hace falta que hagas nada.`,
         cta: "Ver renovaciones",
+      };
+    // DR81 (l), Ola 5b: texto positivo, sin culpar ni prometer disponibilidad ni cantidad de solicitudes.
+    case "availability_stale":
+      return {
+        title: `Actualizá la disponibilidad de ${residenceName}`,
+        body: "Pasaron 30 días desde la última actualización. Tenerla al día te ayuda a gestionar mejor las solicitudes, es sin costo y mantiene tus habitaciones visibles en las búsquedas.",
+        subject: "EstuRed: actualizá la disponibilidad de tu residencia",
+        intro: `Pasaron 30 días desde la última actualización de disponibilidad de ${residenceName}. Tenerla al día te ayuda a gestionar mejor las solicitudes, es sin costo y mantiene tus habitaciones visibles en las búsquedas.`,
+        cta: "Actualizar disponibilidad",
+      };
+    case "availability_hidden":
+      return {
+        title: `Tus habitaciones de ${residenceName} dejaron de verse en las búsquedas`,
+        body: "Pasaron 45 días desde la última actualización y, por ahora, no se ven ni reciben solicitudes. Actualizá la disponibilidad y vuelven a mostrarse: te ayuda a gestionar tus solicitudes y es sin costo. Si tenés dudas, escribí a Soporte.",
+        subject: "EstuRed: tus habitaciones dejaron de verse en las búsquedas",
+        intro: `Pasaron 45 días desde la última actualización de disponibilidad de ${residenceName} y, por ahora, las habitaciones no se ven en las búsquedas. Actualizala y vuelven a mostrarse: te ayuda a gestionar tus solicitudes y es sin costo.`,
+        cta: "Actualizar disponibilidad",
       };
     case "new_resident_link_request":
       return {

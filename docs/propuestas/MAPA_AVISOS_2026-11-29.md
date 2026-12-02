@@ -127,9 +127,9 @@ Columnas: **Est** estudiante · **Fam** familiar · **Pag** pagador del fee · *
 | Q2 | Visita programada | ❌ | — | |
 | Q3 | Cambios, aprobada, rechazada | ✅✉ | — | |
 | Q4 | Verificación por vencer o vencida | ✅ a 30 días y al vencer | ✅ | Faltan 60 días, 7 días y el día. Ya anotado. |
-| Q5 | Disponibilidad 30 días sin actualizar | ❌ | — | `docs/12` lo exige. Ya anotado en `GAPS.md`. |
-| Q6 | Habitación bloqueada a los 45 días | ❌ | — | Ya anotado. Ver G1. |
-| Q7 | Cambio de visibilidad | ✅ solo en la app | — | Sin push ni mail. |
+| Q5 | Disponibilidad 30 días sin actualizar | ✅ app, push y mail | residencia | DR81 (l), Ola 5b. Un aviso por transición real a «sin actualizar»; sin migración (la transición es la marca). |
+| Q6 | Habitación bloqueada a los 45 días | ✅ app, push y mail | residencia | DR81 (l), Ola 5b. Un aviso por transición real a oculta. |
+| Q7 | Cambio de visibilidad | ✅ app, push y mail | residencia | DR81 (l), Ola 5b. App y push repiten el motivo; el mail no. |
 | Q8 | Alerta de señales, DR80 (i) | — | ❌ | |
 | Q9 | Pausa o reactivación por admin | ✅ | — | Estudiantes con solicitud abierta: ❌. |
 | Q10 | Cambio de condiciones, DR80 (n) | ❌ | — | §13 promete mail. Ya anotado en `GAPS.md`. |

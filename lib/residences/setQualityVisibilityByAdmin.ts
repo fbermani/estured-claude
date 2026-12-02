@@ -3,6 +3,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { saveResidencePrivateDetails } from "@/lib/residences/privateDetails";
 import { createNotification } from "@/lib/notifications/createNotification";
+import { sendEmail } from "@/lib/email/sendEmail";
+import { teamEventMailAllowed } from "@/lib/security/mailQuota";
+import { getAppUrl } from "@/lib/appUrl";
+import { pickTeamRecipients } from "@/lib/residences/notifyResidenceTeam";
 
 export type QualityVisibilityStatus = "normal_visibility" | "warning" | "reduced_visibility";
 
@@ -28,6 +32,29 @@ const NOTIFICATION_COPY: Record<QualityVisibilityStatus, { title: string; body: 
     body: (name, reason) => `La visibilidad de ${name} volvió a la normalidad. Motivo: ${reason}`,
   },
 };
+
+/**
+ * Mail de Q7 (DR81 (l)): sin el motivo que escribió el admin, sin nombres de personas ni datos de estudiantes (el mail viaja por un
+ * tercero, DR81 (b)); el motivo se ve en la app. No menciona revocaciones. Texto positivo, sin culpar.
+ */
+const MAIL_COPY: Record<QualityVisibilityStatus, { subject: string; intro: (residenceName: string) => string }> = {
+  warning: {
+    subject: "EstuRed: tenés un aviso de calidad en tu residencia",
+    intro: (name) => `Tenés un aviso de calidad para ${name}. Entrá a tu panel para ver el detalle: te ayuda a gestionar mejor tu residencia.`,
+  },
+  reduced_visibility: {
+    subject: "EstuRed: cambió la visibilidad de tu residencia",
+    intro: (name) => `Cambió la visibilidad de ${name} en EstuRed. Entrá a tu panel para ver el detalle y cómo volver a la visibilidad normal. Si tenés dudas, escribí a Soporte.`,
+  },
+  normal_visibility: {
+    subject: "EstuRed: tu residencia volvió a la visibilidad normal",
+    intro: (name) => `${name} volvió a la visibilidad normal en EstuRed. Podés ver el detalle en tu panel.`,
+  },
+};
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
 
 /**
  * Visibilidad y penalizaciones de calidad (docs/09 §23, migración 0031).
@@ -87,10 +114,40 @@ export async function setQualityVisibilityByAdmin(
       body: copy.body(residence.name, reason),
       relatedEntityType: "residences",
       relatedEntityId: params.residenceId,
+      // DR81 (l), Q7: con categoría sale también el push (la preferencia de cada persona decide).
+      category: "requests_reservations",
     });
   }
+  await sendQualityVisibilityMails(admin, params.residenceId, residence.name, params.newStatus, (residenceUsers ?? []).map((ru) => ru.user_id as string));
 
   return { status: "ok" };
+}
+
+/** Mail best-effort a los miembros activos y no bloqueados: nunca lanza ni deshace el cambio ya aplicado. */
+async function sendQualityVisibilityMails(
+  admin: SupabaseClient,
+  residenceId: string,
+  residenceName: string,
+  status: QualityVisibilityStatus,
+  userIds: string[],
+): Promise<void> {
+  try {
+    if (userIds.length === 0) return;
+    const { data: users } = await admin.from("users").select("id, email, is_active, is_blocked").in("id", userIds);
+    const recipients = pickTeamRecipients(users ?? []).filter((r) => r.email);
+    if (recipients.length === 0 || !(await teamEventMailAllowed(admin, residenceId))) return;
+    const copy = MAIL_COPY[status];
+    const link = `${getAppUrl()}/residence/${residenceId}`;
+    for (const r of recipients) {
+      await sendEmail({
+        to: r.email as string,
+        subject: copy.subject,
+        html: `<p>Hola,</p><p>${escapeHtml(copy.intro(residenceName))}</p><p><a href="${link}">Ir a mi panel</a></p>`,
+      });
+    }
+  } catch (error) {
+    console.error("[residences] setQualityVisibilityByAdmin mail failed:", error instanceof Error ? error.message : error);
+  }
 }
 
 /**
