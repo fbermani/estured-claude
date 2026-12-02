@@ -15,11 +15,12 @@ export function familyProposalCreatedCopy(residenceName: string): { title: strin
 
 export async function notifyStudentFamilyProposalCreated(admin: SupabaseClient, proposalId: string): Promise<void> {
   try {
-    const { data } = await admin
+    const { data, error: readError } = await admin
       .from("family_application_proposals")
       .select("student_profile_id, residences(name)")
       .eq("id", proposalId)
       .maybeSingle();
+    if (readError) console.error("[family] notifyStudentFamilyProposalCreated read failed:", readError);
     if (!data?.student_profile_id) return;
     const residenceName = (data.residences as unknown as { name: string } | null)?.name ?? "una residencia";
     await notifyStudentByProfileId(admin, data.student_profile_id as string, {

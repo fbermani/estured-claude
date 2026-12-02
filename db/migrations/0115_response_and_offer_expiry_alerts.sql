@@ -3,7 +3,7 @@
 -- ⚠ REQUIERE ACCIÓN DEL DUEÑO en producción. En estured-dev la aplica el agente. ADITIVA e IDEMPOTENTE, no toca datos.
 --
 -- `response_expiry_alert_for`: plazo (`expires_at`) al que se refiere el aviso de 24 h a la residencia ya enviado (S7, DR81 (e)).
--- `offer_expiry_alert_for`: plazo de la propuesta de ajuste (`payment_deadline_at` al enviarla) al que se refiere el aviso de 24 h ya
+-- `offer_expiry_alert_for`: plazo de la propuesta de ajuste (`application_negotiation_proposals.expires_at`) al que se refiere el aviso de 24 h ya
 -- enviado al estudiante y su familiar (S17, DR81 (g)). Si el plazo cambia, el aviso vuelve a salir.
 -- Ninguna se concede a `anon` ni a `authenticated` (grants por columna desde 0081): quedan solo para service role. NO repetir un
 -- `revoke select` de tabla.
