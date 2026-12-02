@@ -375,7 +375,8 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
 
 ## Panel de preapertura (DR83, 2026-12-01)
 
-- [ ] **[Yo]** Migración `db/migrations/0113_preapertura_panel.sql` en dev ([SQL Editor dev](https://supabase.com/dashboard/project/gyfbtsuibmecefwovdgh/sql/new)). Después: `node --env-file=.env.local scripts/seed-demo-preapertura-panel.mjs` y probar `/admin/preapertura` en `estured.vercel.app`.
+- [x] **[Yo]** (2026-12-01) 0113 aplicada en dev desde el SQL Editor. Control: RLS en las 2 tablas, `is_test` en las 2 tablas, `ops_increment_counter` solo para `service_role`; `check-anon-exposure` OK. Seed demo cargado (423 contadores, 6 eventos).
+- [x] **[Yo]** (2026-12-01) Probado en `estured.vercel.app` (`e14136a`) como SuperAdmin demo: las 7 pestañas cargan; visitas de un navegador suman y las de bot, otro sitio o admin no; error del navegador con email enmascarado y token oculto; «Es prueba» guarda y audita; CSV con BOM y 307 sin sesión; «Copiar para Claude» con rótulo de no confiable; «Marcar resuelto»; un alta fallida suma a su contador; un alta de prueba (N.º 454) avisa a los 4 admin y el aviso abre «Estudiantes». Sin probar: vista de celular, aviso del familiar (en staging el alta familiar automática se deshace sin mail), push real y cron real (dev no tiene la 0013).
 - [ ] **[Yo]** 0113 en prod ([SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new)) **antes** de publicar el código en `main`. Sin la 0113 el registro sigue funcionando: solo el panel muestra un aviso de error.
 - [ ] **[Vos]** Crear el superadmin en prod y enrolar MFA (§G). Sin eso no hay panel ni avisos en producción.
 - [ ] **[Vos]** En el teléfono: entrar a `estured.com/admin/dashboard`, «Avisos en este dispositivo» y dejar prendida la categoría «Registros nuevos». Los push salen desde las 9:00 de Argentina; lo de la noche llega a esa hora (el aviso en la app es inmediato).
