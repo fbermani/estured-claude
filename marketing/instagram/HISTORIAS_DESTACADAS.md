@@ -1,6 +1,6 @@
 # Historias de las destacadas
 
-Documento vivo, 2026-11-25. Estado: 29 historias aprobadas.
+Documento vivo, 2026-11-25. Estado: 29 historias aprobadas. Guías, Familias y Fundadoras (14 fijas) y Verificadas (5 en video) aprobadas y archivadas el 2026-12-02 (`publicar/10`, `11`, `12` y `15-HL-verificadas`).
 Reglas: `GUIONES_Y_POSTS.md` §1. Diseño: `BRAND_KIT.md`. Capturas K01 a K19: `GUIONES_Y_POSTS.md` §7.
 
 ## 1. Reglas
