@@ -12,6 +12,12 @@ import { ROOM_TYPE_VISIBLE_STATUSES } from "@/lib/applications/types";
 export const MAX_VISIBLE_PER_ROOM_TYPE = 3;
 export const MAX_QUEUED_PER_ROOM_TYPE = 2;
 
+/** DR81 (c): plazo de respuesta de la residencia, renovado al promover desde la cola o reabrir (mismo criterio que `reactivatePausedApplications`). */
+export const RESPONSE_WINDOW_HOURS = 48;
+export function renewedResponseDeadlineIso(now: Date = new Date()): string {
+  return new Date(now.getTime() + RESPONSE_WINDOW_HOURS * 3_600_000).toISOString();
+}
+
 async function countByStatus(admin: SupabaseClient, roomTypeId: string, statuses: string[]): Promise<number> {
   const { count } = await admin
     .from("application_requests")
@@ -47,7 +53,7 @@ export async function determineInitialApplicationStatus(
  * Se llama cada vez que una solicitud deja el set visible de un tipo de
  * habitación (rechazo, cancelación, vencimiento, conversión a reserva,
  * cierre por otra reserva confirmada) para promover la más antigua en
- * cola. Nunca lanza (mismo criterio que `removeWaitlistEntriesOnConfirmedReservation`):
+ * cola (renovando su plazo de 48 h, DR81 (c)). Nunca lanza (mismo criterio que `removeWaitlistEntriesOnConfirmedReservation`):
  * es un efecto secundario, no debe poder tumbar la operación principal.
  */
 export async function promoteNextQueuedApplication(admin: SupabaseClient, roomTypeId: string): Promise<void> {
@@ -67,7 +73,8 @@ export async function promoteNextQueuedApplication(admin: SupabaseClient, roomTy
 
     const { error: updateError } = await admin
       .from("application_requests")
-      .update({ status: "submitted" })
+      // DR81 (c) / BUG-1: sin renovar `expires_at`, una solicitud que esperó en cola vence en la corrida siguiente del job.
+      .update({ status: "submitted", expires_at: renewedResponseDeadlineIso() })
       .eq("id", next.id)
       .eq("status", "queued_for_place");
     if (updateError) return;

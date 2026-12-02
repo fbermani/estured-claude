@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications/createNotification";
 import { ACTIVE_APPLICATION_STATUSES } from "@/lib/applications/types";
-import { determineInitialApplicationStatus } from "@/lib/applications/roomTypeQueue";
+import { determineInitialApplicationStatus, renewedResponseDeadlineIso } from "@/lib/applications/roomTypeQueue";
 import { MAX_REJECTION_REASON } from "@/lib/applications/inputLimits";
 
 export type ReopenApplicationResult = { status: "ok"; newStatus: string } | { status: "error"; message: string };
@@ -57,7 +57,8 @@ export async function reopenApplication(
 
   const { data: reopened, error: updateError } = await admin
     .from("application_requests")
-    .update({ status: next.status })
+    // DR81 (c) / BUG-1: la reapertura renueva el plazo de respuesta; si no, vence en la corrida siguiente del job.
+    .update({ status: next.status, expires_at: renewedResponseDeadlineIso() })
     .eq("id", application.id)
     .eq("status", application.status)
     .select("id");
