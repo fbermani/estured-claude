@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createInMemorySupabase } from "@/lib/testing/inMemorySupabase";
 
-const circleCalls: Array<Record<string, any>> = [];
+const circleCalls: Array<Record<string, unknown>> = [];
 const residenceCalls: Array<Record<string, unknown>> = [];
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn(async () => true) }));
 vi.mock("@/lib/renewals/createPendingRenewalResidencePayment", () => ({ createPendingRenewalResidencePayment: vi.fn(async () => undefined) }));
 vi.mock("@/lib/notifications/notifyStudentCircle", () => ({
-  notifyStudentCircle: vi.fn(async (_a: unknown, p: Record<string, any>) => {
+  notifyStudentCircle: vi.fn(async (_a: unknown, p: Record<string, unknown>) => {
     circleCalls.push(p);
   }),
 }));
@@ -19,6 +19,7 @@ vi.mock("@/lib/residences/notifyResidenceTeam", () => ({
 
 import { respondRenewalOffer } from "@/lib/renewals/respondRenewalOffer";
 
+type FakeClient = { from: (t: string) => { update: (p: Record<string, unknown>) => unknown } & Record<string, unknown> } & { __raced?: boolean };
 const future = new Date(Date.now() + 48 * 3_600_000).toISOString();
 const world = (status = "sent") =>
   createInMemorySupabase({
@@ -52,10 +53,10 @@ describe("respondRenewalOffer: avisos R5", () => {
   it("si otra pestaña ya respondió (el UPDATE condicional no gana) no avisa ni pisa el estado", async () => {
     const { client, tables } = world();
     // Simula la carrera: entre la lectura y el update la oferta pasó a otro estado.
-    const original = (client as any).from.bind(client);
-    (client as any).from = (t: string) => {
+    const original = (client as unknown as FakeClient).from.bind(client);
+    (client as unknown as FakeClient).from = (t: string) => {
       const b = original(t);
-      if (t === "renewal_offers" && !(client as any).__raced) {
+      if (t === "renewal_offers" && !(client as unknown as FakeClient).__raced) {
         const origUpdate = b.update.bind(b);
         b.update = (patch: Record<string, unknown>) => {
           tables.renewal_offers[0].status = "rejected_by_student";

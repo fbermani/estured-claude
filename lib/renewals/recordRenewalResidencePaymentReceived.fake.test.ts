@@ -2,18 +2,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createInMemorySupabase } from "@/lib/testing/inMemorySupabase";
 
-const circleCalls: Array<Record<string, any>> = [];
+const circleCalls: Array<Record<string, unknown>> = [];
 vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn(async () => true) }));
 vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({ notifyAdminsSafe: vi.fn(async () => undefined) }));
 vi.mock("@/lib/residences/access", () => ({ assertResidencePermission: vi.fn(async () => ({ ok: true, actorRole: "residence_admin", permission: "renewals.manage" })) }));
 vi.mock("@/lib/notifications/notifyStudentCircle", () => ({
-  notifyStudentCircle: vi.fn(async (_a: unknown, p: Record<string, any>) => {
+  notifyStudentCircle: vi.fn(async (_a: unknown, p: Record<string, unknown>) => {
     circleCalls.push(p);
   }),
 }));
 
 import { recordRenewalResidencePaymentReceived } from "@/lib/renewals/recordRenewalResidencePaymentReceived";
 
+type FakeClient = { from: (t: string) => { update: (p: Record<string, unknown>) => unknown } & Record<string, unknown> } & { __raced?: boolean };
 const world = () =>
   createInMemorySupabase({
     renewal_offers: [
@@ -47,7 +48,7 @@ describe("recordRenewalResidencePaymentReceived: aviso R7", () => {
     expect(circleCalls).toHaveLength(1);
     expect(circleCalls[0]).toMatchObject({ studentProfileId: "sp-1", family: false, entity: { type: "renewal_offers", id: "o1" }, category: "payments_fee" });
     expect(circleCalls[0].mail).toBeTruthy();
-    const body = circleCalls[0].copy("self", "x").body as string;
+    const body = (circleCalls[0].copy as (a: string, n: string) => { body: string })("self", "x").body;
     expect(body).toMatch(/48 horas/);
     expect(body).not.toMatch(/\$|USD|ARS/);
   });
@@ -55,8 +56,8 @@ describe("recordRenewalResidencePaymentReceived: aviso R7", () => {
   it("si otra llamada ya movió la oferta (UPDATE condicional sin filas) no avisa ni deja un fee huérfano", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const { client, tables } = world();
-    const original = (client as any).from.bind(client);
-    (client as any).from = (t: string) => {
+    const original = (client as unknown as FakeClient).from.bind(client);
+    (client as unknown as FakeClient).from = (t: string) => {
       const b = original(t);
       if (t === "renewal_offers") {
         const u = b.update.bind(b);
