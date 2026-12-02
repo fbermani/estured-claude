@@ -13,7 +13,7 @@ import { HowItWorksSteps } from "@/app/(public)/HowItWorksSteps";
 import { ResidenceCardCompact } from "@/components/residences/ResidenceCardCompact";
 import { HomeHero } from "@/components/marketing/HomeHero";
 import { EsturedSeal } from "@/components/brand/EsturedSeal";
-import { getCatalogResidences } from "@/lib/residences/catalog";
+import { getCatalogResidencesWithTotal } from "@/lib/residences/catalog";
 import { sortRecommended } from "@/lib/residences/searchFilters";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
@@ -133,8 +133,8 @@ const faqs = [
  */
 export async function HomeLanding({ schema = true }: { schema?: boolean }) {
   const featuredGuides = getFeaturedGuides(3);
-  const [rate, rawCatalog] = await Promise.all([getCurrentExchangeRate(), getCatalogResidences()]);
-  const catalog = sortRecommended(rawCatalog); // DR24
+  const [rate, { residences: rawCatalog, reducedSlugs }] = await Promise.all([getCurrentExchangeRate(), getCatalogResidencesWithTotal()]);
+  const catalog = sortRecommended(rawCatalog, new Set(reducedSlugs)); // DR24 + DR80 (l)
   const featured = catalog.slice(0, 4);
   const admin = getSupabaseAdmin();
   const withCommunity = admin

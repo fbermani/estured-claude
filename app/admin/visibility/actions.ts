@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getAdminSession } from "@/lib/auth/requireAdmin";
 import {
@@ -33,6 +33,7 @@ async function runStatusChange(
   if (result.status === "error") return result;
 
   revalidatePath("/admin/visibility");
+  revalidateTag("catalog"); // DR80 (l): el orden del catálogo depende de la visibilidad.
   return { status: "saved" };
 }
 

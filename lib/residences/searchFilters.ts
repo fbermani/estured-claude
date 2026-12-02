@@ -235,16 +235,18 @@ export const EXCLUDED_FROM_RECOMMENDED_SLUGS: readonly string[] = ["residencia-s
  * de entrada, que el catálogo entrega por created_at desc (más recientes primero). No oculta nada.
  * DR49: las residencias de `EXCLUDED_FROM_RECOMMENDED_SLUGS` van después de todas las demás.
  */
-export function sortRecommended<T extends { availabilityMode: AvailabilityMode; slug?: string }>(list: T[]): T[] {
-  const excluded = (r: T) => (r.slug && EXCLUDED_FROM_RECOMMENDED_SLUGS.includes(r.slug) ? 1 : 0);
-  return [...list].sort((a, b) => excluded(a) - excluded(b) || recommendedGroup(a.availabilityMode) - recommendedGroup(b.availabilityMode));
+export function sortRecommended<T extends { availabilityMode: AvailabilityMode; slug?: string }>(list: T[], reducedSlugs?: ReadonlySet<string>): T[] {
+  // DR80 (l): normales (0) → DR49 (1) → reduced_visibility (2). No oculta nada.
+  const tier = (r: T) =>
+    r.slug && reducedSlugs?.has(r.slug) ? 2 : r.slug && EXCLUDED_FROM_RECOMMENDED_SLUGS.includes(r.slug) ? 1 : 0;
+  return [...list].sort((a, b) => tier(a) - tier(b) || recommendedGroup(a.availabilityMode) - recommendedGroup(b.availabilityMode));
 }
 
-export function applySearchFilters<T extends Matchable>(list: T[], f: SearchFilters): T[] {
+export function applySearchFilters<T extends Matchable>(list: T[], f: SearchFilters, reducedSlugs?: ReadonlySet<string>): T[] {
   const out = list.filter((r) => matchesFilters(r, f));
   if (f.sort === "pa") return out.sort((a, b) => a.priceFromUsd - b.priceFromUsd);
   if (f.sort === "pd") return out.sort((a, b) => b.priceFromUsd - a.priceFromUsd);
-  return sortRecommended(out);
+  return sortRecommended(out, reducedSlugs);
 }
 
 /** Contador de una opción: cuántas residencias quedarían con SOLO esa opción en su grupo y el resto de filtros activos. */

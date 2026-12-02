@@ -53,11 +53,12 @@ function deriveGenderPolicy(policies: (string | null)[]): { genderPolicy?: "mixt
 export const CATALOG_REVALIDATE_SECONDS = 120;
 
 type CatalogOptions = { studentAge?: number | null };
-type CatalogResult = { residences: Residence[]; total: number };
+/** `reducedSlugs`: residencias con `reduced_visibility` (DR80 (l)); señal interna, `Residence` no la expone. */
+type CatalogResult = { residences: Residence[]; total: number; reducedSlugs: string[] };
 
 const getCatalogCached = unstable_cache(
   (options: CatalogOptions) => loadCatalogResidencesUncached(options),
-  ["catalog-residences-v1"],
+  ["catalog-residences-v2"],
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog"] },
 );
 
@@ -75,7 +76,7 @@ async function loadCatalogResidencesUncached(
   options: CatalogOptions = {},
 ): Promise<CatalogResult> {
   const admin = getSupabaseAdmin();
-  if (!admin) return { residences: [], total: 0 };
+  if (!admin) return { residences: [], total: 0, reducedSlugs: [] };
 
   // DR14 (migración 0052): las columnas de edad pueden no existir todavía; en ese caso se reintenta sin ellas (sin filtro por edad).
   type CatalogRow = { id: string; slug: string; name: string; public_area: string | null; description: string | null; min_resident_age?: number | null; max_resident_age?: number | null; accepts_minors?: boolean | null; latitude?: number | string | null; longitude?: number | string | null };
@@ -89,7 +90,7 @@ async function loadCatalogResidencesUncached(
     residences = withAge.data as CatalogRow[];
   } else if (!isMissingColumnError(withAge.error)) {
     console.error("[catalog] error al leer residencias:", withAge.error.message);
-    return { residences: [], total: 0 };
+    return { residences: [], total: 0, reducedSlugs: [] };
   } else {
     const legacy = await admin
       .from("residences")
@@ -98,7 +99,7 @@ async function loadCatalogResidencesUncached(
       .order("created_at", { ascending: false });
     if (legacy.error) {
       console.error("[catalog] error al leer residencias (sin columnas de edad):", legacy.error.message);
-      return { residences: [], total: 0 };
+      return { residences: [], total: 0, reducedSlugs: [] };
     }
     residences = legacy.data as CatalogRow[] | null;
   }
@@ -109,14 +110,14 @@ async function loadCatalogResidencesUncached(
       residenceAcceptsAge({ minResidentAge: r.min_resident_age, maxResidentAge: r.max_resident_age, acceptsMinors: r.accepts_minors }, age),
     );
   }
-  if (!residences || residences.length === 0) return { residences: [], total };
+  if (!residences || residences.length === 0) return { residences: [], total, reducedSlugs: [] };
 
   const ids = residences.map((r) => r.id);
 
   const [{ data: roomTypes }, { data: sections }, { data: photos }, { data: stays }, { data: rooms }, accessRes, photoMeta, customByResidence, promotionsByResidence] = await Promise.all([
     admin
       .from("room_types")
-      .select("id, residence_id, name, gender_policy, monthly_price_usd, capacity_per_room, profile_availability(status, available_count)")
+      .select("id, residence_id, name, gender_policy, monthly_price_usd, capacity_per_room, profile_availability(status, available_count, hidden_from_search_at)")
       .in("residence_id", ids)
       .eq("is_active", true),
     admin.from("residence_profile_sections").select("residence_id, section_type, content").in("residence_id", ids),
@@ -151,6 +152,14 @@ async function loadCatalogResidencesUncached(
     admin,
     (roomTypes ?? []).map((rt) => rt.id as string),
   );
+  const { data: qualityRows, error: qualityError } = await admin
+    .from("residence_private_details")
+    .select("residence_id, quality_visibility_status")
+    .in("residence_id", ids);
+  if (qualityError) console.error("[catalog] no se pudo leer la visibilidad de las residencias:", qualityError.message);
+  const reducedIds = new Set(
+    (qualityError ? [] : (qualityRows ?? [])).filter((q) => q.quality_visibility_status === "reduced_visibility").map((q) => q.residence_id as string),
+  );
   if (accessRes.error) console.error("[catalog] no se pudo leer el plan de las residencias:", accessRes.error.message);
   const premiumById = new Map((accessRes.error ? [] : (accessRes.data ?? [])).map((a) => [a.id as string, a.has_operational_management_access as boolean | null]));
 
@@ -164,8 +173,10 @@ async function loadCatalogResidencesUncached(
       .filter((rt) => rt.residence_id === r.id)
       .map((rt) => ({
         ...rt,
-        profile_availability: rt.profile_availability as unknown as { status: string; available_count: number | null } | null,
-      }));
+        profile_availability: rt.profile_availability as unknown as { status: string; available_count: number | null; hidden_from_search_at: string | null } | null,
+      }))
+      // G1 (DR81 (n)): los tipos con datos vencidos (`hidden_from_search_at`) no se muestran en el catálogo.
+      .filter((rt) => !rt.profile_availability?.hidden_from_search_at);
 
     // DR18 (tanda 2): la tarjeta pasa de a una las fotos destacadas (o las primeras 5), sin rotación automática; la primera es la portada.
     const typeNames = new Map(rts.map((rt) => [rt.id as string, rt.name as string]));
@@ -268,5 +279,9 @@ async function loadCatalogResidencesUncached(
       ...deriveGenderPolicy(genderSources),
     };
   });
-  return { residences: result, total };
+  const reducedSlugs = result.filter((_, i) => reducedIds.has(residences![i].id)).map((r) => r.slug);
+  // Las reducidas van al final también para quienes consumen el catálogo sin filtrar (for-students, panel del estudiante).
+  const reduced = new Set(reducedSlugs);
+  const ordered = [...result.filter((r) => !reduced.has(r.slug)), ...result.filter((r) => reduced.has(r.slug))];
+  return { residences: ordered, total, reducedSlugs };
 }

@@ -17,6 +17,8 @@ import {
   parseSearchFilters,
   parseServiceFilter,
   priceBounds,
+  sortRecommended,
+  EXCLUDED_FROM_RECOMMENDED_SLUGS,
 } from "@/lib/residences/searchFilters";
 
 const r = (zone: string, services: string[], commonAreas: string[]) => ({ zone, services, commonAreas }) as unknown as Residence;
@@ -191,5 +193,34 @@ describe("servicios y áreas sin opciones repetidas", () => {
     expect(f.areas).toEqual(["Cocina compartida", "Sala de Estudio"]);
     const rows = catalog.map((x) => ({ ...full({}), ...x }));
     expect(applySearchFilters(rows, f)).toHaveLength(1);
+  });
+});
+
+describe("DR80 (l): reduced_visibility ordena la búsqueda", () => {
+  type R = { slug: string; availabilityMode: Residence["availabilityMode"]; priceFromUsd: number };
+  const mk = (slug: string, availabilityMode: R["availabilityMode"], priceFromUsd = 100) => ({ slug, availabilityMode, priceFromUsd, zone: "X", services: [], commonAreas: [] }) as unknown as Residence & R;
+  const dr49 = EXCLUDED_FROM_RECOMMENDED_SLUGS[0];
+
+  it("reducida y disponible queda después de una completa", () => {
+    const list = [mk("red", "real_by_place"), mk("llena", "full")];
+    expect(sortRecommended(list, new Set(["red"])).map((x) => x.slug)).toEqual(["llena", "red"]);
+  });
+
+  it("reducida queda después de DR49", () => {
+    const list = [mk("red", "real_by_place"), mk(dr49, "full"), mk("normal", "full")];
+    expect(sortRecommended(list, new Set(["red"])).map((x) => x.slug)).toEqual(["normal", dr49, "red"]);
+  });
+
+  it("orden por precio ignora la señal", () => {
+    const list = [mk("red", "real_by_place", 50), mk("otra", "real_by_place", 80)];
+    const out = applySearchFilters(list, parseSearchFilters({ orden: "pa" }, buildUniverse(list)), new Set(["red"]));
+    expect(out.map((x) => x.slug)).toEqual(["red", "otra"]);
+  });
+
+  it("ninguna residencia desaparece", () => {
+    const list = [mk("a", "full"), mk("red", "real_by_place"), mk("b", "not_updated")];
+    const out = applySearchFilters(list, parseSearchFilters({}, buildUniverse(list)), new Set(["red"]));
+    expect(out).toHaveLength(3);
+    expect(out[2].slug).toBe("red");
   });
 });

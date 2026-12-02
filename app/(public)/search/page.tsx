@@ -59,7 +59,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const studentAge = sessionUser?.roles.includes("student")
     ? await getStudentAgeAt(sessionUser.id, parseIngresoParam(ingreso) ?? todayIso())
     : null;
-  const [rate, { residences, total }] = await Promise.all([
+  const [rate, { residences, total, reducedSlugs }] = await Promise.all([
     getCurrentExchangeRate(),
     getCatalogResidencesWithTotal({ studentAge }),
   ]);
@@ -134,7 +134,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   const universe = buildUniverse(residences);
   const filters = parseSearchFilters(params, universe);
-  const results = applySearchFilters(residences, filters);
+  const reducedSet = new Set(reducedSlugs);
+  const results = applySearchFilters(residences, filters, reducedSet);
   const statusOptions = STATUS_FILTER_OPTIONS.filter((m) => residences.some((r) => r.availabilityMode === m));
   const options = {
     barrio: universe.barrios,
@@ -188,7 +189,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const suggestions =
     results.length === 0
       ? removableFilters(filters)
-          .map((t) => ({ key: t.key, label: labelOf(t.group, t.value), count: applySearchFilters(residences, t.without).length, qs: filtersToQuery(t.without) }))
+          .map((t) => ({ key: t.key, label: labelOf(t.group, t.value), count: applySearchFilters(residences, t.without, reducedSet).length, qs: filtersToQuery(t.without) }))
           .filter((t) => t.count > 0)
           .sort((a, b) => b.count - a.count)
           .slice(0, 3)
