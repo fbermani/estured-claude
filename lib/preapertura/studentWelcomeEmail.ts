@@ -7,9 +7,9 @@ import { EMAIL_COLORS as C, emailButton, emailImageUrl, emailParagraph, escapeHt
  * habitación es un recorte de la captura de la landing, con datos de ejemplo y así rotulado. Al menor invitado (14 a 17) no se le
  * ofrece aparecer en la comunidad.
  */
-const FIRST_TO_CHOOSE = "¡Serás de los primeros en poder elegir una residencia verificada!";
+export const FIRST_TO_CHOOSE = "¡Serás de los primeros en poder elegir una residencia verificada!";
 
-const REASONS: ReadonlyArray<readonly [string, string]> = [
+export const WELCOME_REASONS: ReadonlyArray<readonly [string, string]> = [
   ["Residencias verificadas en persona.", "Las visitamos antes de publicarlas."],
   ["Todo a la vista antes de elegir.", "Precios, reglas y quiénes viven ahí."],
   ["Comprobante de reserva.", "Cuando validamos tu pago, recibís uno con código y QR."],
@@ -23,7 +23,7 @@ export function welcomeHeading(text: string): string {
 
 /** «¿Por qué EstuRed?»: los cuatro motivos, compartidos con la bienvenida del familiar. */
 export function welcomeReasons(): string {
-  const rows = REASONS.map(
+  const rows = WELCOME_REASONS.map(
     ([title, text]) =>
       `<tr><td width="28" style="vertical-align:top;padding:0 0 10px;font-weight:700;color:${C.forest}">&#10003;</td><td style="vertical-align:top;padding:0 0 10px"><b>${title}</b><br>${text}</td></tr>`,
   ).join("");

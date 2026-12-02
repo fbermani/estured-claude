@@ -7,9 +7,10 @@ import { DevAccountNotice } from "@/components/preapertura/DevAccountNotice";
 import { LiveBand } from "@/components/preapertura/LiveBand";
 import { INSTAGRAM_URL } from "@/lib/constants/contact";
 import type { MiLugarData } from "@/lib/preapertura/miLugar";
+import { FIRST_TO_CHOOSE, WELCOME_REASONS } from "@/lib/preapertura/studentWelcomeEmail";
 
 const STEPS = [
-  { icon: "instagram", title: "Seguinos en Instagram.", text: "Mostramos las visitas." },
+  { icon: "instagram", title: "Seguinos en Instagram.", text: "Enterate cómo va a funcionar EstuRed." },
   { icon: "notifications", title: "Esperá el aviso.", text: "Te escribimos apenas abramos." },
 ] as const;
 
@@ -77,16 +78,35 @@ export function MiLugarContent({ data, devAccount = false }: { data: MiLugarData
         <span id="pre-lugar-title">{hasAccount ? "Tu cuenta ya está lista" : "¡Listo! Ya estás adentro"}</span>
       </LiveBand>
 
-      {data.registrationNumber != null && (
-        <div className="grid justify-items-center gap-1.5 surface-forest bg-forest-ink px-5 py-6 text-paper">
-          <p>Tu número de registro</p>
-          <p className="pre-number font-display font-bold text-gold tabular-nums">{data.registrationNumber}</p>
-        </div>
+      {/* Bloque festivo: el número (si está guardado) y la ventaja de entrar ahora. Al familiar le habla de su hijo/a. */}
+      {!hasAccount && (
+      <div className="grid justify-items-center gap-1.5 surface-forest bg-forest-ink px-5 py-6 text-center text-paper">
+        {data.registrationNumber != null && (
+          <>
+            <p>Tu número de registro</p>
+            <p className="pre-number font-display font-bold text-gold tabular-nums">{data.registrationNumber}</p>
+          </>
+        )}
+        <p className="max-w-[28ch] text-balance text-lg font-bold leading-snug">
+          {data.role === "family" ? "Tu hijo/a va a ser de los primeros en poder elegir una residencia verificada." : FIRST_TO_CHOOSE}
+        </p>
+      </div>
       )}
 
       <div className="grid gap-3.5 px-4 pb-6 pt-5 text-center sm:px-8">
         {devAccount && <DevAccountNotice />}
-        <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-ink">¿Y ahora?</h1>
+        <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-ink">Así va a funcionar EstuRed</h1>
+
+        <ul className="grid gap-2 text-left">
+          {WELCOME_REASONS.map(([title, text]) => (
+            <li key={title} className="flex items-start gap-2.5 text-[15px] leading-snug text-ink">
+              <Icon name="check_circle" className="mt-px shrink-0 text-xl text-forest-700" />
+              <span>
+                <b>{title}</b> <span className="text-ink-soft">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
 
         {data.role === "family" && data.invitation && (
           <div className="text-left">

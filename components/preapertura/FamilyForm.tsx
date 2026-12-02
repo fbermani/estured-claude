@@ -53,18 +53,33 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
 
   // Al llegar el resultado el foco pasa al título de la pantalla de éxito (el formulario desaparece).
   const tracked = useRef(false);
+  // Solo en desarrollo hay algo que mostrar acá (link de la invitación o cuenta automática): en producción se pasa directo a «Mi lugar».
+  const stayOnDone = state.status === "success" && Boolean(state.invitePath || state.devEmail);
   useEffect(() => {
     if (state.status !== "success") return;
-    document.getElementById("pre-family-done")?.focus();
     // Pixel: una sola vez por envío exitoso, sin datos personales.
     if (!tracked.current) {
       tracked.current = true;
       trackMetaEvent("CompleteRegistration", "preregistro_familiar");
     }
-  }, [state.status]);
+    if (stayOnDone) {
+      document.getElementById("pre-family-done")?.focus();
+      return;
+    }
+    // Carga completa: el layout vuelve a decidir, ya con sesión, si hay pixel (igual que el alta del estudiante con invitación).
+    window.location.replace(state.redirectTo ?? "/mi-lugar");
+  }, [state, stayOnDone]);
 
   // Ver el comentario de `Step1Form`: el aviso no puede depender de un redirect de servidor porque la sesión nace con este mismo envío.
   if (loggedIn && state.status !== "success") return <AlreadyIn titleId="pre-family-title" />;
+
+  if (state.status === "success" && !stayOnDone) {
+    return (
+      <p role="status" className="p-5 text-center font-bold text-ink-soft @min-[640px]:px-9 @min-[640px]:py-8">
+        Preparando tu lugar…
+      </p>
+    );
+  }
 
   if (state.status === "success") {
     return (

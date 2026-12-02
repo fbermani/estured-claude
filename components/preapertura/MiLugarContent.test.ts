@@ -15,7 +15,7 @@ const orangeLinks = (html: string) => [...html.matchAll(/<a [^>]*class="[^"]*\bb
 describe("«Mi lugar»: registro listo (DR67)", () => {
   it("estudiante con el perfil incompleto: número, pasos y «Completar mi perfil» como única acción principal", () => {
     const html = render(student);
-    for (const t of ["¡Listo! Ya estás adentro", "Tu número de registro", ">11<", "¿Y ahora?", "Completar mi perfil", "Seguir @estured.residencias"]) {
+    for (const t of ["¡Listo! Ya estás adentro", "Tu número de registro", ">11<", "Así va a funcionar EstuRed", "Residencias verificadas en persona.", "Completar mi perfil", "Seguir @estured.residencias"]) {
       expect(html).toContain(t);
     }
     expect(html.indexOf("Completar mi perfil")).toBeLessThan(html.indexOf("Seguinos en Instagram."));
@@ -39,6 +39,7 @@ describe("«Mi lugar»: registro listo (DR67)", () => {
       invitation: { maskedEmail: "lu•••@gmail.com", status: "pending", studentFirstName: null },
     });
     expect(html).toContain("Invitamos a lu•••@gmail.com");
+    expect(html).toContain("Tu hijo/a va a ser de los primeros");
     for (const t of ["Tu número de registro", "Completar mi perfil", "Editar mi perfil"]) expect(html).not.toContain(t);
     expect(orangeLinks(html)).toHaveLength(1);
   });
@@ -53,5 +54,6 @@ describe("«Mi lugar»: registro listo (DR67)", () => {
     const html = render({ ...student, role: null, registrationNumber: null, profilePercent: null });
     expect(html).toContain("Tu cuenta ya está lista");
     expect(html).not.toContain("Completar mi perfil");
+    expect(html).not.toContain("primeros en poder elegir");
   });
 });
