@@ -1,5 +1,6 @@
 import "server-only";
 import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
+import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 import { notifyFeeOutcome } from "@/lib/payments/feeOutcomeNotices";
 import { notifyResidenceTeam } from "@/lib/residences/notifyResidenceTeam";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -262,6 +263,13 @@ export async function confirmReservationAfterFeePaid(
       source: "system",
     });
     await announceConfirmed(false);
+    // DR81 F-11: el comprobante se puede regenerar, pero alguien tiene que saberlo.
+    await notifyAdminsSafe(admin, {
+      title: "Falta generar un comprobante de reserva",
+      body: "Una reserva quedó confirmada pero no se pudo generar su comprobante. Revisala en Reservas y generalo de nuevo.",
+      entityType: "reservations",
+      entityId: reservation.id,
+    });
     return { ok: true, reservationId: reservation.id, receiptId: "", verificationCode: "" };
   }
 

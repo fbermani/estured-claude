@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
+import { notifyRenewalFeeReported } from "@/lib/renewals/renewalFeeReportedNotice";
 import { extensionForMime, resolveDocumentType, toTypedBlob } from "@/lib/files/sniffFile";
 import { safeFilename } from "@/lib/files/safeFilename";
 
@@ -147,6 +148,8 @@ export async function registerRenewalManualFeePayment(
     entityType: "estured_fee_payments",
     entityId: offer.estured_fee_payment_id,
   });
+  // DR81 R8: tras el compare-and-set (un reintento ya no llega acá), el admin se entera de que hay un pago para validar.
+  await notifyRenewalFeeReported(admin, offer.estured_fee_payment_id);
 
   return { ok: true };
 }

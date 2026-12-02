@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { alertAdminsOfAuditFailure, createAuditLog } from "@/lib/audit";
+import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
+import { notifyResidenceTeam } from "@/lib/residences/notifyResidenceTeam";
 import { createNotification } from "@/lib/notifications/createNotification";
 import { REVOCATION_WINDOW_DAYS, daysBetween } from "@/lib/revocations/window";
 import { openFeeRevocationSupportCase } from "@/lib/revocations/openRevocationSupportCase";
@@ -45,7 +47,7 @@ export async function revokeEsturedFee(
 
   const { data: reservation } = await admin
     .from("reservations")
-    .select("id, status, student_profile_id, estured_fee_payment_id, booking_receipt_id, residences(name)")
+    .select("id, status, student_profile_id, estured_fee_payment_id, booking_receipt_id, application_request_id, residence_id, residences(name)")
     .eq("id", params.reservationId)
     .maybeSingle();
   if (!reservation) return { ok: false, error: "No encontramos esa reserva." };
@@ -158,13 +160,32 @@ export async function revokeEsturedFee(
   }
 
   // Caso de Soporte para la revisión del admin (best-effort: nunca rompe la revocación).
-  await openFeeRevocationSupportCase(admin, {
+  const supportCase = await openFeeRevocationSupportCase(admin, {
     actorUserId: params.actorUserId,
     actorRole: isOwner ? "student" : "family_member",
     reservationId: reservation.id,
     residenceName,
     studentReason: params.reason,
   });
+  // DR81 F-14: si el caso no se abrió (el aviso al admin sale de ahí), el admin se entera igual por esta vía. Texto neutro, sin datos.
+  if (!supportCase.ok) {
+    await notifyAdminsSafe(admin, {
+      title: "Hay una revocación de fee para revisar",
+      body: "Se pidió revisar la revocación de un fee EstuRed. Revisala en Actividad → Revocaciones.",
+      entityType: "fee_revocations",
+      entityId: reservation.id,
+    });
+  }
+
+  // DR81 F-14 + DR80 (j2): la residencia solo ve «reserva cancelada» (sin revocación, sin motivo ni datos del estudiante).
+  // Tras el UPDATE condicional: un reintento ya no llega acá. Nunca lanza.
+  if (reservation.application_request_id && reservation.residence_id) {
+    await notifyResidenceTeam(admin, {
+      residenceId: reservation.residence_id as string,
+      event: "reservation_cancelled",
+      entityId: reservation.application_request_id as string,
+    });
+  }
 
   // DR65 (b): código de seguimiento por email a quien revocó (best-effort: nunca rompe la revocación; el código también se ve en
   // «Botón de arrepentimiento»).

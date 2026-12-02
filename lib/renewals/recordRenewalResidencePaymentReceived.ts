@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
+import { notifyStudentCircle } from "@/lib/notifications/notifyStudentCircle";
 import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 import { assertResidencePermission } from "@/lib/residences/access";
 import { extensionForMime, resolveDocumentType, toTypedBlob } from "@/lib/files/sniffFile";
@@ -152,15 +153,23 @@ export async function recordRenewalResidencePaymentReceived(
       .single();
     if (feeError || !feePayment) throw feeError;
 
-    const { error: offerUpdateError } = await admin
+    // UPDATE condicional (DR81 R7): solo gana quien todavía encuentra la oferta esperando el pago a la residencia. Si perdió la carrera,
+    // se descarta el fee recién creado para no dejar uno huérfano ni avisar dos veces.
+    const { data: movedRows, error: offerUpdateError } = await admin
       .from("renewal_offers")
       .update({
         status: "estured_fee_pending",
         estured_fee_payment_id: feePayment.id,
         external_residence_payment_id: payment.id,
       })
-      .eq("id", offer.id);
+      .eq("id", offer.id)
+      .eq("status", "residence_payment_pending")
+      .select("id");
     if (offerUpdateError) throw offerUpdateError;
+    if (!movedRows || movedRows.length === 0) {
+      await admin.from("estured_fee_payments").delete().eq("id", feePayment.id);
+      return { ok: false, error: "Esta renovación no está esperando pago a la residencia." };
+    }
 
     await createAuditLog(admin, {
       actorUserId: params.actorUserId,
@@ -176,6 +185,19 @@ export async function recordRenewalResidencePaymentReceived(
       body: "Una residencia confirmó que recibió el pago de la renovación. El fee EstuRed quedó pendiente.",
       entityType: "renewal_offers",
       entityId: offer.id,
+    });
+
+    // DR81 R7: el estudiante se entera de que le toca pagar el fee (hay plazo de 48 h, por eso lleva mail). Sin montos. Nunca lanza.
+    await notifyStudentCircle(admin, {
+      studentProfileId: offer.student_profile_id,
+      family: false,
+      entity: { type: "renewal_offers", id: offer.id },
+      category: "payments_fee",
+      copy: () => ({
+        title: "Tu renovación está casi lista",
+        body: "La residencia confirmó que recibió tu pago. Falta abonar el fee de EstuRed para confirmar la renovación: tenés 48 horas.",
+      }),
+      mail: { href: () => `/students/renewals/${offer.id}`, cta: "Pagar el fee", footerNote: "Recibís este aviso porque tenés una renovación en curso en EstuRed." },
     });
 
     return { ok: true, residenceId: offer.residence_id };

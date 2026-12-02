@@ -1,0 +1,75 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createInMemorySupabase } from "@/lib/testing/inMemorySupabase";
+
+const circleCalls: Array<Record<string, any>> = [];
+vi.mock("@/lib/audit", () => ({ createAuditLog: vi.fn(async () => true) }));
+vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({ notifyAdminsSafe: vi.fn(async () => undefined) }));
+vi.mock("@/lib/residences/access", () => ({ assertResidencePermission: vi.fn(async () => ({ ok: true, actorRole: "residence_admin", permission: "renewals.manage" })) }));
+vi.mock("@/lib/notifications/notifyStudentCircle", () => ({
+  notifyStudentCircle: vi.fn(async (_a: unknown, p: Record<string, any>) => {
+    circleCalls.push(p);
+  }),
+}));
+
+import { recordRenewalResidencePaymentReceived } from "@/lib/renewals/recordRenewalResidencePaymentReceived";
+
+const world = () =>
+  createInMemorySupabase({
+    renewal_offers: [
+      { id: "o1", status: "residence_payment_pending", residence_id: "res-1", student_profile_id: "sp-1", fee_base_usd: 100, fee_base_ars: 100000, estimated_estured_fee_ars: 5000 },
+    ],
+    student_profiles: [{ id: "sp-1", user_id: "u-student" }],
+    external_residence_payments: [{ id: "p1", renewal_offer_id: "o1", status: "pending" }],
+    estured_fee_payments: [],
+  });
+
+const params = {
+  renewalOfferId: "o1",
+  actorUserId: "u-res",
+  receivedAmountArs: 100000,
+  receivedAmountUsd: null,
+  paymentMethodLabel: "Transferencia",
+  confirmationAccepted: true,
+  receiptFile: null,
+};
+
+beforeEach(() => {
+  circleCalls.length = 0;
+});
+
+describe("recordRenewalResidencePaymentReceived: aviso R7", () => {
+  it("avisa solo al estudiante (con mail: hay un plazo de 48 h) tras pasar la oferta a «fee pendiente»", async () => {
+    const { client, tables } = world();
+    const result = await recordRenewalResidencePaymentReceived(client as unknown as SupabaseClient, params);
+    expect(result).toEqual({ ok: true, residenceId: "res-1" });
+    expect(tables.renewal_offers[0].status).toBe("estured_fee_pending");
+    expect(circleCalls).toHaveLength(1);
+    expect(circleCalls[0]).toMatchObject({ studentProfileId: "sp-1", family: false, entity: { type: "renewal_offers", id: "o1" }, category: "payments_fee" });
+    expect(circleCalls[0].mail).toBeTruthy();
+    const body = circleCalls[0].copy("self", "x").body as string;
+    expect(body).toMatch(/48 horas/);
+    expect(body).not.toMatch(/\$|USD|ARS/);
+  });
+
+  it("si otra llamada ya movió la oferta (UPDATE condicional sin filas) no avisa ni deja un fee huérfano", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { client, tables } = world();
+    const original = (client as any).from.bind(client);
+    (client as any).from = (t: string) => {
+      const b = original(t);
+      if (t === "renewal_offers") {
+        const u = b.update.bind(b);
+        b.update = (patch: Record<string, unknown>) => {
+          tables.renewal_offers[0].status = "estured_fee_pending";
+          return u(patch);
+        };
+      }
+      return b;
+    };
+    const result = await recordRenewalResidencePaymentReceived(client as unknown as SupabaseClient, params);
+    expect(result).toMatchObject({ ok: false });
+    expect(circleCalls).toHaveLength(0);
+    expect(tables.estured_fee_payments).toHaveLength(0);
+  });
+});

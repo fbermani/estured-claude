@@ -5,6 +5,7 @@ import { validateDisputeReason, validateResolveReason } from "@/lib/payments/fee
 import { isFeeIssueOpen } from "@/lib/payments/feeCollection";
 import { openFeeReviewSupportCase } from "@/lib/payments/feeSupportCase";
 import { notifyFeePayer } from "@/lib/payments/feePayerNotices";
+import { notifyFeeState } from "@/lib/payments/feeStateNotices";
 import { FEE_REOPEN_CAP_MESSAGE, normalizeReopenCount, reopenCapReached } from "@/lib/payments/reopenCap";
 
 /**
@@ -131,6 +132,8 @@ export async function disputeFeePaymentCore(
     source: "admin",
   });
   await notifyFeePayer(admin, { payerUserId: fee.payer_user_id, kind: "disputed", related: { type: "reservations", id: fee.reservation_id } });
+  // DR81 (i), F-6: el estudiante se entera aunque pague otro y la residencia ve «en revisión» (sin montos ni pagador). Solo tras el claim.
+  await notifyFeeState(admin, { event: "in_review", reservationId: fee.reservation_id, payerUserId: fee.payer_user_id });
   return { ok: true };
 }
 

@@ -12,6 +12,10 @@ const notices = vi.hoisted(() => [] as { userId: string; title: string; body: st
 vi.mock("@/lib/notifications/createNotification", () => ({
   createNotification: async (_a: unknown, n: { userId: string; title: string; body: string }) => void notices.push(n),
 }));
+const feeStateCalls = vi.hoisted(() => [] as { event: string; reservationId: string; payerUserId: string | null }[]);
+vi.mock("@/lib/payments/feeStateNotices", () => ({
+  notifyFeeState: async (_a: unknown, p: { event: string; reservationId: string; payerUserId: string | null }) => void feeStateCalls.push(p),
+}));
 const discarded = vi.hoisted(() => [] as { fileId: string; storagePath: string }[]);
 vi.mock("@/lib/applications/studentPaymentProof", () => ({
   PROOF_BUCKET: "payment-proofs",
@@ -74,6 +78,7 @@ const dispute = (over: Record<string, unknown> = {}) =>
 beforeEach(() => {
   audits.length = 0;
   notices.length = 0;
+  feeStateCalls.length = 0;
   discarded.length = 0;
   boot();
 });
@@ -100,6 +105,13 @@ describe("disputeFeePaymentCore («No recibí el pago»)", () => {
     expect(audits[1]).toMatchObject({ actorUserId: "u-admin", reasonText: "No figura el movimiento en la cuenta" });
     expect(notices).toHaveLength(1);
     expect(notices[0]).toMatchObject({ userId: "u-payer", relatedEntityType: "reservations" });
+  });
+
+  it("F-6: avisa al estudiante y a la residencia (event in_review) solo si la disputa se registró", async () => {
+    expect(await dispute()).toEqual({ ok: true });
+    expect(feeStateCalls).toEqual([{ event: "in_review", reservationId: "resv-1", payerUserId: "u-payer" }]);
+    expect(await dispute({ reason: "Otro motivo distinto de diez" })).toMatchObject({ ok: false });
+    expect(feeStateCalls).toHaveLength(1);
   });
 
   it("el aviso al pagador, el caso y la auditoría no llevan el motivo ni datos de cobro", async () => {
@@ -287,6 +299,7 @@ describe("reopenEsturedFeeWindow tras «No recibí el pago»", () => {
     expect(audits[0].oldValue).toMatchObject({ disputed_proof_file_id: "file-1" });
     expect(notices.some((n) => n.userId === "u-payer")).toBe(true);
     expect(JSON.stringify(notices)).not.toContain("Soporte pidió otro comprobante");
+    expect(feeStateCalls).toEqual([{ event: "window_reopened", reservationId: "resv-1", payerUserId: "u-payer" }]);
   });
 
   it("tope de reaperturas (DR66): con 2 hechas rechaza y no toca nada; con 1 todavía pasa", async () => {
@@ -330,6 +343,8 @@ describe("reopenEsturedFeeWindow de un fee vencido (DR66)", () => {
     expect(fee()).toMatchObject({ status: "pending_payment_method", reopen_count: 1, admin_escalated_at: null });
     expect(fake.tables.reservations[0].status).toBe("pending_estured_fee");
     expect(audits[0].newValue).toMatchObject({ reopen_count: 1 });
+    // F-9: estudiante y residencia se enteran del plazo nuevo.
+    expect(feeStateCalls).toEqual([{ event: "window_reopened", reservationId: "resv-1", payerUserId: "u-payer" }]);
   });
 
   it("con 2 reaperturas hechas rechaza y no toca el fee ni la reserva", async () => {

@@ -38,7 +38,25 @@ export type ResidenceTeamEvent = "new_application" | "new_waitlist_entry" | "new
   | "application_contact_expiring"
   // DR81 (e), (g), Ola 3: plazo de respuesta por vencer (S7) y propuesta de ajuste vencida (S18).
   | "application_response_expiring"
-  | "application_offer_expired";
+  | "application_offer_expired"
+  // DR81 (i), (j), (k), Ola 4: fee en revisión (F-6), plazo del fee reabierto (F-9), fee pagado con la reserva sin confirmar (F-10),
+  // reserva cancelada (F-14, sin decir por qué) y ofertas de renovación por vencer, aceptada o rechazada (R4, R5).
+  | "reservation_fee_in_review"
+  | "reservation_fee_reopened"
+  | "reservation_fee_paid_unconfirmed"
+  | "reservation_cancelled"
+  | "renewal_offer_expiring"
+  | "renewal_offer_accepted"
+  | "renewal_offer_rejected";
+
+/**
+ * DR81 Ola 4 (b): mail solo cuando hay un plazo para actuar o un resultado final. Estos avisos son un estado intermedio: salen en la app y por push.
+ */
+export const IN_APP_ONLY_EVENTS: ReadonlySet<ResidenceTeamEvent> = new Set<ResidenceTeamEvent>([
+  "reservation_fee_in_review",
+  "reservation_fee_reopened",
+  "reservation_fee_paid_unconfirmed",
+]);
 
 /**
  * DR10: estos avisos van SOLO al dueño. El staff no puede actuar sobre ellos (la verificación y el equipo son del dueño),
@@ -83,6 +101,14 @@ export const PERMISSION_BY_EVENT: Partial<Record<ResidenceTeamEvent, ResidencePe
   application_contact_expiring: "applications.review_contact",
   application_response_expiring: "applications.review_contact",
   application_offer_expired: "applications.review_contact",
+  // DR81 Ola 4: el fee y la cancelación de una reserva los ve quien tiene `payments.residence` (igual que el fee confirmado o vencido).
+  reservation_fee_in_review: "payments.residence",
+  reservation_fee_reopened: "payments.residence",
+  reservation_fee_paid_unconfirmed: "payments.residence",
+  reservation_cancelled: "payments.residence",
+  renewal_offer_expiring: "renewals.manage",
+  renewal_offer_accepted: "renewals.manage",
+  renewal_offer_rejected: "renewals.manage",
 };
 
 /** DR61: categoría de push por evento. `none` = solo in-app. */
@@ -112,6 +138,13 @@ export const CATEGORY_BY_EVENT: Record<ResidenceTeamEvent, NotificationCategory>
   application_contact_expiring: "deadlines",
   application_response_expiring: "deadlines",
   application_offer_expired: "deadlines",
+  reservation_fee_in_review: "payments_fee",
+  reservation_fee_reopened: "deadlines",
+  reservation_fee_paid_unconfirmed: "payments_fee",
+  reservation_cancelled: "requests_reservations",
+  renewal_offer_expiring: "deadlines",
+  renewal_offer_accepted: "requests_reservations",
+  renewal_offer_rejected: "requests_reservations",
 };
 
 const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
@@ -142,6 +175,13 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
   application_contact_expiring: "application_requests",
   application_response_expiring: "application_requests",
   application_offer_expired: "application_requests",
+  reservation_fee_in_review: "application_requests",
+  reservation_fee_reopened: "application_requests",
+  reservation_fee_paid_unconfirmed: "application_requests",
+  reservation_cancelled: "application_requests",
+  renewal_offer_expiring: "renewal_offers",
+  renewal_offer_accepted: "renewal_offers",
+  renewal_offer_rejected: "renewal_offers",
 };
 
 function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: string): string {
@@ -157,12 +197,19 @@ function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: strin
     case "application_offer_expired":
     case "reservation_fee_confirmed":
     case "reservation_fee_expired":
+    case "reservation_fee_in_review":
+    case "reservation_fee_reopened":
+    case "reservation_fee_paid_unconfirmed":
+    case "reservation_cancelled":
       return `/residence/${residenceId}/applications/${entityId}`;
     case "new_waitlist_entry":
       return `/residence/${residenceId}/waitlist`;
     case "new_renewal_request":
     case "renewal_fee_expired":
     case "renewal_fee_confirmed":
+    case "renewal_offer_expiring":
+    case "renewal_offer_accepted":
+    case "renewal_offer_rejected":
       return `/residence/${residenceId}/renewals`;
     case "changes_requested":
     case "verification_approved":
@@ -314,6 +361,63 @@ export function buildResidenceTeamMessage(
         intro: `Una propuesta de ajuste en ${residenceName} venció y la solicitud se cerró. Si la persona sigue interesada, puede volver a enviarla. No hace falta que hagas nada.`,
         cta: "Ver la solicitud",
       };
+    // DR81 (i), (j), (k), Ola 4: sin montos, pagador, nombres, motivos ni la palabra «revocación»; no prometen disponibilidad.
+    case "reservation_fee_in_review":
+      return {
+        title: `El pago del fee de una reserva en ${residenceName} está en revisión`,
+        body: "EstuRed está revisando el pago del fee. Te avisamos cuando haya un resultado: no hace falta que hagas nada por ahora.",
+        subject: "EstuRed: el pago del fee de una reserva está en revisión",
+        intro: `EstuRed está revisando el pago del fee de una reserva en ${residenceName}. Te avisamos cuando haya un resultado.`,
+        cta: "Ver la solicitud",
+      };
+    case "reservation_fee_reopened":
+      return {
+        title: `Se reabrió el plazo del fee de una reserva en ${residenceName}`,
+        body: "El pago del fee EstuRed tiene un plazo nuevo de 48 horas. No hace falta que hagas nada: te avisamos cuando haya un resultado.",
+        subject: "EstuRed: se reabrió el plazo del fee de una reserva",
+        intro: `El pago del fee EstuRed de una reserva en ${residenceName} tiene un plazo nuevo de 48 horas. Te avisamos cuando haya un resultado.`,
+        cta: "Ver la solicitud",
+      };
+    case "reservation_fee_paid_unconfirmed":
+      return {
+        title: `Una reserva en ${residenceName} está terminando de confirmarse`,
+        body: "El fee EstuRed ya está pagado y EstuRed está terminando de confirmar la reserva. Te avisamos cuando esté lista: no hace falta que hagas nada.",
+        subject: "EstuRed: una reserva está terminando de confirmarse",
+        intro: `El fee EstuRed de una reserva en ${residenceName} ya está pagado y EstuRed está terminando de confirmarla. Te avisamos cuando esté lista.`,
+        cta: "Ver la solicitud",
+      };
+    case "reservation_cancelled":
+      return {
+        title: `Se canceló una reserva en ${residenceName}`,
+        body: "La reserva quedó cancelada y ya no cuenta como confirmada. Podés ver el detalle en la solicitud.",
+        subject: "EstuRed: se canceló una reserva",
+        intro: `Se canceló una reserva en ${residenceName}: ya no cuenta como confirmada. Podés ver el detalle en la solicitud.`,
+        cta: "Ver la solicitud",
+      };
+    case "renewal_offer_expiring":
+      return {
+        title: `Una oferta de renovación en ${residenceName} vence en 24 horas`,
+        body: "El residente todavía puede responderla. Si el plazo se cumple, la oferta vence y podés enviar una nueva desde Renovaciones.",
+        subject: "EstuRed: una oferta de renovación vence en 24 horas",
+        intro: `Una oferta de renovación en ${residenceName} vence en 24 horas. El residente todavía puede responderla.`,
+        cta: "Ver renovaciones",
+      };
+    case "renewal_offer_accepted":
+      return {
+        title: `Aceptaron tu oferta de renovación en ${residenceName}`,
+        body: "Ahora sigue el pago a la residencia. Cuando lo recibas, registralo desde Renovaciones. La renovación está sujeta a confirmación.",
+        subject: "EstuRed: aceptaron tu oferta de renovación",
+        intro: `Aceptaron tu oferta de renovación en ${residenceName}. Ahora sigue el pago a la residencia: cuando lo recibas, registralo desde Renovaciones.`,
+        cta: "Ver renovaciones",
+      };
+    case "renewal_offer_rejected":
+      return {
+        title: `No aceptaron tu oferta de renovación en ${residenceName}`,
+        body: "La oferta se cerró. No hace falta que hagas nada: podés ver el detalle en Renovaciones.",
+        subject: "EstuRed: no aceptaron tu oferta de renovación",
+        intro: `No aceptaron tu oferta de renovación en ${residenceName} y la oferta se cerró. No hace falta que hagas nada.`,
+        cta: "Ver renovaciones",
+      };
     case "new_resident_link_request":
       return {
         title: `Un estudiante pidió vincularse a ${residenceName}`,
@@ -460,7 +564,7 @@ export async function notifyResidenceTeam(
           relatedEntityId: params.entityId,
           category: CATEGORY_BY_EVENT[params.event],
         }),
-        r.email && mailsAllowed
+        r.email && mailsAllowed && !IN_APP_ONLY_EVENTS.has(params.event)
           ? sendEmail({
               to: r.email,
               subject: copy.subject,

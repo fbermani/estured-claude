@@ -5,6 +5,10 @@ const createAuditLog = vi.hoisted(() => vi.fn(async () => true));
 const alertAdminsOfAuditFailure = vi.hoisted(() => vi.fn(async () => undefined));
 const createNotification = vi.hoisted(() => vi.fn(async () => undefined));
 const openFeeRevocationSupportCase = vi.hoisted(() => vi.fn(async () => ({ ok: false as const })));
+const notifyResidenceTeam = vi.hoisted(() => vi.fn(async () => undefined));
+const notifyAdminsSafe = vi.hoisted(() => vi.fn(async () => undefined));
+vi.mock("@/lib/residences/notifyResidenceTeam", () => ({ notifyResidenceTeam }));
+vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({ notifyAdminsSafe }));
 vi.mock("@/lib/audit", () => ({ createAuditLog, alertAdminsOfAuditFailure }));
 vi.mock("@/lib/notifications/createNotification", () => ({ createNotification }));
 vi.mock("@/lib/revocations/openRevocationSupportCase", () => ({ openFeeRevocationSupportCase }));
@@ -25,6 +29,8 @@ function fakeAdmin(opts: { reservationStatus?: string; paidDaysAgo?: number; rev
       student_profile_id: "sp-1",
       estured_fee_payment_id: "fee-1",
       booking_receipt_id: "rec-1",
+      application_request_id: "app-1",
+      residence_id: "resi-1",
       residences: { name: "Residencia Norte" },
     },
     estured_fee_payments: { id: "fee-1", status: "paid", paid_at: paidAt, payer_user_id: opts.payerUserId ?? "payer" },
@@ -57,9 +63,35 @@ beforeEach(() => {
   alertAdminsOfAuditFailure.mockClear();
   createNotification.mockClear();
   openFeeRevocationSupportCase.mockClear();
+  notifyResidenceTeam.mockClear();
+  notifyAdminsSafe.mockClear();
 });
 
 describe("revokeEsturedFee (unitario, DR6)", () => {
+  it("F-14: avisa a la residencia (reserva cancelada) tras la transición real y al admin si no se abrió el caso de Soporte", async () => {
+    const { admin } = fakeAdmin({});
+    expect(await revokeEsturedFee(admin, { ...base, actorUserId: "payer" })).toEqual({ ok: true });
+    expect(notifyResidenceTeam).toHaveBeenCalledTimes(1);
+    expect(notifyResidenceTeam).toHaveBeenCalledWith(admin, { residenceId: "resi-1", event: "reservation_cancelled", entityId: "app-1" });
+    // El caso de Soporte falló (mock por defecto): el admin se entera igual, con texto neutro.
+    expect(notifyAdminsSafe).toHaveBeenCalledWith(admin, expect.objectContaining({ entityType: "fee_revocations", entityId: "res-1" }));
+  });
+
+  it("F-14: si el caso de Soporte se abrió (ya avisa al admin) no duplica el aviso", async () => {
+    openFeeRevocationSupportCase.mockResolvedValueOnce({ ok: true, supportCaseId: "sc-1" } as never);
+    const { admin } = fakeAdmin({});
+    await revokeEsturedFee(admin, { ...base, actorUserId: "payer" });
+    expect(notifyAdminsSafe).not.toHaveBeenCalled();
+    expect(notifyResidenceTeam).toHaveBeenCalledTimes(1);
+  });
+
+  it("F-14: si la reserva ya no estaba confirmada (otro la revocó) no avisa a nadie", async () => {
+    const { admin } = fakeAdmin({ revokedRows: [] });
+    expect(await revokeEsturedFee(admin, { ...base, actorUserId: "payer" })).toMatchObject({ ok: false });
+    expect(notifyResidenceTeam).not.toHaveBeenCalled();
+    expect(notifyAdminsSafe).not.toHaveBeenCalled();
+  });
+
   it("exige el checkbox único de entendimiento", async () => {
     const { admin } = fakeAdmin({});
     const r = await revokeEsturedFee(admin, { ...base, actorUserId: "payer", acknowledgeUnderstanding: false });

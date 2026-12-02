@@ -1,6 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
+import { notifyStudentCircle } from "@/lib/notifications/notifyStudentCircle";
+import { notifyResidenceTeam } from "@/lib/residences/notifyResidenceTeam";
 import { createPendingRenewalResidencePayment } from "@/lib/renewals/createPendingRenewalResidencePayment";
 
 export type RespondRenewalOfferResult = { ok: true } | { ok: false; error: string };
@@ -47,13 +49,19 @@ export async function respondRenewalOffer(
   // oferta parada en `accepted_by_student`.
   const newStatus = accepted ? "residence_payment_pending" : "rejected_by_student";
 
-  const { error } = await admin
+  // UPDATE condicional (DR81 R5): solo gana quien todavía encuentra la oferta pendiente; un doble clic no responde ni avisa dos veces.
+  const { data: updatedRows, error } = await admin
     .from("renewal_offers")
     .update({ status: newStatus, accepted_at: accepted ? now : null })
-    .eq("id", offer.id);
+    .eq("id", offer.id)
+    .in("status", ["sent", "viewed"])
+    .select("id");
   if (error) {
     console.error("[renewals] respondRenewalOffer update failed:", error);
     return { ok: false, error: "No pudimos registrar tu respuesta. Intentá de nuevo." };
+  }
+  if (!updatedRows || updatedRows.length === 0) {
+    return { ok: false, error: "Esta oferta no está pendiente de respuesta." };
   }
 
   if (accepted) {
@@ -72,6 +80,27 @@ export async function respondRenewalOffer(
     entityType: "renewal_offers",
     entityId: offer.id,
     source: "user",
+  });
+
+  // DR81 R5: avisa a quien todavía no lo sabe. El estudiante respondió (lo sabe); se entera el familiar vinculado y la residencia.
+  // Con mail: es el resultado final de la oferta. Nunca lanzan.
+  await notifyStudentCircle(admin, {
+    studentProfileId: offer.student_profile_id,
+    student: false,
+    entity: { type: "renewal_offers", id: offer.id },
+    category: "requests_reservations",
+    copy: (_audience, studentName) => ({
+      title: accepted ? "Aceptaron la oferta de renovación" : "Respondieron la oferta de renovación",
+      body: accepted
+        ? `${studentName} aceptó la oferta de renovación. El siguiente paso es el pago a la residencia.`
+        : `${studentName} decidió no renovar con esta oferta. Podés seguir buscando otras opciones en EstuRed.`,
+    }),
+    mail: { href: () => `/students/renewals/${offer.id}`, cta: "Ver en EstuRed", footerNote: "Recibís este aviso porque estás vinculado a un estudiante en EstuRed." },
+  });
+  await notifyResidenceTeam(admin, {
+    residenceId: offer.residence_id,
+    event: accepted ? "renewal_offer_accepted" : "renewal_offer_rejected",
+    entityId: offer.id,
   });
 
   return { ok: true };

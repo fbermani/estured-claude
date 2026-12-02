@@ -4,6 +4,7 @@ import { createAuditLog } from "@/lib/audit";
 import { notifyFamilyReservationMilestone } from "@/lib/family/familyMilestones";
 import { createNotification } from "@/lib/notifications/createNotification";
 import { notifyFeePayer } from "@/lib/payments/feePayerNotices";
+import { notifyFeeState } from "@/lib/payments/feeStateNotices";
 import { PROOF_BUCKET } from "@/lib/applications/studentPaymentProof";
 import { FEE_REOPEN_CAP_MESSAGE, normalizeReopenCount, reopenCapReached } from "@/lib/payments/reopenCap";
 
@@ -126,6 +127,8 @@ export async function reopenEsturedFeeWindow(
   });
   // DR4: el familiar vinculado también se entera del nuevo plazo (sin repetirle el aviso si él es el pagador).
   await notifyFamilyReservationMilestone(admin, reservation.id, "fee_to_pay", { excludeUserIds: [feePayment.payer_user_id] });
+  // DR81 (i), F-9: el estudiante (aunque pague otro) y la residencia se enteran del plazo nuevo. Solo tras el UPDATE condicional.
+  await notifyFeeState(admin, { event: "window_reopened", reservationId: reservation.id as string, payerUserId: feePayment.payer_user_id as string });
 
   return { status: "ok" };
 }
@@ -204,5 +207,7 @@ async function reopenAfterDispute(
     source: "admin",
   });
   await notifyFeePayer(admin, { payerUserId: fee.payer_user_id, kind: "reopened_after_dispute", related: { type: "reservations", id: fee.reservation_id } });
+  // DR81 (i), F-9: antes se les avisó «en revisión» (F-6); ahora se enteran del plazo nuevo.
+  await notifyFeeState(admin, { event: "window_reopened", reservationId: fee.reservation_id, payerUserId: fee.payer_user_id });
   return { status: "ok" };
 }

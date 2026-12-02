@@ -27,6 +27,13 @@ vi.mock("@/lib/reservations/confirmAfterFeePaid", () => ({
   }),
 }));
 
+const feeStateCalls: Array<Record<string, unknown>> = [];
+vi.mock("@/lib/payments/feeStateNotices", () => ({
+  notifyFeeState: vi.fn(async (_admin: unknown, params: Record<string, unknown>) => {
+    feeStateCalls.push(params);
+  }),
+}));
+
 import { recordManualFeePayment } from "@/lib/reservations/recordManualFeePayment";
 
 const NOW = new Date("2026-10-24T15:00:00Z");
@@ -105,6 +112,7 @@ const baseFee = {
   fee_base_ars: 2812000,
   reservation_id: "r1",
   renewal_offer_id: null,
+  payer_user_id: "payer-1",
 };
 
 const baseDb = (over: Partial<Db> = {}): Db => ({
@@ -136,6 +144,7 @@ beforeEach(() => {
   auditEntries.length = 0;
   confirmCalls.length = 0;
   adminNotifications.length = 0;
+  feeStateCalls.length = 0;
   confirmResult = { ok: true, reservationId: "r1", receiptId: "rc1", verificationCode: "X" };
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
@@ -384,6 +393,14 @@ describe("recordManualFeePayment con un cliente falso", () => {
     expect(auditEntries[1].newValue).toMatchObject({ reservation_id: "r1", error: "No pudimos confirmar la reserva." });
     expect(adminNotifications).toHaveLength(1);
     expect(adminNotifications[0]).toMatchObject({ entityType: "estured_fee_payments", entityId: "fee-1" });
+    // F-10: avisa al círculo y a la residencia (sin montos) una sola vez.
+    expect(feeStateCalls).toEqual([{ event: "paid_unconfirmed", reservationId: "r1", payerUserId: "payer-1" }]);
+  });
+
+  it("confirmación exitosa: no dispara el aviso de fee cobrado sin confirmar", async () => {
+    const { admin } = fakeAdmin(baseDb());
+    expect(await recordManualFeePayment(admin, params())).toEqual({ ok: true });
+    expect(feeStateCalls).toHaveLength(0);
   });
 
   it("sin la migración 0050: repite el update sin las columnas nuevas y deja el detalle en la auditoría", async () => {

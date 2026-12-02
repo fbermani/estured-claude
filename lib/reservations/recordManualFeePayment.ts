@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog, alertAdminsOfAuditFailure, notifyAdmins } from "@/lib/audit";
+import { notifyFeeState } from "@/lib/payments/feeStateNotices";
 import { confirmReservationAfterFeePaid } from "@/lib/reservations/confirmAfterFeePaid";
 import { isMissingFeeAuditColumnError } from "@/lib/payments/feePaymentSchema";
 import {
@@ -71,7 +72,7 @@ export async function recordManualFeePayment(
   const { data: feePayment, error: feeError } = await admin
     .from("estured_fee_payments")
     .select(
-      "id, status, expires_at, manual_payment_file_id, fee_amount_ars, fee_amount_usd, fee_base_usd, fee_base_ars, reservation_id, renewal_offer_id, admin_disputed_at, chosen_method, payment_currency",
+      "id, status, expires_at, manual_payment_file_id, fee_amount_ars, fee_amount_usd, fee_base_usd, fee_base_ars, reservation_id, renewal_offer_id, payer_user_id, admin_disputed_at, chosen_method, payment_currency",
     )
     .eq("id", params.feePaymentId)
     .maybeSingle();
@@ -252,6 +253,7 @@ export async function recordManualFeePayment(
       entityType: "estured_fee_payments",
       entityId: params.feePaymentId,
     });
+    await notifyFeeState(admin, { event: "paid_unconfirmed", reservationId: feePayment.reservation_id, payerUserId: (feePayment.payer_user_id as string | null) ?? null });
     return {
       ok: false,
       error: `Pago marcado, pero falló la confirmación de la reserva: ${result.error} Reintentá desde Pagos fee → Cobrados («Reintentar confirmación»).`,

@@ -23,6 +23,12 @@ vi.mock("@/lib/audit", () => ({
   }),
   alertAdminsOfAuditFailure: vi.fn(async () => {}),
 }));
+const adminAlerts: Array<Record<string, unknown>> = [];
+vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({
+  notifyAdminsSafe: vi.fn(async (_admin: unknown, p: Record<string, unknown>) => {
+    adminAlerts.push(p);
+  }),
+}));
 vi.mock("@/lib/payments/feeOutcomeNotices", () => ({
   notifyFeeOutcome: vi.fn(async (_admin: unknown, p: { withReceipt?: boolean }) => {
     sideEffects.milestone += 1;
@@ -175,6 +181,7 @@ const noSideEffects = () => {
 
 beforeEach(() => {
   Object.assign(sideEffects, { receipts: 0, waitlist: 0, stayChange: 0, milestone: 0, promote: 0, audit: [], withReceipt: [], residenceEvents: [], lifecycle: [] });
+  adminAlerts.length = 0;
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -206,6 +213,15 @@ describe("confirmReservationAfterFeePaid (cliente falso)", () => {
     expect(sideEffects.milestone).toBe(1);
     expect(sideEffects.withReceipt).toEqual([false]);
     expect(sideEffects.residenceEvents).toEqual(["reservation_fee_confirmed:a1"]);
+    // F-11: el admin se entera para regenerar el comprobante; el aviso no menciona montos ni personas.
+    expect(adminAlerts).toHaveLength(1);
+    expect(adminAlerts[0]).toMatchObject({ entityType: "reservations", entityId: "r1" });
+  });
+
+  it("F-11: con comprobante generado no avisa al admin", async () => {
+    const { admin } = fakeAdmin({ feeStatus: "paid", reservationStatus: "pending_estured_fee", confirmRows: 1 });
+    await run(admin);
+    expect(adminAlerts).toHaveLength(0);
   });
 
   it("DR80: una segunda llamada (reserva ya confirmada) no avisa de nuevo", async () => {
