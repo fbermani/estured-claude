@@ -7,6 +7,7 @@ import { remindContactExpiring } from "@/lib/jobs/remindContactExpiring";
 import { remindResponseExpiring } from "@/lib/jobs/remindResponseExpiring";
 import { remindOfferExpiring } from "@/lib/jobs/remindOfferExpiring";
 import { remindRenewalOfferExpiring } from "@/lib/jobs/remindRenewalOfferExpiring";
+import { notifyQualitySignalAlerts } from "@/lib/jobs/notifyQualitySignalAlerts";
 import { remindResidencePayments } from "@/lib/jobs/remindResidencePayments";
 import { remindFeePayments } from "@/lib/jobs/remindFeePayments";
 import { expireEsturedFeeWindows } from "@/lib/jobs/expireEsturedFeeWindows";
@@ -61,6 +62,7 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     responseExpiryAlerts,
     offerExpiryAlerts,
     renewalOfferExpiryAlerts,
+    qualitySignalAlerts,
   ] = await Promise.all([
     expireFamilyProposals(admin),
     expireNegotiationProposals(admin),
@@ -90,6 +92,8 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     remindOfferExpiring(admin),
     // DR81 (j), R4: aviso al estudiante, su familiar y la residencia 24 h antes de que venza la oferta de renovación. Marca anti-duplicado en BD (0116).
     remindRenewalOfferExpiring(admin),
+    // DR81 (m), Q8: aviso a los admins una vez por cruce del umbral de señales de calidad (DR80 (i)). Marca anti-duplicado en BD (0117).
+    notifyQualitySignalAlerts(admin),
   ]);
   // DR61: los push generados entre las 0:00 y las 8:59 (Argentina) salen en la primera corrida desde las 9:00.
   const queuedPush = await flushQueuedPush(admin);
@@ -118,5 +122,6 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     responseExpiryAlerts,
     offerExpiryAlerts,
     renewalOfferExpiryAlerts,
+    qualitySignalAlerts,
   };
 }
