@@ -83,3 +83,22 @@ describe("avisos solo para el dueño (DR10)", () => {
     expect(`${m.title} ${m.body} ${m.intro}`).not.toMatch(/@/);
   });
 });
+
+describe("avisos del fee a la residencia (DR80)", () => {
+  const events = ["reservation_fee_confirmed", "reservation_fee_expired", "renewal_fee_confirmed"] as const;
+  it("no llevan montos, pagador, reintegro, garantías ni la palabra revocación", () => {
+    for (const e of events) {
+      const m = buildResidenceTeamMessage(e, "Casa Norte");
+      expect(`${m.title} ${m.body} ${m.subject} ${m.intro}`.toLowerCase(), e).not.toMatch(/reintegr|garant|revoca|pagador|\$|usd|ars/);
+      expect(m.title).toContain("Casa Norte");
+    }
+  });
+  it("van al dueño y al staff con payments.residence", () => {
+    const rows = [
+      { user_id: "o", role: "owner" },
+      { user_id: "s1", role: "staff", permissions: permissionsFromChecked(["payments.residence"]) },
+      { user_id: "s2", role: "staff", permissions: permissionsFromChecked([]) },
+    ];
+    for (const e of events) expect(filterTeamByEvent(e, rows).map((r) => r.user_id), e).toEqual(["o", "s1"]);
+  });
+});

@@ -6,6 +6,7 @@ import { recordManualFeePayment } from "@/lib/reservations/recordManualFeePaymen
 import { retryReservationConfirmation } from "@/lib/reservations/retryReservationConfirmation";
 import { recordRenewalManualFeePayment } from "@/lib/renewals/recordRenewalManualFeePayment";
 import { disputeFeePaymentCore, resolveFeePaymentIssueCore } from "@/lib/payments/feeAdminActions";
+import { markFeeUnpaidCore } from "@/lib/payments/markFeeUnpaid";
 import { reopenEsturedFeeWindow } from "@/lib/reservations/reopenEsturedFeeWindow";
 import { adminActorRole, getAdminSession } from "@/lib/auth/requireAdmin";
 import { registerFiscalInvoice } from "@/lib/payments/registerFiscalInvoice";
@@ -166,6 +167,27 @@ export async function reopenFeePaymentAction(feePaymentId: string, _prev: MarkFe
   revalidatePath("/admin/payments");
   if (result.status === "error") return { status: "error", message: result.message };
   return { status: "saved", message: "Reabriste el pago. El pagador tiene 48 horas para elegir el medio y subir otro comprobante." };
+}
+
+/**
+ * DR80 (f) — «Dar por no pagado». Capa fina: sesión admin/superadmin, parseo y delegación a `markFeeUnpaidCore` (valida estado, 48 h, motivo
+ * y renovación en el servidor). Cierra la reserva y avisa a las partes sin mostrar el motivo.
+ */
+export async function markFeeUnpaidAction(feePaymentId: string, _prev: MarkFeePaidState, formData: FormData): Promise<MarkFeePaidState> {
+  const sessionUser = await getAdminSession();
+  if (!sessionUser) return { status: "error", message: "No tenés permiso para esta acción." };
+  const admin = getSupabaseAdmin();
+  if (!admin) return { status: "error", message: "No disponible en este momento." };
+
+  const result = await markFeeUnpaidCore(admin, {
+    feePaymentId,
+    reason: String(formData.get("reason") ?? ""),
+    actorUserId: sessionUser.id,
+    actorRole: adminActorRole(sessionUser),
+  });
+  revalidatePath("/admin/payments");
+  if (!result.ok) return { status: "error", message: result.error };
+  return { status: "saved", message: "Diste el pago por no pagado. La reserva se cerró y se avisó a las partes." };
 }
 
 /**

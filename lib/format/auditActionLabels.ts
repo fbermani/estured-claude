@@ -139,6 +139,7 @@ const ACTION_PHRASES: Record<string, string> = {
   residence_payment_new_window_after_support_case: "dio un plazo nuevo para pagar la reserva al cerrar un caso de Soporte",
   estured_fee_marked_paid_manually: "marcó un fee EstuRed como cobrado",
   estured_fee_expired: "venció el plazo de un fee EstuRed",
+  estured_fee_marked_unpaid_by_admin: "dio por no pagado un fee EstuRed",
   estured_fee_revoked: "revocó un fee EstuRed",
   estured_fee_refunded_after_revocation: "reintegró un fee EstuRed tras una revocación",
   estured_fee_revocation_denied: "denegó la revocación de un fee EstuRed",

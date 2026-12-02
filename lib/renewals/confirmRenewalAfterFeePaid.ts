@@ -5,6 +5,8 @@ import { removeWaitlistEntriesOnConfirmedReservation } from "@/lib/waitlist-entr
 import { extendResidentStayOnRenewal } from "@/lib/residents/extendResidentStayOnRenewal";
 import { insertReceiptWithRetry } from "@/lib/receipts/receiptNumber";
 import { getAppUrl } from "@/lib/appUrl";
+import { notifyFeeOutcome } from "@/lib/payments/feeOutcomeNotices";
+import { notifyResidenceTeam } from "@/lib/residences/notifyResidenceTeam";
 
 type ConfirmRenewalResult =
   | { ok: true; renewalOfferId: string; receiptId: string; verificationCode: string }
@@ -56,11 +58,32 @@ export async function confirmRenewalAfterFeePaid(
   const appUrl = getAppUrl();
   const now = new Date();
 
-  const { error: offerError } = await admin
+  // DR80 (a2): UPDATE condicional por estado. Quien pierde la carrera (o reintenta) no repite nada ni avisa de nuevo.
+  if (offer.status === "confirmed") {
+    return { ok: true, renewalOfferId: offer.id, receiptId: "", verificationCode: "" };
+  }
+  const { data: confirmedRows, error: offerError } = await admin
     .from("renewal_offers")
     .update({ status: "confirmed" })
-    .eq("id", offer.id);
+    .eq("id", offer.id)
+    .in("status", ["estured_fee_pending", "estured_fee_processing"])
+    .select("id");
   if (offerError) return { ok: false, error: "No pudimos confirmar la renovación." };
+  if (!confirmedRows || confirmedRows.length === 0) {
+    return { ok: false, error: "La renovación cambió de estado mientras se confirmaba. Recargá la pantalla para ver su estado actual." };
+  }
+
+  const announceConfirmed = async (withReceipt: boolean) => {
+    await notifyFeeOutcome(admin, {
+      outcome: "confirmed",
+      subject: { type: "renewal_offers", id: offer.id },
+      studentProfileId: offer.student_profile_id as string,
+      residenceId: offer.residence_id as string,
+      payerUserId: (feePayment.payer_user_id as string | null) ?? null,
+      withReceipt,
+    });
+    await notifyResidenceTeam(admin, { residenceId: offer.residence_id as string, event: "renewal_fee_confirmed", entityId: offer.id });
+  };
 
   // Docs/06 §27.8/§08 §6.10: sale automáticamente de otras listas de
   // espera al confirmar una reserva (renovación incluida). Nunca lanza.
@@ -146,6 +169,7 @@ export async function confirmRenewalAfterFeePaid(
       newValue: { attempts: receiptAttempts, error_code: receiptError?.code ?? null },
       source: "system",
     });
+    await announceConfirmed(false);
     return { ok: true, renewalOfferId: offer.id, receiptId: "", verificationCode: "" };
   }
 
@@ -162,5 +186,6 @@ export async function confirmRenewalAfterFeePaid(
     source: params.actorRole === "admin" || params.actorRole === "superadmin" ? "admin" : "system",
   });
 
+  await announceConfirmed(true);
   return { ok: true, renewalOfferId: offer.id, receiptId: receipt.id, verificationCode };
 }

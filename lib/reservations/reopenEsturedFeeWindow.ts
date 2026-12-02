@@ -64,7 +64,19 @@ export async function reopenEsturedFeeWindow(
   const newExpiresAt = new Date(Date.now() + FORTY_EIGHT_HOURS_MS).toISOString();
   const { data: reopenedFee, error: feeUpdateError } = await admin
     .from("estured_fee_payments")
-    .update({ status: "pending_payment_method", expires_at: newExpiresAt, reopen_count: reopenCount + 1, admin_escalated_at: null, ...CLEAR_CHOSEN_METHOD })
+    .update({
+      status: "pending_payment_method",
+      expires_at: newExpiresAt,
+      reopen_count: reopenCount + 1,
+      admin_escalated_at: null,
+      // DR80 (h): un fee cerrado con «Dar por no pagado» vuelve limpio: sin «Ya pagué», sin comprobante vigente ni marcas de disputa.
+      student_reported_paid_at: null,
+      manual_payment_file_id: null,
+      admin_disputed_at: null,
+      admin_dispute_reason: null,
+      admin_disputed_by_user_id: null,
+      ...CLEAR_CHOSEN_METHOD,
+    })
     .eq("id", feePayment.id)
     .eq("status", "expired")
     .eq("reopen_count", reopenCount)
@@ -77,6 +89,9 @@ export async function reopenEsturedFeeWindow(
   if (!reopenedFee || reopenedFee.length === 0) {
     return { status: "error", message: "El pago cambió mientras lo revisabas. Recargá la pantalla para ver su estado actual." };
   }
+
+  // El comprobante anterior se conserva como evidencia (archivado), nunca se borra.
+  if (feePayment.manual_payment_file_id) await archiveDisputedProof(admin, feePayment.manual_payment_file_id as string, feePayment.id as string);
 
   const { error: reservationUpdateError } = await admin
     .from("reservations")

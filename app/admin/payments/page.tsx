@@ -14,6 +14,7 @@ import { paymentMethodLabel } from "@/lib/payments/paymentMethods";
 import { describeFeeCountdown } from "@/lib/payments/feeTransferPresentation";
 import { RenewalPaymentDetail } from "@/app/admin/payments/RenewalPaymentDetail";
 import { PaidFeesView, PaymentsTabs } from "@/app/admin/payments/PaidFeesView";
+import { MARK_UNPAID_AFTER_MS } from "@/lib/payments/feeAdminLimits";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { loadUnconfirmedPaidFees } from "@/lib/payments/loadUnconfirmedPaidFees";
 
@@ -138,7 +139,14 @@ export default async function AdminPaymentsPage({
             issueAt && !feePayment.student_payment_issue_resolved_at
               ? { reason: (feePayment.student_payment_issue_reason as string | null) ?? null, atLabel: formatWhen(issueAt) ?? "" }
               : null,
-          dispute: disputedAt ? { reason: (feePayment.admin_dispute_reason as string | null) ?? null, atLabel: formatWhen(disputedAt) ?? "" } : null,
+          dispute: disputedAt
+            ? {
+                reason: (feePayment.admin_dispute_reason as string | null) ?? null,
+                atLabel: formatWhen(disputedAt) ?? "",
+                // DR80 (g): «Dar por no pagado» se habilita con «No recibí el pago» hace 48 h o más (se calcula en el servidor).
+                canMarkUnpaid: Date.now() - new Date(disputedAt).getTime() >= MARK_UNPAID_AFTER_MS,
+              }
+            : null,
           reopenLimitReached: reopenCapReached(feePayment.reopen_count),
         };
         detail = {

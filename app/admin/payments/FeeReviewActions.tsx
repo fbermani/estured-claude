@@ -1,14 +1,15 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { cmd } from "@/components/admin/ui/tokens";
 import { DISPUTE_REASON_MAX, DISPUTE_REASON_MIN, RESOLVE_REASON_MAX, RESOLVE_REASON_MIN } from "@/lib/payments/feeAdminLimits";
 import { FEE_REOPEN_CAP_MESSAGE } from "@/lib/payments/reopenCap";
-import { disputeFeePaymentAction, reopenFeePaymentAction, resolveFeeIssueAction, type MarkFeePaidState } from "@/app/admin/payments/actions";
+import { disputeFeePaymentAction, markFeeUnpaidAction, reopenFeePaymentAction, resolveFeeIssueAction, type MarkFeePaidState } from "@/app/admin/payments/actions";
 import { Textarea } from "@/components/ui/Input";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 /**
  * Acciones del admin sobre un fee en revisión (DR64 (d) y (e); `docs/08` §8.10). Botones con `name`/`value` nativos y `useFormStatus`
@@ -217,6 +218,63 @@ export function ReopenAfterDisputeForm({
           </Submit>
         </div>
       </AdminCard>
+    </form>
+  );
+}
+
+/**
+ * DR80 (f), (g): «Dar por no pagado». Solo con «No recibí el pago» hace 48 h o más. Pide motivo (10 a 500) y un `ConfirmDialog` con las
+ * consecuencias. El envío del formulario lo dispara la confirmación vía `requestSubmit` (un solo submit nativo).
+ */
+export function MarkUnpaidForm({ feePaymentId, canMarkUnpaid }: { feePaymentId: string; canMarkUnpaid: boolean }) {
+  const [reason, setReason] = useState("");
+  const [confirming, setConfirming] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [state, formAction] = useActionState((prev: MarkFeePaidState, fd: FormData) => markFeeUnpaidAction(feePaymentId, prev, fd), initial);
+
+  if (state.status === "saved") return <Saved message={state.message} />;
+  const tooShort = reason.trim().length < DISPUTE_REASON_MIN;
+  return (
+    <form ref={formRef} action={formAction}>
+      <AdminCard className="p-4 md:p-6">
+        <h3 className="text-base font-bold" style={{ color: cmd.onSurface }}>
+          Dar por no pagado
+        </h3>
+        <p className="mt-1.5 text-sm" style={{ color: cmd.onSurfaceVariant }}>
+          {canMarkUnpaid
+            ? "El fee pasa a vencido y la reserva se cierra. Se avisa al estudiante, a su familiar, al pagador y a la residencia, sin mostrarles este motivo. El caso de Soporte sigue abierto."
+            : "Se habilita cuando pasan 48 horas desde «No recibí el pago». Hasta entonces el pagador puede seguir resolviéndolo."}
+        </p>
+        <Textarea
+          label="Motivo (obligatorio)"
+          hint={`De ${DISPUTE_REASON_MIN} a ${DISPUTE_REASON_MAX} caracteres. Queda en la auditoría.`}
+          id="unpaid_reason"
+          name="reason"
+          rows={2}
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          maxLength={DISPUTE_REASON_MAX}
+          className="mt-3"
+        />
+        <Feedback state={state} />
+        <div className="mt-4">
+          <AdminButton type="button" variant="danger" disabled={!canMarkUnpaid || tooShort} onClick={() => setConfirming(true)}>
+            Dar por no pagado
+          </AdminButton>
+        </div>
+      </AdminCard>
+      <ConfirmDialog
+        open={confirming}
+        tone="danger"
+        title="¿Dar por no pagado este fee?"
+        description="La reserva se cierra y el estudiante tendrá que volver a empezar. Esta acción no se puede deshacer desde acá."
+        confirmLabel="Sí, dar por no pagado"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          formRef.current?.requestSubmit();
+        }}
+      />
     </form>
   );
 }

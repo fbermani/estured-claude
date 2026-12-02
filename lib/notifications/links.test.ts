@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { notificationAreaForRoles, notificationHref } from "@/lib/notifications/links";
+import { notificationAreaForRoles, notificationHref, RESIDENCE_SCOPED_ENTITY_TYPES } from "@/lib/notifications/links";
 
 const ID = "3f2b8c1e-7a4d-4b6f-9c2a-1d5e8f0a3b7c";
 const OTHER = "11111111-2222-4333-8444-555555555555";
@@ -106,5 +106,14 @@ describe("notificationHref · arrival_reminders (DR29 2B)", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     expect(notificationHref({ entityType: "arrival_reminders", entityId: id, area: "student" })).toBe("/students/dashboard");
     expect(notificationHref({ entityType: "arrival_reminders", entityId: id, area: "student", isFamily: true })).toBe("/students/dashboard");
+  });
+});
+
+describe("renewal_offers en el área residencia (DR80)", () => {
+  it("lleva a Renovaciones de la residencia, y sin contexto no inventa enlace", () => {
+    const RES = "22222222-2222-4222-8222-222222222222";
+    expect(notificationHref({ entityType: "renewal_offers", entityId: ID, area: "residence" }, { residenceIdByEntity: { [`renewal_offers:${ID}`]: RES } })).toBe(`/residence/${RES}/renewals`);
+    expect(notificationHref({ entityType: "renewal_offers", entityId: ID, area: "residence" })).toBeNull();
+    expect(RESIDENCE_SCOPED_ENTITY_TYPES).toContain("renewal_offers");
   });
 });

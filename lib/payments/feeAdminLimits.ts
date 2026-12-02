@@ -23,3 +23,6 @@ export function validateResolveReason(raw: unknown): { ok: true; value: string }
   if (value.length > RESOLVE_REASON_MAX) return { ok: false, error: `El motivo es demasiado largo (máximo ${RESOLVE_REASON_MAX} caracteres).` };
   return { ok: true, value };
 }
+
+/** DR80 (g): «Dar por no pagado» solo con «No recibí el pago» registrado hace 48 horas o más. */
+export const MARK_UNPAID_AFTER_MS = 48 * 60 * 60 * 1000;

@@ -12,7 +12,7 @@ export type FeePayerNoticeKind = "disputed" | "issue_contact" | "issue_reopen" |
 const COPY: Record<FeePayerNoticeKind, { title: string; body: string }> = {
   disputed: {
     title: "Todavía no encontramos tu pago",
-    body: "Revisamos el pago del fee EstuRed y no lo pudimos confirmar. Soporte de EstuRed revisa el caso: tené a mano tu comprobante. La reserva sigue sujeta a confirmación.",
+    body: "Revisamos el pago del fee EstuRed y no lo pudimos confirmar. Soporte de EstuRed revisa el caso: tené a mano tu comprobante. Si pasadas 48 horas seguimos sin poder confirmarlo, la reserva puede cerrarse. La reserva sigue sujeta a confirmación.",
   },
   issue_contact: {
     title: "Recibimos tu aviso sobre el pago",

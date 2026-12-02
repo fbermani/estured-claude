@@ -1,6 +1,6 @@
 import "server-only";
-import { notifyFamilyReservationMilestone } from "@/lib/family/familyMilestones";
-import { notifyStudentReservationMilestone } from "@/lib/notifications/notifyStudent";
+import { notifyFeeOutcome } from "@/lib/payments/feeOutcomeNotices";
+import { notifyResidenceTeam } from "@/lib/residences/notifyResidenceTeam";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog, alertAdminsOfAuditFailure } from "@/lib/audit";
 import { removeWaitlistEntriesOnConfirmedReservation } from "@/lib/waitlist-entries/removeWaitlistEntriesOnConfirmedReservation";
@@ -82,6 +82,23 @@ export async function confirmReservationAfterFeePaid(
   if (!confirmedRows || confirmedRows.length === 0) {
     return { ok: false, error: "La reserva cambió de estado mientras se confirmaba. Recargá la pantalla para ver su estado actual." };
   }
+
+  // DR80 (a): avisos del fee pagado. Solo llega acá quien ganó el UPDATE condicional, así que un reintento no duplica. Nunca lanzan.
+  const announceConfirmed = async (withReceipt: boolean) => {
+    await notifyFeeOutcome(admin, {
+      outcome: "confirmed",
+      subject: { type: "reservations", id: reservation.id },
+      studentProfileId: reservation.student_profile_id as string,
+      residenceId: reservation.residence_id as string,
+      payerUserId: (feePayment.payer_user_id as string | null) ?? null,
+      withReceipt,
+    });
+    await notifyResidenceTeam(admin, {
+      residenceId: reservation.residence_id as string,
+      event: "reservation_fee_confirmed",
+      entityId: reservation.application_request_id as string,
+    });
+  };
 
   // DR3 "Quiero cambiar": si tenía un aviso abierto y esta reserva es en otra residencia, se resuelve y la residencia
   // actual recibe SOLO la fecha de ingreso (sin nombrar la nueva). Nunca lanza ni cierra la estadía actual (D11).
@@ -237,6 +254,7 @@ export async function confirmReservationAfterFeePaid(
       newValue: { attempts: receiptAttempts, error_code: receiptError?.code ?? null },
       source: "system",
     });
+    await announceConfirmed(false);
     return { ok: true, reservationId: reservation.id, receiptId: "", verificationCode: "" };
   }
 
@@ -260,9 +278,7 @@ export async function confirmReservationAfterFeePaid(
     });
   }
 
-  // DR4: hito para el familiar vinculado (reserva confirmada + comprobante). Nunca lanza.
-  await notifyFamilyReservationMilestone(admin, reservation.id, "confirmed");
-  await notifyStudentReservationMilestone(admin, reservation.id, "confirmed");
+  await announceConfirmed(true);
 
   return { ok: true, reservationId: reservation.id, receiptId: receipt.id, verificationCode };
 }

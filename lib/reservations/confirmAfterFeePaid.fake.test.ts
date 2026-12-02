@@ -12,6 +12,8 @@ const sideEffects = {
   milestone: 0,
   promote: 0,
   audit: [] as string[],
+  withReceipt: [] as boolean[],
+  residenceEvents: [] as string[],
 };
 vi.mock("@/lib/audit", () => ({
   createAuditLog: vi.fn(async (_admin: unknown, entry: { action: string }) => {
@@ -20,9 +22,15 @@ vi.mock("@/lib/audit", () => ({
   }),
   alertAdminsOfAuditFailure: vi.fn(async () => {}),
 }));
-vi.mock("@/lib/family/familyMilestones", () => ({
-  notifyFamilyReservationMilestone: vi.fn(async () => {
+vi.mock("@/lib/payments/feeOutcomeNotices", () => ({
+  notifyFeeOutcome: vi.fn(async (_admin: unknown, p: { withReceipt?: boolean }) => {
     sideEffects.milestone += 1;
+    sideEffects.withReceipt.push(Boolean(p.withReceipt));
+  }),
+}));
+vi.mock("@/lib/residences/notifyResidenceTeam", () => ({
+  notifyResidenceTeam: vi.fn(async (_admin: unknown, p: { event: string; entityId: string }) => {
+    sideEffects.residenceEvents.push(`${p.event}:${p.entityId}`);
   }),
 }));
 vi.mock("@/lib/waitlist-entries/removeWaitlistEntriesOnConfirmedReservation", () => ({
@@ -146,10 +154,11 @@ const noSideEffects = () => {
   expect(sideEffects.milestone).toBe(0);
   expect(sideEffects.promote).toBe(0);
   expect(sideEffects.audit).toEqual([]);
+  expect(sideEffects.residenceEvents).toEqual([]);
 };
 
 beforeEach(() => {
-  Object.assign(sideEffects, { receipts: 0, waitlist: 0, stayChange: 0, milestone: 0, promote: 0, audit: [] });
+  Object.assign(sideEffects, { receipts: 0, waitlist: 0, stayChange: 0, milestone: 0, promote: 0, audit: [], withReceipt: [], residenceEvents: [] });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -168,6 +177,28 @@ describe("confirmReservationAfterFeePaid (cliente falso)", () => {
     expect(rpcs.filter((r) => r.fn === "decrement_profile_availability")).toHaveLength(1);
     expect(sideEffects.audit).toEqual(["reservation_confirmed"]);
     expect(sideEffects.milestone).toBe(1);
+    expect(sideEffects.withReceipt).toEqual([true]);
+    // DR80 (a): la residencia recibe UN aviso, sobre la solicitud.
+    expect(sideEffects.residenceEvents).toEqual(["reservation_fee_confirmed:a1"]);
+  });
+
+  it("DR80: si falla el comprobante, la reserva queda confirmada y los avisos salen igual (sin mencionar comprobante)", async () => {
+    const receipts = await import("@/lib/receipts/receiptNumber");
+    vi.mocked(receipts.insertReceiptWithRetry).mockResolvedValueOnce({ data: null, error: { code: "x" }, verificationCode: "", attempts: 3 } as never);
+    const { admin } = fakeAdmin({ feeStatus: "paid", reservationStatus: "pending_estured_fee", confirmRows: 1 });
+    expect(await run(admin)).toMatchObject({ ok: true, receiptId: "" });
+    expect(sideEffects.milestone).toBe(1);
+    expect(sideEffects.withReceipt).toEqual([false]);
+    expect(sideEffects.residenceEvents).toEqual(["reservation_fee_confirmed:a1"]);
+  });
+
+  it("DR80: una segunda llamada (reserva ya confirmada) no avisa de nuevo", async () => {
+    const first = fakeAdmin({ feeStatus: "paid", reservationStatus: "pending_estured_fee", confirmRows: 1 });
+    await run(first.admin);
+    const second = fakeAdmin({ feeStatus: "paid", reservationStatus: "confirmed", bookingReceiptId: "rc-new", confirmRows: 1 });
+    await run(second.admin);
+    expect(sideEffects.milestone).toBe(1);
+    expect(sideEffects.residenceEvents).toHaveLength(1);
   });
 
   it("un fee que no está paid no confirma nada (ni lee más ni escribe)", async () => {

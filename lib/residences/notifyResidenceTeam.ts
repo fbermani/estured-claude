@@ -16,6 +16,9 @@ import { teamEventMailAllowed } from "@/lib/security/mailQuota";
  */
 export type ResidenceTeamEvent = "new_application" | "new_waitlist_entry" | "new_renewal_request"
   | "renewal_fee_expired"
+  | "reservation_fee_confirmed"
+  | "reservation_fee_expired"
+  | "renewal_fee_confirmed"
   | "changes_requested"
   | "verification_approved"
   | "verification_rejected"
@@ -49,6 +52,10 @@ export const PERMISSION_BY_EVENT: Partial<Record<ResidenceTeamEvent, ResidencePe
   new_renewal_request: "renewals.manage",
   // Decisión 2026-11-15: el fee de una renovación venció sin pago; quien gestiona renovaciones tiene que volver a enviarla.
   renewal_fee_expired: "renewals.manage",
+  // DR80 (d), (e): la residencia ve el resultado del fee (sin montos ni pagador); lo reciben el dueño y el staff con `payments.residence`.
+  reservation_fee_confirmed: "payments.residence",
+  reservation_fee_expired: "payments.residence",
+  renewal_fee_confirmed: "payments.residence",
   // DR18: el staff que puede editar el perfil se entera de qué pasó con los ítems «Otro» que propuso.
   custom_amenity_approved: "profile.edit",
   custom_amenity_rejected: "profile.edit",
@@ -65,6 +72,9 @@ export const CATEGORY_BY_EVENT: Record<ResidenceTeamEvent, NotificationCategory>
   new_waitlist_entry: "none",
   new_renewal_request: "requests_reservations",
   renewal_fee_expired: "deadlines",
+  reservation_fee_confirmed: "requests_reservations",
+  reservation_fee_expired: "deadlines",
+  renewal_fee_confirmed: "requests_reservations",
   changes_requested: "requests_reservations",
   verification_approved: "none",
   verification_rejected: "requests_reservations",
@@ -82,6 +92,9 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
   new_waitlist_entry: "waitlist_entries",
   new_renewal_request: "renewal_requests",
   renewal_fee_expired: "renewal_offers",
+  reservation_fee_confirmed: "application_requests",
+  reservation_fee_expired: "application_requests",
+  renewal_fee_confirmed: "renewal_offers",
   // Ciclo 66: el destino de la campana es el Panel (`notificationHref` área residencia, entidad `residences`).
   changes_requested: "residences",
   verification_approved: "residences",
@@ -99,11 +112,14 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
 function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: string): string {
   switch (event) {
     case "new_application":
+    case "reservation_fee_confirmed":
+    case "reservation_fee_expired":
       return `/residence/${residenceId}/applications/${entityId}`;
     case "new_waitlist_entry":
       return `/residence/${residenceId}/waitlist`;
     case "new_renewal_request":
     case "renewal_fee_expired":
+    case "renewal_fee_confirmed":
       return `/residence/${residenceId}/renewals`;
     case "changes_requested":
     case "verification_approved":
@@ -163,6 +179,31 @@ export function buildResidenceTeamMessage(
         body: "El fee EstuRed no se pagó a tiempo y la renovación quedó vencida. Para renovar, tenés que enviar una oferta nueva desde Renovaciones.",
         subject: "EstuRed: venció una renovación por falta de pago",
         intro: `El fee EstuRed de una renovación en ${residenceName} no se pagó a tiempo y la renovación quedó vencida. Para renovar, enviá una oferta nueva desde Renovaciones.`,
+        cta: "Ver renovaciones",
+      };
+    // DR80 (d): solo el resultado. Sin montos, pagador, motivo del admin ni la palabra «revocación».
+    case "reservation_fee_confirmed":
+      return {
+        title: `Se confirmó una reserva en ${residenceName}`,
+        body: "El fee EstuRed quedó pagado y la reserva está confirmada. Podés ver el detalle en la solicitud.",
+        subject: "EstuRed: se confirmó una reserva",
+        intro: `Se confirmó una reserva en ${residenceName}: el fee EstuRed quedó pagado. Podés ver el detalle en la solicitud.`,
+        cta: "Ver la solicitud",
+      };
+    case "reservation_fee_expired":
+      return {
+        title: `Una reserva en ${residenceName} no se confirmó`,
+        body: "No pudimos completar el pago del fee EstuRed y la reserva se cerró. No hace falta que hagas nada: podés ver el detalle en la solicitud.",
+        subject: "EstuRed: una reserva no se confirmó",
+        intro: `Una reserva en ${residenceName} no se confirmó porque no pudimos completar el pago del fee EstuRed. No hace falta que hagas nada.`,
+        cta: "Ver la solicitud",
+      };
+    case "renewal_fee_confirmed":
+      return {
+        title: `Se confirmó una renovación en ${residenceName}`,
+        body: "El fee EstuRed quedó pagado y la renovación está confirmada. Podés verla en Renovaciones.",
+        subject: "EstuRed: se confirmó una renovación",
+        intro: `Se confirmó una renovación en ${residenceName}: el fee EstuRed quedó pagado.`,
         cta: "Ver renovaciones",
       };
     case "new_resident_link_request":

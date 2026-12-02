@@ -25,7 +25,7 @@ import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { DocumentAccessButton } from "@/components/admin/ui/DocumentAccessButton";
 import { cmd } from "@/components/admin/ui/tokens";
 import { markFeePaidManually, type MarkFeePaidState } from "@/app/admin/payments/actions";
-import { DisputeFeeForm, IssueResponseForm, ReopenAfterDisputeForm } from "@/app/admin/payments/FeeReviewActions";
+import { DisputeFeeForm, IssueResponseForm, MarkUnpaidForm, ReopenAfterDisputeForm } from "@/app/admin/payments/FeeReviewActions";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 
 interface FeePayment {
@@ -59,7 +59,7 @@ export type FeeReview = {
   currency: string | null;
   reportedPaidLabel: string | null;
   issue: { reason: string | null; atLabel: string } | null;
-  dispute: { reason: string | null; atLabel: string } | null;
+  dispute: { reason: string | null; atLabel: string; canMarkUnpaid: boolean } | null;
   /** DR66 (a): el pago ya se reabrió 2 veces; «Reabrir el pago» se deshabilita (solo Soporte). */
   reopenLimitReached: boolean;
 };
@@ -218,6 +218,9 @@ export function PaymentDetail({
         />
       )}
       {disputed && review.dispute && <ReopenAfterDisputeForm feePaymentId={feePayment.id} disputeReason={review.dispute.reason} reopenLimitReached={review.reopenLimitReached} />}
+      {disputed && review.dispute && Boolean(feePayment.reservation_id) && (
+        <MarkUnpaidForm feePaymentId={feePayment.id} canMarkUnpaid={review.dispute.canMarkUnpaid} />
+      )}
 
       <ValidationCard
         feePaymentId={feePayment.id}
