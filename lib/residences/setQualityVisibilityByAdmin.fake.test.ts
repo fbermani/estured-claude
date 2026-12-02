@@ -29,12 +29,12 @@ const world = () =>
     residences: [{ id: "res-1", name: "Casa Norte" }],
     residence_users: [
       { user_id: "u-owner", residence_id: "res-1", role: "owner", is_active: true },
-      { user_id: "u-staff", residence_id: "res-1", role: "staff", is_active: true },
+      { user_id: "u-staff", residence_id: "res-1", role: "staff", is_active: true, permissions: { "operations.rooms_availability": true } },
       { user_id: "u-off", residence_id: "res-1", role: "staff", is_active: false },
     ],
     users: [
       { id: "u-owner", email: "owner@example.com", is_active: true, is_blocked: false },
-      { id: "u-staff", email: "staff@example.com", is_active: true, is_blocked: true },
+      { id: "u-staff", email: "staff@example.com", is_active: true, is_blocked: false },
       { id: "u-off", email: "off@example.com", is_active: true, is_blocked: false },
     ],
   }).client as unknown as SupabaseClient;
@@ -51,9 +51,9 @@ beforeEach(() => {
 });
 
 describe("setQualityVisibilityByAdmin: aviso a la residencia (Q7)", () => {
-  it("la app y el push salen con categoría, repiten el motivo y llegan a los miembros activos", async () => {
+  it("la app y el push salen con categoría, repiten el motivo y llegan solo al dueño (no al staff)", async () => {
     expect((await run(world())).status).toBe("ok");
-    expect(notifications.map((n) => n.userId).sort()).toEqual(["u-owner", "u-staff"]);
+    expect(notifications.map((n) => n.userId)).toEqual(["u-owner"]);
     for (const n of notifications) {
       expect(n.category).toBe("requests_reservations");
       expect(String(n.body)).toContain("Tasa de respuesta baja en el último mes.");
@@ -72,14 +72,21 @@ describe("setQualityVisibilityByAdmin: aviso a la residencia (Q7)", () => {
   it("sin cuota diaria de mails, el aviso queda en la app y no rompe", async () => {
     mailQuota = false;
     expect((await run(world())).status).toBe("ok");
-    expect(notifications).toHaveLength(2);
+    expect(notifications).toHaveLength(1);
     expect(mails).toHaveLength(0);
   });
 
   it("si el mail falla, la acción termina bien y el aviso de la app ya salió", async () => {
     failMail = true;
     expect((await run(world())).status).toBe("ok");
-    expect(notifications).toHaveLength(2);
+    expect(notifications).toHaveLength(1);
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it("el mail lleva al panel del dueño y su texto es neutro, sin tono de reproche", async () => {
+    await run(world());
+    expect(mails[0].html).toContain("/residence/res-1");
+    expect(mails[0].html.toLowerCase()).not.toMatch(/te ayuda a gestionar|deb[eé]s|incumpl/);
   });
 
   it("sin motivo no cambia nada ni avisa", async () => {

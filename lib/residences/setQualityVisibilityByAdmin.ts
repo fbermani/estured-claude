@@ -40,11 +40,11 @@ const NOTIFICATION_COPY: Record<QualityVisibilityStatus, { title: string; body: 
 const MAIL_COPY: Record<QualityVisibilityStatus, { subject: string; intro: (residenceName: string) => string }> = {
   warning: {
     subject: "EstuRed: tenés un aviso de calidad en tu residencia",
-    intro: (name) => `Tenés un aviso de calidad para ${name}. Entrá a tu panel para ver el detalle: te ayuda a gestionar mejor tu residencia.`,
+    intro: (name) => `Hay un aviso de calidad para ${name} en EstuRed. Podés ver el detalle en tu panel. Si tenés dudas, escribí a Soporte.`,
   },
   reduced_visibility: {
     subject: "EstuRed: cambió la visibilidad de tu residencia",
-    intro: (name) => `Cambió la visibilidad de ${name} en EstuRed. Entrá a tu panel para ver el detalle y cómo volver a la visibilidad normal. Si tenés dudas, escribí a Soporte.`,
+    intro: (name) => `Cambió la visibilidad de ${name} en EstuRed. Podés ver el detalle en tu panel. Si tenés dudas, escribí a Soporte.`,
   },
   normal_visibility: {
     subject: "EstuRed: tu residencia volvió a la visibilidad normal",
@@ -104,10 +104,12 @@ export async function setQualityVisibilityByAdmin(
   const copy = NOTIFICATION_COPY[params.newStatus];
   const { data: residenceUsers } = await admin
     .from("residence_users")
-    .select("user_id")
+    .select("user_id, role, permissions")
     .eq("residence_id", params.residenceId)
     .eq("is_active", true);
-  for (const ru of residenceUsers ?? []) {
+  // Aviso de calidad: es del dueño (mismo criterio que la verificación, DR10); el staff no lo recibe.
+  const ownerRows = (residenceUsers ?? []).filter((ru) => ru.role === "owner");
+  for (const ru of ownerRows) {
     await createNotification(admin, {
       userId: ru.user_id,
       title: copy.title,
@@ -118,12 +120,12 @@ export async function setQualityVisibilityByAdmin(
       category: "requests_reservations",
     });
   }
-  await sendQualityVisibilityMails(admin, params.residenceId, residence.name, params.newStatus, (residenceUsers ?? []).map((ru) => ru.user_id as string));
+  await sendQualityVisibilityMails(admin, params.residenceId, residence.name, params.newStatus, ownerRows.map((ru) => ru.user_id as string));
 
   return { status: "ok" };
 }
 
-/** Mail best-effort a los miembros activos y no bloqueados: nunca lanza ni deshace el cambio ya aplicado. */
+/** Mail best-effort al dueño activo y no bloqueado: nunca lanza ni deshace el cambio ya aplicado. */
 async function sendQualityVisibilityMails(
   admin: SupabaseClient,
   residenceId: string,
@@ -139,11 +141,15 @@ async function sendQualityVisibilityMails(
     const copy = MAIL_COPY[status];
     const link = `${getAppUrl()}/residence/${residenceId}`;
     for (const r of recipients) {
-      await sendEmail({
-        to: r.email as string,
-        subject: copy.subject,
-        html: `<p>Hola,</p><p>${escapeHtml(copy.intro(residenceName))}</p><p><a href="${link}">Ir a mi panel</a></p>`,
-      });
+      try {
+        await sendEmail({
+          to: r.email as string,
+          subject: copy.subject,
+          html: `<p>Hola,</p><p>${escapeHtml(copy.intro(residenceName))}</p><p><a href="${link}">Ir a mi panel</a></p>`,
+        });
+      } catch (error) {
+        console.error("[residences] setQualityVisibilityByAdmin mail failed:", error instanceof Error ? error.message : error);
+      }
     }
   } catch (error) {
     console.error("[residences] setQualityVisibilityByAdmin mail failed:", error instanceof Error ? error.message : error);
