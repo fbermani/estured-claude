@@ -74,6 +74,7 @@ export async function recordRenewalResidencePaymentReceived(
   if (!payment) return { ok: false, error: "No encontramos el registro de pago de esta renovación." };
 
   let receiptFileId: string | null = null;
+  let receiptPath: string | null = null;
   if (params.receiptFile && params.receiptFile.size > 0) {
     const receiptFile = params.receiptFile;
     if (receiptFile.size > MAX_RECEIPT_BYTES) return { ok: false, error: "El recibo no puede superar los 10MB." };
@@ -117,26 +118,13 @@ export async function recordRenewalResidencePaymentReceived(
       return { ok: false, error: "No pudimos registrar el recibo." };
     }
     receiptFileId = fileRow.id;
+    receiptPath = path;
   }
 
   const now = new Date();
   const feeDeadline = new Date(now.getTime() + 48 * 60 * 60 * 1000);
 
   try {
-    const { error: paymentUpdateError } = await admin
-      .from("external_residence_payments")
-      .update({
-        status: "reported_received_by_residence",
-        amount_reported_usd: params.receivedAmountUsd ?? undefined,
-        amount_reported_ars: params.receivedAmountArs ?? undefined,
-        payment_method_to_residence: params.paymentMethodLabel,
-        residence_receipt_file_id: receiptFileId,
-        reported_received_by_user_id: params.actorUserId,
-        reported_received_at: now.toISOString(),
-      })
-      .eq("id", payment.id);
-    if (paymentUpdateError) throw paymentUpdateError;
-
     const { data: feePayment, error: feeError } = await admin
       .from("estured_fee_payments")
       .insert({
@@ -167,9 +155,29 @@ export async function recordRenewalResidencePaymentReceived(
       .select("id");
     if (offerUpdateError) throw offerUpdateError;
     if (!movedRows || movedRows.length === 0) {
-      await admin.from("estured_fee_payments").delete().eq("id", feePayment.id);
+      const { error: feeDeleteError } = await admin.from("estured_fee_payments").delete().eq("id", feePayment.id);
+      if (feeDeleteError) console.error("[renewals] discarding losing fee failed:", feeDeleteError);
+      if (receiptFileId && receiptPath) {
+        await admin.from("files").delete().eq("id", receiptFileId);
+        await admin.storage.from("payment-proofs").remove([receiptPath]);
+      }
       return { ok: false, error: "Esta renovación no está esperando pago a la residencia." };
     }
+
+    // El pago se actualiza recién después de ganar el claim, para que quien pierde no pise los datos del ganador.
+    const { error: paymentUpdateError } = await admin
+      .from("external_residence_payments")
+      .update({
+        status: "reported_received_by_residence",
+        amount_reported_usd: params.receivedAmountUsd ?? undefined,
+        amount_reported_ars: params.receivedAmountArs ?? undefined,
+        payment_method_to_residence: params.paymentMethodLabel,
+        residence_receipt_file_id: receiptFileId,
+        reported_received_by_user_id: params.actorUserId,
+        reported_received_at: now.toISOString(),
+      })
+      .eq("id", payment.id);
+    if (paymentUpdateError) throw paymentUpdateError;
 
     await createAuditLog(admin, {
       actorUserId: params.actorUserId,
