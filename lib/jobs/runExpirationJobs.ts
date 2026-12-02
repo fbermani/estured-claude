@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { expireFamilyProposals } from "@/lib/jobs/expireFamilyProposals";
 import { expireNegotiationProposals } from "@/lib/jobs/expireNegotiationProposals";
 import { expireApplicationRequests } from "@/lib/jobs/expireApplicationRequests";
+import { remindContactExpiring } from "@/lib/jobs/remindContactExpiring";
 import { remindResidencePayments } from "@/lib/jobs/remindResidencePayments";
 import { remindFeePayments } from "@/lib/jobs/remindFeePayments";
 import { expireEsturedFeeWindows } from "@/lib/jobs/expireEsturedFeeWindows";
@@ -53,6 +54,7 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     guardianConfirmations,
     residencePaymentReminders,
     feePaymentReminders,
+    contactExpiryAlerts,
   ] = await Promise.all([
     expireFamilyProposals(admin),
     expireNegotiationProposals(admin),
@@ -74,6 +76,8 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     remindResidencePayments(admin),
     // DR64 (f): recordatorios y alerta del fee de EstuRed. Idempotente con marcas `*_sent_at`; no vence nada.
     remindFeePayments(admin),
+    // DR81 (f), S13: aviso 24 h antes de que venza una solicitud con contacto y sin pago habilitado. Marca anti-duplicado en BD.
+    remindContactExpiring(admin),
   ]);
   // DR61: los push generados entre las 0:00 y las 8:59 (Argentina) salen en la primera corrida desde las 9:00.
   const queuedPush = await flushQueuedPush(admin);
@@ -98,5 +102,6 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     guardianConfirmations,
     residencePaymentReminders,
     feePaymentReminders,
+    contactExpiryAlerts,
   };
 }

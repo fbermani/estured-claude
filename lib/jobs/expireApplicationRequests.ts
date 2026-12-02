@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { notifyFamilyApplicationMilestone } from "@/lib/family/familyMilestones";
 import { createAuditLog } from "@/lib/audit";
 import { promoteNextQueuedApplication } from "@/lib/applications/roomTypeQueue";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 import { reactivatePausedApplications } from "@/lib/applications/reactivatePausedApplications";
 import { paymentHoldsDeadline } from "@/lib/applications/paymentReportView";
 
@@ -68,6 +69,8 @@ export async function expireApplicationRequests(admin: SupabaseClient): Promise<
     });
     if (row.room_type_id) await promoteNextQueuedApplication(admin, row.room_type_id);
     await notifyFamilyApplicationMilestone(admin, row.id, "expired_no_response");
+    // DR81 (e), (g), S12: estudiante y residencia, y el mail al familiar (su aviso en la app ya sale arriba). Sin culpar a la residencia.
+    await notifyApplicationLifecycle(admin, row.id, "expired_no_response", { familyApp: false });
     expiredCount += 1;
   }
 
@@ -134,6 +137,8 @@ export async function expireApplicationRequests(admin: SupabaseClient): Promise<
       // docs/04 §5.6: las solicitudes pausadas del estudiante se reactivan cuando la activa vence.
       if (row.student_profile_id) await reactivatePausedApplications(admin, row.student_profile_id);
       await notifyFamilyApplicationMilestone(admin, row.id, "expired_no_payment");
+      // DR81 (e), (g), S14: estudiante y residencia, y el mail al familiar (su aviso en la app ya sale arriba).
+      await notifyApplicationLifecycle(admin, row.id, "expired_no_payment", { familyApp: false });
       expiredCount += 1;
     }
   }

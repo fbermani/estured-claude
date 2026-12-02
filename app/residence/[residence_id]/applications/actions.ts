@@ -14,6 +14,7 @@ import { MAX_APPLICATION_TEXT, checkTextMax } from "@/lib/applications/inputLimi
 import { chooseResidencePaymentCollectionCore, enableResidencePaymentCore } from "@/lib/applications/enableResidencePayment";
 import { promoteNextQueuedApplication } from "@/lib/applications/roomTypeQueue";
 import { reactivatePausedApplications } from "@/lib/applications/reactivatePausedApplications";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 
 export type ApplicationActionState = { status: "idle" | "error" | "saved"; message?: string };
 
@@ -176,6 +177,8 @@ export async function establishContact(applicationId: string): Promise<Applicati
       changed_by_role: "system",
       reason_text: "Otra solicitud del mismo estudiante estableció contacto primero.",
     });
+    // DR81 (g), S9: estudiante y familiar; la residencia de la solicitud pausada no recibe aviso.
+    await notifyApplicationLifecycle(admin, other.id as string, "paused");
   }
 
   await createAuditLog(admin, {

@@ -4,6 +4,7 @@ import { createAuditLog } from "@/lib/audit";
 import { createNotification } from "@/lib/notifications/createNotification";
 import { ACTIVE_APPLICATION_STATUSES } from "@/lib/applications/types";
 import { determineInitialApplicationStatus, renewedResponseDeadlineIso } from "@/lib/applications/roomTypeQueue";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 import { MAX_REJECTION_REASON } from "@/lib/applications/inputLimits";
 
 export type ReopenApplicationResult = { status: "ok"; newStatus: string } | { status: "error"; message: string };
@@ -107,6 +108,9 @@ export async function reopenApplication(
       relatedEntityId: application.id,
     });
   }
+
+  // DR81 (d), S19: el estudiante ya recibió su aviso (con el motivo); se suman el familiar y, si ya es visible, la residencia. Sin el motivo.
+  await notifyApplicationLifecycle(admin, application.id, "reopened", { student: false, residence: next.status === "submitted" });
 
   return { status: "ok", newStatus: next.status };
 }

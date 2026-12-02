@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { ROOM_TYPE_VISIBLE_STATUSES } from "@/lib/applications/types";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 
 /**
  * Docs/03 §10.3-10.4 — cola por tipo de habitación en Modo Perfil
@@ -94,6 +95,8 @@ export async function promoteNextQueuedApplication(admin: SupabaseClient, roomTy
       entityId: next.id,
       source: "system",
     });
+    // DR81 (d), S6: estudiante, familiar y residencia. Solo tras la transición real: un reintento no duplica.
+    await notifyApplicationLifecycle(admin, next.id as string, "promoted");
   } catch (error) {
     console.error("[applications] promoteNextQueuedApplication failed:", error);
   }

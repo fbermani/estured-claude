@@ -28,7 +28,14 @@ export type ResidenceTeamEvent = "new_application" | "new_waitlist_entry" | "new
   | "custom_amenity_rejected"
   | "new_resident_link_request"
   | "new_room_change_request"
-  | "room_change_place_matched";
+  | "room_change_place_matched"
+  // DR81 (d), (e), (f): ciclo de la solicitud. Sin nombres ni motivos; no culpan a la residencia.
+  | "application_promoted_from_queue"
+  | "application_reactivated"
+  | "application_reopened"
+  | "application_expired_no_response"
+  | "application_expired_no_payment"
+  | "application_contact_expiring";
 
 /**
  * DR10: estos avisos van SOLO al dueño. El staff no puede actuar sobre ellos (la verificación y el equipo son del dueño),
@@ -64,6 +71,13 @@ export const PERMISSION_BY_EVENT: Partial<Record<ResidenceTeamEvent, ResidencePe
   // DR34: pedidos de cambio de habitación y plazas liberadas que coinciden con uno; los resuelve quien tiene `residents.manage`.
   new_room_change_request: "residents.manage",
   room_change_place_matched: "residents.manage",
+  // DR81: quien revisa las solicitudes recibe el ciclo de cada una.
+  application_promoted_from_queue: "applications.review_contact",
+  application_reactivated: "applications.review_contact",
+  application_reopened: "applications.review_contact",
+  application_expired_no_response: "applications.review_contact",
+  application_expired_no_payment: "applications.review_contact",
+  application_contact_expiring: "applications.review_contact",
 };
 
 /** DR61: categoría de push por evento. `none` = solo in-app. */
@@ -85,6 +99,12 @@ export const CATEGORY_BY_EVENT: Record<ResidenceTeamEvent, NotificationCategory>
   new_resident_link_request: "requests_reservations",
   new_room_change_request: "requests_reservations",
   room_change_place_matched: "requests_reservations",
+  application_promoted_from_queue: "requests_reservations",
+  application_reactivated: "requests_reservations",
+  application_reopened: "requests_reservations",
+  application_expired_no_response: "deadlines",
+  application_expired_no_payment: "deadlines",
+  application_contact_expiring: "deadlines",
 };
 
 const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
@@ -107,11 +127,23 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
   new_resident_link_request: "residences",
   new_room_change_request: "room_change_requests",
   room_change_place_matched: "room_change_place_alerts",
+  application_promoted_from_queue: "application_requests",
+  application_reactivated: "application_requests",
+  application_reopened: "application_requests",
+  application_expired_no_response: "application_requests",
+  application_expired_no_payment: "application_requests",
+  application_contact_expiring: "application_requests",
 };
 
 function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: string): string {
   switch (event) {
     case "new_application":
+    case "application_promoted_from_queue":
+    case "application_reactivated":
+    case "application_reopened":
+    case "application_expired_no_response":
+    case "application_expired_no_payment":
+    case "application_contact_expiring":
     case "reservation_fee_confirmed":
     case "reservation_fee_expired":
       return `/residence/${residenceId}/applications/${entityId}`;
@@ -205,6 +237,55 @@ export function buildResidenceTeamMessage(
         subject: "EstuRed: se confirmó una renovación",
         intro: `Se confirmó una renovación en ${residenceName}: el fee EstuRed quedó pagado.`,
         cta: "Ver renovaciones",
+      };
+    // DR81 (d), (e), (f): ciclo de la solicitud. Sin nombre del estudiante, motivo del admin ni montos; no culpan a la residencia ni prometen disponibilidad.
+    case "application_promoted_from_queue":
+      return {
+        title: `Una solicitud pasó a tu bandeja en ${residenceName}`,
+        body: "Se liberó un cupo y ya podés verla. Tenés 48 horas para responder. La solicitud está sujeta a confirmación de tu parte.",
+        subject: "EstuRed: una solicitud pasó a tu bandeja",
+        intro: `Se liberó un cupo en ${residenceName} y una solicitud ya está en tu bandeja. Tenés 48 horas para responder.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_reactivated":
+      return {
+        title: `Una solicitud volvió a tu bandeja en ${residenceName}`,
+        body: "Estaba en pausa y se reactivó. Tenés 48 horas para responder. La solicitud está sujeta a confirmación de tu parte.",
+        subject: "EstuRed: una solicitud volvió a tu bandeja",
+        intro: `Una solicitud en pausa de ${residenceName} se reactivó. Tenés 48 horas para responder.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_reopened":
+      return {
+        title: `Reabrimos una solicitud en ${residenceName}`,
+        body: "El equipo de EstuRed la volvió a abrir. Tenés 48 horas para responder. La solicitud está sujeta a confirmación de tu parte.",
+        subject: "EstuRed: reabrimos una solicitud",
+        intro: `El equipo de EstuRed reabrió una solicitud en ${residenceName}. Tenés 48 horas para responder.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_expired_no_response":
+      return {
+        title: `Una solicitud en ${residenceName} se cerró por plazo`,
+        body: "Se cumplieron las 48 horas de respuesta y la solicitud se cerró. Las próximas llegan a tu bandeja. Si tenés dudas, escribí a Soporte.",
+        subject: "EstuRed: una solicitud se cerró por plazo",
+        intro: `Una solicitud en ${residenceName} se cerró porque se cumplió el plazo de respuesta de 48 horas. Las próximas llegan a tu bandeja.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_expired_no_payment":
+      return {
+        title: `Una solicitud en ${residenceName} venció sin pago`,
+        body: "No se registró el pago de la reserva dentro del plazo y la solicitud se cerró. No hace falta que hagas nada.",
+        subject: "EstuRed: una solicitud venció sin pago",
+        intro: `Una solicitud en ${residenceName} venció porque no se registró el pago de la reserva dentro del plazo. No hace falta que hagas nada.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_contact_expiring":
+      return {
+        title: `Una solicitud en ${residenceName} vence en 24 horas`,
+        body: "Todavía no se habilitó el pago de la reserva. Si querés avanzar, habilitalo desde la solicitud antes de que venza.",
+        subject: "EstuRed: una solicitud vence en 24 horas",
+        intro: `Una solicitud en ${residenceName} vence en 24 horas: todavía no se habilitó el pago de la reserva. Si querés avanzar, habilitalo desde la solicitud.`,
+        cta: "Ver la solicitud",
       };
     case "new_resident_link_request":
       return {

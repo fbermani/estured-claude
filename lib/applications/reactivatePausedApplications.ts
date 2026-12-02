@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 import { LIVE_RESERVATION_STATUSES } from "@/lib/reservations/reservationStatus";
 
 /**
@@ -79,6 +80,8 @@ export async function reactivatePausedApplications(
         entityId: row.id,
         source: "system",
       });
+      // DR81 (d), S10: estudiante, familiar y residencia (plazo nuevo de 48 h). Solo las filas que esta corrida reactivó.
+      await notifyApplicationLifecycle(admin, row.id as string, "reactivated");
     }
     return { reactivatedCount: reactivated?.length ?? 0 };
   } catch (error) {
