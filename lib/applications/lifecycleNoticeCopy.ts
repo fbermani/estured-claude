@@ -53,7 +53,7 @@ export function lifecycleCopy(input: {
     case "expired_no_payment":
       return {
         title: `${Request} a ${res} venció`,
-        body: `No se registró el pago a la residencia dentro del plazo de 48 horas. ${mine ? "Podés" : `${name} puede`} volver a enviar la solicitud de reserva; la disponibilidad se confirma con la residencia.`,
+        body: `Se cumplió el plazo sin que avanzara el pago de la reserva. ${mine ? "Podés" : `${name} puede`} volver a enviar la solicitud de reserva; la disponibilidad se confirma con la residencia.`,
       };
     case "contact_expiring": {
       const when = input.deadlineIso ? deadlineParts(input.deadlineIso) : null;

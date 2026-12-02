@@ -274,9 +274,9 @@ export function buildResidenceTeamMessage(
     case "application_expired_no_payment":
       return {
         title: `Una solicitud en ${residenceName} venció sin pago`,
-        body: "No se registró el pago de la reserva dentro del plazo y la solicitud se cerró. No hace falta que hagas nada.",
+        body: "Se cumplió el plazo sin que avanzara el pago de la reserva y la solicitud se cerró. No hace falta que hagas nada.",
         subject: "EstuRed: una solicitud venció sin pago",
-        intro: `Una solicitud en ${residenceName} venció porque no se registró el pago de la reserva dentro del plazo. No hace falta que hagas nada.`,
+        intro: `Una solicitud en ${residenceName} venció porque se cumplió el plazo sin que avanzara el pago de la reserva. No hace falta que hagas nada.`,
         cta: "Ver la solicitud",
       };
     case "application_contact_expiring":

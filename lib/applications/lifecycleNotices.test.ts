@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { deleteResidenceCascade } from "@/lib/testing/deleteResidenceCascade";
 import { createTestStudent, deleteTestStudent, type TestStudent } from "@/lib/testing/testStudent";
 import { expireApplicationRequests } from "@/lib/jobs/expireApplicationRequests";
+import { pauseOtherApplications } from "@/lib/applications/pauseOtherApplications";
 import { remindContactExpiring } from "@/lib/jobs/remindContactExpiring";
 
 /**
@@ -123,5 +124,16 @@ describe.skipIf(!hasCreds)("avisos del ciclo de la solicitud (integración)", ()
     const id = await insertApplication({ status: "contact_established", contact_established_at: new Date().toISOString(), payment_deadline_at: new Date(Date.now() + 40 * HOUR_MS).toISOString() });
     await remindContactExpiring(admin);
     expect(await notificationTitles(id)).toHaveLength(0);
+  });
+
+  it("S9: dos pausas simultáneas avisan una sola vez", async () => {
+    // Tope de 2 activas por estudiante (0093): se cierran las de los tests anteriores.
+    await admin.from("application_requests").update({ status: "rejected" }).eq("student_profile_id", student.profileId);
+    const other = await insertApplication({ status: "submitted" });
+    const winnerId = await insertApplication({ status: "contact_established", contact_established_at: new Date().toISOString(), payment_deadline_at: new Date(Date.now() + 40 * HOUR_MS).toISOString() });
+    await Promise.all([pauseOtherApplications(admin, student.profileId, winnerId), pauseOtherApplications(admin, student.profileId, winnerId)]);
+    expect((await notificationTitles(other)).filter((t) => t.includes("quedó en pausa"))).toHaveLength(1);
+    const { data: events } = await admin.from("application_status_events").select("id").eq("application_request_id", other).eq("to_status", "paused_due_to_other_active_request");
+    expect(events).toHaveLength(1);
   });
 });

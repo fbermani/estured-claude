@@ -58,8 +58,8 @@ export async function reopenApplication(
 
   const { data: reopened, error: updateError } = await admin
     .from("application_requests")
-    // DR81 (c) / BUG-1: la reapertura renueva el plazo de respuesta; si no, vence en la corrida siguiente del job.
-    .update({ status: next.status, expires_at: renewedResponseDeadlineIso() })
+    // DR81 (c) / BUG-1: reabierta como visible renueva el plazo de respuesta (si no, vence en la corrida siguiente del job). En cola, no: el plazo se renueva al promoverla.
+    .update(next.status === "submitted" ? { status: next.status, expires_at: renewedResponseDeadlineIso() } : { status: next.status })
     .eq("id", application.id)
     .eq("status", application.status)
     .select("id");

@@ -46,7 +46,8 @@ export async function remindContactExpiring(admin: SupabaseClient, now: Date = n
     const deadlineIso = deadline.toISOString();
     if (row.contact_expiry_alert_for && new Date(row.contact_expiry_alert_for).getTime() === deadline.getTime()) continue;
 
-    // Reclamo: solo avisa quien logra marcar (otra corrida simultánea no duplica).
+    // Reclamo ANTES de enviar: si el envío falla, el aviso no se reintenta. Decisión: se prefiere no duplicar un aviso a perderlo
+    // sin que nadie lo note dos veces; el aviso en la app se crea igual y push/mail son best-effort. Otra corrida simultánea no duplica.
     const base = admin.from("application_requests").update({ contact_expiry_alert_for: deadlineIso }).eq("id", row.id).eq("status", "contact_established");
     const { data: claimed, error: claimError } = await (row.contact_expiry_alert_for
       ? base.eq("contact_expiry_alert_for", row.contact_expiry_alert_for)

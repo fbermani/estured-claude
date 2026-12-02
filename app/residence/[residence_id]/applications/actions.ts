@@ -14,7 +14,7 @@ import { MAX_APPLICATION_TEXT, checkTextMax } from "@/lib/applications/inputLimi
 import { chooseResidencePaymentCollectionCore, enableResidencePaymentCore } from "@/lib/applications/enableResidencePayment";
 import { promoteNextQueuedApplication } from "@/lib/applications/roomTypeQueue";
 import { reactivatePausedApplications } from "@/lib/applications/reactivatePausedApplications";
-import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
+import { pauseOtherApplications } from "@/lib/applications/pauseOtherApplications";
 
 export type ApplicationActionState = { status: "idle" | "error" | "saved"; message?: string };
 
@@ -158,28 +158,8 @@ export async function establishContact(applicationId: string): Promise<Applicati
     changed_by_role: result.actorRole,
   });
 
-  // Pausar otras solicitudes activas del mismo estudiante.
-  const { data: others } = await admin
-    .from("application_requests")
-    .select("id, status")
-    .eq("student_profile_id", result.application.student_profile_id)
-    .neq("id", applicationId)
-    .in("status", ACTIVE_APPLICATION_STATUSES);
-  for (const other of others ?? []) {
-    await admin
-      .from("application_requests")
-      .update({ status: "paused_due_to_other_active_request" })
-      .eq("id", other.id);
-    await admin.from("application_status_events").insert({
-      application_request_id: other.id,
-      from_status: other.status,
-      to_status: "paused_due_to_other_active_request",
-      changed_by_role: "system",
-      reason_text: "Otra solicitud del mismo estudiante estableció contacto primero.",
-    });
-    // DR81 (g), S9: estudiante y familiar; la residencia de la solicitud pausada no recibe aviso.
-    await notifyApplicationLifecycle(admin, other.id as string, "paused");
-  }
+  // Pausar otras solicitudes activas del mismo estudiante (y avisarles, DR81 S9).
+  await pauseOtherApplications(admin, result.application.student_profile_id, applicationId);
 
   await createAuditLog(admin, {
     actorUserId: sessionUser.id,
