@@ -63,7 +63,7 @@ export async function remindRenewalOfferExpiring(admin: SupabaseClient, now: Dat
         body:
           audience === "self"
             ? "Te queda poco tiempo para responder la oferta de renovación. Revisala y respondé desde EstuRed."
-            : `A la oferta de renovación de ${studentName} le queda poco tiempo para ser respondida. Revisenla juntos desde EstuRed.`,
+            : `A la oferta de renovación de ${studentName} le queda poco tiempo para ser respondida. Revísenla juntos desde EstuRed.`,
       }),
       mail: { href: () => `/students/renewals/${row.id}`, cta: "Ver la oferta", footerNote: "Recibís este aviso porque hay una oferta de renovación con plazo." },
     });

@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
+import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 import { removeWaitlistEntriesOnConfirmedReservation } from "@/lib/waitlist-entries/removeWaitlistEntriesOnConfirmedReservation";
 import { extendResidentStayOnRenewal } from "@/lib/residents/extendResidentStayOnRenewal";
 import { insertReceiptWithRetry } from "@/lib/receipts/receiptNumber";
@@ -171,6 +172,13 @@ export async function confirmRenewalAfterFeePaid(
       source: "system",
     });
     await announceConfirmed(false);
+    // DR81 F-11: la renovación quedó confirmada pero sin comprobante; el admin se entera. Nunca lanza.
+    await notifyAdminsSafe(admin, {
+      title: "Falta generar un comprobante de renovación",
+      body: "Una renovación quedó confirmada pero no se pudo generar su comprobante. Revisala en Renovaciones.",
+      entityType: "renewal_offers",
+      entityId: offer.id,
+    });
     return { ok: true, renewalOfferId: offer.id, receiptId: "", verificationCode: "" };
   }
 

@@ -14,6 +14,12 @@ vi.mock("@/lib/audit", () => ({
   alertAdminsOfAuditFailure: vi.fn(async () => {}),
 }));
 vi.mock("@/lib/appUrl", () => ({ getAppUrl: () => "https://test.local" }));
+const adminAlerts: Array<Record<string, unknown>> = [];
+vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({
+  notifyAdminsSafe: vi.fn(async (_a: unknown, p: Record<string, unknown>) => {
+    adminAlerts.push(p);
+  }),
+}));
 vi.mock("@/lib/payments/feeOutcomeNotices", () => ({
   notifyFeeOutcome: vi.fn(async (_a: unknown, p: { withReceipt?: boolean }) => {
     fx.milestone.push(Boolean(p.withReceipt));
@@ -101,6 +107,7 @@ const run = (admin: SupabaseClient) => confirmRenewalAfterFeePaid(admin, { feePa
 
 beforeEach(() => {
   Object.assign(fx, { receipts: 0, waitlist: 0, extend: 0, audit: [], milestone: [], residenceEvents: [] });
+  adminAlerts.length = 0;
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -123,6 +130,19 @@ describe("confirmRenewalAfterFeePaid (cliente falso)", () => {
     expect(fx.waitlist).toBe(1);
     expect(fx.extend).toBe(1);
     expect(fx.audit).toEqual(["renewal_confirmed"]);
+  });
+
+  it("F-11: si falla el comprobante la renovación queda confirmada y el admin recibe un aviso; con comprobante no hay aviso", async () => {
+    const ok = fakeAdmin("estured_fee_pending");
+    await run(ok.admin);
+    expect(adminAlerts).toHaveLength(0);
+
+    const receipts = await import("@/lib/receipts/receiptNumber");
+    vi.mocked(receipts.insertReceiptWithRetry).mockResolvedValueOnce({ data: null, error: { code: "x" }, verificationCode: "", attempts: 3 } as never);
+    const { admin } = fakeAdmin("estured_fee_pending");
+    expect(await run(admin)).toMatchObject({ ok: true, receiptId: "" });
+    expect(adminAlerts).toHaveLength(1);
+    expect(adminAlerts[0]).toMatchObject({ entityType: "renewal_offers", entityId: "ro1" });
   });
 
   it("quien pierde la carrera (la oferta ya no está pendiente, UPDATE con 0 filas) falla sin avisos ni comprobante", async () => {
