@@ -2182,6 +2182,30 @@ La palanca para captar residencias pasa a ser el número real de estudiantes reg
 
 **Estado:** aprobado, sin implementar.
 
+### DR81: completar los avisos del mapa (2026-12-02)
+
+**Fuente:** el dueño pidió corregir todos los huecos necesarios del mapa de avisos (2026-12-02) y delegó en la recomendación del agente. Protocolo `docs/13` §5. Mapa: `docs/propuestas/MAPA_AVISOS_2026-11-29.md`. Extiende DR80. **Enmienda** `docs/04` §5.7 en el punto (c).
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR81 (a) | Alcance: BUG-1, G1 y los grupos A y B del mapa. El grupo C queda para un DR posterior. | supuesto del agente |
+| DR81 (b) | Canal: app y push siempre. Mail cuando hay un plazo para actuar o un resultado final. Una vez por persona. Los mails no llevan nombres, montos ni motivos del admin. | supuesto del agente |
+| DR81 (c) | BUG-1: promover desde la cola y reabrir una solicitud renuevan 48 h de plazo, como ya hace la reactivación. Test que falla antes del arreglo. | supuesto del agente |
+| DR81 (d) | Promovida de la cola (S6), reactivada (S10) y reabierta (S19): avisan al estudiante, al familiar y a la residencia. | supuesto del agente |
+| DR81 (e) | Residencia: aviso 24 h antes de que venza el plazo de respuesta (S7) y aviso cuando una solicitud vence sin respuesta (S12) o sin pago (S14). El texto no culpa a la residencia. | supuesto del agente |
+| DR81 (f) | Contacto sin pago habilitado por vencer (S13): avisa a estudiante, familiar y residencia 24 h antes. | supuesto del agente |
+| DR81 (g) | Estudiante y familiar reciben aviso de rechazo (S11), vencimiento sin respuesta (S12), sin pago (S14), ajuste por vencer y vencido (S17, S18), pausa de otras solicitudes (S9) y cierre por otra reserva confirmada (F-16). | supuesto del agente |
+| DR81 (h) | Propuesta del familiar creada (S1): avisa al estudiante. | supuesto del agente |
+| DR81 (i) | Fee: «No recibí el pago» (F-6) y plazo reabierto (F-9) avisan también al estudiante y a la residencia, con texto neutro. Fee cobrado sin confirmar la reserva (F-10) avisa a todos y al admin. Falla del comprobante (F-11) avisa al admin. | supuesto del agente |
+| DR81 (j) | Revocación pedida (F-14): avisa a la residencia y al admin. El texto a la residencia dice «reserva cancelada» y no menciona la revocación (DR80 j2). | supuesto del agente |
+| DR81 (k) | Renovación: oferta por vencer (R4), aceptada o rechazada (R5) avisan a estudiante, familiar y residencia. Fee a pagar (R7) avisa al estudiante. Fee informado (R8) avisa al admin. | supuesto del agente |
+| DR81 (l) | Residencia: aviso a 30 días sin actualizar disponibilidad (Q5) y al bloquear la habitación a los 45 días (Q6), con mail. Cambio de visibilidad (Q7) con push y mail. | supuesto del agente |
+| DR81 (m) | Alerta de señales de DR80 (i) (Q8): notifica a los admins una vez por cruce de umbral. | supuesto del agente |
+| DR81 (n) | G1: el catálogo oculta los tipos de habitación con `hidden_from_search_at`. Se corrige junto con el orden de DR80 (l). | supuesto del agente |
+
+**Plan:** `docs/superpowers/plans/2026-12-02-correcciones-mapa-avisos.md`.
+**Estado:** aprobado por delegación, sin implementar.
+
 ### DR82: mail de bienvenida al familiar de la preapertura (2026-12-01)
 
 **Fuente:** el dueño aprobó el texto el 2026-12-01. Protocolo `docs/13` §5. Completa DR43.2 y DR67 (j).
