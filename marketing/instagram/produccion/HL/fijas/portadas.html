@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Portadas HL fijas</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box} body{background:#888;display:flex;gap:30px;padding:30px;width:max-content}
+.p{width:1080px;height:1080px;background:#0c3a2c;display:grid;place-items:center;flex:none}
+</style></head><body>
+<!-- Mismo estilo que video/src/hl/Portada.tsx: forest oscuro #0c3a2c, trazo papel de 34, detalle dorado -->
+<div class="p" id="guias"><svg width="620" height="620" viewBox="0 0 620 620" fill="none" stroke="#fffdf8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M 310 150 V 510" stroke="#e9b84b"/>
+  <path d="M 310 170 C 265 135 170 125 70 145 V 465 C 170 445 265 455 310 495"/>
+  <path d="M 310 170 C 355 135 450 125 550 145 V 465 C 450 445 355 455 310 495"/></svg></div>
+<div class="p" id="familias"><svg width="620" height="620" viewBox="0 0 620 620" fill="none" stroke="#fffdf8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M 70 290 L 310 90 L 550 290"/><path d="M 120 255 V 530 H 500 V 255"/>
+  <circle cx="250" cy="335" r="30" fill="#e9b84b" stroke="none"/><circle cx="385" cy="375" r="23" fill="#e9b84b" stroke="none"/>
+  <path d="M 212 490 V 440 C 212 415 230 400 250 400 C 270 400 288 415 288 440 V 490" stroke-width="28"/>
+  <path d="M 352 490 V 458 C 352 442 366 432 385 432 C 404 432 418 442 418 458 V 490" stroke-width="28"/></svg></div>
+<div class="p" id="fundadoras"><svg width="620" height="620" viewBox="0 0 620 620" fill="none" stroke="#fffdf8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M 70 290 L 310 90 L 550 290"/><path d="M 120 255 V 530 H 500 V 255"/>
+  <polygon id="star" fill="#e9b84b" stroke="#e9b84b" stroke-width="10" points=""/></svg></div>
+<script>
+const pts=[];for(let i=0;i<10;i++){const r=i%2?38:95,a=-Math.PI/2+i*Math.PI/5;pts.push((310+r*Math.cos(a)).toFixed(1)+','+(385+r*Math.sin(a)).toFixed(1));}
+document.getElementById('star').setAttribute('points',pts.join(' '));
+</script></body></html>

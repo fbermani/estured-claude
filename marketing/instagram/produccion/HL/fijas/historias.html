@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Historias fijas HL</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 800; src: url("../../../plantillas/carrusel/fuentes/bricolage-grotesque-800-latin.woff2") format("woff2"); }
+@font-face { font-family: "Hanken Grotesk"; font-weight: 400 800; src: url("../../../plantillas/carrusel/fuentes/hanken-grotesk-var-latin.woff2") format("woff2"); }
+:root { --ink:#1d2722; --cream:#fbf6ec; --cream2:#f4ecdc; --paper:#fffdf8; --forest:#1f7d5c; --forest-ink:#0c3a2c; --orange:#c0521d; --butter:#fbeec3; --gold:#e9b84b; --mint:#d7efe2; --peach:#fde1d2; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:#d9d2c4; display:flex; flex-direction:column; gap:40px; padding:40px; width:max-content; font:500 42px/1.35 "Hanken Grotesk", system-ui, sans-serif; }
+
+/* Temas por destacada: Guías (estudiantes, naranja), Familias (crema), Fundadoras (residencias, forest oscuro) */
+.t-guias { --bg:var(--orange); --fg:var(--paper); --accent:var(--butter); --sub:var(--paper); --tag-bg:var(--paper); --tag-fg:var(--orange); --ring:var(--ink);
+  --da:#b54c1b; --db:#a84617; --dl:rgba(255,253,248,.38); --logo:url("../../../assets/logo/estured-marca-sola-sobre-naranja.svg"); }
+.t-familias { --bg:var(--cream); --fg:var(--ink); --accent:var(--forest); --sub:#4a5650; --tag-bg:var(--forest); --tag-fg:var(--paper); --ring:var(--orange);
+  --da:var(--mint); --db:var(--peach); --dl:rgba(31,125,92,.30); --logo:url("../../../assets/logo/estured-marca-sola-tinta.svg"); }
+.t-fundadoras { --bg:var(--forest-ink); --fg:var(--paper); --accent:var(--gold); --sub:var(--paper); --tag-bg:var(--gold); --tag-fg:var(--ink); --ring:var(--gold);
+  --da:#124a39; --db:#10432f; --dl:rgba(233,184,75,.38); --logo:url("../../../assets/logo/estured-marca-sola-crema.svg"); }
+
+.story { position:relative; width:1080px; height:1920px; overflow:hidden; background:var(--bg); color:var(--fg); flex:none; }
+.deco { position:absolute; inset:0; z-index:0; }
+.zone { position:absolute; z-index:2; left:0; right:0; top:250px; height:1420px; padding:0 90px; display:flex; flex-direction:column; }
+.brand { display:flex; align-items:center; gap:18px; height:64px; flex:none; }
+.brand i { width:64px; height:64px; background:var(--logo) center/contain no-repeat; }
+.brand b { font:800 46px/1 "Bricolage Grotesque", sans-serif; letter-spacing:-.02em; }
+.brand b span { color:var(--accent); }
+.tag { margin-left:auto; font-size:32px; font-weight:700; line-height:1.2; padding:10px 28px; border-radius:999px; background:var(--tag-bg); color:var(--tag-fg); }
+.head { margin-top:64px; flex:none; }
+h1 { font:800 98px/1.02 "Bricolage Grotesque", sans-serif; letter-spacing:-.02em; }
+h1 em { font-style:normal; color:var(--accent); }
+.sup { margin-top:26px; font-size:44px; line-height:1.3; color:var(--sub); max-width:900px; }
+.stage { flex:1; display:flex; align-items:center; justify-content:center; min-height:0; }
+.stage.sticker { padding-bottom:210px; } /* espacio libre para el sticker de Instagram */
+.phone { position:relative; border:14px solid var(--ink); border-radius:64px; overflow:hidden; background:var(--paper); box-shadow:0 28px 70px rgb(29 39 34 / .22), 0 6px 18px rgb(29 39 34 / .14); }
+.phone > img { position:absolute; display:block; max-width:none; }
+.ring { position:absolute; border:6px solid var(--ring); border-radius:28px; }
+.patch { position:absolute; background:#f4ecdc; color:#4d4a42; font-weight:400; white-space:nowrap; }
+</style>
+</head>
+<body>
+<script>
+const G = [
+  ["guias","Guías","Cómo elegir <em>residencia</em>","Ubicación, habitaciones, reglas y costos","cap/k13-limpia.png",{x:0,y:1300,w:1170,h:1000},{x:45,y:1350,w:525,h:435},1],
+  ["guias","Guías","Mudarte a <em>Buenos Aires</em>","Documentos, movilidad y primer mes","cap/k13-limpia.png",{x:0,y:1300,w:1170,h:1000},{x:600,y:1350,w:525,h:435},1],
+  ["guias","Guías","Seis errores <em>al mudarte</em>","Y cómo evitarlos","cap/k13-limpia.png",{x:0,y:190,w:1170,h:1000},null,1],
+  ["guias","Guías","Guía <em>para familias</em>","Acompañar la nueva etapa con acuerdos","cap/k13-limpia.png",{x:0,y:1300,w:1170,h:1000},{x:600,y:1810,w:525,h:430},1],
+  ["guias","Guías","Estudiar <em>y convivir</em>","Armá tu miniacuerdo de convivencia","cap/k13-limpia.png",{x:0,y:1300,w:1170,h:1000},{x:45,y:1810,w:525,h:430},1],
+
+  ["familias","Familias","Vos <em>acompañás</em>","La decisión es de tu estudiante","cap/k11-tarjeta.png",{x:0,y:0,w:1090,h:515},null,0],
+  ["familias","Familias","Vinculación <em>voluntaria</em>","El estudiante la aprueba. Los permisos son limitados","../../CAP/export/K11-panel-familiar-celular.png",{x:40,y:1750,w:1090,h:420},null,0,
+     {x:150,y:1922,w:760,h:62,fs:44,text:"Todavía no envió solicitudes."}],
+  ["familias","Familias","Qué vas a <em>poder hacer</em>","Seguir el proceso, sugerir residencias y pagar el fee","cap/k11-tarjeta.png",{x:0,y:0,w:1090,h:855},{x:60,y:535,w:970,h:155},0],
+  ["familias","Familias","¿Todavía no <em>cumplió 18?</em>","Registrate vos y enviale la invitación","../../CAP/export/K01-popup-celular.png",{x:30,y:30,w:1110,h:860},null,0],
+  ["familias","Familias","Sumate <em>como familia</em>","Enterate primero cuando abramos","../../CAP/export/K01-popup-celular.png",{x:30,y:860,w:1110,h:520},{x:62,y:1142,w:1046,h:182},1],
+
+  ["fundadoras","Fundadoras","Programa de <em>15 residencias</em> fundadoras","Menos mensajes, mejor gestión","../../CAP/export/K19-fundadoras-celular.png",{x:40,y:300,w:1090,h:1000},null,0],
+  ["fundadoras","Fundadoras","Tu ficha, <em>con link propio</em>","Perfil Verificado gratis, con fotos, reglas y preguntas","../../CAP/export/K18-compartir-celular.png",{x:40,y:380,w:1090,h:900},null,0],
+  ["fundadoras","Fundadoras","Qué suma <em>ser fundadora</em>","Insignia y lugar destacado al abrir. Premium bonificado el primer año","../../CAP/export/K19-fundadoras-celular.png",{x:40,y:2000,w:1090,h:400},{x:80,y:2015,w:670,h:150},0],
+  ["fundadoras","Fundadoras","Pedí que <em>te contactemos</em>","Charlamos y coordinamos una visita","../../CAP/export/K19-fundadoras-celular.png",{x:40,y:1585,w:1090,h:430},{x:75,y:1608,w:1025,h:200},1],
+];
+// Textura: círculos sobre los bordes, línea ondulada y retícula de puntos. Posiciones distintas por historia (semilla = índice).
+function rng(s){ return () => (s = (s*16807) % 2147483647) / 2147483647; }
+function deco(i){
+  const r = rng(i*97+13), W=1080, H=1920;
+  let s = `<svg class="deco" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+  for (let k=0;k<4;k++){ const cx=(k%2?W:0)+(r()-.5)*260, cy=200+k*470+(r()-.5)*160, rad=210+r()*190;
+    s += `<circle cx="${cx|0}" cy="${cy|0}" r="${rad|0}" fill="${k%2?'var(--db)':'var(--da)'}"/>`; }
+  const y0=(i%2?1610:150)+r()*70, a=50+r()*40; // franjas libres: nunca cruza titular ni apoyo
+  s += `<path d="M -20 ${y0|0} C 220 ${(y0-a)|0}, 360 ${(y0+a)|0}, 560 ${y0|0} S 900 ${(y0-a)|0}, 1100 ${(y0+a/2)|0}" fill="none" stroke="var(--dl)" stroke-width="7" stroke-linecap="round"/>`;
+  const gx=r()<.5?620:60, gy=1750+r()*40;
+  for(let a2=0;a2<5;a2++)for(let b=0;b<4;b++) s+=`<circle cx="${gx+a2*34}" cy="${(gy+b*34)|0}" r="5" fill="var(--dl)"/>`;
+  return s+'</svg>';
+}
+const body = document.body;
+G.forEach((g,i)=>{
+  const [th,tag,h1,sup,src,c,ring,sticker,patch] = g;
+  const maxH = sticker?640:820, maxW = 900;
+  const iw = Math.min(maxW, Math.round(maxH*c.w/c.h)); // ancho interior del marco
+  const k = iw/c.w, ih = Math.round(c.h*k);
+  const sec = document.createElement('section');
+  sec.className = `story t-${th}`; sec.dataset.dest = th; sec.dataset.n = String(G.slice(0,i).filter(x=>x[0]===th).length+1);
+  sec.innerHTML = `${deco(i)}<div class="zone">
+    <div class="brand"><i></i><b>Estu<span>Red</span></b><span class="tag">${tag}</span></div>
+    <div class="head"><h1>${h1}</h1><p class="sup">${sup}</p></div>
+    <div class="stage${sticker?' sticker':''}"><div class="phone" style="width:${iw+28}px;height:${ih+28}px">
+      <img src="${src}" style="width:${Math.round(1170*k)}px;left:${-c.x*k}px;top:${-c.y*k}px" data-w="${1}">
+      ${ring?`<div class="ring" style="left:${(ring.x-c.x)*k}px;top:${(ring.y-c.y)*k}px;width:${ring.w*k}px;height:${ring.h*k}px"></div>`:''}
+      ${patch?`<div class="patch" style="left:${(patch.x-c.x)*k}px;top:${(patch.y-c.y)*k}px;width:${patch.w*k}px;height:${patch.h*k}px;font-size:${patch.fs*k}px;line-height:${patch.h*k}px">${patch.text}</div>`:''}
+    </div></div></div>`;
+  body.appendChild(sec);
+});
+// El ancho de K11-tarjeta es 1090, no 1170: se corrige la escala de esas imágenes al cargar.
+document.querySelectorAll('.story img').forEach(im=>{
+  const done=()=>{ const sec=im.closest('.story'); const m=im.style.width; const nat=im.naturalWidth;
+    if(nat!==1170){ const k=parseFloat(m)/1170; im.style.width=Math.round(nat*k)+'px'; }
+    im.dataset.ready='1'; };
+  im.complete?done():im.addEventListener('load',done);
+});
+</script>
+</body>
+</html>
