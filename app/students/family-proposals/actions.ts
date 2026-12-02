@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/auth/session";
 import { createAuditLog } from "@/lib/audit";
+import { notifyStudentFamilyProposalCreated } from "@/lib/family/notifyFamilyProposalCreated";
 import { recordFamilyProposalResponse } from "@/lib/applications/recordFamilyProposalResponse";
 import { loadRequestableRoomType } from "@/lib/availability/loadRequestableRoomType";
 import { checkReservationWindowOverlap } from "@/lib/students/reservationWindow";
@@ -123,6 +124,9 @@ export async function createFamilyProposal(
     entityId: proposal.id,
     newValue: { residence_id: residenceId, room_type_id: roomTypeId, student_profile_id: studentProfileId },
   });
+
+  // DR81 (h), S1: el estudiante se entera de la propuesta (app y push, sin mail). Nunca lanza.
+  await notifyStudentFamilyProposalCreated(admin, proposal.id as string);
 
   redirect("/students/dashboard");
 }

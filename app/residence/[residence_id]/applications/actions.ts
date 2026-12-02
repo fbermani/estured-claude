@@ -15,6 +15,7 @@ import { chooseResidencePaymentCollectionCore, enableResidencePaymentCore } from
 import { promoteNextQueuedApplication } from "@/lib/applications/roomTypeQueue";
 import { reactivatePausedApplications } from "@/lib/applications/reactivatePausedApplications";
 import { pauseOtherApplications } from "@/lib/applications/pauseOtherApplications";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 
 export type ApplicationActionState = { status: "idle" | "error" | "saved"; message?: string };
 
@@ -310,6 +311,10 @@ export async function rejectApplication(
     reasonCode,
     reasonText: reasonText || undefined,
   });
+
+  // DR81 (g), S11: estudiante y familiar se enteran del resultado (app, push y mail, sin motivo ni nombres). Solo tras el UPDATE condicional
+  // de arriba, así que un reintento (que devuelve STALE_STATE_MESSAGE) no duplica el aviso.
+  await notifyApplicationLifecycle(admin, applicationId, "rejected", { residence: false });
 
   if (result.application.room_type_id) {
     await promoteNextQueuedApplication(admin, result.application.room_type_id);

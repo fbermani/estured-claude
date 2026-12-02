@@ -4,6 +4,8 @@ import { expireFamilyProposals } from "@/lib/jobs/expireFamilyProposals";
 import { expireNegotiationProposals } from "@/lib/jobs/expireNegotiationProposals";
 import { expireApplicationRequests } from "@/lib/jobs/expireApplicationRequests";
 import { remindContactExpiring } from "@/lib/jobs/remindContactExpiring";
+import { remindResponseExpiring } from "@/lib/jobs/remindResponseExpiring";
+import { remindOfferExpiring } from "@/lib/jobs/remindOfferExpiring";
 import { remindResidencePayments } from "@/lib/jobs/remindResidencePayments";
 import { remindFeePayments } from "@/lib/jobs/remindFeePayments";
 import { expireEsturedFeeWindows } from "@/lib/jobs/expireEsturedFeeWindows";
@@ -55,6 +57,8 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     residencePaymentReminders,
     feePaymentReminders,
     contactExpiryAlerts,
+    responseExpiryAlerts,
+    offerExpiryAlerts,
   ] = await Promise.all([
     expireFamilyProposals(admin),
     expireNegotiationProposals(admin),
@@ -78,6 +82,10 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     remindFeePayments(admin),
     // DR81 (f), S13: aviso 24 h antes de que venza una solicitud con contacto y sin pago habilitado. Marca anti-duplicado en BD.
     remindContactExpiring(admin),
+    // DR81 (e), S7: aviso a la residencia 24 h antes de que venza el plazo de respuesta. Marca anti-duplicado en BD (0115).
+    remindResponseExpiring(admin),
+    // DR81 (g), S17: aviso al estudiante y su familiar 24 h antes de que venza la propuesta de ajuste. Marca anti-duplicado en BD (0115).
+    remindOfferExpiring(admin),
   ]);
   // DR61: los push generados entre las 0:00 y las 8:59 (Argentina) salen en la primera corrida desde las 9:00.
   const queuedPush = await flushQueuedPush(admin);
@@ -103,5 +111,7 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     residencePaymentReminders,
     feePaymentReminders,
     contactExpiryAlerts,
+    responseExpiryAlerts,
+    offerExpiryAlerts,
   };
 }

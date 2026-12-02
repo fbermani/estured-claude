@@ -28,6 +28,7 @@ const RESIDENCE_EVENT: Partial<Record<LifecycleEvent, ResidenceTeamEvent>> = {
   expired_no_response: "application_expired_no_response",
   expired_no_payment: "application_expired_no_payment",
   contact_expiring: "application_contact_expiring",
+  offer_expired: "application_offer_expired",
 };
 
 export type LifecycleRecipients = {

@@ -1,4 +1,5 @@
 import "server-only";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 import { notifyFeeOutcome } from "@/lib/payments/feeOutcomeNotices";
 import { notifyResidenceTeam } from "@/lib/residences/notifyResidenceTeam";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -125,10 +126,14 @@ export async function confirmReservationAfterFeePaid(
     .neq("id", reservation.application_request_id)
     .eq("status", "paused_due_to_other_active_request");
   for (const sibling of siblings ?? []) {
-    await admin
+    // DR81 F-16: UPDATE condicional. Solo la llamada que hace la transición registra el evento, promueve la cola y avisa (un reintento no duplica).
+    const { data: closed } = await admin
       .from("application_requests")
       .update({ status: "closed_due_to_other_confirmed_reservation" })
-      .eq("id", sibling.id);
+      .eq("id", sibling.id)
+      .eq("status", "paused_due_to_other_active_request")
+      .select("id");
+    if (!closed || closed.length === 0) continue;
     await admin.from("application_status_events").insert({
       application_request_id: sibling.id,
       from_status: "paused_due_to_other_active_request",
@@ -139,6 +144,8 @@ export async function confirmReservationAfterFeePaid(
     if (sibling.room_type_id) {
       await promoteNextQueuedApplication(admin, sibling.room_type_id);
     }
+    // DR81 (g), F-16: estudiante y familiar se enteran del cierre (app y push; sin mail). La residencia no recibe aviso.
+    await notifyApplicationLifecycle(admin, sibling.id as string, "closed_other_confirmed");
   }
 
   // Descuenta disponibilidad declarada (Modo Perfil Verificado, docs/07 §18.2). Un solo UPDATE atómico en SQL (0093): dos

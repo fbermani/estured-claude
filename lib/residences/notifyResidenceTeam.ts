@@ -35,7 +35,10 @@ export type ResidenceTeamEvent = "new_application" | "new_waitlist_entry" | "new
   | "application_reopened"
   | "application_expired_no_response"
   | "application_expired_no_payment"
-  | "application_contact_expiring";
+  | "application_contact_expiring"
+  // DR81 (e), (g), Ola 3: plazo de respuesta por vencer (S7) y propuesta de ajuste vencida (S18).
+  | "application_response_expiring"
+  | "application_offer_expired";
 
 /**
  * DR10: estos avisos van SOLO al dueño. El staff no puede actuar sobre ellos (la verificación y el equipo son del dueño),
@@ -78,6 +81,8 @@ export const PERMISSION_BY_EVENT: Partial<Record<ResidenceTeamEvent, ResidencePe
   application_expired_no_response: "applications.review_contact",
   application_expired_no_payment: "applications.review_contact",
   application_contact_expiring: "applications.review_contact",
+  application_response_expiring: "applications.review_contact",
+  application_offer_expired: "applications.review_contact",
 };
 
 /** DR61: categoría de push por evento. `none` = solo in-app. */
@@ -105,6 +110,8 @@ export const CATEGORY_BY_EVENT: Record<ResidenceTeamEvent, NotificationCategory>
   application_expired_no_response: "deadlines",
   application_expired_no_payment: "deadlines",
   application_contact_expiring: "deadlines",
+  application_response_expiring: "deadlines",
+  application_offer_expired: "deadlines",
 };
 
 const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
@@ -133,6 +140,8 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
   application_expired_no_response: "application_requests",
   application_expired_no_payment: "application_requests",
   application_contact_expiring: "application_requests",
+  application_response_expiring: "application_requests",
+  application_offer_expired: "application_requests",
 };
 
 function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: string): string {
@@ -144,6 +153,8 @@ function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: strin
     case "application_expired_no_response":
     case "application_expired_no_payment":
     case "application_contact_expiring":
+    case "application_response_expiring":
+    case "application_offer_expired":
     case "reservation_fee_confirmed":
     case "reservation_fee_expired":
       return `/residence/${residenceId}/applications/${entityId}`;
@@ -285,6 +296,22 @@ export function buildResidenceTeamMessage(
         body: "Todavía no se habilitó el pago de la reserva. Si querés avanzar, habilitalo desde la solicitud antes de que venza.",
         subject: "EstuRed: una solicitud vence en 24 horas",
         intro: `Una solicitud en ${residenceName} vence en 24 horas: todavía no se habilitó el pago de la reserva. Si querés avanzar, habilitalo desde la solicitud.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_response_expiring":
+      return {
+        title: `Una solicitud en ${residenceName} vence en 24 horas`,
+        body: "Todavía podés responderla desde la solicitud antes de que se cierre por plazo. La solicitud está sujeta a confirmación de tu parte.",
+        subject: "EstuRed: una solicitud vence en 24 horas",
+        intro: `Una solicitud en ${residenceName} vence en 24 horas. Podés responderla desde la solicitud antes de que se cierre por plazo.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_offer_expired":
+      return {
+        title: `Una propuesta de ajuste en ${residenceName} venció`,
+        body: "Se cumplió el plazo de la propuesta de ajuste y la solicitud se cerró. Si la persona sigue interesada, puede volver a enviarla. No hace falta que hagas nada.",
+        subject: "EstuRed: una propuesta de ajuste venció",
+        intro: `Una propuesta de ajuste en ${residenceName} venció y la solicitud se cerró. Si la persona sigue interesada, puede volver a enviarla. No hace falta que hagas nada.`,
         cta: "Ver la solicitud",
       };
     case "new_resident_link_request":

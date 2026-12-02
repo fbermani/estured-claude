@@ -14,6 +14,7 @@ const sideEffects = {
   audit: [] as string[],
   withReceipt: [] as boolean[],
   residenceEvents: [] as string[],
+  lifecycle: [] as string[],
 };
 vi.mock("@/lib/audit", () => ({
   createAuditLog: vi.fn(async (_admin: unknown, entry: { action: string }) => {
@@ -31,6 +32,11 @@ vi.mock("@/lib/payments/feeOutcomeNotices", () => ({
 vi.mock("@/lib/residences/notifyResidenceTeam", () => ({
   notifyResidenceTeam: vi.fn(async (_admin: unknown, p: { event: string; entityId: string }) => {
     sideEffects.residenceEvents.push(`${p.event}:${p.entityId}`);
+  }),
+}));
+vi.mock("@/lib/applications/lifecycleNotices", () => ({
+  notifyApplicationLifecycle: vi.fn(async (_admin: unknown, applicationId: string, event: string) => {
+    sideEffects.lifecycle.push(`${event}:${applicationId}`);
   }),
 }));
 vi.mock("@/lib/waitlist-entries/removeWaitlistEntriesOnConfirmedReservation", () => ({
@@ -65,6 +71,8 @@ type Db = {
   /** Filas que devuelve el UPDATE condicional de la reserva (0 = otro la confirmó primero). */
   confirmRows: number;
   siblings?: Array<{ id: string; status: string; room_type_id: string | null }>;
+  /** Filas que devuelve el UPDATE condicional de cada solicitud hermana (0 = otra llamada ya la cerró). Por defecto 1. */
+  siblingClaimRows?: number;
 };
 
 type Rpc = { fn: string; args: Record<string, unknown> };
@@ -131,7 +139,15 @@ function fakeAdmin(db: Db) {
           if (state.op === "update") {
             writes.push({ table, patch: state.patch, filters: state.filters });
             const conditional = state.filters.some(([n, a]) => n === "eq" && a[0] === "status" && a[1] === "pending_estured_fee");
-            result = { data: table === "reservations" && conditional ? Array.from({ length: db.confirmRows }, () => ({ id: "r1" })) : [], error: null };
+            const siblingClaim = table === "application_requests" && state.filters.some(([n, a]) => n === "eq" && a[0] === "status" && a[1] === "paused_due_to_other_active_request");
+            result = {
+              data: table === "reservations" && conditional
+                ? Array.from({ length: db.confirmRows }, () => ({ id: "r1" }))
+                : siblingClaim
+                  ? Array.from({ length: db.siblingClaimRows ?? 1 }, () => ({ id: "sib1" }))
+                  : [],
+              error: null,
+            };
           } else if (state.op === "insert") {
             result = { data: null, error: null };
           } else {
@@ -158,7 +174,7 @@ const noSideEffects = () => {
 };
 
 beforeEach(() => {
-  Object.assign(sideEffects, { receipts: 0, waitlist: 0, stayChange: 0, milestone: 0, promote: 0, audit: [], withReceipt: [], residenceEvents: [] });
+  Object.assign(sideEffects, { receipts: 0, waitlist: 0, stayChange: 0, milestone: 0, promote: 0, audit: [], withReceipt: [], residenceEvents: [], lifecycle: [] });
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -231,6 +247,34 @@ describe("confirmReservationAfterFeePaid (cliente falso)", () => {
     if (!result.ok) expect(result.error).toMatch(/cambió de estado/);
     expect(writes.filter((w) => w.table !== "reservations")).toHaveLength(0);
     noSideEffects();
+  });
+
+  it("DR81 F-16: la solicitud pausada se cierra con UPDATE condicional y avisa UNA vez (estudiante y familiar)", async () => {
+    const { admin, writes } = fakeAdmin({
+      feeStatus: "paid",
+      reservationStatus: "pending_estured_fee",
+      confirmRows: 1,
+      siblings: [{ id: "sib1", status: "paused_due_to_other_active_request", room_type_id: "rt2" }],
+    });
+    await run(admin);
+    const closing = writes.find((w) => w.table === "application_requests" && w.patch.status === "closed_due_to_other_confirmed_reservation");
+    expect(closing!.filters).toEqual(expect.arrayContaining([["eq", ["id", "sib1"]], ["eq", ["status", "paused_due_to_other_active_request"]]]));
+    expect(sideEffects.lifecycle).toEqual(["closed_other_confirmed:sib1"]);
+    expect(sideEffects.promote).toBe(1);
+  });
+
+  it("DR81 F-16: si otra llamada ya cerró la solicitud pausada (0 filas), no repite evento, cola ni aviso", async () => {
+    const { admin, writes } = fakeAdmin({
+      feeStatus: "paid",
+      reservationStatus: "pending_estured_fee",
+      confirmRows: 1,
+      siblings: [{ id: "sib1", status: "paused_due_to_other_active_request", room_type_id: "rt2" }],
+      siblingClaimRows: 0,
+    });
+    await run(admin);
+    expect(sideEffects.lifecycle).toEqual([]);
+    expect(sideEffects.promote).toBe(0);
+    expect(writes.filter((w) => w.table === "application_status_events" && w.patch.to_status === "closed_due_to_other_confirmed_reservation")).toHaveLength(0);
   });
 
   it("una reserva en otro estado (cancelada, vencida) no se confirma", async () => {

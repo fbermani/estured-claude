@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { promoteNextQueuedApplication } from "@/lib/applications/roomTypeQueue";
 import { reactivatePausedApplications } from "@/lib/applications/reactivatePausedApplications";
+import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 
 /**
  * Job `expire_negotiation_proposals` (docs/07 §15.6, §31) — cada hora.
@@ -10,8 +11,10 @@ import { reactivatePausedApplications } from "@/lib/applications/reactivatePause
  * que la solicitud pase a `expired_offer_no_response`. La propuesta en
  * sí no tiene un valor "expired" en `student_response` (constraint solo
  * admite accepted/rejected_*) — el estado terminal de la solicitud ya
- * deja constancia de que venció. Sin notificación real (pendiente,
- * docs/00 §29).
+ * deja constancia de que venció. DR81 (g), S18: avisa al estudiante, a su
+ * familiar y a la residencia, una sola vez (el UPDATE condicional de la
+ * solicitud es la transición real; si ya no estaba en el estado esperado,
+ * no avisa).
  */
 export async function expireNegotiationProposals(admin: SupabaseClient): Promise<{ expiredCount: number }> {
   const { data: stale, error } = await admin
@@ -66,6 +69,7 @@ export async function expireNegotiationProposals(admin: SupabaseClient): Promise
     if (applicationRequest?.student_profile_id) {
       await reactivatePausedApplications(admin, applicationRequest.student_profile_id);
     }
+    await notifyApplicationLifecycle(admin, proposal.application_request_id as string, "offer_expired");
     expiredCount += 1;
   }
 
