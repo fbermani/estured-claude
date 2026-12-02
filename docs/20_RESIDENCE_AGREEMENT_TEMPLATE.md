@@ -364,6 +364,8 @@ EstuRed podrá aplicar medidas graduales en caso de incumplimiento.
 
 Medidas posibles: advertencia; solicitud de corrección; reducción de visibilidad; pausa temporal de solicitudes; pausa de publicación; retiro del sello de verificación; suspensión; expulsión de la red EstuRed.
 
+**DR80 (i), (k), (l) (sin implementar):** la alerta de señales (§29) solo pide revisión humana del admin. Reducir la visibilidad pone la residencia al final de «Recomendadas», sin ocultarla. La residencia recibe aviso del cambio por app, push y mail (DR81 (l)).
+
 Motivos posibles: información falsa o engañosa; fotos que no representan el estado real; disponibilidad desactualizada; rechazos reiterados por falta de disponibilidad; cancelaciones injustificadas; trato discriminatorio; incumplimiento de condiciones informadas o acordadas; uso indebido de datos; evasión sistemática del registro de operaciones dentro de EstuRed; reclamos validados reiterados; incumplimiento de términos; negativa a colaborar en casos de soporte relevantes.
 
 ## 29. Cierre por fuera de EstuRed
@@ -371,6 +373,10 @@ Motivos posibles: información falsa o engañosa; fotos que no representan el es
 EstuRed reconoce que, especialmente durante la etapa inicial, puede existir tendencia de algunos usuarios o residencias a continuar conversaciones u operaciones por fuera de la plataforma.
 
 El objetivo de EstuRed no será penalizar automáticamente cada conversación externa, sino construir valor suficiente para que registrar la operación dentro de la plataforma sea más conveniente para ambas partes.
+
+**Señales (DR80 (i), (j), sin implementar).** EstuRed mide, en los últimos 90 días y sobre las solicitudes que llegaron a contacto, tres señales: contacto sin «Pago recibido», fee vencido o dado por no pagado, y revocación pedida. Cada solicitud cuenta una vez. Con 3 casos o más y la mitad o más del universo, el admin recibe una alerta (DR81 (m)). La alerta nunca penaliza sola. Un caso no prueba cierre por fuera.
+
+**Aviso positivo (DR80 (m), (n)).** Los textos a la residencia explican el beneficio de registrar dentro de EstuRed, sin costo y sin acusar. Las condiciones de la residencia suman una sección y una versión nuevas; la revisión legal sigue pendiente.
 
 La Residencia reconoce que las operaciones registradas dentro de EstuRed generan beneficios como: trazabilidad; comprobantes; soporte; renovaciones; lista de espera; métricas operativas; mejor visibilidad; reputación operativa futura; continuidad dentro de la plataforma.
 

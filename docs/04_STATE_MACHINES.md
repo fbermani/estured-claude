@@ -368,6 +368,7 @@ La cola aplica **por plaza** en Gestión Operativa y **por tipo de habitación**
 - La residencia solo puede avanzar con **1 solicitud a la vez** por plaza o tipo de habitación.
 - Cuando una solicitud visible se rechaza, vence o cancela, el sistema promueve la primera de la cola.
 - La promoción genera notificación.
+- **DR81 (c), (d) (enmienda, sin implementar):** promover desde la cola renueva el plazo de respuesta: `expires_at = now() + 48 h`. Reabrir una solicitud hace lo mismo. Sin renovación, la solicitud vence en la corrida siguiente del job. La promoción avisa al estudiante, al familiar y a la residencia.
 
 ---
 
@@ -610,6 +611,7 @@ El fee se calcula sobre la tarifa actual guardada en el `snapshot_final`. No rec
 - Si existe medio de pago automático, el sistema puede intentar cobrar automáticamente.
 - Si falla: hasta **3 intentos dentro de las 48 horas**.
 - Cada intento queda auditado.
+- **DR80 (b), (c) (sin implementar):** si el fee vence, o el admin lo da por no pagado (§8.10), avisan estudiante, familiar vinculado, pagador y equipo de la residencia, sin estado nuevo. Una vez por persona, por app, push y mail.
 - El usuario recibe notificaciones después de cada fallo.
 - Si los 3 intentos fallan o vence el plazo: el fee pasa a `expired` (estado terminal) y la reserva pasa a `expired_fee_unpaid`.
 - Sin fee pagado: no se confirma reserva, no se emite comprobante, la residencia puede liberar la plaza.
@@ -673,6 +675,8 @@ Efectos de `paid` (sin cambios): se confirma la reserva (`pending_estured_fee` �
 > **Resuelto en DR64 (d) (2026-11-21, supuesto del agente pendiente de ratificación del dueño):** «Ya pagué» detiene el vencimiento de 48 horas hasta que el admin valide o registre «No recibí el pago». El job `expireEsturedFeeWindows` excluye `pending_manual_payment` y la validación no revisa `expires_at` en ese estado (fila «Plazo»). DR8 no cambia para `pending_payment_method`.
 >
 > **«No recibí el pago» (DR64 (d)):** el admin registra un motivo de 10 a 500 caracteres. No hay estado nuevo: `admin_disputed_at` marca el caso, el fee sigue en `pending_manual_payment` y la reserva en `pending_estured_fee`. Abre un caso de Soporte `estured_fee_payment`. Con disputa abierta el fee no vence. El caso se cierra de dos formas: el admin marca pagado (DR8, limpia la disputa) o reabre el plazo (§8.8).
+>
+> **Dar por no pagado (DR80 (f), (g), (h), sin implementar):** enmienda DR64 (d). Sin estado nuevo. El admin o superadmin registra un motivo de 10 a 500 caracteres y queda auditado. Solo vale con «No recibí el pago» abierto hace 48 h o más, en reserva inicial. Nunca corta un plazo vigente ni un fee sin disputa. Las renovaciones quedan fuera. Se limpian las marcas de disputa; motivo y comprobante quedan guardados y el caso de Soporte sigue abierto. El aviso de «No recibí el pago» suma que la reserva puede cerrarse después de 48 horas. Si cierra el admin, el texto dice «no pudimos confirmar el pago» y remite a Soporte.
 >
 > **Tope de reaperturas (DR66 (a)):** la reapertura tras «No recibí el pago» suma 1 a `reopen_count`. Con 2 hechas ya no se puede reabrir: el admin valida el pago (DR8) o lo resuelve Soporte. Si el aviso queda 7 días sin respuesta, escala a todos los superadmin (§8.8).
 

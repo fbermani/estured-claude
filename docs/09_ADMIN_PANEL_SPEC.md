@@ -486,7 +486,7 @@ Reserva o renovación; pagador; estudiante beneficiario; residencia; monto; **mo
 
 ### 14.3 Acciones admin
 
-Validar pago manual; rechazar pago manual; reintentar cobro automático; marcar pago como fallido; marcar pago como vencido; emitir reembolso; registrar chargeback; agregar nota interna.
+Validar pago manual; rechazar pago manual; reintentar cobro automático; marcar pago como fallido; marcar pago como vencido; **dar por no pagado** (DR80 (f), con motivo y auditoría, solo reserva inicial con «No recibí el pago» de 48 h o más); emitir reembolso; registrar chargeback; agregar nota interna.
 
 ### 14.4 Regla de reintento automático
 
@@ -716,6 +716,8 @@ Emitir advertencia; reducir visibilidad; pausar temporalmente; suspender; remove
 
 No debe mostrarse ranking público en el MVP.
 
+**DR80 (i), (k), (l), (m) (sin implementar):** señales a 90 días: contacto sin «Pago recibido», fee vencido o dado por no pagado, y revocación. Con 3 casos y 50 % del universo, el admin ve una alerta y decide en esta pantalla; la alerta solo pide revisión humana. `reduced_visibility` va al final de «Recomendadas», después de DR49, sin ocultar. Textos con tono positivo, sin acusar (DR80 (m)). **DR81 (l), (m):** el cambio de visibilidad avisa a la residencia por app, push y mail. La alerta avisa a los admins una vez por cruce de umbral.
+
 ---
 
 ## 24. Administración de notificaciones
@@ -925,5 +927,7 @@ Las revocaciones ejercidas desde el enlace del footer (`07_API_SPEC.md` §18.6) 
 - poder cotejar con la residencia antes de resolver;
 - **resolver con motivo obligatorio y auditoría** (DR6, `docs/00` §31): **"Reintegrar fee"** (fee completo, el 5%; registra fecha, medio y referencia del reintegro) o **"Denegar revocación"** (solo fuera de los 10 días o con causa justificada marcada). El reintegro lo hace EstuRed manualmente por fuera de la plataforma (transferencia); acá solo se registra, no hay integración de pagos;
 - escribir, opcionalmente, un **mensaje para el estudiante** (campo aparte del motivo interno, que no se le muestra nunca).
+
+**DR81 (j) (sin implementar):** al pedirse la revocación avisan la residencia y el admin. El texto a la residencia dice «reserva cancelada» y no menciona la revocación (DR80 (j2)). La revocación cuenta como señal de visibilidad (DR80 (j), `docs/20` §29).
 
 El fee permanece `paid` hasta la resolución; el reintegro nunca es automático. Al resolver se cierra el caso de Soporte y se avisa in-app al estudiante y al pagador. Lo pagado a la residencia queda fuera: EstuRed no lo reintegra.

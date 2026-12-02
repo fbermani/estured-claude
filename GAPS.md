@@ -8,6 +8,8 @@
 
 ## [ABIERTO — alto, regla sin implementar] La búsqueda no oculta tipos vencidos (2026-11-26)
 
+> **Cubierto por DR81 (n) (2026-12-02), sin cerrar hasta implementar:** el catálogo ocultará los tipos con `hidden_from_search_at`, junto con el orden de DR80 (l). Plan: `docs/superpowers/plans/2026-12-02-correcciones-mapa-avisos.md`.
+
 `checkStaleAvailability` marca `hidden_from_search_at` (día 45), pero `lib/residences/catalog.ts` no lo lee: la residencia sigue en `/search`. `docs/03` §9.6, `docs/04` §10.4, DR69 y el aviso del panel dicen que no se ve. Las solicitudes sí se bloquean. Fix: filtrar en el catálogo (definir qué pasa si solo algunos tipos están vencidos).
 
 ## [ABIERTO — medio, operación] La residencia no recibe aviso antes de quedar bloqueada (DR69, 2026-11-26)

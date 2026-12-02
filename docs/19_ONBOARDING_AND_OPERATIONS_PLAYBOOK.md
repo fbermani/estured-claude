@@ -364,7 +364,7 @@ Abrir un caso no suspende automáticamente reserva, renovación o solicitud. Adm
 
 Resultados posibles: sin acción; pedido de más información; acuerdo entre partes; reembolso de fee; penalización de visibilidad; pausa de residencia; suspensión de usuario; remoción de la red.
 
-**Revocaciones del fee (botón de arrepentimiento):** cada revocación ejercida desde el footer abre automáticamente un caso interno de revisión. El admin evalúa posibles patrones de bypass (por ejemplo, revocar el fee después de usar el contacto para acordar por fuera de la plataforma), puede cotejar con la residencia, y resuelve manualmente el reembolso o su denegación, con motivo y auditoría. El fee permanece `paid` hasta esa resolución.
+**Revocaciones del fee (botón de arrepentimiento):** cada revocación ejercida desde el footer abre automáticamente un caso interno de revisión. **DR81 (j):** al ejercerse la revocación se avisa a la residencia y al admin; a la residencia se le dice «reserva cancelada», sin mencionar la revocación. El admin evalúa posibles patrones de bypass (por ejemplo, revocar el fee después de usar el contacto para acordar por fuera de la plataforma), puede cotejar con la residencia, y resuelve manualmente el reembolso o su denegación, con motivo y auditoría. El fee permanece `paid` hasta esa resolución.
 
 ---
 

@@ -1551,7 +1551,8 @@ Validaciones:
 
 Reglas:
 - hasta 3 intentos dentro de 48h;
-- si vence: fee `expired` (terminal) y reserva `expired_fee_unpaid`;
+- si vence: fee `expired` (terminal) y reserva `expired_fee_unpaid`; **DR80 (b):** avisa a estudiante, familiar, pagador y residencia (sin montos ni pagador para la residencia, DR80 (d));
+- **DR80 (a), (c):** al pasar a `paid` y confirmarse la reserva (o la renovación) avisa a las mismas personas, una vez por persona; los mails no llevan nombres;
 - no emitir comprobante hasta `paid`;
 - `idempotency_key` previene cobros duplicados.
 
@@ -1670,6 +1671,11 @@ Efectos: `student_payment_issue_at = now()` y `student_payment_issue_reason`; li
 - Validaciones: fee en `pending_manual_payment` con comprobante, sin disputa abierta, reserva `pending_estured_fee`.
 - Efectos: `admin_disputed_at`, `admin_dispute_reason` y `admin_disputed_by_user_id`; **el estado del fee y de la reserva no cambia**. Avisa al pagador con texto genérico (sin el motivo). Abre un caso de Soporte `estured_fee_payment`, único por reserva. Audita.
 - Salida: marcar pagado (§17.4, limpia la disputa) o `reopenEsturedFeeWindow` extendida (§17.9b).
+- **DR81 (i):** «No recibí el pago» avisa también al estudiante y a la residencia, con texto neutro (sin motivo). Reabrir el plazo (§17.9b) también.
+
+**Server action** `markFeeAsUnpaid` («Dar por no pagado», **DR80 (f), (g), propuesto**, nombre por confirmar al implementar). Roles: `admin`; `superadmin`. Body: `fee_payment_id` y `reason` (de 10 a 500).
+- Validaciones: fee en `pending_manual_payment` con disputa abierta desde hace 48 h o más; reserva inicial `pending_estured_fee`. Rechaza renovaciones, fees sin disputa y plazos vigentes.
+- Efectos: sin estado nuevo (enmienda DR64 (d)); limpia las marcas de disputa; guarda motivo y comprobante; el caso de Soporte sigue abierto; avisa como fee vencido (DR80 (b)) con el texto «no pudimos confirmar el pago»; audita. Cuenta como fee vencido en las señales de `docs/20` §29.
 
 **§17.9b. Reabrir el plazo** (`reopenEsturedFeeWindow`, `lib/reservations/reopenEsturedFeeWindow.ts`). Hoy vale solo para fees `expired`. DR64 la extiende a fees en `pending_manual_payment` con disputa abierta: el fee vuelve a `pending_payment_method`, `expires_at = now() + 48 h`, y se limpian `student_reported_paid_at`, `manual_payment_file_id`, `admin_disputed_*`, `chosen_method` e `instructions_snapshot` (`payment_currency` vuelve a `'ARS'`): el pagador elige el medio de nuevo. El comprobante en disputa NO se borra: queda en `files` con `status = 'archived'` como evidencia del caso de Soporte y su id va en la auditoría (`disputed_proof_file_id`). UPDATE condicional por el estado leído. «Ya pagué» re-chequea que el medio elegido siga habilitado («Elegí otro medio»). Al deshabilitar o cambiar un medio del fee, los fees en `pending_payment_method` que lo tenían elegido se invalidan y el pagador recibe un aviso sin datos de cobro. El respaldo a `payment_settings` rige solo si la tabla no tiene ninguna fila `transfer_ars`. **Tope de reaperturas (DR66 (a)):** cada reapertura (fee vencido o tras «No recibí el pago») suma 1 a `estured_fee_payments.reopen_count` con compare-and-set (`.eq('reopen_count', leído)`); con 2 hechas se rechaza con «Este pago ya se reabrió 2 veces…». En el fee vencido, si el update no devuelve fila, no se toca la reserva. La acción `resolveFeePaymentIssue` con `reopen_payment` también suma 1 (`contact_payer` no). Las pantallas del admin (Pagos y Actividad → Reservas) deshabilitan «Reabrir» con el mensaje. El job `remindFeePayments` escala a los 7 días a todos los superadmin (`admin_escalated_at`; auditoría `estured_fee_escalated_to_superadmin`), sin vencer nada.
 

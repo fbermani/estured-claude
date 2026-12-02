@@ -1312,6 +1312,8 @@ Sin cambios de fondo.
 
 **DR64 (2026-11-21, supuestos del agente):** el detalle suma el medio elegido y la moneda del medio. Acciones nuevas: **«No recibí el pago»** (motivo de 10 a 500 caracteres; abre un caso de Soporte `estured_fee_payment`), y para el aviso «No pude realizar el pago» **«Contactar al pagador»** y **«Reabrir el pago»**. Un fee en `pending_manual_payment` se muestra sin plazo: no vence (`docs/00` DR64 (d)). Con disputa abierta, los botones son «Marcar pagado» y «Reabrir el plazo».
 
+**DR80 (f), (g) (sin implementar):** con «No recibí el pago» abierto hace 48 h o más, aparece **«Dar por no pagado»**: motivo de 10 a 500 caracteres y confirmación con las consecuencias. No aparece en renovaciones, sin disputa ni con plazo vigente. **DR81 (i):** el admin recibe aviso si falla el comprobante (F-11) o si se cobra el fee sin confirmar la reserva (F-10).
+
 ---
 
 ### 8.10b. Medios de cobro del fee *(DR64 (a), supuesto del agente, implementado en B1)*
