@@ -96,9 +96,10 @@ const nextConfig: NextConfig = {
             { source: "/waitlist", destination: "/preregistro", permanent: false },
             // DR42.3: el área de estudiante/familiar no existe en preapertura; «Registro listo» es su único destino.
             { source: "/students/:path*", destination: "/preregistro/listo", permanent: false },
-            { source: "/mi-lugar", destination: "/preregistro/listo", permanent: false },
           ]
         : []),
+      // Links viejos de los mails ya enviados.
+      { source: "/mi-lugar", destination: "/preregistro/listo", permanent: false },
       { source: "/r/:slug", destination: "/residencias/:slug", permanent: false },
       // Lista de espera de pre-lanzamiento retirada (H30/DR31); el código se borró el 2026-11-12. El redirect queda para links viejos; la tabla `waitlist_signups` sigue.
       { source: "/waitlist", destination: "/search", permanent: false },
