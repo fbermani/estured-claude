@@ -42,7 +42,7 @@ La cotización queda fija al enviar la solicitud (DR72). Avisos, `/terms` (versi
 
 ## [ABIERTO — legal, antes de producción] Aviso de cambio de términos (DR72, 2026-11-26)
 
-`/terms` §30 promete avisar por email o en la app antes de que un cambio rija; las condiciones para residencias §13 prometen email con anticipación. No hay mecanismo de aviso ni de reaceptación. Antes de pasar `staging` a `main`, avisar a los usuarios. La fase 3 (DR73) traerá otra versión de `/terms`.
+`/terms` §30 promete avisar por email o en la app antes de que un cambio rija; las condiciones para residencias §14 prometen email con anticipación. Residencias: el aviso existe desde el 2026-12-03 (Q10, `lib/jobs/notifyResidenceTermsChange.ts`, una vez por dueño y versión); la versión 2026-12-03 rige para las ya registradas desde el 18-12-2026: si `main` sale después del 2026-12-08, correr esa fecha (cambia el hash) para mantener la anticipación. Sigue sin haber reaceptación: las residencias ya registradas conservan aceptada la versión anterior. Estudiantes y familiares (`/terms`) siguen sin aviso. **Aviso previo de visibilidad:** la sección 11 promete aviso previo solo antes de la pausa o el retiro por cierre por fuera; `/admin/visibility` permite pasar directo a `reduced_visibility` y Q7 avisa en el mismo momento. Antes de pasar `staging` a `main`, avisar a los usuarios. La fase 3 (DR73) traerá otra versión de `/terms`.
 
 ## [ABIERTO — medio, rendimiento] Material Symbols bloquea el primer pintado (2026-11-08)
 

@@ -299,7 +299,7 @@ Se detalla con las referencias de pantalla.
 Textos y términos van en este bloque. Tono positivo, «sin costo», sin acusar.
 
 - **Task 9:** `AddResidenceForm.tsx`, `RedeemInviteForm.tsx`, panel `app/residence/[residence_id]/page.tsx` (recordatorio contextual), avisos de `lib/residences/setQualityVisibilityByAdmin.ts`.
-- **Task 10:** `lib/legal/residenceTermsText.ts`, `lib/legal/versions.ts` (`residence_terms`), `docs/20`. El hash del consentimiento cambia solo. §13 promete aviso por mail.
+- **Task 10:** `lib/legal/residenceTermsText.ts`, `lib/legal/versions.ts` (`residence_terms`), `docs/20`. El hash del consentimiento cambia solo. §13 (hoy §14) promete aviso por mail. **Hecho (2026-12-03):** sección 11 nueva, versión 2026-12-03, aviso Q10 y tests.
 
 ## Etapa 5 — Cierre
 

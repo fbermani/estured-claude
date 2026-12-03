@@ -38,6 +38,8 @@ describe("notificationHref", () => {
   it("residencia: panel de la residencia y pantallas que dependen de la residencia resuelta", () => {
     expect(notificationHref({ entityType: "residences", entityId: ID, area: "residence" })).toBe(`/residence/${ID}`);
     expect(notificationHref({ entityType: "residence_team", entityId: ID, area: "residence" })).toBe(`/residence/${ID}/team`);
+    // DR80 (n), Q10: el cambio de las Condiciones para residencias abre el texto publicado.
+    expect(notificationHref({ entityType: "residence_terms", entityId: ID, area: "residence" })).toBe("/terms/residencias");
     expect(notificationHref({ entityType: "residence_team", entityId: "x/y", area: "residence" })).toBe("/residence/dashboard");
     // DR63 2b: el aviso de datos de cobro aprobados/rechazados lleva al dueño a «Cobro de la reserva»
     expect(notificationHref({ entityType: "residence_collection_accounts", entityId: ID, area: "residence" })).toBe(`/residence/${ID}/collection`);

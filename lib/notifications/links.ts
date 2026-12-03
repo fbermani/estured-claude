@@ -131,6 +131,9 @@ export function notificationHref(
     case "residence_availability":
       // DR81 (l): el id es el de la residencia; avisos de disponibilidad sin actualizar u oculta.
       return id ? `/residence/${id}/availability` : "/residence/dashboard";
+    case "residence_terms":
+      // DR80 (n), Q10: cambio de las Condiciones para residencias; el id es el de la residencia, pero el texto es uno solo.
+      return "/terms/residencias";
     case "residence_team":
       // DR10: el id es el de la residencia; la pantalla Equipo valida que sea el dueño.
       return id ? `/residence/${id}/team` : "/residence/dashboard";

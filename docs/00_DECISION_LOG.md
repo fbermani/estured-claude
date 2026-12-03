@@ -2180,7 +2180,7 @@ La palanca para captar residencias pasa a ser el número real de estudiantes reg
 **Plan:** `docs/superpowers/plans/2026-11-29-avisos-fee-visibilidad-cierre-por-fuera.md`.
 **Docs pendientes de actualizar:** `docs/04` §8.8 y §8.10; `docs/07` §17.2 y §17.9; `docs/08` §8.10; `docs/09` §14.3, §23 y §35; `docs/19` (revocaciones); `docs/20` §28 y §29.
 
-**Estado:** aprobado, sin implementar.
+**Estado:** aprobado, sin implementar. **(n) implementado en `staging` (2026-12-03):** sección 11 de las condiciones para residencias, versión 2026-12-03, vigencia para las ya registradas desde el 18-12-2026 (supuesto reversible) y aviso Q10 (`lib/jobs/notifyResidenceTermsChange.ts`). Sin reaceptación. Revisión legal pendiente.
 
 ### DR81: completar los avisos del mapa (2026-12-02)
 

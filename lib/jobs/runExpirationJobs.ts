@@ -19,6 +19,7 @@ import { expireRenewalOffers } from "@/lib/jobs/expireRenewalOffers";
 import { expireOperationalAccess } from "@/lib/jobs/expireOperationalAccess";
 import { expireResidenceVerifications } from "@/lib/jobs/expireResidenceVerifications";
 import { notifyExpiringVerifications } from "@/lib/jobs/notifyExpiringVerifications";
+import { notifyResidenceTermsChange } from "@/lib/jobs/notifyResidenceTermsChange";
 import { expireStayChangeIntents } from "@/lib/jobs/expireStayChangeIntents";
 import { runStayFollowups } from "@/lib/jobs/runStayFollowups";
 import { notifyArrivalReminders } from "@/lib/jobs/notifyArrivalReminders";
@@ -63,6 +64,7 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     offerExpiryAlerts,
     renewalOfferExpiryAlerts,
     qualitySignalAlerts,
+    residenceTermsNotices,
   ] = await Promise.all([
     expireFamilyProposals(admin),
     expireNegotiationProposals(admin),
@@ -94,6 +96,8 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     remindRenewalOfferExpiring(admin),
     // DR81 (m), Q8: aviso a los admins una vez por cruce del umbral de señales de calidad (DR80 (i)). Marca anti-duplicado en BD (0117).
     notifyQualitySignalAlerts(admin),
+    // DR80 (n), Q10: aviso a cada dueño de residencia del cambio de las Condiciones para residencias. Una vez por dueño y versión (marca en audit_logs).
+    notifyResidenceTermsChange(admin),
   ]);
   // DR61: los push generados entre las 0:00 y las 8:59 (Argentina) salen en la primera corrida desde las 9:00.
   const queuedPush = await flushQueuedPush(admin);
@@ -123,5 +127,6 @@ export async function runExpirationJobs(admin: SupabaseClient) {
     offerExpiryAlerts,
     renewalOfferExpiryAlerts,
     qualitySignalAlerts,
+    residenceTermsNotices,
   };
 }

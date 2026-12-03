@@ -132,7 +132,7 @@ Columnas: **Est** estudiante · **Fam** familiar · **Pag** pagador del fee · *
 | Q7 | Cambio de visibilidad | ✅ app, push y mail | residencia | DR81 (l), Ola 5b. App y push repiten el motivo; el mail no. |
 | Q8 | Alerta de señales, DR80 (i) | — | ❌ | |
 | Q9 | Pausa o reactivación por admin | ✅ | — | Estudiantes con solicitud abierta: ❌. |
-| Q10 | Cambio de condiciones, DR80 (n) | ❌ | — | §13 promete mail. Ya anotado en `GAPS.md`. |
+| Q10 | Cambio de condiciones, DR80 (n) | ✅ app, push y mail | — | Al dueño, una vez por versión aunque tenga varias residencias (`lib/jobs/notifyResidenceTermsChange.ts`). §14 promete mail con anticipación: la versión 2026-12-03 rige para las ya registradas desde el 18-12-2026. |
 | Q11 | Cambio de perfil resuelto | ✅ | ✅ al pedirlo | |
 | Q12 | Acceso a Gestión Operativa dado, quitado o vencido | ❌ | — | |
 

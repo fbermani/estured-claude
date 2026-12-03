@@ -6,7 +6,17 @@
 export const LEGAL_DOCUMENTS = {
   terms: { version: "2026-11-27", updatedLabel: "27 de noviembre de 2026", title: "Términos y condiciones" },
   privacy: { version: "2026-11-28", updatedLabel: "28 de noviembre de 2026", title: "Política de privacidad" },
-  residence_terms: { version: "2026-11-27", updatedLabel: "27 de noviembre de 2026", title: "Condiciones para residencias" },
+  /**
+   * DR80 (n): sección 11 nueva. `effectiveForExisting`: desde cuándo rige para las residencias ya registradas (aviso Q10 por email con
+   * 15 días de anticipación; supuesto reversible). Si cambia la fecha, cambia el texto y el hash: actualizá también `version`.
+   */
+  residence_terms: {
+    version: "2026-12-03",
+    updatedLabel: "3 de diciembre de 2026",
+    title: "Condiciones para residencias",
+    effectiveForExisting: "2026-12-18",
+    effectiveForExistingLabel: "18 de diciembre de 2026",
+  },
   /** Casilla del fee (`lib/legal/clauses.ts`). */
   estured_fee_terms: { version: "2026-11-22", updatedLabel: "22 de noviembre de 2026", title: "Política del fee" },
   /** Casilla de responsabilidad de la residencia (`lib/legal/clauses.ts`). */

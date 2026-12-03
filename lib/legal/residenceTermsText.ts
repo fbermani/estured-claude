@@ -3,7 +3,13 @@
  * (Ola 0 de la auditoría legal, LEG-013) y `docs/20`. §5 ya refleja DR65 (c): EstuRed no revisa ni aprueba los datos de cobro.
  * Es dato puro: la página lo muestra y `lib/legal/consentVersion.ts` calcula su hash. Se acepta con casilla propia al dar de alta
  * una residencia (invitación y alta directa del dueño).
+ *
+ * Versión 2026-12-03 (DR80 (n)): sección 11 nueva y renumeración 11–13 → 12–14. Subir la versión no pide reaceptación ni bloquea el
+ * panel: solo cambia la versión y el hash de los consentimientos nuevos. Las residencias ya registradas reciben el aviso Q10
+ * (`lib/jobs/notifyResidenceTermsChange.ts`) y la versión les rige desde `effectiveForExisting` (supuesto reversible, docs/13 §4).
  */
+import { LEGAL_DOCUMENTS } from "@/lib/legal/versions";
+
 export interface ResidenceTermsSection {
   title: string;
   paras?: string[];
@@ -82,21 +88,34 @@ export const RESIDENCE_TERMS_SECTIONS: ResidenceTermsSection[] = [
     ],
   },
   {
-    title: "11. Suspensión y baja",
+    // DR80 (n): sección nueva. Revisión legal pendiente. No menciona revocaciones (DR80 j2) ni umbrales de la señal (supuestos reversibles).
+    title: "11. Registro de las reservas y visibilidad",
+    paras: [
+      "Registrar en la plataforma las solicitudes, el pago de la reserva y la reserva no tiene costo para la residencia. Le da trazabilidad, comprobantes y acceso a Soporte.",
+      "La residencia responde las solicitudes dentro del plazo, mantiene la ficha y la disponibilidad al día, y registra en la plataforma las reservas que surgen de contactos recibidos por EstuRed.",
+      "EstuRed mide estos puntos en cada residencia; por ejemplo, las solicitudes que llegan a contacto y no terminan en una reserva registrada. Una señal sola no prueba que una reserva se cerró por fuera de EstuRed. Las señales solo llevan a una revisión hecha por una persona de EstuRed, que puede contactar a la residencia antes de decidir.",
+      "Según la gravedad y la reiteración, EstuRed puede enviar un aviso de calidad o mostrar la residencia al final de «Recomendadas». Esa medida no oculta la residencia ni cambia sus precios.",
+      "Si la residencia usa la plataforma de forma sistemática solo para captar contactos y cierra las reservas por fuera, y no lo corrige después de un aviso, EstuRed puede aplicar la sección 12.",
+      "EstuRed avisa cada medida en la plataforma, con su motivo, y también por email. La residencia puede escribir a Soporte para aportar información y pedir que se revise la medida.",
+    ],
+  },
+  {
+    title: "12. Suspensión y baja",
     paras: [
       "EstuRed puede pausar o retirar la publicación ante datos falsos, reclamos fundados o incumplimientos, con aviso y motivo. La residencia puede pedir la baja cuando quiera, sin afectar las reservas ya confirmadas.",
     ],
   },
   {
-    title: "12. Responsabilidad e indemnidad",
+    title: "13. Responsabilidad e indemnidad",
     paras: [
       "La residencia responde frente a EstuRed por los reclamos de terceros que surjan de su alojamiento, sus cobros, sus datos de cobro o su contenido.",
     ],
   },
   {
-    title: "13. Modificaciones, ley y jurisdicción",
+    title: "14. Modificaciones, ley y jurisdicción",
     paras: [
       "EstuRed avisa los cambios por email con anticipación. Rigen las leyes de la República Argentina y los tribunales ordinarios que correspondan.",
+      `Esta versión rige desde su publicación para las residencias que se registran desde ese día. Para las residencias ya registradas, rige desde el ${LEGAL_DOCUMENTS.residence_terms.effectiveForExistingLabel}.`,
     ],
   },
 ];

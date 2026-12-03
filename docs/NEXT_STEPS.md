@@ -2,6 +2,12 @@
 
 # EstuRed — Próximos pasos
 
+## Condiciones para residencias, DR80 (n) y Q10 — 2026-12-03
+
+- Revisión de un abogado: sección 11, vigencia sin reaceptación y plazo de 15 días (`docs/20` §43).
+- Si `main` sale después del 2026-12-08: correr la fecha de vigencia (`lib/legal/versions.ts`).
+- Decidir si «aviso previo» se exige también antes de `reduced_visibility` (hoy Q7 avisa al aplicarla).
+
 ## Textos públicos y reglas (DR68–DR70, 2026-11-26)
 
 - [x] Textos de páginas públicas, ficha, registro y paneles en `staging`.
