@@ -2,6 +2,7 @@
  * Seed ADITIVO de las señales de calidad (DR80 (i), DR81 (m)) en estured-dev. Datos FICTICIOS sobre residencias `-demo`.
  *   - Residencia Palermo Soho: 5 contactos, 3 casos (60 %): «Para revisar». Suma uno fuera de la ventana (no cuenta).
  *   - Residencia Recoleta Plaza: 8 contactos, 2 casos (25 %): sin alerta.
+ *   - Casa Almagro: 2 solicitudes sin respuesta y ningún contacto (a la vista, sin alerta).
  * Usa un estudiante ficticio propio (no toca a los demo existentes). UUIDs fijos: idempotente y borrable.
  * Requiere antes seed-demo-search-residences.mjs. No envía avisos.
  *
@@ -25,11 +26,13 @@ const must = (r, ctx) => {
 };
 
 const EMAIL = "senales.calidad@estured.test";
-const SLUGS = ["residencia-palermo-soho-demo", "residencia-recoleta-plaza-demo"];
-// p=sin pago, f=fee vencido, r=revocación, ok=contacto sin señal, old=fuera de los 90 días
+const SLUGS = ["residencia-palermo-soho-demo", "residencia-recoleta-plaza-demo", "casa-almagro-estudiantes-demo"];
+// p=sin pago, f=fee vencido, r=revocación, ok=contacto sin señal, old=fuera de los 90 días, nr=sin respuesta
 const PLAN = {
   "residencia-palermo-soho-demo": ["p", "f", "r", "ok", "ok", "old"],
   "residencia-recoleta-plaza-demo": ["p", "f", "ok", "ok", "ok", "ok", "ok", "ok"],
+  // Va al final: los UUID salen del orden.
+  "casa-almagro-estudiantes-demo": ["nr", "nr"],
 };
 const TOTAL = Object.values(PLAN).flat().length;
 // Prefijo propio: snapshot (a), solicitud (b), pago a la residencia (c), reserva (d), fee (e).
@@ -101,12 +104,12 @@ for (const slug of SLUGS) {
       }),
       "snapshot",
     );
-    const status = kind === "p" || kind === "old" ? "expired_no_student_payment" : kind === "f" || kind === "r" ? "converted_to_reservation" : "cancelled_by_student";
+    const status = kind === "nr" ? "expired_no_residence_response" : kind === "p" || kind === "old" ? "expired_no_student_payment" : kind === "f" || kind === "r" ? "converted_to_reservation" : "cancelled_by_student";
     must(
       await admin.from("application_requests").upsert({
         id: uid("b", n), student_profile_id: profile.id, contact_target: "student", residence_id: residence.id, room_type_id: roomType.id,
         status, desired_start_date: "2027-03-01", initial_duration_months: 3, academic_objective: "Datos de demo",
-        snapshot_original_id: uid("a", n), created_by_user_id: userId, contact_established_at: when, created_at: when, expires_at: when,
+        snapshot_original_id: uid("a", n), created_by_user_id: userId, contact_established_at: kind === "nr" ? null : when, created_at: when, expires_at: when,
       }),
       "solicitud",
     );
