@@ -18,21 +18,22 @@ const ACTION_BY_STATUS: Record<QualityVisibilityStatus, string> = {
   normal_visibility: "residence_visibility_restored",
 };
 
-/** DR80 (m): tono positivo, sin culpar. El motivo va al final porque lo escribe el admin. */
+const withPeriod = (text: string) => (/[.!?…]$/.test(text) ? text : `${text}.`);
+
+/** DR80 (m): tono positivo, sin culpar ni suponer la causa. El motivo lo escribe el admin. */
 const NOTIFICATION_COPY: Record<QualityVisibilityStatus, { title: string; body: (residenceName: string, reason: string) => string }> = {
   warning: {
     title: "Tenés un aviso de calidad de EstuRed",
-    body: (name, reason) =>
-      `Podés cuidar la visibilidad de ${name}: respondé las solicitudes, actualizá tu disponibilidad y registrá cada «Pago recibido». Si tenés dudas, escribí a Soporte. Motivo: ${reason}`,
+    body: (name, reason) => `Hay un aviso de calidad para ${name}. Motivo: ${withPeriod(reason)} Si tenés dudas, escribí a Soporte.`,
   },
   reduced_visibility: {
     title: "Cambió la visibilidad de tu residencia",
     body: (name, reason) =>
-      `Ahora ${name} aparece al final de «Recomendadas». El cambio no oculta tu ficha. Respondé las solicitudes, actualizá tu disponibilidad y registrá cada «Pago recibido». Si tenés dudas, escribí a Soporte. Motivo: ${reason}`,
+      `Ahora ${name} aparece al final de «Recomendadas», sin ocultarse. Motivo: ${withPeriod(reason)} Si tenés dudas, escribí a Soporte.`,
   },
   normal_visibility: {
     title: "EstuRed restauró la visibilidad normal de tu residencia",
-    body: (name, reason) => `${name} volvió a la visibilidad normal. Seguí gestionando tus solicitudes desde tu panel. Motivo: ${reason}`,
+    body: (name, reason) => `${name} volvió a la visibilidad normal. Motivo: ${reason}`,
   },
 };
 
