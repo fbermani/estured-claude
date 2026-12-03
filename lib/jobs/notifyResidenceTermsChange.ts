@@ -137,8 +137,9 @@ export async function notifyResidenceTermsChange(admin: SupabaseClient): Promise
       const user = userById.get(ownerId);
       if (!user || user.is_active === false || user.is_blocked === true) continue;
       const residenceId = residenceByOwner.get(ownerId) as string;
-      let sent = 0;
-      let failed = 0;
+      // Canales requeridos que todavía no constan como entregados. Un reclamo perdido o fallido NO cuenta como entregado.
+      const open = new Set<Channel>(user.email ? ["app", "mail"] : ["app"]);
+      for (const channel of [...open]) if (marked.has(`${ownerId}:${channel}`)) open.delete(channel);
 
       if (!marked.has(`${ownerId}:app`) && (await claim(admin, ownerId, doc.version, "app"))) {
         const delivered = await createNotification(admin, {
@@ -149,9 +150,8 @@ export async function notifyResidenceTermsChange(admin: SupabaseClient): Promise
           relatedEntityId: residenceId,
           category: "deadlines",
         });
-        if (delivered) sent += 1;
+        if (delivered) open.delete("app");
         else {
-          failed += 1;
           await release(admin, ownerId, doc.version, "app");
         }
       }
@@ -168,16 +168,16 @@ export async function notifyResidenceTermsChange(admin: SupabaseClient): Promise
         } catch (mailError) {
           reason = mailError instanceof Error ? mailError.message : String(mailError);
         }
-        if (reason === null) sent += 1;
+        if (reason === null) open.delete("mail");
         else {
-          failed += 1;
           console.error("[jobs] notifyResidenceTermsChange mail not sent:", ownerId, reason);
           recordOpsEvent({ kind: "failure", flow: "mail", code: "terms_notice_not_sent", userId: ownerId, message: reason });
           await release(admin, ownerId, doc.version, "mail");
         }
       }
 
-      if (sent === 0 || failed > 0) continue;
+      // Si las dos marcas ya estaban y falta la auditoría (corridas partidas), se escribe ahora.
+      if (open.size > 0) continue;
       await createAuditLog(admin, {
         actorUserId: null,
         actorRole: "system",

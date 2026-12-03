@@ -129,6 +129,40 @@ describe("notifyResidenceTermsChange: entrega y marcas (migración 0118)", () =>
     expect(mails).toHaveLength(1);
   });
 
+  it("solapadas: la auditoría queda una sola vez, tras la corrida siguiente", async () => {
+    const { client, tables } = createInMemorySupabase(one());
+    const admin = client as unknown as SupabaseClient;
+    await Promise.all([notifyResidenceTermsChange(admin), notifyResidenceTermsChange(admin)]);
+    await notifyResidenceTermsChange(admin);
+    expect(tables.audit_logs).toHaveLength(1);
+  });
+
+  it.each(["XX000", "23505"])("si el reclamo del mail falla (%s), no audita y la corrida siguiente lo envía", async (code) => {
+    const { client, tables } = createInMemorySupabase(one());
+    const from = client.from.bind(client);
+    let fail = true;
+    (client as unknown as { from: unknown }).from = (t: string) => {
+      const q = from(t) as unknown as { insert: (p: Record<string, unknown>) => unknown };
+      const insert = q.insert.bind(q);
+      q.insert = (p) => {
+        if (t === "residence_terms_notice_marks" && p.channel === "mail" && fail) {
+          fail = false;
+          return Promise.resolve({ error: { code, message: "boom" } });
+        }
+        return insert(p);
+      };
+      return q;
+    };
+    const admin = client as unknown as SupabaseClient;
+    await notifyResidenceTermsChange(admin);
+    expect(tables.audit_logs).toHaveLength(0);
+    expect(mails).toHaveLength(0);
+    await notifyResidenceTermsChange(admin);
+    expect(mails).toHaveLength(1);
+    expect(notifications).toHaveLength(1);
+    expect(tables.audit_logs).toHaveLength(1);
+  });
+
   it("si el aviso en la app no se guarda, libera la marca y reintenta solo ese canal", async () => {
     vi.mocked(createNotification).mockResolvedValueOnce(false);
     const { client, tables } = createInMemorySupabase(one());
