@@ -61,7 +61,11 @@ export function notificationHref(
   // Defensa: nunca armar una ruta con un id que no sea un UUID.
   const id = entityId && UUID_RE.test(entityId) ? entityId : null;
 
-  if (area === "admin") return ADMIN_LIST[entityType] ?? null;
+  if (area === "admin") {
+    // DR81 (m), Q8: el aviso no nombra la residencia; el detalle la identifica y muestra sus señales.
+    if (entityType === "residences" && id) return `/admin/residences/${id}`;
+    return ADMIN_LIST[entityType] ?? null;
+  }
 
   if (area === "student") {
     switch (entityType) {

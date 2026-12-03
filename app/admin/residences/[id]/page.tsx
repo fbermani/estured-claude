@@ -15,6 +15,8 @@ import { getStaleAvailabilityByResidence, staleAvailabilityMessage } from "@/lib
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { getResidenceLocation } from "@/lib/residences/residenceLocation";
 import { ResidenceLocationForm } from "@/app/admin/residences/[id]/ResidenceLocationForm";
+import { QualitySignalsBreakdown, qualityCasesShare } from "@/components/admin/QualitySignals";
+import { computeQualitySignals, isQualityAlert, type QualitySignals } from "@/lib/residences/qualitySignals";
 
 export const metadata: Metadata = { title: "Detalle de residencia" };
 export const dynamic = "force-dynamic";
@@ -169,6 +171,15 @@ export default async function AdminResidenceDetailPage({ params }: { params: Pro
   }
   const verificationExpiresAt = (verificationResult.data as { expires_at: string | null } | null)?.expires_at ?? null;
 
+  // DR80 (i): señal interna. `undefined` = no se pudo calcular.
+  let signals: QualitySignals | undefined;
+  try {
+    signals = (await computeQualitySignals(admin)).get(id) ?? { contacts: 0, cases: 0, withoutPayment: 0, feeOverdue: 0, revocations: 0 };
+  } catch (signalsError) {
+    console.error("[admin/residences/[id]] quality signals failed:", signalsError);
+  }
+  const signalsAlert = signals ? isQualityAlert(signals) : false;
+
   const roomTypes = (roomTypesResult.data as unknown as RoomTypeRow[]) ?? [];
   const reservations = (reservationsResult.data as unknown as ReservationRow[]) ?? [];
   const supportCases = (supportResult.data as unknown as SupportRow[]) ?? [];
@@ -179,7 +190,7 @@ export default async function AdminResidenceDetailPage({ params }: { params: Pro
   const badge = RESIDENCE_STATUS_BADGE[residence.status] ?? { label: "Estado en revisión", tone: "neutral" as const };
 
   return (
-    <div className="p-8">
+    <div className="p-4 sm:p-8">
       <Link href="/admin/residences" className="text-sm font-bold hover:underline" style={{ color: cmd.primary }}>
         ← Residencias
       </Link>
@@ -205,7 +216,63 @@ export default async function AdminResidenceDetailPage({ params }: { params: Pro
         </div>
       )}
 
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <AdminCard className="mt-6 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold" style={{ color: cmd.onSurface }}>
+            Señales de calidad · 90 días
+          </h2>
+          {signalsAlert && <AdminBadge tone="amber">Para revisar</AdminBadge>}
+        </div>
+        {!signals ? (
+          <p role="alert" className="mt-3 text-sm" style={{ color: cmd.amber }}>
+            No pudimos calcular las señales. Recargá la página.
+          </p>
+        ) : signals.contacts === 0 ? (
+          <p className="mt-3 text-sm" style={{ color: cmd.outline }}>
+            Sin contactos en los últimos 90 días.
+          </p>
+        ) : (
+          <>
+            <dl className="mt-3 grid grid-cols-3 gap-3">
+              {(
+                [
+                  ["Contactos", signals.contacts],
+                  ["Con señal", signals.cases],
+                  ["Porcentaje", `${qualityCasesShare(signals)} %`],
+                ] as const
+              ).map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="text-xs" style={{ color: cmd.outline }}>
+                    {label}
+                  </dt>
+                  <dd className="text-[28px] font-bold tabular-nums" style={{ color: cmd.onSurface }}>
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <details className="mt-2">
+              <summary
+                className="min-h-11 cursor-pointer rounded-field py-2.5 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                style={{ color: cmd.primary }}
+              >
+                Ver por tipo
+              </summary>
+              <div className="max-w-sm">
+                <QualitySignalsBreakdown signals={signals} />
+              </div>
+            </details>
+          </>
+        )}
+        <p className="mt-2 text-xs" style={{ color: cmd.outline }}>
+          Son indicios, no pruebas. Solo los ve el equipo de EstuRed.
+        </p>
+        <Link href={`/admin/visibility#residencia-${id}`} className="inline-flex min-h-11 items-center text-sm font-bold hover:underline" style={{ color: cmd.primary }}>
+          Ir a Visibilidad
+        </Link>
+      </AdminCard>
+
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <AdminCard className="p-5">
           <h2 className="text-sm font-bold" style={{ color: cmd.onSurface }}>
             Estado y verificación

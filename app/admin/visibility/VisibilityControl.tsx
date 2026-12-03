@@ -49,7 +49,14 @@ function StatusChangeForm({
 
   return (
     <form action={formAction} className="flex w-64 flex-col items-end gap-1.5">
-      <Textarea label="Motivo (obligatorio)" name="reason" rows={2} required className="self-stretch" />
+      <Textarea
+        label="Motivo (obligatorio)"
+        name="reason"
+        rows={2}
+        required
+        className="self-stretch"
+        hint="La residencia lee este motivo. No menciones revocaciones ni datos de estudiantes."
+      />
       {state.status === "error" && (
         <span className="text-xs font-medium" style={{ color: cmd.rose }}>
           {state.message}

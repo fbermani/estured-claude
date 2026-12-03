@@ -74,6 +74,8 @@ describe("notificationHref", () => {
     expect(notificationHref({ entityType: "reservations", entityId: ID, area: "admin" })).toBe("/admin/reservations");
     expect(notificationHref({ entityType: "support_cases", entityId: ID, area: "admin" })).toBe("/admin/support-cases");
     expect(notificationHref({ entityType: "payment_settings", entityId: ID, area: "admin" })).toBe("/admin/payment-settings");
+    expect(notificationHref({ entityType: "residences", entityId: ID, area: "admin" })).toBe(`/admin/residences/${ID}`);
+    expect(notificationHref({ entityType: "residences", entityId: null, area: "admin" })).toBe("/admin/residences");
   });
 
   it("tipos desconocidos o sin tipo no generan enlaces", () => {

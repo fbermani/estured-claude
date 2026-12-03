@@ -105,7 +105,7 @@ export default async function AdminVisibilityPage() {
                 const badge = STATUS_BADGE[r.quality_visibility_status];
                 const notes = notesByResidence.get(r.id) ?? [];
                 return (
-                  <tr key={r.id} style={{ borderBottom: `1px solid ${cmd.border}` }}>
+                  <tr key={r.id} id={`residencia-${r.id}`} style={{ borderBottom: `1px solid ${cmd.border}` }}>
                     <td className="px-4 py-2.5 font-medium" style={{ color: cmd.onSurface }}>
                       {r.name}
                     </td>

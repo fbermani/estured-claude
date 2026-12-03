@@ -10,6 +10,8 @@ import { PauseResidenceControl } from "@/app/admin/residences/PauseResidenceCont
 import { OperationalAccessControl } from "@/app/admin/residences/OperationalAccessControl";
 import { RESIDENCE_STATUS_BADGE } from "@/app/admin/residences/statusBadge";
 import { getStaleAvailabilityByResidence } from "@/lib/residences/staleAvailability";
+import { QualitySignalsCompact } from "@/components/admin/QualitySignals";
+import { computeQualitySignals, isQualityAlert, type QualitySignals } from "@/lib/residences/qualitySignals";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 
 export const metadata: Metadata = { title: "Residencias" };
@@ -49,6 +51,20 @@ export default async function AdminResidencesPage({
   // H23: residencias con disponibilidad vencida (tipos ocultos o sin actualizar).
   const staleByResidence = admin ? await getStaleAvailabilityByResidence(admin) : new Map();
   const onlyStale = filter === "stale-availability";
+  // DR80 (i): señales internas de los últimos 90 días. Si fallan, la lista abre igual.
+  let signals: Map<string, QualitySignals> | null = null;
+  if (admin) {
+    try {
+      signals = await computeQualitySignals(admin);
+    } catch (signalsError) {
+      console.error("[admin/residences] quality signals failed:", signalsError);
+    }
+  }
+  const toReview = allResidences.filter((r) => {
+    const s = signals?.get(r.id);
+    return s ? isQualityAlert(s) : false;
+  });
+
   const residences = onlyStale ? allResidences.filter((r) => staleByResidence.has(r.id)) : allResidences;
   const activeCount = allResidences.filter((r) => r.status === "verified_active").length;
   const pausedCount = allResidences.filter((r) => r.status === "paused_by_admin").length;
@@ -74,6 +90,27 @@ export default async function AdminResidencesPage({
             Ver todas
           </Link>
         </p>
+      )}
+
+      {admin && signals === null ? (
+        <p role="alert" className="mt-3 rounded-field px-4 py-3 text-sm font-medium" style={{ backgroundColor: cmd.amberBg, color: cmd.amber }}>
+          No pudimos calcular las señales de calidad. Recargá la página.
+        </p>
+      ) : (
+        toReview.length > 0 && (
+          <div className="mt-3 rounded-field px-4 py-2 text-sm" style={{ backgroundColor: cmd.amberBg, color: cmd.amber }}>
+            <p className="py-1 font-bold tabular-nums">Para revisar: {toReview.length}</p>
+            <ul className="flex flex-wrap gap-x-4">
+              {toReview.map((r) => (
+                <li key={r.id}>
+                  <Link href={`/admin/residences/${r.id}`} className="inline-flex min-h-11 items-center font-medium underline">
+                    {r.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
       )}
 
       <form method="get" className="mt-4">
@@ -111,6 +148,14 @@ export default async function AdminResidencesPage({
                     {r.has_operational_management_access ? "Gestión con acceso" : "Gestión sin acceso"}
                   </AdminBadge>
                 </div>
+                {signals && (
+                  <div className="mt-2">
+                    <p className="text-xs font-bold" style={{ color: cmd.outline }}>
+                      Señales · 90 días
+                    </p>
+                    <QualitySignalsCompact signals={signals.get(r.id)} />
+                  </div>
+                )}
                 <div className="mt-3 flex flex-col items-stretch gap-2">
                   {canToggle && <PauseResidenceControl residenceId={r.id} isPaused={r.status === "paused_by_admin"} />}
                   <OperationalAccessControl
@@ -128,7 +173,7 @@ export default async function AdminResidencesPage({
         <table className="w-full text-left text-sm">
           <thead style={{ backgroundColor: cmd.surfaceContainerLow, borderBottom: `1px solid ${cmd.border}` }}>
             <tr>
-              {["Nombre", "Zona", "Alta", "Estado", "Gestión Operativa", ""].map((h) => (
+              {["Nombre", "Zona", "Alta", "Estado", "Señales · 90 días", "Gestión Operativa", ""].map((h) => (
                 <th key={h} className="px-4 py-2.5 text-xs font-bold uppercase tracking-wide" style={{ color: cmd.outline }}>
                   {h}
                 </th>
@@ -157,6 +202,9 @@ export default async function AdminResidencesPage({
                       <AdminBadge tone={badge.tone}>{badge.label}</AdminBadge>
                       {staleByResidence.has(r.id) && <AdminBadge tone="amber">Disponibilidad vencida</AdminBadge>}
                     </div>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    {signals ? <QualitySignalsCompact signals={signals.get(r.id)} /> : <span style={{ color: cmd.outline }}>—</span>}
                   </td>
                   <td className="px-4 py-2.5">
                     <AdminBadge tone={r.has_operational_management_access ? "emerald" : "neutral"}>
