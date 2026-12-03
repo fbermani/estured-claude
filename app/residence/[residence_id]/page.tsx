@@ -162,6 +162,7 @@ export default async function ResidenceOverviewPage({
     { count: pendingActivationCount },
     { data: waitlistRows },
     { data: recentApplicationsData },
+    { count: awaitingPaymentCount },
   ] = await Promise.all([
     admin.from("application_requests").select("*", { count: "exact", head: true }).eq("residence_id", residenceId).eq("status", "submitted"),
     admin.from("application_requests").select("*", { count: "exact", head: true }).eq("residence_id", residenceId).in("status", ["submitted", "under_review", "contact_established"]),
@@ -183,6 +184,7 @@ export default async function ResidenceOverviewPage({
       .eq("residence_id", residenceId)
       .order("created_at", { ascending: false })
       .limit(5),
+    admin.from("application_requests").select("*", { count: "exact", head: true }).eq("residence_id", residenceId).in("status", ["contact_established", "residence_payment_pending"]),
   ]);
 
   // DR40: no cuentan las entradas con mes ya terminado.
@@ -431,6 +433,20 @@ export default async function ResidenceOverviewPage({
             {availabilityNotice} <span className="font-bold underline">Ir a disponibilidad</span>
           </span>
         </Link>
+      )}
+
+      {/* DR80 (m): recordatorio contextual, solo con solicitudes en contacto o esperando el pago y para quien puede marcarlo. */}
+      {(awaitingPaymentCount ?? 0) > 0 && can(membership, "payments.residence") && (
+        <div role="note" className="mt-6 flex items-start gap-3 rounded-card border-[1.5px] border-line bg-sand-50 p-4 text-sm text-ink-soft">
+          <Icon name="verified" className="mt-0.5 shrink-0 text-xl text-forest-700" />
+          <p>
+            <span className="font-bold text-ink">¿Ya recibiste un pago? Marcá «Pago recibido» en EstuRed. </span>
+            Así la reserva sigue su curso y cuidás la visibilidad de tu ficha. Hoy no tiene costo para tu residencia.{" "}
+            <Link href={`/residence/${residenceId}/applications`} className="inline-flex min-h-11 items-center font-bold text-forest-700 underline">
+              Ver solicitudes
+            </Link>
+          </p>
+        </div>
       )}
 
       {todo.length > 0 && (

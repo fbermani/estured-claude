@@ -69,6 +69,17 @@ describe("setQualityVisibilityByAdmin: aviso a la residencia (Q7)", () => {
     expect(text).not.toMatch(/revoc|estudiante|mediaci|garantiz|culpa/);
   });
 
+  it("los tres avisos repiten el motivo, con tono positivo y sin acusar (DR80 (m))", async () => {
+    for (const newStatus of ["warning", "reduced_visibility", "normal_visibility"] as const) {
+      await setQualityVisibilityByAdmin(world(), { residenceId: "res-1", actorUserId: "adm", actorRole: "admin", newStatus, reason: "Motivo de prueba." });
+    }
+    expect(notifications).toHaveLength(3);
+    for (const n of notifications) {
+      expect(String(n.body)).toContain("Motivo: Motivo de prueba.");
+      expect(`${n.title} ${n.body}`.toLowerCase()).not.toMatch(/revoc|garant|mediaci|deb[eé]s|incumpl|culpa|penaliz/);
+    }
+  });
+
   it("sin cuota diaria de mails, el aviso queda en la app y no rompe", async () => {
     mailQuota = false;
     expect((await run(world())).status).toBe("ok");

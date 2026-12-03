@@ -7,6 +7,7 @@ import { Input, Select } from "@/components/ui/Input";
 import { PROPERTY_TYPE_OPTIONS, BARRIO_OPTIONS } from "@/lib/residences/options";
 import { addResidence, type AddResidenceState } from "@/app/residence/settings/new/actions";
 import { RESIDENCE_RESPONSIBILITY_LABEL } from "@/lib/legal/clauses";
+import { VisibilityNote } from "@/components/residences/VisibilityNote";
 
 const initialState: AddResidenceState = { status: "idle" };
 
@@ -55,6 +56,8 @@ export function AddResidenceForm() {
           maxLength={200}
           required
         />
+
+        <VisibilityNote />
 
         <div className="flex flex-col gap-3 rounded-field bg-sand-100 p-4">
           <label className="flex items-start gap-3 text-sm text-ink">
