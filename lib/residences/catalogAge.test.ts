@@ -51,11 +51,11 @@ describe("getCatalogResidencesWithTotal (filtro por edad)", () => {
   it("ante otro error no reintenta y devuelve vacío", async () => {
     responses["residences:age"] = [{ data: null, error: { code: "57014", message: "timeout" } }];
     responses["residences:legacy"] = [{ data: [row("a", 18, null)], error: null }];
-    expect(await getCatalogResidencesWithTotal()).toEqual({ residences: [], total: 0 });
+    expect(await getCatalogResidencesWithTotal()).toEqual({ residences: [], total: 0, reducedSlugs: [] });
   });
   it("error en el select legacy devuelve vacío", async () => {
     responses["residences:age"] = [{ data: null, error: { code: "42703", message: "x" } }];
     responses["residences:legacy"] = [{ data: null, error: { message: "boom" } }];
-    expect(await getCatalogResidencesWithTotal()).toEqual({ residences: [], total: 0 });
+    expect(await getCatalogResidencesWithTotal()).toEqual({ residences: [], total: 0, reducedSlugs: [] });
   });
 });

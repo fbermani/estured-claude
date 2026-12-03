@@ -23,6 +23,8 @@ const ACTION_PHRASES: Record<string, string> = {
   student_identity_number_accessed: "vio el número de documento de un estudiante desde su residencia",
   preapertura_student_registered: "se registró como estudiante desde la preapertura",
   preapertura_family_registered_and_invited: "se registró como familiar desde la preapertura e invitó a un estudiante",
+  preapertura_marked_test: "marcó un alta de preapertura como prueba",
+  preapertura_unmarked_test: "quitó la marca de prueba a un alta de preapertura",
   preapertura_community_enabled: "activó su perfil de comunidad en la preapertura",
   preapertura_community_disabled: "dejó su perfil de comunidad desactivado en la preapertura",
   user_logged_out: "cerró sesión",
