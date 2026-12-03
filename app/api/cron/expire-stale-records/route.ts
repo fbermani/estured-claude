@@ -5,6 +5,8 @@ import { runExpirationJobs } from "@/lib/jobs/runExpirationJobs";
 import { recordOpsEventNow } from "@/lib/ops/record";
 
 export const runtime = "nodejs";
+/** La corrida encadena muchos jobs con avisos y mails: más margen que el límite por defecto. */
+export const maxDuration = 60;
 
 /** Comparación en tiempo constante; longitudes distintas se igualan con un costo equivalente. */
 function safeEqual(a: string, b: string): boolean {

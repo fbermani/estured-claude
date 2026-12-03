@@ -88,6 +88,7 @@ export async function notifyAdmins(
   const { data: admins, error } = await admin
     .from("user_roles")
     .select("user_id")
+    .eq("is_active", true)
     .in("role", ["admin", "superadmin"]);
   if (error) console.error("[audit] admins lookup failed:", error.code, error.message);
   const adminUserIds = [...new Set((admins ?? []).map((a) => a.user_id))];

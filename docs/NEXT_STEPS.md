@@ -4,6 +4,7 @@
 
 ## Condiciones para residencias, DR80 (n) y Q10 — 2026-12-03
 
+- [ ] **[Dueño]** Migración 0118 en prod antes de publicar en `main` (`docs/PLAN_SALIDA_PRODUCCION.md`).
 - Revisión de un abogado: sección 11, vigencia sin reaceptación y plazo de 15 días (`docs/20` §43).
 - Si `main` sale después del 2026-12-08: correr la fecha de vigencia (`lib/legal/versions.ts`).
 - Decidir si «aviso previo» se exige también antes de `reduced_visibility` (hoy Q7 avisa al aplicarla).

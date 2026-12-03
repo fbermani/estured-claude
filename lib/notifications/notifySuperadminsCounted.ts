@@ -4,7 +4,7 @@ import { createNotification } from "@/lib/notifications/createNotification";
 
 /**
  * Aviso in-app a TODOS los superadmin activos (DR66 (a): escalado a los 7 días de un aviso de pago sin respuesta). Nunca lanza.
- * Devuelve `true` solo si había a quién avisar y la lectura no falló: si devuelve `false` el job libera su marca y reintenta en la
+ * Devuelve `true` solo si al menos un aviso quedó guardado: si devuelve `false` el job libera su marca y reintenta en la
  * próxima corrida (no se pierde el escalado). Sin datos de cobro ni montos en el texto.
  */
 export async function notifySuperadminsCounted(
@@ -16,7 +16,7 @@ export async function notifySuperadminsCounted(
     if (error) return false;
     const ids = [...new Set((data ?? []).map((r) => r.user_id as string))];
     if (ids.length === 0) return false;
-    await Promise.all(
+    const sent = await Promise.all(
       ids.map((userId) =>
         createNotification(admin, {
           userId,
@@ -28,7 +28,7 @@ export async function notifySuperadminsCounted(
         }),
       ),
     );
-    return true;
+    return sent.some(Boolean);
   } catch (error) {
     console.error("[notifications] notifySuperadminsCounted failed:", error);
     return false;

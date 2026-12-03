@@ -17,7 +17,12 @@ vi.mock("@/lib/email/sendEmail", () => ({
   }),
 }));
 vi.mock("@/lib/security/mailQuota", () => ({ teamEventMailAllowed: vi.fn(async () => true) }));
+vi.mock("@/lib/ops/record", () => ({ recordOpsEvent: vi.fn() }));
 
+import { createNotification } from "@/lib/notifications/createNotification";
+import { sendEmail } from "@/lib/email/sendEmail";
+import { teamEventMailAllowed } from "@/lib/security/mailQuota";
+import { recordOpsEvent } from "@/lib/ops/record";
 import { notifyResidenceTermsChange, RESIDENCE_TERMS_NOTICE_ACTION } from "@/lib/jobs/notifyResidenceTermsChange";
 import { LEGAL_DOCUMENTS } from "@/lib/legal/versions";
 import { RESIDENCE_TERMS_SECTIONS } from "@/lib/legal/residenceTermsText";
@@ -110,6 +115,77 @@ describe("notifyResidenceTermsChange: aviso Q10 del cambio de condiciones (DR80 
     expect(html).toContain("/terms/residencias");
     expect(html).toContain(LEGAL_DOCUMENTS.residence_terms.effectiveForExistingLabel);
     expect(html).not.toMatch(/revoca|\$|USD|ARS/i);
+  });
+});
+
+describe("notifyResidenceTermsChange: entrega y marcas (migración 0118)", () => {
+  const one = (extra: Record<string, Record<string, unknown>[]> = {}) =>
+    world({ residence_users: [owner("u-1", "res-1")], consents: [], residence_terms_notice_marks: [], ...extra });
+
+  it("dos corridas solapadas no duplican el aviso", async () => {
+    const admin = createInMemorySupabase(one()).client as unknown as SupabaseClient;
+    await Promise.all([notifyResidenceTermsChange(admin), notifyResidenceTermsChange(admin)]);
+    expect(notifications).toHaveLength(1);
+    expect(mails).toHaveLength(1);
+  });
+
+  it("si el aviso en la app no se guarda, libera la marca y reintenta solo ese canal", async () => {
+    vi.mocked(createNotification).mockResolvedValueOnce(false);
+    const { client, tables } = createInMemorySupabase(one());
+    const admin = client as unknown as SupabaseClient;
+    expect((await notifyResidenceTermsChange(admin)).notifiedCount).toBe(0);
+    expect(tables.residence_terms_notice_marks.map((m) => m.channel)).toEqual(["mail"]);
+    expect(tables.audit_logs).toHaveLength(0);
+    expect((await notifyResidenceTermsChange(admin)).notifiedCount).toBe(1);
+    expect(notifications).toHaveLength(1);
+    expect(mails).toHaveLength(1);
+  });
+
+  it.each([
+    ["el proveedor rechaza el mail", () => vi.mocked(sendEmail).mockResolvedValueOnce(false)],
+    ["no hay cupo de mail", () => vi.mocked(teamEventMailAllowed).mockResolvedValueOnce(false)],
+  ])("si %s, libera la marca, lo registra y reintenta sin repetir el aviso en la app", async (_label, fail) => {
+    vi.mocked(recordOpsEvent).mockClear();
+    fail();
+    const { client, tables } = createInMemorySupabase(one());
+    const admin = client as unknown as SupabaseClient;
+    expect((await notifyResidenceTermsChange(admin)).notifiedCount).toBe(0);
+    expect(tables.residence_terms_notice_marks.map((m) => m.channel)).toEqual(["app"]);
+    expect(recordOpsEvent).toHaveBeenCalledWith(expect.objectContaining({ flow: "mail", code: "terms_notice_not_sent" }));
+    expect((await notifyResidenceTermsChange(admin)).notifiedCount).toBe(1);
+    expect(notifications).toHaveLength(1);
+    expect(mails).toHaveLength(1);
+  });
+
+  it("sin la tabla de marcas no avisa", async () => {
+    const admin = createInMemorySupabase(one(), { missingTables: ["residence_terms_notice_marks"] }).client as unknown as SupabaseClient;
+    expect((await notifyResidenceTermsChange(admin)).notifiedCount).toBe(0);
+    expect(notifications).toHaveLength(0);
+  });
+
+  it("si falla la lectura de usuarios, no marca ni avisa", async () => {
+    const { client, tables } = createInMemorySupabase(one(), { missingTables: ["users"] });
+    expect((await notifyResidenceTermsChange(client as unknown as SupabaseClient)).notifiedCount).toBe(0);
+    expect(tables.residence_terms_notice_marks).toHaveLength(0);
+    expect(console.error).toHaveBeenCalledWith(expect.stringContaining("users query failed"), expect.anything(), expect.anything());
+  });
+
+  it("trocea los .in() en tandas de 100", async () => {
+    const ids = Array.from({ length: 230 }, (_, i) => `o-${i}`);
+    const { client } = createInMemorySupabase(one({ residence_users: ids.map((id) => owner(id, `r-${id}`)), users: ids.map((id) => user(id)) }));
+    const sizes: number[] = [];
+    const from = client.from.bind(client);
+    (client as unknown as { from: unknown }).from = (t: string) => {
+      const q = from(t) as unknown as { in: (c: string, v: unknown[]) => unknown };
+      const original = q.in.bind(q);
+      q.in = (c, v) => {
+        sizes.push(v.length);
+        return original(c, v);
+      };
+      return q;
+    };
+    expect((await notifyResidenceTermsChange(client as unknown as SupabaseClient)).notifiedCount).toBe(230);
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(100);
   });
 });
 

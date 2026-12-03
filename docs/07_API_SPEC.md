@@ -1673,7 +1673,7 @@ Efectos: `student_payment_issue_at = now()` y `student_payment_issue_reason`; li
 - Salida: marcar pagado (§17.4, limpia la disputa) o `reopenEsturedFeeWindow` extendida (§17.9b).
 - **DR81 (i):** «No recibí el pago» avisa también al estudiante y a la residencia, con texto neutro (sin motivo). Reabrir el plazo (§17.9b) también.
 
-**Server action** `markFeeAsUnpaid` («Dar por no pagado», **DR80 (f), (g), propuesto**, nombre por confirmar al implementar). Roles: `admin`; `superadmin`. Body: `fee_payment_id` y `reason` (de 10 a 500).
+**Server action** `markFeeUnpaidAction` (`app/admin/payments/actions.ts`; lógica en `markFeeUnpaidCore`, `lib/payments/markFeeUnpaid.ts`; «Dar por no pagado», **DR80 (f), (g)**). Roles: `admin`; `superadmin`. Body: `fee_payment_id` y `reason` (de 10 a 500).
 - Validaciones: fee en `pending_manual_payment` con disputa abierta desde hace 48 h o más; reserva inicial `pending_estured_fee`. Rechaza renovaciones, fees sin disputa y plazos vigentes.
 - Efectos: sin estado nuevo (enmienda DR64 (d)); limpia las marcas de disputa; guarda motivo y comprobante; el caso de Soporte sigue abierto; avisa como fee vencido (DR80 (b)) con el texto «no pudimos confirmar el pago»; audita. Cuenta como fee vencido en las señales de `docs/20` §29.
 

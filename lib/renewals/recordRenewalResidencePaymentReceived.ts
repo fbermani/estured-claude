@@ -40,7 +40,7 @@ export async function recordRenewalResidencePaymentReceived(
   const { data: offer } = await admin
     .from("renewal_offers")
     .select(
-      "id, status, residence_id, student_profile_id, fee_base_usd, fee_base_ars, estimated_estured_fee_ars",
+      "id, status, residence_id, student_profile_id, fee_base_usd, fee_base_ars, estimated_estured_fee_ars, external_residence_payment_id",
     )
     .eq("id", params.renewalOfferId)
     .maybeSingle();
@@ -124,6 +124,18 @@ export async function recordRenewalResidencePaymentReceived(
   const now = new Date();
   const feeDeadline = new Date(now.getTime() + 48 * 60 * 60 * 1000);
 
+  const discardReceipt = async () => {
+    if (!receiptFileId || !receiptPath) return;
+    const { error: fileDeleteError } = await admin.from("files").delete().eq("id", receiptFileId);
+    if (fileDeleteError) console.error("[renewals] discarding receipt row failed:", fileDeleteError);
+    const { error: removeError } = await admin.storage.from("payment-proofs").remove([receiptPath]);
+    if (removeError) console.error("[renewals] discarding receipt object failed:", removeError);
+  };
+  const discardFee = async (feeId: string) => {
+    const { error: feeDeleteError } = await admin.from("estured_fee_payments").delete().eq("id", feeId);
+    if (feeDeleteError) console.error("[renewals] discarding fee failed:", feeDeleteError);
+  };
+
   try {
     const { data: feePayment, error: feeError } = await admin
       .from("estured_fee_payments")
@@ -139,7 +151,10 @@ export async function recordRenewalResidencePaymentReceived(
       })
       .select("id")
       .single();
-    if (feeError || !feePayment) throw feeError;
+    if (feeError || !feePayment) {
+      await discardReceipt();
+      throw feeError;
+    }
 
     // UPDATE condicional (DR81 R7): solo gana quien todavía encuentra la oferta esperando el pago a la residencia. Si perdió la carrera,
     // se descarta el fee recién creado para no dejar uno huérfano ni avisar dos veces.
@@ -153,14 +168,14 @@ export async function recordRenewalResidencePaymentReceived(
       .eq("id", offer.id)
       .eq("status", "residence_payment_pending")
       .select("id");
-    if (offerUpdateError) throw offerUpdateError;
+    if (offerUpdateError) {
+      await discardFee(feePayment.id);
+      await discardReceipt();
+      throw offerUpdateError;
+    }
     if (!movedRows || movedRows.length === 0) {
-      const { error: feeDeleteError } = await admin.from("estured_fee_payments").delete().eq("id", feePayment.id);
-      if (feeDeleteError) console.error("[renewals] discarding losing fee failed:", feeDeleteError);
-      if (receiptFileId && receiptPath) {
-        await admin.from("files").delete().eq("id", receiptFileId);
-        await admin.storage.from("payment-proofs").remove([receiptPath]);
-      }
+      await discardFee(feePayment.id);
+      await discardReceipt();
       return { ok: false, error: "Esta renovación no está esperando pago a la residencia." };
     }
 
@@ -177,7 +192,28 @@ export async function recordRenewalResidencePaymentReceived(
         reported_received_at: now.toISOString(),
       })
       .eq("id", payment.id);
-    if (paymentUpdateError) throw paymentUpdateError;
+    if (paymentUpdateError) {
+      // Sin los datos del pago no puede quedar «fee pendiente»: se deshace todo para que la residencia reintente. La oferta va primero
+      // (referencia al fee) y condicional: si alguien ya la movió, no se toca nada.
+      const { data: revertedRows, error: revertError } = await admin
+        .from("renewal_offers")
+        .update({
+          status: "residence_payment_pending",
+          estured_fee_payment_id: null,
+          external_residence_payment_id: offer.external_residence_payment_id ?? null,
+        })
+        .eq("id", offer.id)
+        .eq("status", "estured_fee_pending")
+        .eq("estured_fee_payment_id", feePayment.id)
+        .select("id");
+      if (revertError || !revertedRows || revertedRows.length === 0) {
+        console.error("[renewals] reverting offer failed:", offer.id, revertError);
+      } else {
+        await discardFee(feePayment.id);
+        await discardReceipt();
+      }
+      throw paymentUpdateError;
+    }
 
     await createAuditLog(admin, {
       actorUserId: params.actorUserId,

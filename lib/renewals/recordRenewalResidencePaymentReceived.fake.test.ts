@@ -74,3 +74,36 @@ describe("recordRenewalResidencePaymentReceived: aviso R7", () => {
     expect(tables.estured_fee_payments).toHaveLength(0);
   });
 });
+
+describe("recordRenewalResidencePaymentReceived: falla el update del pago tras reclamar la oferta", () => {
+  it("revierte la oferta, borra el fee y el recibo, devuelve error y el reintento funciona", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { client, tables } = createInMemorySupabase(
+      {
+        renewal_offers: [
+          { id: "o1", status: "residence_payment_pending", residence_id: "res-1", student_profile_id: "sp-1", estured_fee_payment_id: null, external_residence_payment_id: "p1" },
+        ],
+        student_profiles: [{ id: "sp-1", user_id: "u-student" }],
+        external_residence_payments: [{ id: "p1", renewal_offer_id: "o1", status: "pending" }],
+        estured_fee_payments: [],
+        files: [],
+      },
+      { failUpdate: { external_residence_payments: { code: "XX000", message: "boom" } } },
+    );
+    const upload = vi.fn(async () => ({ error: null }));
+    const remove = vi.fn(async () => ({ error: null }));
+    (client as unknown as { storage: unknown }).storage = { from: () => ({ upload, remove }) };
+    const receiptFile = new File(["%PDF-1.4 demo"], "recibo.pdf", { type: "application/pdf" });
+
+    const result = await recordRenewalResidencePaymentReceived(client, { ...params, receiptFile });
+
+    expect(result).toEqual({ ok: false, error: "No pudimos procesar la confirmación. Intentá de nuevo." });
+    expect(tables.renewal_offers[0]).toMatchObject({ status: "residence_payment_pending", estured_fee_payment_id: null, external_residence_payment_id: "p1" });
+    expect(tables.estured_fee_payments).toHaveLength(0);
+    expect(tables.files).toHaveLength(0);
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(circleCalls).toHaveLength(0);
+
+    expect(await recordRenewalResidencePaymentReceived(client, { ...params, receiptFile })).toMatchObject({ ok: true });
+  });
+});

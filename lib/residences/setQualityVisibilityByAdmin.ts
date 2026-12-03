@@ -5,6 +5,7 @@ import { saveResidencePrivateDetails } from "@/lib/residences/privateDetails";
 import { createNotification } from "@/lib/notifications/createNotification";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { teamEventMailAllowed } from "@/lib/security/mailQuota";
+import { escapeHtml } from "@/lib/email/layout";
 import { getAppUrl } from "@/lib/appUrl";
 import { pickTeamRecipients } from "@/lib/residences/notifyResidenceTeam";
 
@@ -56,10 +57,6 @@ const MAIL_COPY: Record<QualityVisibilityStatus, { subject: string; intro: (resi
   },
 };
 
-function escapeHtml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
 /**
  * Visibilidad y penalizaciones de calidad (docs/09 §23, migración 0031).
  * Cubre SOLO los 3 estados sin equivalente en `residences.status`
@@ -106,11 +103,15 @@ export async function setQualityVisibilityByAdmin(
   });
 
   const copy = NOTIFICATION_COPY[params.newStatus];
-  const { data: residenceUsers } = await admin
+  const { data: residenceUsers, error: residenceUsersError } = await admin
     .from("residence_users")
     .select("user_id, role, permissions")
     .eq("residence_id", params.residenceId)
     .eq("is_active", true);
+  // El cambio ya quedó guardado y auditado: no se devuelve error (reintentar duplicaría la auditoría). Se loguea que no hubo aviso.
+  if (residenceUsersError) {
+    console.error("[residences] setQualityVisibilityByAdmin owners query failed, aviso no enviado:", params.residenceId, residenceUsersError.message);
+  }
   // Aviso de calidad: es del dueño (mismo criterio que la verificación, DR10); el staff no lo recibe.
   const ownerRows = (residenceUsers ?? []).filter((ru) => ru.role === "owner");
   for (const ru of ownerRows) {

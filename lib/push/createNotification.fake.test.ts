@@ -46,7 +46,7 @@ describe("createNotification (DR61)", () => {
 
   it("si el insert falla no lanza ni envía push", async () => {
     const { admin } = makeFakeAdmin(() => ({ error: { code: "23503", message: "fk" } }));
-    await expect(createNotification(admin, { ...entry, category: "deadlines" })).resolves.toBeUndefined();
+    await expect(createNotification(admin, { ...entry, category: "deadlines" })).resolves.toBe(false);
     expect(dispatch).not.toHaveBeenCalled();
   });
 });

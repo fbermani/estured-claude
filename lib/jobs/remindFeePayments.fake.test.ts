@@ -10,7 +10,7 @@ vi.mock("@/lib/audit", () => ({
 }));
 const notices = vi.hoisted(() => [] as { userId: string; title: string; body: string; relatedEntityType?: string; relatedEntityId?: string }[]);
 vi.mock("@/lib/notifications/createNotification", () => ({
-  createNotification: async (_a: unknown, n: { userId: string; title: string; body: string }) => void notices.push(n),
+  createNotification: async (_a: unknown, n: { userId: string; title: string; body: string }) => notices.push(n) > 0,
 }));
 
 import { createInMemorySupabase, type Row } from "@/lib/testing/inMemorySupabase";

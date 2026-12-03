@@ -86,6 +86,11 @@ export function createInMemorySupabase(initial: Record<string, Row[]>, options: 
         return { code: "23505", message: "duplicate pending invitation" };
       }
     }
+    if (table === "residence_terms_notice_marks") {
+      if (existing.some((r) => r.user_id === row.user_id && r.version === row.version && r.channel === row.channel)) {
+        return { code: "23505", message: "duplicate residence_terms_notice_marks" };
+      }
+    }
     if (table === "residence_users") {
       if (existing.some((r) => r.residence_id === row.residence_id && r.user_id === row.user_id)) {
         return { code: "23505", message: "duplicate residence_users" };
