@@ -95,8 +95,8 @@ export const RESIDENCE_TERMS_SECTIONS: ResidenceTermsSection[] = [
       "La residencia responde las solicitudes dentro del plazo, mantiene la ficha y la disponibilidad al día, y registra en la plataforma las reservas que surgen de contactos recibidos por EstuRed.",
       "EstuRed mide estos puntos en cada residencia; por ejemplo, las solicitudes que llegan a contacto y no terminan en una reserva registrada. Una señal sola no prueba que una reserva se cerró por fuera de EstuRed. Las señales solo llevan a una revisión hecha por una persona de EstuRed, que puede contactar a la residencia antes de decidir.",
       "Según la gravedad y la reiteración, EstuRed puede enviar un aviso de calidad o mostrar la residencia al final de «Recomendadas». Esa medida no oculta la residencia ni cambia sus precios.",
-      "Si la residencia usa la plataforma de forma sistemática solo para captar contactos y cierra las reservas por fuera, y no lo corrige después de un aviso, EstuRed puede aplicar la sección 12.",
-      "EstuRed avisa cada medida en la plataforma, con su motivo, y también por email. La residencia puede escribir a Soporte para aportar información y pedir que se revise la medida.",
+      "Por los puntos de esta sección, EstuRed puede aplicar la sección 12 solo ante un incumplimiento sistemático que la residencia no corrige después de un aviso; por ejemplo, usar la plataforma solo para captar contactos y cerrar las reservas por fuera.",
+      "El aviso de calidad y el cambio de visibilidad llegan a la residencia en la plataforma, con su motivo, y también por email. La residencia puede escribir a Soporte para aportar información y pedir que se revise la medida.",
     ],
   },
   {
