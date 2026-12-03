@@ -40,7 +40,7 @@ describe("computeQualitySignals", () => {
       estured_fee_payments: [{ id: "f1", reservation_id: "v1", renewal_offer_id: null, status: "expired" }],
     }).client as unknown as SupabaseClient;
     const res = await computeQualitySignals(admin, { now: NOW });
-    expect(res.get("r1")).toEqual({ contacts: 2, cases: 2, withoutPayment: 1, feeOverdue: 1, revocations: 1 });
+    expect(res.get("r1")).toEqual({ contacts: 2, cases: 2, withoutPayment: 1, feeOverdue: 1, revocations: 1, unanswered: 0 });
   });
 
   it("un fee reabierto y pagado no cuenta; renovaciones y solicitudes sin contacto o fuera de 90 días quedan fuera", async () => {
@@ -57,7 +57,24 @@ describe("computeQualitySignals", () => {
       ],
     }).client as unknown as SupabaseClient;
     const res = await computeQualitySignals(admin, { now: NOW });
-    expect(res.get("r1")).toEqual({ contacts: 1, cases: 0, withoutPayment: 0, feeOverdue: 0, revocations: 0 });
+    expect(res.get("r1")).toEqual({ contacts: 1, cases: 0, withoutPayment: 0, feeOverdue: 0, revocations: 0, unanswered: 0 });
+  });
+
+  it("cuenta aparte las solicitudes sin respuesta de los últimos 90 días, sin sumarlas a contactos ni casos", async () => {
+    const noResponse = (id: string, residence_id: string, days: number) => ({
+      ...app(id, residence_id, "expired_no_residence_response", null),
+      expires_at: daysAgo(days),
+    });
+    const admin = createInMemorySupabase({
+      application_requests: [noResponse("a1", "r1", 5), noResponse("a2", "r1", 91), noResponse("a3", "r2", 5)],
+      reservations: [],
+      estured_fee_payments: [],
+    }).client as unknown as SupabaseClient;
+    const res = await computeQualitySignals(admin, { now: NOW });
+    expect(res.get("r1")).toEqual({ contacts: 0, cases: 0, withoutPayment: 0, feeOverdue: 0, revocations: 0, unanswered: 1 });
+    expect(isQualityAlert(res.get("r1")!)).toBe(false);
+    const one = await computeQualitySignals(admin, { now: NOW, residenceId: "r2" });
+    expect([...one.keys()]).toEqual(["r2"]);
   });
 
   it("agrupa por residencia", async () => {

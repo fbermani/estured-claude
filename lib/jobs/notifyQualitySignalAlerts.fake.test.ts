@@ -3,9 +3,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createInMemorySupabase } from "@/lib/testing/inMemorySupabase";
 
 const adminCalls: Array<Record<string, unknown>> = [];
+let delivered = 1;
 vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({
   notifyAdminsSafe: vi.fn(async (_a: unknown, p: Record<string, unknown>) => {
     adminCalls.push(p);
+    return delivered;
   }),
 }));
 
@@ -20,6 +22,7 @@ const good = (n: number, residence = "r1") =>
 
 beforeEach(() => {
   adminCalls.length = 0;
+  delivered = 1;
 });
 
 describe("notifyQualitySignalAlerts (Q8)", () => {
@@ -64,6 +67,22 @@ describe("notifyQualitySignalAlerts (Q8)", () => {
     expect(marks).toEqual([]);
     // Entran 6 casos más: 9 de 16 → vuelve a cruzar.
     await admin.from("application_requests").insert(bad(6).map((r, i) => ({ ...r, id: `y${i}` })));
+    expect((await notifyQualitySignalAlerts(admin, NOW)).notifiedCount).toBe(1);
+    expect(adminCalls).toHaveLength(2);
+  });
+
+  it("si el aviso no llega a ningún admin, libera la marca y reintenta", async () => {
+    const admin = createInMemorySupabase({
+      application_requests: [...bad(3), ...good(3)],
+      reservations: [],
+      estured_fee_payments: [],
+      residence_quality_alert_marks: [],
+    }).client as unknown as SupabaseClient;
+    delivered = 0;
+    expect((await notifyQualitySignalAlerts(admin, NOW)).notifiedCount).toBe(0);
+    const { data: marks } = await admin.from("residence_quality_alert_marks").select("residence_id");
+    expect(marks).toEqual([]);
+    delivered = 1;
     expect((await notifyQualitySignalAlerts(admin, NOW)).notifiedCount).toBe(1);
     expect(adminCalls).toHaveLength(2);
   });

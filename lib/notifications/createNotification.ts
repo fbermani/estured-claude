@@ -7,7 +7,7 @@ import { dispatchNotificationPush } from "@/lib/push/dispatch";
 /**
  * Notificación in-app (docs/00 §29) y, si la categoría es elegible, push web (DR61). Nunca
  * lanza, mismo criterio que `createAuditLog`: un aviso que falla no debe poder tumbar la acción
- * de negocio que lo generó.
+ * de negocio que lo generó. Devuelve `true` si el aviso in-app quedó guardado, para quien necesite reintentar.
  *
  * `category`: por defecto `none` (solo in-app). Con una categoría de push el envío va fuera de la
  * ruta crítica: `after()` mantiene viva la función en Vercel y, fuera de un request (jobs, tests),
@@ -23,7 +23,7 @@ export async function createNotification(
     relatedEntityId?: string;
     category?: NotificationCategory;
   },
-): Promise<void> {
+): Promise<boolean> {
   const category = entry.category ?? "none";
   const base = {
     user_id: entry.userId,
@@ -36,7 +36,7 @@ export async function createNotification(
   if (category === "none") {
     const { error } = await admin.from("notifications").insert(base);
     if (error) console.error("[notifications] insert failed:", error.code, error.message);
-    return;
+    return !error;
   }
 
   const { data, error } = await admin.from("notifications").insert({ ...base, category }).select("id").single();
@@ -44,14 +44,15 @@ export async function createNotification(
     // Migración 0101 sin aplicar: el aviso in-app sale igual, sin push.
     const { error: retryError } = await admin.from("notifications").insert(base);
     if (retryError) console.error("[notifications] insert failed:", retryError.code, retryError.message);
-    return;
+    return !retryError;
   }
   if (error || !data?.id) {
     console.error("[notifications] insert failed:", error?.code, error?.message);
-    return;
+    return false;
   }
   const row = { id: data.id as string, user_id: entry.userId, category };
   await runAfterResponse(() => dispatchNotificationPush(admin, row));
+  return true;
 }
 
 async function runAfterResponse(task: () => Promise<void>): Promise<void> {

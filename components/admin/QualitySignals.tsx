@@ -7,6 +7,15 @@ import { isQualityAlert, QUALITY_SIGNALS_WINDOW_DAYS, type QualitySignals } from
 /** Redondeo hacia abajo: nunca muestra 50 % cuando no llega al umbral. */
 export const qualityCasesShare = (s: QualitySignals) => Math.floor((s.cases / s.contacts) * 100);
 
+/** Dato a la vista y sin alerta (docs/00 DR80 (i)). */
+export function QualitySignalsUnanswered({ count }: { count: number }) {
+  return (
+    <p className="text-xs tabular-nums" style={{ color: cmd.onSurfaceVariant }}>
+      Solicitudes sin respuesta: <span className="font-bold">{count}</span>
+    </p>
+  );
+}
+
 export function QualitySignalsBreakdown({ signals }: { signals: QualitySignals }) {
   const rows = [
     ["Sin «Pago recibido»", signals.withoutPayment],
@@ -36,24 +45,30 @@ export function QualitySignalsBreakdown({ signals }: { signals: QualitySignals }
 export function QualitySignalsCompact({ signals }: { signals: QualitySignals | undefined }) {
   if (!signals || signals.contacts === 0) {
     return (
-      <span className="text-xs" style={{ color: cmd.outline }}>
-        Sin contactos en {QUALITY_SIGNALS_WINDOW_DAYS} días
-      </span>
+      <>
+        <span className="text-xs" style={{ color: cmd.outline }}>
+          Sin contactos en {QUALITY_SIGNALS_WINDOW_DAYS} días
+        </span>
+        {!!signals?.unanswered && <QualitySignalsUnanswered count={signals.unanswered} />}
+      </>
     );
   }
   return (
-    <details className="max-w-64 text-sm">
-      <summary className="min-h-11 cursor-pointer rounded-field py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
-        <span className="font-bold tabular-nums" style={{ color: cmd.onSurface }}>
-          {signals.cases} de {signals.contacts} · {qualityCasesShare(signals)} %
-        </span>
-        {isQualityAlert(signals) && (
-          <span className="ml-2">
-            <AdminBadge tone="amber">Para revisar</AdminBadge>
+    <>
+      <details className="max-w-64 text-sm">
+        <summary className="min-h-11 cursor-pointer rounded-field py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+          <span className="font-bold tabular-nums" style={{ color: cmd.onSurface }}>
+            {signals.cases} de {signals.contacts} · {qualityCasesShare(signals)} %
           </span>
-        )}
-      </summary>
-      <QualitySignalsBreakdown signals={signals} />
-    </details>
+          {isQualityAlert(signals) && (
+            <span className="ml-2">
+              <AdminBadge tone="amber">Para revisar</AdminBadge>
+            </span>
+          )}
+        </summary>
+        <QualitySignalsBreakdown signals={signals} />
+      </details>
+      {signals.unanswered > 0 && <QualitySignalsUnanswered count={signals.unanswered} />}
+    </>
   );
 }

@@ -79,18 +79,19 @@ export async function alertAdminsOfAuditFailure(
 /**
  * Notificación genérica a todos los admin/superadmin (campana del panel). Categoría por defecto `admin_requests` (DR61): todas las alertas de
  * este helper piden revisión humana y salen también como push; pasá `category: "none"` para una que no deba salir. La usan las alertas de dinero que piden revisión humana
- * (p. ej. fee cobrado cuya reserva no se pudo confirmar, Ciclo 71 DR8). Nunca lanza.
+ * (p. ej. fee cobrado cuya reserva no se pudo confirmar, Ciclo 71 DR8). Nunca lanza. Devuelve a cuántos admins llegó el aviso (0 si no hay).
  */
 export async function notifyAdmins(
   admin: SupabaseClient,
   params: { title: string; body: string; entityType: string; entityId: string; category?: NotificationCategory },
-): Promise<void> {
-  const { data: admins } = await admin
+): Promise<number> {
+  const { data: admins, error } = await admin
     .from("user_roles")
     .select("user_id")
     .in("role", ["admin", "superadmin"]);
+  if (error) console.error("[audit] admins lookup failed:", error.code, error.message);
   const adminUserIds = [...new Set((admins ?? []).map((a) => a.user_id))];
-  await Promise.all(
+  const sent = await Promise.all(
     adminUserIds.map((userId) =>
       createNotification(admin, {
         userId,
@@ -102,4 +103,5 @@ export async function notifyAdmins(
       }),
     ),
   );
+  return sent.filter(Boolean).length;
 }

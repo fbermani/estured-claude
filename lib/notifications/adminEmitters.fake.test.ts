@@ -59,7 +59,7 @@ describe("notifyAdminsSafe", () => {
   });
 
   it("un fallo al leer los admin no propaga la excepción", async () => {
-    await expect(notifyAdminsSafe(fakeAdmin({ failRoles: true }), { title: "t", body: "b", entityType: "support_cases", entityId: ID })).resolves.toBeUndefined();
+    await expect(notifyAdminsSafe(fakeAdmin({ failRoles: true }), { title: "t", body: "b", entityType: "support_cases", entityId: ID })).resolves.toBe(0);
     expect(created).toHaveLength(0);
   });
 });

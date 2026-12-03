@@ -15,8 +15,8 @@ import { getStaleAvailabilityByResidence, staleAvailabilityMessage } from "@/lib
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { getResidenceLocation } from "@/lib/residences/residenceLocation";
 import { ResidenceLocationForm } from "@/app/admin/residences/[id]/ResidenceLocationForm";
-import { QualitySignalsBreakdown, qualityCasesShare } from "@/components/admin/QualitySignals";
-import { computeQualitySignals, isQualityAlert, type QualitySignals } from "@/lib/residences/qualitySignals";
+import { QualitySignalsBreakdown, QualitySignalsUnanswered, qualityCasesShare } from "@/components/admin/QualitySignals";
+import { computeQualitySignals, EMPTY_QUALITY_SIGNALS, isQualityAlert, type QualitySignals } from "@/lib/residences/qualitySignals";
 
 export const metadata: Metadata = { title: "Detalle de residencia" };
 export const dynamic = "force-dynamic";
@@ -174,7 +174,7 @@ export default async function AdminResidenceDetailPage({ params }: { params: Pro
   // DR80 (i): señal interna. `undefined` = no se pudo calcular.
   let signals: QualitySignals | undefined;
   try {
-    signals = (await computeQualitySignals(admin)).get(id) ?? { contacts: 0, cases: 0, withoutPayment: 0, feeOverdue: 0, revocations: 0 };
+    signals = (await computeQualitySignals(admin, { residenceId: id })).get(id) ?? EMPTY_QUALITY_SIGNALS;
   } catch (signalsError) {
     console.error("[admin/residences/[id]] quality signals failed:", signalsError);
   }
@@ -263,6 +263,11 @@ export default async function AdminResidenceDetailPage({ params }: { params: Pro
               </div>
             </details>
           </>
+        )}
+        {signals && (
+          <div className="mt-2">
+            <QualitySignalsUnanswered count={signals.unanswered} />
+          </div>
         )}
         <p className="mt-2 text-xs" style={{ color: cmd.outline }}>
           Son indicios, no pruebas. Solo los ve el equipo de EstuRed.

@@ -60,10 +60,17 @@ export default async function AdminResidencesPage({
       console.error("[admin/residences] quality signals failed:", signalsError);
     }
   }
-  const toReview = allResidences.filter((r) => {
-    const s = signals?.get(r.id);
-    return s ? isQualityAlert(s) : false;
-  });
+  // Sale del mapa de señales, no de la lista: no la recortan la búsqueda ni el límite de 200.
+  const reviewIds = [...(signals ?? [])].filter(([, s]) => isQualityAlert(s)).map(([id]) => id);
+  const reviewNames = new Map<string, string>();
+  if (admin && reviewIds.length > 0) {
+    const { data: named, error: namesError } = await admin.from("residences").select("id, name").in("id", reviewIds);
+    if (namesError) console.error("[admin/residences] review names query failed:", namesError);
+    for (const r of named ?? []) reviewNames.set(r.id as string, r.name as string);
+  }
+  const toReview = reviewIds
+    .map((id) => ({ id, name: reviewNames.get(id) ?? "Residencia sin nombre disponible" }))
+    .sort((a, b) => a.name.localeCompare(b.name, "es"));
 
   const residences = onlyStale ? allResidences.filter((r) => staleByResidence.has(r.id)) : allResidences;
   const activeCount = allResidences.filter((r) => r.status === "verified_active").length;

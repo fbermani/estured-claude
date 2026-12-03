@@ -10,6 +10,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  *  - fee vencido o dado por no pagado: el fee de su reserva inicial está `expired` (dar por no pagado deja el fee en `expired`, DR80 (f));
  *  - revocación: su reserva quedó con `cancellation_reason_code = 'student_revocation_right'`.
  * Un fee reabierto y luego pagado ya no está `expired`, por eso no cuenta. Las renovaciones quedan fuera (fee sin reserva).
+ * Aparte, a la vista y sin alerta: solicitudes sin respuesta (`expired_no_residence_response`) cuyo plazo (`expires_at`) venció en la ventana.
+ * No llegaron a contacto, así que no entran en `contacts` ni en `cases`.
  * Sin migración de vista: se calcula en TypeScript con service role (el cliente que se pasa).
  */
 export const QUALITY_SIGNALS_WINDOW_DAYS = 90;
@@ -25,7 +27,11 @@ export type QualitySignals = {
   withoutPayment: number;
   feeOverdue: number;
   revocations: number;
+  /** Solicitudes vencidas sin respuesta de la residencia. Solo informativo: nunca alerta. */
+  unanswered: number;
 };
+
+export const EMPTY_QUALITY_SIGNALS: QualitySignals = { contacts: 0, cases: 0, withoutPayment: 0, feeOverdue: 0, revocations: 0, unanswered: 0 };
 
 /** Función pura de alerta: 3 casos o más y la mitad o más de los contactos. */
 export function isQualityAlert(signals: Pick<QualitySignals, "contacts" | "cases">): boolean {
@@ -45,32 +51,41 @@ function chunks<T>(items: T[], size: number): T[][] {
 type AppRow = { id: string; residence_id: string; status: string; contact_established_at: string | null };
 type ReservationRow = { id: string; application_request_id: string; cancellation_reason_code: string | null };
 type FeeRow = { reservation_id: string | null; status: string };
+type AppQuery = ReturnType<ReturnType<SupabaseClient["from"]>["select"]>;
 
-/** Señales por `residence_id`. Lanza si una lectura falla: quien la use decide cómo degradar. */
+/** Lee `application_requests` paginando por id. `filter` agrega las condiciones de cada universo. */
+async function readApplications<T extends { id: string }>(admin: SupabaseClient, columns: string, residenceId: string | undefined, filter: (q: AppQuery) => AppQuery) {
+  const rows: T[] = [];
+  let lastId: string | null = null;
+  for (;;) {
+    let q = filter(admin.from("application_requests").select(columns)).order("id", { ascending: true }).limit(PAGE);
+    if (residenceId) q = q.eq("residence_id", residenceId);
+    if (lastId) q = q.gt("id", lastId);
+    const { data, error } = await q;
+    if (error) throw new Error(`qualitySignals: lectura de solicitudes falló (${error.code ?? ""} ${error.message})`);
+    const page = (data ?? []) as unknown as T[];
+    rows.push(...page);
+    if (page.length < PAGE) return rows;
+    lastId = page[page.length - 1].id;
+  }
+}
+
+/**
+ * Señales por `residence_id` (o solo de `opts.residenceId`). Lanza si una lectura falla: quien la use decide cómo degradar.
+ * `includeUnanswered: false` omite la lectura informativa (la usa el job de alerta, que no la necesita).
+ */
 export async function computeQualitySignals(
   admin: SupabaseClient,
-  opts: { now?: Date; windowDays?: number } = {},
+  opts: { now?: Date; windowDays?: number; residenceId?: string; includeUnanswered?: boolean } = {},
 ): Promise<Map<string, QualitySignals>> {
   const now = opts.now ?? new Date();
   const sinceIso = new Date(now.getTime() - (opts.windowDays ?? QUALITY_SIGNALS_WINDOW_DAYS) * 86_400_000).toISOString();
 
-  const apps: AppRow[] = [];
-  let lastId: string | null = null;
-  for (;;) {
-    let q = admin
-      .from("application_requests")
-      .select("id, residence_id, status, contact_established_at")
-      .gte("contact_established_at", sinceIso)
-      .order("id", { ascending: true })
-      .limit(PAGE);
-    if (lastId) q = q.gt("id", lastId);
-    const { data, error } = await q;
-    if (error) throw new Error(`qualitySignals: lectura de solicitudes falló (${error.code ?? ""} ${error.message})`);
-    const page = (data ?? []) as AppRow[];
-    for (const row of page) if (row.contact_established_at) apps.push(row);
-    if (page.length < PAGE) break;
-    lastId = page[page.length - 1].id;
-  }
+  const apps = (
+    await readApplications<AppRow>(admin, "id, residence_id, status, contact_established_at", opts.residenceId, (q) =>
+      q.gte("contact_established_at", sinceIso),
+    )
+  ).filter((a) => a.contact_established_at);
 
   const reservations: ReservationRow[] = [];
   for (const ids of chunks(apps.map((a) => a.id), CHUNK)) {
@@ -98,7 +113,7 @@ export async function computeQualitySignals(
 
   const result = new Map<string, QualitySignals>();
   for (const a of apps) {
-    const s = result.get(a.residence_id) ?? { contacts: 0, cases: 0, withoutPayment: 0, feeOverdue: 0, revocations: 0 };
+    const s = result.get(a.residence_id) ?? { ...EMPTY_QUALITY_SIGNALS };
     const noPayment = a.status === "expired_no_student_payment";
     const feeOver = overdue.has(a.id);
     const revocation = revoked.has(a.id);
@@ -107,6 +122,16 @@ export async function computeQualitySignals(
     if (feeOver) s.feeOverdue += 1;
     if (revocation) s.revocations += 1;
     if (noPayment || feeOver || revocation) s.cases += 1;
+    result.set(a.residence_id, s);
+  }
+
+  if (opts.includeUnanswered === false) return result;
+  const unanswered = await readApplications<{ id: string; residence_id: string }>(admin, "id, residence_id", opts.residenceId, (q) =>
+    q.eq("status", "expired_no_residence_response").gte("expires_at", sinceIso),
+  );
+  for (const a of unanswered) {
+    const s = result.get(a.residence_id) ?? { ...EMPTY_QUALITY_SIGNALS };
+    s.unanswered += 1;
     result.set(a.residence_id, s);
   }
   return result;
