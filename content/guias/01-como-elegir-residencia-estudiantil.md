@@ -29,7 +29,14 @@ Para elegir bien una residencia estudiantil, definí primero tu presupuesto tota
 
 ## Empezá por lo que necesitás, no por la foto más linda
 
-Antes de mirar opciones, anotá tus prioridades: presupuesto mensual total, tiempo máximo tolerable hasta tu facultad, tipo de habitación, privacidad deseada, necesidad de espacio para estudiar y servicios indispensables. No todas las personas necesitan lo mismo. Una residencia que funciona muy bien para un estudiante sociable puede no ser la mejor para quien necesita silencio y horarios estables.
+Antes de mirar opciones, anotá tus prioridades:
+
+- **Presupuesto.** El total mensual que podés sostener.
+- **Tiempo de viaje.** El máximo tolerable hasta tu facultad.
+- **Habitación.** El tipo y la privacidad que deseás.
+- **Estudio y servicios.** El espacio para estudiar y lo indispensable.
+
+No todas las personas necesitan lo mismo. Una residencia que funciona muy bien para un estudiante sociable puede no ser la mejor para quien necesita silencio y horarios estables.
 
 ## Ubicación y movilidad: pensá en tu semana completa
 
@@ -39,6 +46,8 @@ Buscá la dirección y calculá el recorrido real hasta tu sede universitaria en
 
 Chequeá cuántas personas compartirán la habitación, qué mobiliario individual existe, cómo se organizan baños, cocinas, heladeras y lavandería, y qué espacios hay para estudiar o relajarse. Si la residencia muestra perfiles de comunidad, utilizalos para comprender el ambiente, sin sacar conclusiones sobre alguien solo por su edad, nacionalidad o intereses.
 
+>> /guias/residencia-estudiantil-o-departamento-compartido | Residencia o departamento compartido | Qué enseña compartir y cuándo pasar a un departamento.
+
 ## Reglamento, contrato y costos: leelos antes de reservar
 
 Verificá horarios de descanso, visitas, limpieza, uso de espacios, política de cambios, salida anticipada y renovación. Chequeá el valor total: precio mensual, reserva o matrícula, depósito si corresponde, ajustes, servicios adicionales y condiciones de devolución.
@@ -47,9 +56,15 @@ Verificá horarios de descanso, visitas, limpieza, uso de espacios, política de
 
 Antes de reservar, asegurate de leer y ver todo con atención. Alineá tus expectativas con toda la información que tenés a disposición. Si algo no te queda claro, asegurate de leer reglamento y las preguntas frecuentes, antes de realizar una consulta directa a la residencia.
 
+>> /guias/guia-mudarte-buenos-aires-estudiar | Guía para mudarte a Buenos Aires | Qué preparar antes de viajar.
+
 ## Checklist antes de confirmar
 
-¿Conozco el costo total y sus condiciones? ¿Sé qué cama o tipo de habitación estoy solicitando? ¿Leí el reglamento? ¿Conozco el proceso de ingreso y egreso? ¿Tengo un contacto responsable? ¿Entiendo qué sucede si cambio de planes? Si alguna respuesta es no, resolvela primero.
+¿Conozco el costo total y sus condiciones? ¿Sé qué cama o tipo de habitación estoy solicitando? ¿Leí el reglamento? ¿Conozco el proceso de ingreso y egreso? ¿Tengo un contacto responsable? ¿Entiendo qué sucede si cambio de planes?
+
+Si alguna respuesta es no, resolvela primero.
+
+>> /guias/guia-familias-elegir-residencia-universitaria | Guía para familias | Para revisar estas respuestas en familia.
 
 ## Tu siguiente paso
 

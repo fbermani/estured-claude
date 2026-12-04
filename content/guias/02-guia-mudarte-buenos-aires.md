@@ -12,6 +12,7 @@ featured: true
 related_guides:
 - 03-errores-comunes-mudanza
 - 04-estudiar-y-convivir
+- 01-como-elegir-residencia-estudiantil
 cta:
   label: Buscar residencias
   href: /search
@@ -41,6 +42,8 @@ Confirmá dirección, fecha y horario de ingreso, persona de contacto, habitaci�
 
 Viajá liviano. En general, las residencias tienen poco espacio, así que conviene ser prudente al empacar y no llevar todo de entrada: frazadas, almohadas, mucha ropa de abrigo o muchos pares de zapatos pueden ir sumándose con el tiempo, a medida que sepas qué necesitás. Además, tu familia puede traerte cosas cuando te visite.
 
+>> /guias/como-elegir-residencia-estudiantil-buenos-aires | Cómo elegir una residencia estudiantil | Qué revisar si todavía no elegiste dónde vivir.
+
 ## Movilidad: probá el trayecto antes de necesitarlo
 
 Familiarizate con colectivos, subte y trenes; consultá la información vigente de SUBE y los medios de pago aceptados en cada línea. Probá el recorrido hacia la universidad ida y vuelta, y una alternativa ante demoras o accesos bloqueados. No des por sentado que todos los transportes funcionan igual ni que un medio de pago está habilitado en todas partes.
@@ -51,15 +54,23 @@ Separá gastos únicos (viaje, reserva, posibles depósitos, compras básicas) d
 
 ## Tus primeros días
 
-Ubicá una farmacia, centro de salud y supermercado; identificá los accesos y normas de tu alojamiento; explorá zonas de estudio y recorré el barrio durante el día. Buscá Y APROVECHÁ todas las actividades culturales y gratuitas en la agenda oficial de la ciudad, cuya programación cambia. Compartí tus datos de contacto de emergencia con quien corresponda, según tus preferencias y necesidades.
+1. **Ubicate.** Encontrá una farmacia, un centro de salud y un supermercado.
+2. **Conocé tu alojamiento.** Identificá los accesos y las normas.
+3. **Explorá.** Buscá zonas de estudio y recorré el barrio durante el día.
+4. **Aprovechá la ciudad.** Mirá las actividades culturales y gratuitas de la agenda oficial, que cambia.
+5. **Compartí tus contactos.** Dejá tus datos de emergencia a quien corresponda.
 
 ## No descuides la adaptación social
 
 Conocer gente puede llevar tiempo. Empezá con gestos pequeños: presentate, compartí una comida, participá de una actividad o estudiar en un espacio común. También está bien reservar momentos de descanso. Si te sentís muy sobrepasado, ansioso o angustiado, hablá con una persona de confianza, realizá una videollamada, o buscá apoyo profesional, no dejes pasar el tiempo.
 
+>> /guias/como-estudiar-organizarte-convivir-residencia | Cómo estudiar y convivir en una residencia | Rutinas y acuerdos para convivir bien.
+
 ## Checklist rápida
 
 Antes de salir: documentación verificada, alojamiento confirmado, gastos previstos, transporte desde la terminal o aeropuerto (podés usar taxi, remis o aplicaciones de transporte), contacto de llegada y elementos personales. En la primera semana: recorrido a la facultad, compras básicas, normas de convivencia y rutina provisional.
+
+>> /guias/errores-comunes-mudarse-buenos-aires | Seis errores comunes al mudarte | Evitá los tropiezos más frecuentes.
 
 ## Fuentes oficiales para consultar
 

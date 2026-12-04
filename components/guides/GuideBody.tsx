@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
 import { BrandBullet } from "@/components/ui/BrandMark";
 import { Inline } from "@/components/guides/Inline";
@@ -9,12 +10,50 @@ function Blocks({ blocks, linkClass, textClass }: { blocks: GuideBlock[]; linkCl
       {blocks.map((b, i) => {
         switch (b.type) {
           case "paragraph":
+            if (b.text.startsWith("**Solución:**")) {
+              return (
+                <p key={i} className="mt-4 flex gap-3 rounded-field bg-forest-tint px-4 py-3 text-base leading-7 text-ink">
+                  <Icon name="check_circle" className="mt-0.5 flex-none text-xl! text-forest-700" />
+                  <span>
+                    <Inline text={b.text} />
+                  </span>
+                </p>
+              );
+            }
             return (
               <p key={i} className={`mt-4 text-[17px] leading-8 first:mt-0 ${textClass}`}>
                 <Inline text={b.text} linkClass={linkClass} />
               </p>
             );
           case "list": {
+            // Lista donde todo ítem abre con **título**: se muestra como tarjetas (o pasos si es numerada).
+            const parts = b.items.map((it) => /^\*\*(.+?)\*\*\s*(.*)$/.exec(it));
+            if (parts.every(Boolean)) {
+              const Tag = b.ordered ? "ol" : "ul";
+              return (
+                <Tag key={i} className={`mt-5 grid gap-3 ${b.ordered ? "" : "sm:grid-cols-2"}`}>
+                  {parts.map((m, n) => (
+                    <li key={n} className="flex items-start gap-3 rounded-card border border-line bg-paper p-4 shadow-card sm:last:odd:col-span-2">
+                      {b.ordered ? (
+                        <span aria-hidden="true" className="flex size-8 flex-none items-center justify-center rounded-full bg-forest text-sm font-bold tabular-nums text-paper">
+                          {n + 1}
+                        </span>
+                      ) : (
+                        <BrandBullet size={22} className="mt-0.5" />
+                      )}
+                      <span className="min-w-0">
+                        <strong className="block font-display text-lg font-bold leading-snug text-ink">{m![1].replace(/[.,:]$/, "")}</strong>
+                        {m![2] && (
+                          <span className="mt-1 block text-base leading-7 text-ink-soft">
+                            <Inline text={m![2].charAt(0).toUpperCase() + m![2].slice(1)} />
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </Tag>
+              );
+            }
             const Tag = b.ordered ? "ol" : "ul";
             return (
               <Tag key={i} className={`mt-4 grid gap-2 text-[17px] leading-8 ${b.ordered ? "list-decimal pl-6" : "list-none"} ${textClass}`}>
@@ -39,16 +78,43 @@ function Blocks({ blocks, linkClass, textClass }: { blocks: GuideBlock[]; linkCl
             return (
               <ul key={i} className="mt-4 grid gap-2.5">
                 {b.items.map((it, n) => (
-                  <li key={n} className="flex items-start gap-3 rounded-field bg-paper px-4 py-3 shadow-sm">
-                    <span aria-hidden="true" className="mt-0.5 flex size-6 flex-none items-center justify-center rounded-md border-2 border-forest bg-white text-forest">
-                      <Icon name="check" className="text-base! opacity-0" />
-                    </span>
-                    <span className="text-[17px] leading-7 text-ink">
-                      <Inline text={it} />
-                    </span>
+                  <li key={n}>
+                    <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-field bg-paper px-4 py-3 shadow-sm has-[:checked]:bg-cream-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-forest">
+                      <input type="checkbox" className="mt-1 size-5 flex-none accent-forest" />
+                      <span className="text-[17px] leading-7 text-ink">
+                        <Inline text={it} />
+                      </span>
+                    </label>
                   </li>
                 ))}
               </ul>
+            );
+          case "quote":
+            return (
+              <blockquote key={i} className="mt-6 flex gap-3 rounded-card bg-butter p-5">
+                <Icon name="lightbulb" className="flex-none text-2xl! text-butter-fg" />
+                <p className="font-display text-xl font-bold leading-snug text-ink">
+                  <Inline text={b.text} />
+                </p>
+              </blockquote>
+            );
+          case "read-more":
+            return (
+              <Link
+                key={i}
+                href={b.href}
+                className="group mt-6 flex items-center gap-4 rounded-card border-[1.5px] border-forest/30 bg-forest-tint p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+              >
+                <span className="flex size-11 flex-none items-center justify-center rounded-full bg-forest text-paper">
+                  <Icon name="menu_book" className="text-2xl!" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-bold text-forest-700">Leé también</span>
+                  <span className="block font-bold leading-snug text-ink">{b.title}</span>
+                  <span className="block text-sm leading-6 text-ink-soft">{b.note}</span>
+                </span>
+                <Icon name="arrow_forward" className="flex-none text-2xl! text-forest-700 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+              </Link>
             );
           case "table":
             return (

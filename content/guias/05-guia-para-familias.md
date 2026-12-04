@@ -10,9 +10,9 @@ status: published
 order: 5
 featured: false
 related_guides:
+- 07-residencia-o-departamento-compartido
 - 01-como-elegir-residencia-estudiantil
 - 03-errores-comunes-mudanza
-- 07-residencia-o-departamento-compartido
 cta:
   label: Buscar residencias
   href: /search
@@ -28,19 +28,55 @@ Al elegir una residencia para un estudiante a tu cargo, mirá más que las fotos
 
 ## Qué mirar además de las fotos
 
-Evaluá el recorrido hasta la universidad, cantidad de residentes totales, lugares para estudiar, limpieza, manejo de emergencias y acceso a un responsable identificable. Bajá y leé el reglamento y condiciones escritas. No todas las residencias ofrecen coordinación presencial ni el mismo tipo de acompañamiento.
+- **El recorrido.** Cuánto se tarda hasta la universidad.
+- **La comunidad.** Cuántos residentes viven ahí en total.
+- **Dónde estudiar.** Lugares disponibles además de la habitación.
+- **El cuidado diario.** Limpieza y manejo de emergencias.
+- **Un responsable.** Acceso a una persona identificable.
+- **Lo escrito.** Bajá y leé el reglamento y las condiciones.
+
+No todas las residencias ofrecen coordinación presencial ni el mismo tipo de acompañamiento.
+
+>> /guias/como-elegir-residencia-estudiantil-buenos-aires | Cómo elegir una residencia estudiantil | La lista completa para revisar antes de reservar.
 
 ## Compartir habitación: ventajas y límites
 
-Puede facilitar compañía y nuevas habilidades de convivencia, pero no es una solución universal. Privacidad, sueño, salud y preferencias personales importan. Conversen sobre qué necesita el estudiante, en lugar de asumir que una habitación compartida o individual será siempre mejor. Algunas personas, al tener habitación individual, tienden a aislarse; compartir habitación y convivir en una residencia puede ayudar a construir herramientas para los próximos pasos.
+Es lógico que el primer impulso sea buscar una habitación individual. Parece que esa comodidad los va a ayudar a estar mejor. Antes de decidir, tené en cuenta dos cosas: las individuales suelen ser pocas y cuesta conseguirlas en cualquier residencia. Y, como primera experiencia, la compartida suele ser mucho más enriquecedora.
+
+> Compartir habitación no es resignar comodidad: suele ser la primera práctica real de vida con otros.
+
+### Las herramientas para la próxima etapa
+
+- **Convivir y tolerar.** Compartir horarios, ruidos y costumbres con alguien que no eligieron.
+- **Conversar a tiempo.** Decir lo que molesta antes de que se acumule.
+- **Negociar acuerdos.** Luz, silencio, visitas y orden, sin imponer ni ceder siempre.
+- **Cuidar lo común.** Mantener el espacio pensando en quien también lo usa.
+- **Respetar la intimidad.** La del otro y la propia, con límites claros.
+- **Crear vínculos.** Pedir y ofrecer ayuda, y sostener la relación pese a las diferencias.
+
+Es justo lo que van a necesitar en el paso siguiente: el departamento compartido.
+
+>> /guias/residencia-estudiantil-o-departamento-compartido | Residencia o departamento compartido | Qué se aprende en cada etapa y cuándo dar el salto.
+
+### Lo que queda además del aprendizaje
+
+Convivir también deja recuerdos y amistades: una cena improvisada, una noche de estudio antes de un final, alguien que acompaña un mal día. Muchas veces la habitación individual lleva a aislarse.
+
+### Cuándo sí pensar en una individual
+
+No es una solución universal. La salud, el sueño, la privacidad y las preferencias personales importan. Conversen sobre qué necesita el estudiante antes de dar por sentada cualquiera de las dos opciones.
 
 ## Preparar la llegada en conjunto
 
 Construyan un plan con documentos, traslado, presupuesto, equipaje, dirección y contactos útiles. Si es posible, reserven tiempo para adaptación antes de clases. Es preferible que el estudiante participe activamente de la organización y aprenda a resolver las gestiones que luego hará solo.
 
+>> /guias/guia-mudarte-buenos-aires-estudiar | Guía para mudarte a Buenos Aires | Documentos, transporte y presupuesto del primer mes.
+
 ## Acompañar autonomía: acuerdos, no vigilancia
 
 Pregunten cómo quiere mantenerse en contacto y acuerden una frecuencia razonable. Escuchen antes de resolver. Eviten interpretar cada día difícil como una crisis. Si hay señales serias de riesgo, busquen ayuda adecuada y prioricen la seguridad.
+
+>> /guias/errores-comunes-mudarse-buenos-aires | Seis errores comunes al mudarte | Los tropiezos de los primeros meses, con su solución.
 
 ## Vinculación familiar dentro de EstuRed
 
@@ -49,6 +85,8 @@ Si la funcionalidad está habilitada, el estudiante puede invitar a un familiar 
 ## Si surge un conflicto en la residencia
 
 Inviten primero al estudiante a explicar lo ocurrido y a utilizar los canales formales de consulta o reclamo. Soliciten hechos y próximos pasos concretos, sin exponer a otros residentes. La residencia debe tratar incidencias con criterios claros y respeto por la privacidad.
+
+>> /guias/como-estudiar-organizarte-convivir-residencia | Cómo estudiar y convivir en una residencia | Cómo conversar un problema de convivencia.
 
 ## Una decisión informada
 

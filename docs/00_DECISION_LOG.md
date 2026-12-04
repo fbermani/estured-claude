@@ -2246,3 +2246,12 @@ La palanca para captar residencias pasa a ser el número real de estudiantes reg
 | DR84 (c) | Una carrera aprobada aparece en la tarjeta del carrusel y en el listado del formulario de preapertura. El perfil de estudiante del sitio completo no cambia. | supuesto reversible |
 
 **Código:** migración `0119_preapertura_careers.sql`, `lib/preapertura/careers*.ts`, `components/admin/preapertura/CareerReview.tsx`.
+
+### DR85: Guías con formato visual y voz de recomendación (2026-12-04)
+
+Decisión del dueño. Ajusta DR28.
+
+- **Habitación compartida:** la guía para familias recomienda empezar compartiendo, en tono de experiencia («suele»), y mantiene las excepciones.
+- **Formato:** resumen «En pocas palabras», tarjetas, pasos, frase destacada y checklist tildable (sin guardar).
+- **Enlaces:** cada guía enlaza al menos dos guías dentro del texto.
+

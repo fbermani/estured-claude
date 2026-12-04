@@ -182,6 +182,15 @@ function parseBlocks(lines: string[], usedIds: Set<string>, variant: GuideSectio
       continue;
     }
     flushTable();
+    const more = /^>>\s*(\/guias\/[a-z0-9-]+)\s*\|([^|]+)\|(.+)$/.exec(t);
+    const quote = /^>\s+(.*)$/.exec(t);
+    if (more || quote) {
+      flushPara();
+      flushList();
+      if (more) blocks.push({ type: "read-more", href: more[1], title: more[2].trim(), note: more[3].trim() });
+      else blocks.push({ type: "quote", text: quote![1].trim() });
+      continue;
+    }
     const h3 = /^###\s+(.*)$/.exec(t);
     if (h3) {
       flushPara();
@@ -300,10 +309,11 @@ export function parseGuide(id: string, raw: string): Guide {
     }
   }
 
-  const intro = parseBlocks(introLines, usedIds, "default").find((b) => b.type === "paragraph");
-  const lede = intro && intro.type === "paragraph" ? intro.text : undefined;
+  const intro = parseBlocks(introLines, usedIds, "default").flatMap((b) => (b.type === "paragraph" ? [b.text] : []));
+  const [lede, ...restIntro] = intro;
+  const summary = restIntro.join(" ") || undefined;
 
-  const allText = [lede ?? "", closingNote ?? "", ...sections.flatMap((s) => [s.heading, ...s.blocks.map((b) => (b.type === "paragraph" || b.type === "subheading" ? b.text : b.type === "list" || b.type === "checklist" ? b.items.join(" ") : ""))])].join(" ");
+  const allText = [lede ?? "", summary ?? "", closingNote ?? "", ...sections.flatMap((s) => [s.heading, ...s.blocks.map((b) => (b.type === "paragraph" || b.type === "subheading" || b.type === "quote" ? b.text : b.type === "list" || b.type === "checklist" ? b.items.join(" ") : ""))])].join(" ");
   const wordCount = countWords(allText);
 
   const ctaRaw = data.cta;
@@ -327,6 +337,7 @@ export function parseGuide(id: string, raw: string): Guide {
     tags: asList(data.tags),
     eyebrow,
     lede,
+    summary,
     sections,
     closingNote,
     wordCount,

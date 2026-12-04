@@ -12,6 +12,7 @@ featured: false
 related_guides:
 - 04-estudiar-y-convivir
 - 05-guia-para-familias
+- 02-guia-mudarte-buenos-aires
 cta:
   label: Conocer EstuRed para residencias
   href: /for-residences
@@ -35,6 +36,8 @@ Suele ser importante encontrar precios y reglas entendibles, fotos coherentes co
 
 Antes de llegar: enviar confirmación, ubicación, horarios, costos y reglamento. Día de ingreso: recorrido breve, presentación del responsable, instrucciones de emergencia y espacios compartidos. Durante la semana: contacto de seguimiento no invasivo para resolver dudas sobre rutinas, transporte o convivencia.
 
+>> /guias/guia-mudarte-buenos-aires-estudiar | Guía para mudarte a Buenos Aires | Lo que prepara un estudiante antes de llegar.
+
 ## 4. Reglas claras y aplicadas de modo consistente
 
 Definir pocas normas visibles sobre descanso, higiene, visitas, uso de cocinas, almacenamiento, seguridad y respeto entre personas. Entregar el reglamento completo antes de asumir la reserva y registrar su aceptación según corresponda. Explicar consecuencias y un procedimiento razonable para reclamos, evitando arbitrariedad y sanciones improvisadas.
@@ -47,9 +50,13 @@ Revisar periódicamente agua caliente, limpieza, internet, conservación de alim
 
 Proponer bienvenida de nuevos residentes, encuentros breves de cocina, recorridos barriales, grupos de estudio y actividades voluntarias. Facilitar que cada persona encuentre espacios y tiempos propios. Evitar actividades invasivas o publicar imágenes de residentes sin autorización.
 
+>> /guias/como-estudiar-organizarte-convivir-residencia | Cómo estudiar y convivir en una residencia | Los consejos de convivencia que leen tus residentes.
+
 ## 7. Comunicación con familias y consentimiento
 
 Definir desde el ingreso quién puede contactar a la residencia, por qué motivos y qué información puede compartirse. Para estudiantes adultos, la relación con padres o tutores no debe anular su privacidad ni su capacidad de decisión. Ante emergencias, seguir el protocolo aplicable y normativa pertinente.
+
+>> /guias/guia-familias-elegir-residencia-universitaria | Guía para familias | Lo que leen las familias.
 
 ## 8. Resolución de conflictos en cuatro pasos
 

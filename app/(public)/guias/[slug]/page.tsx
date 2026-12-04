@@ -140,6 +140,17 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
 
           <div className="min-w-0 max-w-[44rem]">
             <article id="guia-articulo">
+              {guide.summary && (
+                <div className="mb-10 rounded-card border-[1.5px] border-line bg-paper p-5 shadow-card sm:p-6">
+                  <p className="flex items-center gap-2 text-sm font-bold text-forest-700">
+                    <Icon name="bolt" className="text-xl!" />
+                    En pocas palabras
+                  </p>
+                  <p className="mt-2 text-lg leading-8 text-ink">
+                    <Inline text={guide.summary} />
+                  </p>
+                </div>
+              )}
               <GuideBody sections={guide.sections} />
             </article>
 

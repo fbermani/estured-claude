@@ -25,6 +25,10 @@ export type GuideBlock =
   /** Tabla Markdown simple (`| a | b |`): primera fila = encabezado. */
   | { type: "table"; header: string[]; rows: string[][] }
   | { type: "subheading"; id: string; text: string }
+  /** Frase destacada (`> texto`). */
+  | { type: "quote"; text: string }
+  /** Tarjeta «Leé también» (`>> /guias/slug | Título | Para qué leerla`). */
+  | { type: "read-more"; href: string; title: string; note: string }
   /** Reservado para herramientas futuras (checklist guardable, calculadora). Hoy no se renderiza. */
   | { type: "embed"; name: string };
 
@@ -59,6 +63,8 @@ export interface Guide {
   eyebrow?: string;
   /** Primer párrafo antes del primer H2. */
   lede?: string;
+  /** Respuesta corta: segundo párrafo antes del primer H2. */
+  summary?: string;
   sections: GuideSection[];
   /** Párrafo final «Para seguir explorando…», fuera de los recuadros. */
   closingNote?: string;

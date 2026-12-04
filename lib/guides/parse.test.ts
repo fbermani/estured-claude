@@ -119,6 +119,15 @@ describe("content/guias (loader)", () => {
       for (const id of g.relatedGuideIds) expect(guides.some((x) => x.id === id)).toBe(true);
     }
   });
+  it("todo enlace entre guías del cuerpo resuelve y cada guía tiene al menos dos", () => {
+    const slugs = new Set(guides.map((g) => g.slug));
+    for (const g of guides) {
+      const links = [...JSON.stringify(g.sections).matchAll(/\/guias\/([a-z0-9-]+)/g)].map((m) => m[1]);
+      for (const s of links) expect(slugs.has(s), `${g.id} → ${s}`).toBe(true);
+      expect(new Set(links).size, g.id).toBeGreaterThanOrEqual(2);
+      expect(JSON.stringify(g.sections), g.id).not.toContain('">> ');
+    }
+  });
   it("ninguna guía publica «mediación» ni «Residencia Sin Fronteras»", () => {
     const all = JSON.stringify(guides);
     expect(all).not.toMatch(/mediaci[oó]n/i);

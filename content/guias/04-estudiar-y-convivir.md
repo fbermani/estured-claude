@@ -11,6 +11,7 @@ order: 4
 featured: false
 related_guides:
 - 03-errores-comunes-mudanza
+- 07-residencia-o-departamento-compartido
 - 01-como-elegir-residencia-estudiantil
 cta:
   label: Explorar residencias
@@ -33,6 +34,8 @@ Anotá cursada, viajes, horas de estudio, comidas, sueño y ocio. Empezá con un
 
 Conservá el escritorio despejado, organizá materiales y ropa, usá el espacio de guardado asignado y cuidá la ventilación. Si compartís habitación, acordá iluminación, llamadas y horarios. La intimidad de los demás merece el mismo respeto que la propia.
 
+>> /guias/residencia-estudiantil-o-departamento-compartido | Residencia o departamento compartido | Lo que aprendés acá te sirve para el departamento compartido.
+
 ## En áreas comunes, dejá todo listo para quien sigue
 
 Limpiá cocina y utensilios después de usarlos, respetá turnos, identificá tus alimentos si la residencia lo pide y consultá antes de ocupar espacio ajeno. Las reglas concretas de cocina, heladeras, lavandería y visitas varían entre residencias: leé siempre el reglamento del lugar.
@@ -40,6 +43,8 @@ Limpiá cocina y utensilios después de usarlos, respetá turnos, identificá tu
 ## Conversaciones que evitan conflictos
 
 Si algo molesta, explicá el hecho, el efecto y una propuesta concreta sin acusaciones. Por ejemplo: «Cuando hay llamadas de madrugada no puedo dormir; ¿podemos usar auriculares o hablar en el área común?». Si persiste, consultá el procedimiento de soporte.
+
+>> /guias/errores-comunes-mudarse-buenos-aires | Seis errores comunes al mudarte | Otros errores comunes y cómo evitarlos.
 
 ## Buscá tu mejor lugar para estudiar
 
@@ -49,9 +54,19 @@ Probá sala de estudio, biblioteca, habitación o un espacio tranquilo según tu
 
 Salir a caminar, hacer deporte, cocinar de manera simple, conversar con amigos y sostener el contacto con tu familia puede mejorar tu rutina. No todos socializan del mismo modo: participar no debe ser una presión. Si necesitás ayuda emocional, acudí a profesionales o servicios correspondientes.
 
+>> /guias/guia-mudarte-buenos-aires-estudiar | Guía para mudarte a Buenos Aires | Primeros días y adaptación en la ciudad.
+
 ## Tu miniacuerdo de convivencia
 
-Cinco puntos útiles para conversar: silencio y descanso, limpieza, visitas, uso de espacios y cómo resolver desacuerdos. Este acuerdo complementa el reglamento de la residencia; no lo sustituye.
+Cinco puntos útiles para conversar:
+
+1. **Silencio y descanso.**
+2. **Limpieza.**
+3. **Visitas.**
+4. **Uso de espacios.**
+5. **Cómo resolver desacuerdos.**
+
+Este acuerdo complementa el reglamento de la residencia; no lo sustituye.
 
 ## Conectá con EstuRed
 

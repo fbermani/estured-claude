@@ -84,6 +84,8 @@ El detalle de ciclos anteriores (62–87, preapertura, ficha «placa porteña»,
 
 - DR84 (2026-12-04, staging): las carreras escritas con «Otra» se aprueban en `/admin/preapertura?tab=estudiantes`. Prod necesita la 0119. `LegalPreapertura.test.ts` falla de antes (versión legal 28 vs 29).
 
+- **Guías (2026-12-04, DR85):** formato visual, enlaces cruzados y sección de habitación compartida; en staging, falta producción.
+
 ## 3. Migraciones (estado real, 2026-11-26)
 
 - Archivos `db/migrations/0001`–`0106` y `0108` (+0043b; 0107 reservada al plan de seguridad). **0106 (atribución UTM de la preapertura, `attribution jsonb`) aplicada en dev el 2026-11-22; código listo, sin commitear; falta `NEXT_PUBLIC_META_PIXEL_ID` en Production.** **0102 (cobro de la reserva), 0103 (topic de Soporte `residence_payment`), 0104 (endurecimiento: `dispute_reason` y caso único) y 0105 (cobro del fee EstuRed, DR64) están aplicadas en dev; en prod ninguna (entran con el bootstrap).** **Dev (`estured-dev`, ref `gyfbtsuibmecefwovdgh`): aplicadas hasta 0100** (0098 endurecimiento de funciones, 0099 poda del catálogo de FAQ, 0100 `student_identity_documents`); 0101 (push, DR61) aplicada en dev el 2026-11-20. **Prod (`hioscbefryufsbypsmtx`): bootstrap 0001–0110 aplicado y controlado el 2026-11-25; toda migración nueva se aplica en dev y en prod.** El ref `mrwooskdcnkbitkhcvbf` es el Supabase prod viejo, eliminado (los tests lo siguen rechazando vía `scripts/production-refs.json`).
