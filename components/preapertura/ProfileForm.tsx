@@ -12,7 +12,6 @@ import { saveProfile } from "@/app/(preapertura)/preregistro/actions";
 import { NETWORK_MESSAGE, type ProfileState } from "@/lib/preapertura/formState";
 import {
   ARGENTINA,
-  CAREER_OPTIONS,
   COUNTRY_OPTIONS,
   ENTRY_MONTH_OPTIONS,
   HABIT_OPTIONS,
@@ -56,7 +55,7 @@ const INITIAL_STATE: ProfileState = { status: "idle" };
  * La validación real (listas cerradas, longitudes, 2 hábitos y 2 intereses) es la del servidor. Un menor invitado no puede activar
  * la comunidad: el casillero va deshabilitado («Disponible desde los 18 años»).
  */
-export function ProfileForm({ initial, age, isMinor, devAccount = false }: { initial: ProfileInitial; age: number | null; isMinor: boolean; devAccount?: boolean }) {
+export function ProfileForm({ initial, careers, age, isMinor, devAccount = false }: { initial: ProfileInitial; careers: readonly string[]; age: number | null; isMinor: boolean; devAccount?: boolean }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState<ProfileState, FormData>(async (prev, formData) => {
     try {
@@ -271,7 +270,7 @@ export function ProfileForm({ initial, age, isMinor, devAccount = false }: { ini
               {...errorProps(errors, "career", "pre")}
             >
               <option value="">Elegí tu carrera</option>
-              {CAREER_OPTIONS.map((c) => (
+              {careers.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>

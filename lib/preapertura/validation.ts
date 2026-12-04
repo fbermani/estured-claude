@@ -143,7 +143,7 @@ export type ProfileRaw = {
  * hábitos, intereses y comunidad, opcionales. Lo que llega tiene que ser de las listas cerradas o respetar longitudes. `isMinor` viene SIEMPRE de la fecha de nacimiento guardada, nunca del formulario: un menor invitado no puede tildar
  * la comunidad (se ignora en silencio: el casillero ya viene deshabilitado).
  */
-export function validateProfile(raw: ProfileRaw, context: { isMinor: boolean; now?: Date }): ProfileResult {
+export function validateProfile(raw: ProfileRaw, context: { isMinor: boolean; now?: Date; careers?: readonly string[] }): ProfileResult {
   const errors: Record<string, string> = {};
 
   const nameText = clean(raw.first_name);
@@ -185,7 +185,7 @@ export function validateProfile(raw: ProfileRaw, context: { isMinor: boolean; no
     if (other.length < 2 || other.length > 120 || !FREE_TEXT_RE.test(other)) errors.career_other = "Escribí tu carrera (entre 2 y 120 caracteres).";
     else career = other;
   } else if (careerChoice) {
-    if (!(CAREER_OPTIONS as readonly string[]).includes(careerChoice)) errors.career = "Elegí una carrera de la lista.";
+    if (!(context.careers ?? (CAREER_OPTIONS as readonly string[])).includes(careerChoice)) errors.career = "Elegí una carrera de la lista.";
     else career = careerChoice;
   } else errors.career = "Elegí tu carrera.";
 

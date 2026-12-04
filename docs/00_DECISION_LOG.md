@@ -2236,3 +2236,13 @@ La palanca para captar residencias pasa a ser el número real de estudiantes reg
 
 **Código:** migración `0113_preapertura_panel.sql`, `lib/ops/*`, `app/api/ops/*`, `app/admin/preapertura/*`, `components/admin/preapertura/*`.
 **Estado:** en construcción en `staging`.
+
+## DR84 — Carreras escritas a mano en la preapertura (2026-12-04)
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR84 (a) | Una carrera escrita con «Otra» se muestra como «Otra» hasta que el superadmin la revisa. Le llega un aviso. | decisión del dueño |
+| DR84 (b) | En `/admin/preapertura?tab=estudiantes` el superadmin la aprueba (corrigiendo el nombre o asignándola a una existente) o la deja como «Otra». | decisión del dueño |
+| DR84 (c) | Una carrera aprobada aparece en la tarjeta del carrusel y en el listado del formulario de preapertura. El perfil de estudiante del sitio completo no cambia. | supuesto reversible |
+
+**Código:** migración `0119_preapertura_careers.sql`, `lib/preapertura/careers*.ts`, `components/admin/preapertura/CareerReview.tsx`.

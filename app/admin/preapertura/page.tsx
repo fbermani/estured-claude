@@ -7,6 +7,9 @@ import { Overview } from "@/components/admin/preapertura/Overview";
 import { FamiliesList, ResidencesList, StudentsList } from "@/components/admin/preapertura/Lists";
 import { DemandView, EventsView, HealthView } from "@/components/admin/preapertura/Insights";
 import { loadCounters, loadEvents, loadFamilies, loadHealth, loadResidences, loadStudents, loadVisitTotals } from "@/lib/admin/preapertura/data";
+import { CareerReview } from "@/components/admin/preapertura/CareerReview";
+import { careerList, pendingCareers } from "@/lib/preapertura/careers";
+import { loadCareerReviews } from "@/lib/preapertura/careersData";
 import { buildDemand, lastDays } from "@/lib/admin/preapertura/summary";
 import { dayInBuenosAires } from "@/lib/ops/sanitize";
 
@@ -83,7 +86,14 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
       />
     );
   } else if (tab === "estudiantes") {
-    body = <StudentsList rows={students?.rows ?? []} page={page} showTests={showTests} />;
+    const reviews = await loadCareerReviews(admin);
+    const rows = students?.rows ?? [];
+    body = (
+      <div className="space-y-4">
+        <CareerReview pending={pendingCareers(rows.map((r) => r.career), reviews)} careers={careerList(reviews)} />
+        <StudentsList rows={rows} page={page} showTests={showTests} />
+      </div>
+    );
   } else if (tab === "familiares") {
     body = <FamiliesList rows={families?.rows ?? []} page={page} showTests={showTests} />;
   } else if (tab === "residencias") {

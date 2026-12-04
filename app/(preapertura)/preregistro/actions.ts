@@ -1,5 +1,8 @@
 "use server";
 
+import { careerKey, careerList, isPendingCareer } from "@/lib/preapertura/careers";
+import { loadCareerReviews } from "@/lib/preapertura/careersData";
+import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -231,7 +234,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
 
   const { data: row, error: readError } = await admin
     .from("preapertura_estudiantes")
-    .select("role, birth_date, consent_comunidad")
+    .select("role, birth_date, consent_comunidad, career")
     .eq("user_id", user.id)
     .maybeSingle();
   if (readError || !row) {
@@ -256,6 +259,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
   }
 
   const isMinor = isMinorByBirthDate((row as { birth_date: string | null }).birth_date);
+  const careerReviews = await loadCareerReviews(admin);
   const result = validateProfile(
     {
       first_name: formData.get("first_name"),
@@ -273,7 +277,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
       current_residence: formData.get("current_residence"),
       community: formData.get("community"),
     },
-    { isMinor },
+    { isMinor, careers: careerList(careerReviews) },
   );
   if (!result.ok) {
     trackFailure("perfil", "validacion", { detail: { campos: Object.keys(result.fieldErrors ?? {}).join(",") } });
@@ -313,6 +317,18 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
   // El retiro ya quedó registrado arriba: acá solo falta el cambio en el otro sentido.
   if (!withdrawing && before !== v.consentComunidad) await recordCommunityConsent(admin, user.id, v.consentComunidad);
   refreshCommunityRail();
+
+  // Carrera nueva escrita a mano (DR84): aviso al admin para revisarla, solo cuando cambia. Nunca lanza.
+  const previousCareer = (row as { career: string | null }).career ?? "";
+  if (v.career && careerKey(v.career) !== careerKey(previousCareer) && isPendingCareer(v.career, careerReviews)) {
+    await notifyAdminsSafe(admin, {
+      title: "Hay una carrera nueva para revisar",
+      body: "Alguien escribió una carrera que no está en la lista (preapertura).",
+      entityType: "preapertura_estudiantes",
+      entityId: user.id,
+      category: "admin_signups",
+    });
+  }
 
   return { status: "success", redirectTo: "/preregistro/listo" };
 }

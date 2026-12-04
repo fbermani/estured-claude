@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { loadCareerReviews } from "@/lib/preapertura/careersData";
 import { RAIL_COLUMNS, buildRail, toRailCard, type RailCard } from "@/lib/preapertura/communityRail";
 
 /**
@@ -23,7 +24,8 @@ export async function loadCommunityCards(admin: SupabaseClient, now: Date = new 
     .limit(RAIL_LIMIT);
   if (error || !data) return [];
   const rows = data as unknown as Record<string, unknown>[];
-  return rows.map((row, i) => toRailCard(row, i, now)).filter((c): c is RailCard => c !== null);
+  const reviews = await loadCareerReviews(admin);
+  return rows.map((row, i) => toRailCard(row, i, now, reviews)).filter((c): c is RailCard => c !== null);
 }
 
 /**

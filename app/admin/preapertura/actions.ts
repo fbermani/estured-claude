@@ -1,7 +1,10 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createAuditLog } from "@/lib/audit";
+import { COMMUNITY_RAIL_TAG } from "@/lib/preapertura/communityRailData";
+import { careerKey, careerList } from "@/lib/preapertura/careers";
+import { loadCareerReviews } from "@/lib/preapertura/careersData";
 import { getSuperadminSession } from "@/lib/auth/requireAdmin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import type { AdminActionState } from "@/app/admin/solicitudes-alta/actions";
@@ -29,6 +32,40 @@ export async function toggleTestAction(_prev: AdminActionState, formData: FormDa
     source: "admin",
   });
   revalidatePath("/admin/preapertura");
+  return { status: "ok" };
+}
+
+/** Aprueba (con el nombre corregido o uno ya existente) o descarta una carrera escrita a mano (DR84). */
+export async function reviewCareerAction(_prev: AdminActionState, formData: FormData): Promise<AdminActionState> {
+  const user = await getSuperadminSession();
+  const admin = getSupabaseAdmin();
+  if (!user || !admin) return NO_ACCESS;
+  const key = careerKey(String(formData.get("texto") ?? ""));
+  if (!key || key.length > 160) return { status: "error", message: "Carrera inválida." };
+
+  let name: string | null = null;
+  if (formData.get("decision") === "aprobar") {
+    const typed = String(formData.get("nombre") ?? "").replace(/\s+/g, " ").trim();
+    if (typed.length < 2 || typed.length > 80) return { status: "error", message: "El nombre va de 2 a 80 caracteres." };
+    const existing = careerList(await loadCareerReviews(admin)).find((c) => careerKey(c) === careerKey(typed));
+    name = existing ?? typed;
+  }
+
+  const { error } = await admin
+    .from("preapertura_careers")
+    .upsert({ typed_key: key, approved_name: name, reviewed_by: user.id, reviewed_at: new Date().toISOString() });
+  if (error) return { status: "error", message: "No pudimos guardar la revisión. Probá de nuevo." };
+  await createAuditLog(admin, {
+    actorUserId: user.id,
+    actorRole: "superadmin",
+    action: name ? "preapertura_career_approved" : "preapertura_career_rejected",
+    entityType: "preapertura_careers",
+    entityId: user.id,
+    newValue: { typed_key: key, approved_name: name },
+    source: "admin",
+  });
+  revalidateTag(COMMUNITY_RAIL_TAG);
+  for (const path of ["/preapertura", "/", "/for-students", "/admin/preapertura"]) revalidatePath(path);
   return { status: "ok" };
 }
 

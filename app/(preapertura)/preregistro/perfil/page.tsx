@@ -3,7 +3,9 @@ import { redirect } from "next/navigation";
 import { PreaperturaStage } from "@/components/preapertura/PreaperturaStage";
 import { HomeBackdrop } from "@/components/preapertura/HomeBackdrop";
 import { ProfileForm, type ProfileInitial } from "@/components/preapertura/ProfileForm";
-import { CAREER_OPTIONS, OTHER_CAREER, OTHER_UNIVERSITY, UNIVERSITY_OPTIONS } from "@/lib/preapertura/options";
+import { careerList, resolveCareer } from "@/lib/preapertura/careers";
+import { loadCareerReviews } from "@/lib/preapertura/careersData";
+import { OTHER_CAREER, OTHER_UNIVERSITY, UNIVERSITY_OPTIONS } from "@/lib/preapertura/options";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { getSafeUser } from "@/lib/supabase/safe-get-user";
@@ -44,7 +46,9 @@ export default async function PerfilPage() {
   // Familiares y cuentas que no son de la preapertura no tienen perfil de búsqueda.
   if (!row || row.role !== "student") redirect("/preregistro/listo");
 
-  const careerKnown = row.career != null && (CAREER_OPTIONS as readonly string[]).includes(row.career);
+  const reviews = await loadCareerReviews(admin);
+  const careers = careerList(reviews);
+  const careerKnown = row.career != null ? resolveCareer(row.career, reviews) : null;
   const universityKnown = row.university != null && (UNIVERSITY_OPTIONS as readonly string[]).includes(row.university);
   const initial: ProfileInitial = {
     firstName: row.first_name ?? "",
@@ -52,7 +56,7 @@ export default async function PerfilPage() {
     province: row.province ?? "",
     university: row.university == null ? "" : universityKnown ? row.university : OTHER_UNIVERSITY,
     universityOther: row.university != null && !universityKnown ? row.university : "",
-    career: row.career == null ? "" : careerKnown ? row.career : OTHER_CAREER,
+    career: row.career == null ? "" : (careerKnown ?? OTHER_CAREER),
     careerOther: row.career != null && !careerKnown ? row.career : "",
     entry: row.entry_unsure ? "unsure" : row.entry_month ? String(row.entry_month) : "",
     roomType: row.room_type ?? "",
@@ -67,6 +71,7 @@ export default async function PerfilPage() {
     <PreaperturaStage preview={<HomeBackdrop />} labelledBy="pre-profile-title" size="xl" fullOnMobile initialFocus="#pre-first_name">
       <ProfileForm
         initial={initial}
+        careers={careers}
         age={ageByBirthDate(row.birth_date)}
         isMinor={isMinorByBirthDate(row.birth_date)}
         devAccount={devAutoAccountsEnabled() && isDevAutoEmail(user.email)}

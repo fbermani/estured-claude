@@ -6,7 +6,8 @@
 import { ageByBirthDate } from "@/lib/students/isMinorByBirthDate";
 import { ADULT_AGE } from "@/lib/preapertura/validation";
 import { EXAMPLE_PROFILES, examplesToShow, type ExampleProfile } from "@/lib/preapertura/rules";
-import { CAREER_OPTIONS, COUNTRY_OPTIONS, HABIT_OPTIONS, INTEREST_OPTIONS, flagFor } from "@/lib/preapertura/options";
+import { resolveCareer, type CareerReview } from "@/lib/preapertura/careers";
+import { COUNTRY_OPTIONS, HABIT_OPTIONS, INTEREST_OPTIONS, flagFor } from "@/lib/preapertura/options";
 
 /**
  * ÚNICAS columnas que la consulta del carrusel pide (lista blanca). `birth_date` se pide solo para calcular la edad en el servidor y
@@ -40,11 +41,11 @@ function onlyFrom(value: unknown, allowed: readonly string[]): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && allowed.includes(v)) : [];
 }
 
-/** Carrera pública: de la lista cerrada o «Otra» (el texto libre de «Otra carrera…» NO se muestra jamás). */
-function publicCareer(raw: unknown): string | null {
+/** Carrera pública: de la lista, la aprobada por el superadmin (DR84) o «Otra». El texto sin aprobar NO se muestra jamás. */
+function publicCareer(raw: unknown, reviews: readonly CareerReview[]): string | null {
   const text = typeof raw === "string" ? raw.trim() : "";
   if (!text) return null;
-  return (CAREER_OPTIONS as readonly string[]).includes(text) ? text : "Otra";
+  return resolveCareer(text, reviews) ?? "Otra";
 }
 
 /** Solo el primer nombre: aunque alguien escriba «Lucía Pérez» en el campo de nombre, el apellido no sale. */
@@ -57,7 +58,7 @@ export function firstNameOnly(raw: unknown): string {
  * Convierte una fila de la base en tarjeta pública, o `null` si no corresponde mostrarla (sin nombre, sin edad o menor de 18).
  * Copia SOLO los campos permitidos: el resto de la fila (apellido, residencia actual, ids…) se ignora aunque llegara.
  */
-export function toRailCard(row: RawRow, index: number, now: Date = new Date()): RailCard | null {
+export function toRailCard(row: RawRow, index: number, now: Date = new Date(), reviews: readonly CareerReview[] = []): RailCard | null {
   const name = firstNameOnly(row.first_name);
   if (!name) return null;
   const age = typeof row.birth_date === "string" ? ageByBirthDate(row.birth_date, now) : null;
@@ -65,7 +66,7 @@ export function toRailCard(row: RawRow, index: number, now: Date = new Date()): 
   const countryRaw = typeof row.country === "string" ? row.country.trim() : "";
   // «Otro país» no se muestra (no dice nada y no tiene bandera).
   const country = countryRaw !== "Otro país" && COUNTRY_OPTIONS.some((c) => c.name === countryRaw) ? countryRaw : null;
-  const career = publicCareer(row.career);
+  const career = publicCareer(row.career, reviews);
   // Primero un hábito y un interés (variedad), después el resto, hasta `MAX_TAGS` pastillas.
   const habits = onlyFrom(row.habits, HABIT_OPTIONS);
   const interests = onlyFrom(row.interests, INTEREST_OPTIONS);
