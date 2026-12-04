@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
-import { SwipeStack } from "@/components/ui/SwipeStack";
 
 type Tone = "forest" | "amber" | "petrol" | "sage" | "lilac";
 
@@ -30,41 +29,6 @@ function VizBox({ children }: { children: ReactNode }) {
     <div aria-hidden className="grid gap-2 rounded-[14px] border border-line bg-cream p-3 text-[13px] text-ink">
       {children}
     </div>
-  );
-}
-
-/**
- * Bento de beneficios (home «Por qué EstuRed» y for-students «Beneficios»). Cada tarjeta dice «lo que suele pasar» en
- * una línea y qué cambia con EstuRed. En mobile se vuelve un mazo con swipe (`SwipeStack`). Server Component.
- * Las mini-pruebas visuales son decorativas (aria-hidden) y usan datos de ejemplo, no métricas.
- */
-export function BenefitBento({ items, label }: { items: BentoItem[]; label: string }) {
-  return (
-    <SwipeStack label={label} className="grid grid-cols-1 gap-4 md:grid-cols-6 md:gap-[18px]">
-      {items.map((it) => (
-        <article
-          key={it.title}
-          className={`flex flex-col gap-3.5 rounded-card border border-line bg-paper p-6 shadow-card transition duration-200 ease-out-fresh md:hover:-translate-y-0.5 md:hover:shadow-card-hover ${
-            it.size === "wide" ? "md:col-span-3" : "md:col-span-2"
-          }`}
-        >
-          <div className="flex items-center gap-3.5">
-            <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-field ${TONE[it.tone]}`}>
-              <Icon name={it.icon} className="text-2xl" />
-            </span>
-            <h3 className="text-xl text-ink">{it.title}</h3>
-          </div>
-          <p className="flex items-start gap-2 rounded-[12px] bg-cream px-3 py-2.5 text-[13.5px] text-ink-faint">
-            <Icon name="remove" className="mt-px text-lg text-orange-700" />
-            <span>
-              <b className="font-semibold text-ink-soft">Lo que suele pasar:</b> {it.before}
-            </span>
-          </p>
-          <p className="text-[15px] text-ink-soft">{it.yes}</p>
-          {it.viz}
-        </article>
-      ))}
-    </SwipeStack>
   );
 }
 

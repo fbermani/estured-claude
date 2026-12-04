@@ -89,26 +89,6 @@ export function findForeignRoomTypeIds(ownIds: Iterable<string>, incoming: { id?
   return incoming.map((rt) => rt.id).filter((id): id is string => !!id && !own.has(id));
 }
 
-/**
- * Valida (leyendo la base, filtrando por residencia) que todo `rt.id` entrante sea un tipo de habitación de ESTA residencia. Se llama ANTES
- * de escribir nada: un id de otra residencia rechaza el guardado completo. Sin ids entrantes no consulta nada.
- */
-export async function assertRoomTypesBelongToResidence(
-  admin: SupabaseClient,
-  residenceId: string,
-  roomTypes: { id?: string }[],
-): Promise<{ ok: true } | { ok: false; error: string }> {
-  const incomingIds = roomTypes.map((rt) => rt.id).filter((id): id is string => !!id);
-  if (incomingIds.length === 0) return { ok: true };
-  const { data, error } = await admin.from("room_types").select("id").eq("residence_id", residenceId).in("id", incomingIds);
-  if (error) {
-    console.error("[profile-edits] room types ownership read failed:", error);
-    return { ok: false, error: "No pudimos verificar los tipos de habitación. Intentá de nuevo en unos minutos." };
-  }
-  const own = (data ?? []).map((r) => r.id as string);
-  return findForeignRoomTypeIds(own, roomTypes).length > 0 ? { ok: false, error: ROOM_TYPE_NOT_OWNED_MESSAGE } : { ok: true };
-}
-
 interface ExistingRoomTypeRow {
   id: string;
   name: string;

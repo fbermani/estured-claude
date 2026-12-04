@@ -46,7 +46,7 @@ La cotización queda fija al enviar la solicitud (DR72). Avisos, `/terms` (versi
 
 ## [ABIERTO — medio, rendimiento] Material Symbols bloquea el primer pintado (2026-11-08)
 
-`app/layout.tsx` carga la fuente variable completa de Material Symbols con un `<link rel="stylesheet">` a Google Fonts: es CSS bloqueante y descarga todos los íconos y ejes. Se pasó a `display=block` (evita ver «arrow_forward» como texto mientras carga). Fix real: subset con `&icon_names=` (lista ordenada de los íconos usados; ojo con los nombres dinámicos que vienen de datos, p. ej. `cat.icon`, amenities) o self-hosting del subset con `next/font/local`. Requiere inventariar los íconos y un test que falle si aparece uno fuera de la lista.
+`app/layout.tsx` carga Material Symbols con un `<link rel="stylesheet">` a Google Fonts: es CSS bloqueante y descarga todos los íconos. Los ejes ya se recortaron a `opsz` y `FILL` (de ~4 MB a ~295 KB). Se pasó a `display=block` (evita ver «arrow_forward» como texto mientras carga). Fix real: subset con `&icon_names=` (lista ordenada de los íconos usados; ojo con los nombres dinámicos que vienen de datos, p. ej. `cat.icon`, amenities) o self-hosting del subset con `next/font/local`. Requiere inventariar los íconos y un test que falle si aparece uno fuera de la lista.
 
 ## [ABIERTO — bajo, molestia] «Mi residencia no está» desde el alta (DR21)
 

@@ -36,10 +36,6 @@ const COPY: Record<FeePayerNoticeKind, { title: string; body: string }> = {
   },
 };
 
-export function feePayerNoticeCopy(kind: FeePayerNoticeKind): { title: string; body: string } {
-  return COPY[kind];
-}
-
 /** Aviso al pagador. `related` es la reserva (o la oferta de renovación) del fee, para el enlace de la campana. */
 export async function notifyFeePayer(
   admin: SupabaseClient,

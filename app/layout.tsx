@@ -57,13 +57,14 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* Material Symbols Outlined (design-references/fresh-style.md §1.2) — librería de íconos única del proyecto.
             display=block: mientras carga la fuente no se ve el nombre del ícono como texto ("arrow_forward").
+            Solo ejes opsz y FILL (peso 400, grado 0: lo que usa globals.css); otro peso o grado exige ampliar la URL.
             Pendiente (GAPS.md): subset con icon_names= o self-hosting para sacarlo del camino crítico.
             eslint-disable-next-line: no-page-custom-font es una regla de Pages Router (Next 12) que no
             reconoce el App Router — este <head> es el del root layout, así que SÍ aplica a toda la app. */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block"
         />
       </head>
       <body className="antialiased">
