@@ -35,7 +35,7 @@ export function BenefitCompare({ items, label }: { items: BentoItem[]; label: st
             className="rounded-t-card bg-forest px-[22px] py-3.5 text-left text-[15px] font-bold text-paper"
           >
             <span className="flex items-center gap-1.5">
-              <Icon name="check_circle" className="text-[19px] [font-variation-settings:'FILL'_1]" />
+              <Icon name="check_circle" className="text-[19px]" style={{ fontVariationSettings: "'FILL' 1" }} />
               Con EstuRed
             </span>
           </th>
@@ -82,7 +82,7 @@ export function BenefitCompare({ items, label }: { items: BentoItem[]; label: st
                 }`}
               >
                 <span className="flex items-start gap-2.5">
-                  <Icon name="check_circle" className="mt-px text-[21px] text-forest [font-variation-settings:'FILL'_1]" />
+                  <Icon name="check_circle" className="mt-px text-[21px] text-forest" style={{ fontVariationSettings: "'FILL' 1" }} />
                   <span>
                     <span className="mb-1 block w-fit rounded-md bg-forest px-1.5 py-0.5 text-xs font-bold text-paper md:hidden">Con EstuRed</span>
                     {it.yes}
