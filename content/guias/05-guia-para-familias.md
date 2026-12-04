@@ -60,7 +60,7 @@ Es justo lo que van a necesitar en el paso siguiente: el departamento compartido
 
 ### Lo que queda además del aprendizaje
 
-Convivir también deja recuerdos y amistades: una cena improvisada, una noche de estudio antes de un final, alguien que acompaña un mal día. Muchas veces la habitación individual lleva a aislarse.
+Convivir también deja recuerdos y amistades: una cena improvisada, una noche de estudio antes de un final, alguien que acompaña un mal día. Algunas personas, al tener habitación individual, tienden a aislarse.
 
 ### Cuándo sí pensar en una individual
 

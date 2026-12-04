@@ -33,7 +33,7 @@ function Blocks({ blocks, linkClass, textClass }: { blocks: GuideBlock[]; linkCl
               return (
                 <Tag key={i} className={`mt-5 grid gap-3 ${b.ordered ? "" : "sm:grid-cols-2"}`}>
                   {parts.map((m, n) => (
-                    <li key={n} className="flex items-start gap-3 rounded-card border border-line bg-paper p-4 shadow-card sm:last:odd:col-span-2">
+                    <li key={n} className={`flex items-start gap-3 rounded-card border border-line bg-paper p-4 shadow-card ${b.ordered ? "" : "sm:last:odd:col-span-2"}`}>
                       {b.ordered ? (
                         <span aria-hidden="true" className="flex size-8 flex-none items-center justify-center rounded-full bg-forest text-sm font-bold tabular-nums text-paper">
                           {n + 1}

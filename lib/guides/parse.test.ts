@@ -135,6 +135,16 @@ describe("content/guias (loader)", () => {
   });
 });
 
+describe("bloques de formato", () => {
+  it("separa resumen, destacado y «Leé también»", () => {
+    const md = SAMPLE.replace("Bajada de la guía.", "Bajada de la guía.\n\nRespuesta corta.").replace("- dos", "- dos\n\n> Frase.\n\n>> /guias/otra | Otra | Para más.");
+    const g = parseGuide("01-x", md);
+    expect(g.summary).toBe("Respuesta corta.");
+    expect(g.sections[0].blocks).toContainEqual({ type: "quote", text: "Frase." });
+    expect(g.sections[0].blocks).toContainEqual({ type: "read-more", href: "/guias/otra", title: "Otra", note: "Para más." });
+  });
+});
+
 describe("tablas Markdown", () => {
   it("parsea una tabla simple a un bloque table sin la fila separadora", () => {
     const md = `---\ntitle: T\nslug: t\ndescription: d\ncategory: alojamiento\naudience:\n- estudiantes\nstatus: published\n---\n\n# T\n\n## Sección\n\nTexto.\n\n| | A | B |\n|---|---|---|\n| Uno | x | y |\n| Dos | z | w |\n\nCierre.\n`;

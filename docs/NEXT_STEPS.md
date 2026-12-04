@@ -2,6 +2,11 @@
 
 # EstuRed — Próximos pasos
 
+## Guías con formato nuevo, DR85 — 2026-12-04
+
+- [x] En `staging`.
+- [ ] **[Dueño]** Revisar los textos y publicar en producción.
+
 ## Carreras para revisar, DR84 — 2026-12-04
 
 - [x] En `staging`: aprobación en `/admin/preapertura?tab=estudiantes`. Sin revisar en pantalla.

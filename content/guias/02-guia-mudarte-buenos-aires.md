@@ -57,8 +57,8 @@ Separá gastos únicos (viaje, reserva, posibles depósitos, compras básicas) d
 1. **Ubicate.** Encontrá una farmacia, un centro de salud y un supermercado.
 2. **Conocé tu alojamiento.** Identificá los accesos y las normas.
 3. **Explorá.** Buscá zonas de estudio y recorré el barrio durante el día.
-4. **Aprovechá la ciudad.** Mirá las actividades culturales y gratuitas de la agenda oficial, que cambia.
-5. **Compartí tus contactos.** Dejá tus datos de emergencia a quien corresponda.
+4. **Aprovechá la ciudad.** Buscá Y APROVECHÁ todas las actividades culturales y gratuitas en la agenda oficial de la ciudad, cuya programación cambia.
+5. **Compartí tus contactos.** Compartí tus datos de contacto de emergencia con quien corresponda, según tus preferencias y necesidades.
 
 ## No descuides la adaptación social
 

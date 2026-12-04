@@ -16,7 +16,8 @@ import { DEFAULT_STAGE_BY_ID } from "./taxonomy";
 /**
  * Parser mínimo propio (sin dependencias): frontmatter YAML simple (strings, listas, un objeto `cta`)
  * + cuerpo Markdown acotado (H1, línea de audiencia, H2/H3, párrafos, listas, **negrita** y enlaces,
- * estos dos últimos se resuelven al renderizar). Los comentarios `<!-- -->` se descartan antes de parsear.
+ * estos dos últimos se resuelven al renderizar). Además: `> frase` (destacado) y
+ * `>> /guias/slug | Título | Para qué leerla` (tarjeta «Leé también»). Los comentarios `<!-- -->` se descartan antes de parsear.
  */
 
 export type FrontmatterValue = string | string[] | { [key: string]: string };
