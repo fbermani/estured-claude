@@ -2254,4 +2254,5 @@ Decisión del dueño. Ajusta DR28.
 - **Habitación compartida:** la guía para familias recomienda empezar compartiendo, en tono de experiencia («suele»), y mantiene las excepciones.
 - **Formato:** resumen «En pocas palabras», tarjetas, pasos, frase destacada y checklist tildable (sin guardar).
 - **Enlaces:** cada guía enlaza al menos dos guías dentro del texto.
+- **Guía «Cómo elegir residencia»:** el dueño sacó el checklist final y pidió ampliarla. En las herramientas se usa «privacidad», no «intimidad».
 

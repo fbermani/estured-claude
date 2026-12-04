@@ -51,7 +51,7 @@ Es lógico que el primer impulso sea buscar una habitación individual. Parece q
 - **Conversar a tiempo.** Decir lo que molesta antes de que se acumule.
 - **Negociar acuerdos.** Luz, silencio, visitas y orden, sin imponer ni ceder siempre.
 - **Cuidar lo común.** Mantener el espacio pensando en quien también lo usa.
-- **Respetar la intimidad.** La del otro y la propia, con límites claros.
+- **Respetar la privacidad.** La del otro y la propia, con límites claros.
 - **Crear vínculos.** Pedir y ofrecer ayuda, y sostener la relación pese a las diferencias.
 
 Es justo lo que van a necesitar en el paso siguiente: el departamento compartido.
