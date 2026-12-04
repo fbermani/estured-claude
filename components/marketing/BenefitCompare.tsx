@@ -4,7 +4,7 @@ import { TONE, type BentoItem } from "@/components/marketing/BenefitBento";
 /**
  * Comparativo «A ciegas → Con EstuRed» (/for-students · Beneficios). Tabla real: en escritorio tres columnas
  * (beneficio, a ciegas, con EstuRed); en móvil cada fila se apila y la etiqueta «A ciegas:» vuelve
- * dentro de la celda. Reusa los ítems de `BenefitBento` (sin mini-pruebas visuales). Server Component, sin movimiento.
+ * dentro de la celda. Reusa los ítems de `BenefitBento`. Server Component, sin movimiento.
  * Los roles ARIA explícitos mantienen la semántica de tabla aunque en móvil los elementos pasen a `display:block`.
  */
 export function BenefitCompare({ items, label }: { items: BentoItem[]; label: string }) {

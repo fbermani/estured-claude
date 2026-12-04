@@ -46,18 +46,3 @@ export function photoDeleteBlockedMessage(params: { published: boolean; photoSta
   if (params.approvedCount - 1 >= MIN_PUBLISH_PHOTOS) return null;
   return `Tu residencia está publicada y necesita al menos ${MIN_PUBLISH_PHOTOS} fotos aprobadas. Subí otra y, cuando el equipo la apruebe, vas a poder borrar esta.`;
 }
-
-/** Variante del hero de la ficha según la cantidad de fotos. */
-export type GalleryLayout = "empty" | "single" | "mosaic" | "mosaic-more";
-
-/**
- * 0 → placeholder grande · 1 → imagen única · 2–4 → mosaico ·
- * 5 o más → mosaico con "Ver todas".
- */
-export function getGalleryLayout(count: number): GalleryLayout {
-  const safe = Number.isFinite(count) ? Math.floor(count) : 0;
-  if (safe <= 0) return "empty";
-  if (safe === 1) return "single";
-  if (safe <= 4) return "mosaic";
-  return "mosaic-more";
-}

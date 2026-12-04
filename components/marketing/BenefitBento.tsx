@@ -1,6 +1,3 @@
-import type { ReactNode } from "react";
-import { Icon } from "@/components/ui/Icon";
-
 type Tone = "forest" | "amber" | "petrol" | "sage" | "lilac";
 
 export type BentoItem = {
@@ -11,9 +8,6 @@ export type BentoItem = {
   /** Qué cambia con EstuRed. */
   yes: string;
   tone: Tone;
-  /** wide = 3 columnas de 6 (lleva mini-prueba visual); narrow = 2 columnas. */
-  size: "wide" | "narrow";
-  viz?: ReactNode;
 };
 
 export const TONE: Record<Tone, string> = {
@@ -24,14 +18,6 @@ export const TONE: Record<Tone, string> = {
   lilac: "bg-lilac text-lilac-fg",
 };
 
-function VizBox({ children }: { children: ReactNode }) {
-  return (
-    <div aria-hidden className="grid gap-2 rounded-[14px] border border-line bg-cream p-3 text-[13px] text-ink">
-      {children}
-    </div>
-  );
-}
-
 /** /for-students · «Beneficios». */
 export const STUDENT_BENEFITS: BentoItem[] = [
   {
@@ -40,26 +26,6 @@ export const STUDENT_BENEFITS: BentoItem[] = [
     before: "no sabés con quién vivís hasta que llegás.",
     yes: "Con tu cuenta, podés ver perfiles antes de enviar tu solicitud de reserva.",
     tone: "sage",
-    size: "wide",
-    viz: (
-      <VizBox>
-        <div className="flex items-center gap-3">
-          <div className="flex">
-            {[
-              ["LF", "bg-sage-200"],
-              ["TR", "bg-amber-soft-300"],
-              ["MA", "bg-petrol-100"],
-              ["+9", "bg-lilac"],
-            ].map(([t, c], i) => (
-              <span key={t} className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-bold ${c} ${i ? "-ml-2" : ""}`}>
-                {t}
-              </span>
-            ))}
-          </div>
-          <span className="text-xs text-ink-faint">Medicina, Diseño, Económicas</span>
-        </div>
-      </VizBox>
-    ),
   },
   {
     icon: "rule",
@@ -67,20 +33,6 @@ export const STUDENT_BENEFITS: BentoItem[] = [
     before: "las reglas aparecen cuando ya pagaste.",
     yes: "Las 5 principales a la vista y el reglamento para descargar.",
     tone: "amber",
-    size: "wide",
-    viz: (
-      <VizBox>
-        <div className="flex items-center gap-1.5">
-          <Icon name="bedtime" className="text-base" /> Silencio desde las 23 h
-        </div>
-        <div className="flex items-center gap-1.5">
-          <Icon name="group_add" className="text-base" /> Visitas con aviso previo
-        </div>
-        <div className="flex items-center gap-1.5 text-xs font-semibold text-forest-700">
-          <Icon name="download" className="text-base" /> Reglamento completo
-        </div>
-      </VizBox>
-    ),
   },
   {
     icon: "family_restroom",
@@ -88,7 +40,6 @@ export const STUDENT_BENEFITS: BentoItem[] = [
     before: "tu familia se entera por capturas.",
     yes: "Sigue cada paso y te propone opciones.",
     tone: "petrol",
-    size: "narrow",
   },
   {
     icon: "sell",
@@ -96,7 +47,6 @@ export const STUDENT_BENEFITS: BentoItem[] = [
     before: "costos que aparecen al final.",
     yes: "Mensualidad, matrícula y depósito, a la vista.",
     tone: "forest",
-    size: "narrow",
   },
   {
     icon: "qr_code_2",
@@ -104,6 +54,5 @@ export const STUDENT_BENEFITS: BentoItem[] = [
     before: "tu reserva depende de un mensaje.",
     yes: "Cuando validamos tu pago, recibís un comprobante con código y QR.",
     tone: "lilac",
-    size: "narrow",
   },
 ];

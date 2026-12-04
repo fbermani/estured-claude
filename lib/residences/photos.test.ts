@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   MIN_PUBLISH_PHOTOS,
-  getGalleryLayout,
   hasEnoughPhotosToPublish,
   photoDeleteBlockedMessage,
   photosMissingForPublish,
@@ -40,26 +39,6 @@ describe("regla de las 3 fotos para publicar", () => {
     expect(publishPhotosError(2)).toContain("la que falta");
     expect(publishPhotosError(3)).toBeNull();
     expect(publishPhotosError(9)).toBeNull();
-  });
-});
-
-describe("getGalleryLayout (cantidad de fotos → variante del hero)", () => {
-  it("0 → placeholder grande", () => {
-    expect(getGalleryLayout(0)).toBe("empty");
-    expect(getGalleryLayout(-1)).toBe("empty");
-    expect(getGalleryLayout(Number.NaN)).toBe("empty");
-  });
-  it("1 → imagen única", () => {
-    expect(getGalleryLayout(1)).toBe("single");
-  });
-  it("2 a 4 → mosaico", () => {
-    expect(getGalleryLayout(2)).toBe("mosaic");
-    expect(getGalleryLayout(3)).toBe("mosaic");
-    expect(getGalleryLayout(4)).toBe("mosaic");
-  });
-  it("5 o más → mosaico con 'Ver todas'", () => {
-    expect(getGalleryLayout(5)).toBe("mosaic-more");
-    expect(getGalleryLayout(30)).toBe("mosaic-more");
   });
 });
 
