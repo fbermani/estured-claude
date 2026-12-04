@@ -119,7 +119,7 @@ function Blocks({ blocks, linkClass, textClass }: { blocks: GuideBlock[]; linkCl
           case "table":
             return (
               <div key={i} className="mt-4 overflow-x-auto rounded-field border border-sage-200 bg-paper">
-                <table className="w-full min-w-[34rem] border-collapse text-left text-[15px] leading-6">
+                <table className={`w-full border-collapse text-left text-[15px] leading-6 ${b.header.length > 2 ? "min-w-[34rem]" : ""}`}>
                   <thead>
                     <tr className="bg-forest-tint">
                       {b.header.map((h, n) => (
