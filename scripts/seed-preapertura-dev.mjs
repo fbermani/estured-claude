@@ -97,7 +97,7 @@ const COMMUNITY = [
   { tag: "bruno", first_name: "Bruno", birth: adult(2001, 12, 12), country: "Argentina", province: "Mendoza", university: "Universidad Austral", career: "Medicina", habits: ["Estudio en silencio", "No fumo"], interests: ["Lectura", "Naturaleza"], entry_month: 4, room_type: "shared" },
 ];
 const NO_CONSENT = [
-  { tag: "sin-1", first_name: "Nadia", birth: adult(2003, 5, 9), country: "Bolivia", province: null, university: "UBA", career: "Derecho", habits: ["Madrugo", "No fumo"], interests: ["Cine", "Series"], entry_month: 3, room_type: "individual" },
+  { tag: "sin-1", first_name: "Nadia", birth: adult(2003, 5, 9), country: "Bolivia", province: null, university: "UBA", career: "Veterinaria", habits: ["Madrugo", "No fumo"], interests: ["Cine", "Series"], entry_month: 3, room_type: "individual" },
   { tag: "sin-2", first_name: "Ramiro", birth: adult(2004, 2, 27), country: "Argentina", province: "Tucumán", university: "UTN", career: "Ingeniería en Sistemas", habits: ["Hago deporte", "Muy sociable"], interests: ["Deportes", "Música"], entry_month: 2, room_type: "any" },
   { tag: "sin-3", first_name: "Sofía", birth: adult(2005, 7, 14), country: "Ecuador", province: null, university: "UCA", career: "Psicología", habits: ["Prefiero la calma", "Orden ante todo"], interests: ["Lectura", "Idiomas"], entry_month: 4, room_type: "shared" },
 ];

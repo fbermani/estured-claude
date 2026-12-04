@@ -2,6 +2,11 @@
 
 # EstuRed — Próximos pasos
 
+## Carreras para revisar, DR84 — 2026-12-04
+
+- [x] En `staging`: aprobación en `/admin/preapertura?tab=estudiantes`. Sin revisar en pantalla.
+- [ ] **[Dueño]** Migración 0119 en prod antes de publicar en `main`.
+
 ## Condiciones para residencias, DR80 (n) y Q10 — 2026-12-03
 
 - [ ] **[Dueño]** Migración 0118 en prod antes de publicar en `main` (`docs/PLAN_SALIDA_PRODUCCION.md`).

@@ -326,7 +326,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
       body: "Alguien escribió una carrera que no está en la lista (preapertura).",
       entityType: "preapertura_estudiantes",
       entityId: user.id,
-      category: "admin_signups",
+      category: "admin_requests",
     });
   }
 
