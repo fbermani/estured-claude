@@ -73,6 +73,28 @@ describe("cliente de Meta", () => {
     const fetcher = vi.fn(async () => new Response(JSON.stringify({ messages: [{ id: "wamid.1" }], contacts: [{ wa_id: "549" }] })));
     expect(await sendWhatsApp("+5491123456789", message, fetcher as unknown as typeof fetch)).toMatchObject({ ok: true, wamid: "wamid.1", waId: "549" });
   });
+  it("131030 en un celular de Buenos Aires: reintenta una vez con 54 11 15", async () => {
+    vi.stubEnv("WHATSAPP_ENABLED", "on");
+    vi.stubEnv("WHATSAPP_ACCESS_TOKEN", "t");
+    vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", "123");
+    const sentTo: string[] = [];
+    const fetcher = vi.fn(async (_url: string, init: RequestInit) => {
+      sentTo.push((JSON.parse(String(init.body)) as { to: string }).to);
+      return sentTo.length === 1
+        ? new Response(JSON.stringify({ error: { code: 131030 } }), { status: 400 })
+        : new Response(JSON.stringify({ messages: [{ id: "wamid.2" }] }));
+    });
+    expect(await sendWhatsApp("+5491123456789", message, fetcher as unknown as typeof fetch)).toMatchObject({ ok: true, wamid: "wamid.2" });
+    expect(sentTo).toEqual(["5491123456789", "54111523456789"]);
+  });
+  it("131030 en otro país no se reintenta", async () => {
+    vi.stubEnv("WHATSAPP_ENABLED", "on");
+    vi.stubEnv("WHATSAPP_ACCESS_TOKEN", "t");
+    vi.stubEnv("WHATSAPP_PHONE_NUMBER_ID", "123");
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ error: { code: 131030 } }), { status: 400 }));
+    expect(await sendWhatsApp("+59891234567", message, fetcher as unknown as typeof fetch)).toMatchObject({ ok: false, code: 131030 });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it("verifica la firma del cuerpo crudo", () => {
     const signature = `sha256=${createHmac("sha256", "secreto").update("{}").digest("hex")}`;
     expect(isValidSignature("{}", signature, "secreto")).toBe(true);

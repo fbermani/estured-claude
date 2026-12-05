@@ -18,14 +18,26 @@ export type Outgoing =
   | { type: "template"; template: { name: string; language: { code: string }; components?: unknown[] } }
   | { type: "text"; text: { body: string } };
 
+/**
+ * El número de prueba de Meta guarda los celulares argentinos autorizados como 54 11 15 … y rechaza el 549 con 131030
+ * («destinatario no autorizado»). Solo en ese caso, y para Buenos Aires, se reintenta una vez con esa forma. Un número
+ * real no tiene lista de destinatarios, así que no llega a este camino.
+ */
 export async function sendWhatsApp(toE164: string, message: Outgoing, fetcher: typeof fetch = fetch): Promise<SendResult> {
+  const digits = toE164.replace(/^\+/, "");
+  const first = await post(digits, message, fetcher);
+  if (first.ok || first.code !== 131030 || !/^54911\d{8}$/.test(digits)) return first;
+  return post(`541115${digits.slice(5)}`, message, fetcher);
+}
+
+async function post(to: string, message: Outgoing, fetcher: typeof fetch): Promise<SendResult> {
   const config = whatsappSendConfig();
   if (!config) return { ok: false, reason: "off", code: null };
   try {
     const response = await fetcher(`https://graph.facebook.com/${config.version}/${config.phoneNumberId}/messages`, {
       method: "POST",
       headers: { Authorization: `Bearer ${config.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to: toE164.replace(/^\+/, ""), ...message }),
+      body: JSON.stringify({ messaging_product: "whatsapp", recipient_type: "individual", to, ...message }),
       signal: AbortSignal.timeout(6_000),
     });
     const body = (await response.json().catch(() => null)) as {
