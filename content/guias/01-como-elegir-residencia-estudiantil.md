@@ -56,7 +56,7 @@ Las individuales suelen ser pocas y cuesta conseguirlas. Como primera experienci
 
 La ficha reúne lo que necesitás para decidir. Leela entera y en este orden:
 
-1. **Vivir acá.** El ambiente, la convivencia y lo que se espera de quien vive ahí.
+1. **Vivir acá.** Cómo describen la casa, sus fotos y los espacios comunes.
 2. **Habitaciones y precio.** Tipo, baño, equipamiento, precio mensual y estadía mínima.
 3. **Qué incluye.** Servicios, lo que se paga aparte y las condiciones de salida, si las informa.
 4. **Preguntas.** Respuestas de la residencia sobre horarios, visitas, cocina y otros temas.
@@ -64,6 +64,18 @@ La ficha reúne lo que necesitás para decidir. Leela entera y en este orden:
 6. **Ubicación.** El mapa y las universidades cercanas.
 
 >> /guias/como-estudiar-organizarte-convivir-residencia | Cómo estudiar y convivir en una residencia | Para imaginar la rutina y los acuerdos de cada día.
+
+## La vida diaria: dónde mirarla
+
+Pensá en tu rutina y buscá cada tema en la ficha:
+
+- **Descanso.** Cuántas personas hay por habitación y qué dicen las reglas sobre silencio.
+- **Limpieza.** Qué muestran los servicios y las reglas, incluidos los turnos si los hay.
+- **Cocina.** Si figura entre los espacios comunes y qué reglas tiene.
+- **Internet.** Si aparece dentro de lo incluido en el precio.
+- **Acceso y seguridad.** Cámaras o coordinador, si figuran, y las respuestas sobre visitas.
+- **Ingreso y salida.** Estadía mínima, pago inicial y salida anticipada, si la informa.
+- **Lo que tenés que llevar.** Aparece en las preguntas, si la residencia lo respondió.
 
 ## Reglamento, contrato y costos: leelos antes de reservar
 
@@ -82,13 +94,11 @@ Mirá lo mismo en cada ficha. Las diferencias aparecen solas.
 | Convivencia | Silencios, visitas y limpieza |
 | Salida | Estadía mínima y condiciones de salida anticipada |
 
-## Si un dato importante no está
+## Si falta un dato que te importa
 
-Una ficha completa responde casi todo. Si falta algo decisivo para vos, tenelo en cuenta al comparar:
-
-- **Costos.** Tenés que entender qué incluye el precio y qué se paga aparte.
-- **Reglas.** Leelas antes de reservar y pensá si podés cumplirlas.
-- **Rutina.** Imaginá un día tuyo con esos espacios y horarios.
+- **No lo des por incluido.** Si un servicio no figura, calculalo como un gasto aparte.
+- **Pesalo al comparar.** Una ficha más completa te deja decidir con más seguridad.
+- **Medí cuánto te afecta.** Si es decisivo, priorizá las opciones que sí lo informan.
 
 >> /guias/errores-comunes-mudarse-buenos-aires | Seis errores comunes al mudarte | Entre ellos, elegir solo por precio o cercanía.
 

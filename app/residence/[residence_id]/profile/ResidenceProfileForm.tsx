@@ -733,9 +733,9 @@ export function ResidenceProfileForm({
               <p className="font-semibold text-ink">«Vivir acá»: completala al final</p>
               <p className="mt-1">Primero cargá el resto. Después contá solo lo que la ficha todavía no dice.</p>
               <details className="mt-2">
-                <summary className="min-h-11 cursor-pointer py-3 font-semibold text-forest-700">Qué conviene contar</summary>
+                <summary className="cursor-pointer py-2 font-semibold text-forest-700 max-lg:min-h-11 max-lg:py-3">Qué conviene contar</summary>
                 <ul className="list-disc space-y-1 pl-5">
-                  <li>Cómo es el ambiente un día de semana y el fin de semana.</li>
+                  <li>Qué ambiente se vive: más tranquilo o social, de estudio o de encuentro.</li>
                   <li>Qué se espera de cada persona en la convivencia diaria.</li>
                   <li>Qué se hace ante un problema: a quién se avisa y cómo sigue.</li>
                   <li>Qué costumbres tiene la casa que no se ven en las fotos.</li>
