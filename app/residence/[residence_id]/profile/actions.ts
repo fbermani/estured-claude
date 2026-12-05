@@ -28,7 +28,7 @@ import {
   type RoomTypeEditInput,
 } from "@/lib/residences/profileEdits";
 import { logTariffChange } from "@/lib/residences/tariffLog";
-import { amenityDetailsFromForm, normalizeAmenityLists, parseAmenityDetails } from "@/lib/residences/amenityDetails";
+import { amenityDetailsFromForm, normalizeAmenityLists, parseAmenityDetails, allowedAmenities } from "@/lib/residences/amenityDetails";
 import { SUBMITTABLE_RESIDENCE_STATUSES, VERIFICATION_STATUSES_RESET_ON_SUBMIT, isMissingColumnError, isResubmission } from "@/lib/residences/changesRequest";
 import { computeSubmitReadiness, submitBlockedMessage } from "@/lib/residences/submitReadiness";
 import { loadSubmitReadinessExternal } from "@/lib/residences/submitReadinessDb";
@@ -62,8 +62,6 @@ export type ProfileFormState = {
   message?: string;
 };
 
-const SERVICES = new Set<string>(SERVICE_OPTIONS);
-const COMMON_AREAS = new Set<string>(COMMON_AREA_OPTIONS);
 const UNIVERSITIES = new Set<string>(UNIVERSITY_OPTIONS);
 const ROOM_NAMES = new Set<string>(ROOM_TYPE_NAMES);
 const GENDER_POLICIES = new Set(GENDER_POLICY_OPTIONS.map((o) => o.value));
@@ -239,8 +237,18 @@ export async function saveResidenceProfile(
   const rulesSummaryRaw = String(formData.get("rules_summary") ?? "").trim();
   const customAmenityDrafts = parseCustomAmenityDrafts(String(formData.get("custom_amenities_json") ?? "[]"));
   if (!customAmenityDrafts) return { status: "error", message: "Hubo un problema con los ítems propios de servicios y áreas." };
-  const services = formData.getAll("services").map(String).filter((s) => SERVICES.has(s));
-  const commonAreas = formData.getAll("common_areas").map(String).filter((s) => COMMON_AREAS.has(s));
+  // Las etiquetas viejas ya guardadas se aceptan: sin esto, guardar vaciaba los servicios. Si no se puede leer, no se guarda nada.
+  const { data: storedAmenitySections, error: storedAmenityError } = await admin
+    .from("residence_profile_sections")
+    .select("section_type, content")
+    .eq("residence_id", residenceId)
+    .in("section_type", ["services", "common_areas"]);
+  if (storedAmenityError) return { status: "error", message: "No pudimos leer tus servicios guardados. Probá de nuevo." };
+  const storedItems = (type: string) =>
+    ((storedAmenitySections ?? []).find((s) => s.section_type === type)?.content as { items?: string[] } | undefined)?.items ?? [];
+  const storedAmenities = normalizeAmenityLists({ services: storedItems("services"), commonAreas: storedItems("common_areas") });
+  const services = allowedAmenities(formData.getAll("services").map(String), SERVICE_OPTIONS, storedAmenities.services);
+  const commonAreas = allowedAmenities(formData.getAll("common_areas").map(String), COMMON_AREA_OPTIONS, storedAmenities.commonAreas);
   // 0073: cantidad de cocinas compartidas y frecuencia de la limpieza general (validadas por whitelist y rango).
   const amenityDetails = amenityDetailsFromForm(formData, { services, commonAreas });
   if (amenityDetails.error) return { status: "error", message: amenityDetails.error };

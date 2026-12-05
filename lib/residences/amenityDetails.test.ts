@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amenityDetailsFromForm, amenityDisplayName, normalizeAmenityLists, parseAmenityDetails } from "@/lib/residences/amenityDetails";
+import { amenityDetailsFromForm, amenityDisplayName, normalizeAmenityLists, parseAmenityDetails, allowedAmenities, legacyAmenities } from "@/lib/residences/amenityDetails";
 
 const form = (o: Record<string, string>) => {
   const f = new FormData();
@@ -34,6 +34,13 @@ describe("amenityDetails", () => {
     for (const ok of ["Desayuno 7.30-10.00", "Calefacción 8.00 - 22.00", "Agua caliente 06:00 a 23:30"]) expect(run(ok).error).toBeNull();
     expect(parseAmenityDetails({ notes: "Baño cada 4 personas" })).toEqual({ notes: "Baño cada 4 personas" });
     for (const bad of ["Escribí a hola@casa.com", "Mirá www.casa.com", "Llamá al 11 5555-4444", "a".repeat(601)]) expect(run(bad).error).toBeTruthy();
+  });
+
+  it("conserva las etiquetas viejas ya publicadas y descarta las inventadas", () => {
+    const options = ["Wifi", "Lavandería"];
+    const stored = ["WiFi de alta velocidad", "Lavadero"];
+    expect(allowedAmenities(["WiFi de alta velocidad", "Lavadero", "Wifi", "Inventado", "Wifi"], options, stored)).toEqual(["WiFi de alta velocidad", "Lavadero", "Wifi"]);
+    expect(legacyAmenities(["Wifi", "Lavadero"], options)).toEqual(["Lavadero"]);
   });
 
   it("arma el texto visible", () => {

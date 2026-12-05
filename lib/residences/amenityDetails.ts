@@ -117,3 +117,13 @@ export function normalizeAmenityLists(input: { services: readonly string[]; comm
   };
   return { services: dedupe(services), commonAreas: dedupe(areas) };
 }
+
+/** Valores guardados que ya no están en la lista actual: el formulario los muestra tildados para no perderlos al guardar. */
+export function legacyAmenities(stored: readonly string[], options: readonly string[]): string[] {
+  return stored.filter((s) => !options.includes(s));
+}
+
+/** Lo que se acepta del formulario: la lista actual más lo que la residencia ya tenía guardado. Nunca texto nuevo. */
+export function allowedAmenities(submitted: readonly string[], options: readonly string[], stored: readonly string[]): string[] {
+  return Array.from(new Set(submitted.filter((s) => options.includes(s) || stored.includes(s))));
+}

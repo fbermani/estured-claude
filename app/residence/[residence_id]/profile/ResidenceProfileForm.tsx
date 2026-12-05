@@ -1,6 +1,6 @@
 "use client";
 
-import { CLEANING_PER_WEEK_MAX, CLEANING_SERVICE, KITCHENS_MAX, KITCHEN_AREA, type AmenityDetails, AMENITY_NOTES_MAX } from "@/lib/residences/amenityDetails";
+import { CLEANING_PER_WEEK_MAX, CLEANING_SERVICE, KITCHENS_MAX, KITCHEN_AREA, type AmenityDetails, AMENITY_NOTES_MAX, legacyAmenities } from "@/lib/residences/amenityDetails";
 import { ResidenceHero } from "@/components/residences/ResidenceHero";
 import { formatDate } from "@/lib/dates/format";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -423,7 +423,10 @@ export function ResidenceProfileForm({
     stamp: draftStamp,
     enabled: !readOnly && draftScope !== undefined,
     source: { tagline, description, communityStatement, services, commonAreas, kitchens, cleaningMode, cleaningPerWeek, amenityNotes, nearUniversities, stayDocKeys, stayDocOther, rulesRows, rulesDirty, customItems, faqItems, roomTypes, conditions },
-    setters: { setTagline, setDescription, setCommunityStatement, setServices, setCommonAreas, setKitchens, setCleaningMode, setCleaningPerWeek, setAmenityNotes, setNearUniversities, setStayDocKeys, setStayDocOther, setRulesRows, setRulesDirty, setCustomItems, setFaqItems, setRoomTypes, setConditions },
+    setters: { setTagline, setDescription, setCommunityStatement,
+      // Un borrador local no guarda etiquetas viejas: al recuperarlo se mantienen las publicadas.
+      setServices: (v: Set<string>) => setServices(new Set([...v, ...legacyAmenities(initial.services, SERVICE_OPTIONS)])),
+      setCommonAreas: (v: Set<string>) => setCommonAreas(new Set([...v, ...legacyAmenities(initial.commonAreas, COMMON_AREA_OPTIONS)])), setKitchens, setCleaningMode, setCleaningPerWeek, setAmenityNotes, setNearUniversities, setStayDocKeys, setStayDocOther, setRulesRows, setRulesDirty, setCustomItems, setFaqItems, setRoomTypes, setConditions },
     roomTemplate: emptyRoomType(),
   });
   const formRef = useRef<HTMLFormElement>(null);
@@ -831,7 +834,7 @@ export function ResidenceProfileForm({
           <Card id="perfil-servicios" className="p-6 max-lg:scroll-mt-14">
             <h2 className="text-lg font-bold text-ink">Servicios Incluidos</h2>
             <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
-              {SERVICE_OPTIONS.map((s) => (
+              {[...SERVICE_OPTIONS, ...legacyAmenities(initial.services, SERVICE_OPTIONS)].map((s) => (
                 <label key={s} className="max-lg:min-h-11 flex items-center gap-2 text-sm text-ink">
                   <input
                     type="checkbox"
@@ -894,7 +897,7 @@ export function ResidenceProfileForm({
           <Card id="perfil-areas" className="p-6 max-lg:scroll-mt-14">
             <h2 className="text-lg font-bold text-ink">Áreas Comunes</h2>
             <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
-              {COMMON_AREA_OPTIONS.map((a) => (
+              {[...COMMON_AREA_OPTIONS, ...legacyAmenities(initial.commonAreas, COMMON_AREA_OPTIONS)].map((a) => (
                 <label key={a} className="max-lg:min-h-11 flex items-center gap-2 text-sm text-ink">
                   <input
                     type="checkbox"
