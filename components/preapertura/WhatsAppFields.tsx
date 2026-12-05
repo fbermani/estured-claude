@@ -21,7 +21,7 @@ export function WhatsAppFields({ errors }: { errors: FieldErrors }) {
   const [phone, setPhone] = useState("");
   const [consent, setConsent] = useState(false);
   // La casilla aparece al escribir un número: así el popup no gana scroll si no se usa.
-  const asked = phone !== "" || consent || Boolean(errors.phone);
+  const asked = phone !== "" || consent || Boolean(errors?.phone);
   return (
     <div className="grid gap-1.5">
       <div className="grid grid-cols-[6.25rem_minmax(0,1fr)] items-start gap-2">
