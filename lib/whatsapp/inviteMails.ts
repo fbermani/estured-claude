@@ -9,7 +9,7 @@ import { buildAddPhoneEmail } from "@/lib/whatsapp/emails";
 export const INVITE_BATCH = 40;
 
 /** Versión de Términos con la que el alta empezó a pedir el WhatsApp. Quien aceptó una igual o posterior ya vio el campo. */
-const PHONE_FIELD_SINCE_VERSION = "2026-12-04";
+const PHONE_FIELD_SINCE_VERSION = "2026-12-04"; // las anteriores a las fechadas son «v0.1-…»
 
 /**
  * Registros ANTERIORES al campo (sin cuentas de prueba), sin teléfono y sin este mail enviado. Se parte de quienes aceptaron una
@@ -17,7 +17,7 @@ const PHONE_FIELD_SINCE_VERSION = "2026-12-04";
  */
 export async function pendingInvites(admin: SupabaseClient): Promise<string[] | null> {
   const [earlier, people, contacts, mailed] = await Promise.all([
-    admin.from("consents").select("user_id").eq("consent_type", "terms").lt("version", PHONE_FIELD_SINCE_VERSION).limit(5000),
+    admin.from("consents").select("user_id").eq("consent_type", "terms").or(`version.lt.${PHONE_FIELD_SINCE_VERSION},version.like.v0.*`).limit(5000),
     admin.from("preapertura_estudiantes").select("user_id").eq("is_test", false).order("created_at").limit(5000),
     admin.from("whatsapp_contacts").select("user_id").limit(5000),
     admin.from("whatsapp_invite_mails").select("user_id").limit(5000),

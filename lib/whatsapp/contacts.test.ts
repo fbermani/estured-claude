@@ -80,7 +80,10 @@ describe.skipIf(!ready)("WhatsApp: permiso, baja, menor y mail a registros anter
     const after = await student("nuevo");
     const before = await student("anterior");
     await admin!.from("consents").update({ version: "2026-11-29" }).eq("user_id", before).eq("consent_type", "terms");
+    const draft = await student("borrador");
+    await admin!.from("consents").update({ version: "v0.1-borrador-preapertura" }).eq("user_id", draft).eq("consent_type", "terms");
     const pending = await pendingInvites(admin!);
+    expect(pending).toContain(draft);
     expect(pending).toContain(before);
     expect(pending).not.toContain(after);
   });
