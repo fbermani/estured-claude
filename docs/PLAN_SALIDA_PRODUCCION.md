@@ -484,7 +484,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
     - [x] **[Vos]** (2026-12-05) Cargadas en Vercel, *Sensitive*: `WHATSAPP_ACCESS_TOKEN` (temporal, vence en horas) y `WHATSAPP_VERIFY_TOKEN` (Preview de `staging`), `WHATSAPP_APP_SECRET` (todo Preview). `staging` redesplegado.
     - [x] **[Yo]** + **[Vos]** (2026-12-05) En Meta: webhook `https://estured.vercel.app/api/whatsapp/webhook` verificado, `messages` suscripto. El evento de prueba del panel llegó con firma válida. Meta avisa: con la app sin publicar solo llegan webhooks de prueba del panel.
     - [x] **[Vos]** + **[Yo]** (2026-12-05) Alta de prueba: plantilla recibida en el celular y estado `delivered` en `estured-dev` (el panel no se miró). Hicieron falta dos arreglos: reintento «54 11 15» ante 131030 (solo número de prueba) y suscribir la app a la cuenta de prueba. No hubo que publicar la app. El token temporal vence: para otra prueba, generar uno nuevo y redesplegar. **Con el número real:** confirmar que un celular argentino recibe.
-    - [ ] **[Vos]** Probar la baja: responder «BAJA» al número de prueba.
+    - [x] **[Vos]** (2026-12-05) «BAJA» respondido desde el celular: baja registrada por `whatsapp` y respuesta automática `read`.
   - **Para producción, en este orden:**
     - [ ] **[Vos]** Migración 0120: [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0120_whatsapp.sql`. **Antes** de publicar en `main`.
     - [ ] **[Vos]** Activar la SIM (sin WhatsApp ni WhatsApp Business en el celular). **[Yo, con tu OK]** registrar el número con nombre «EstuRed»; el código lo ingresás vos.
