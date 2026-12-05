@@ -267,7 +267,7 @@ Genera el SQL completo (111 archivos, 0001–0110 con la 0043b; ~560 KB; revisad
 - [x] Confirmada (2026-11-25): activador `ensure_rls` (`ddl_command_end`, habilitado), dueño `postgres`, `SECURITY DEFINER`. Su cuerpo activa RLS en cada tabla nueva de `public`. Se deja.
 - [x] *Security Advisor* (2026-11-25): 0 errores; 12 avisos = `pg_net` en `public`, 9 helpers propios de RLS y 2 de `rls_auto_enable()`; 28 sugerencias informativas. 0 usuarios en `auth.users`.
 - [x] **[Vos]** (2026-11-27) Secreto del cron cargado. Se creó uno nuevo (`openssl rand -hex 32`), en Vercel y en [Vault](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/integrations/vault/secrets); redeploy `dpl_A9Hnx8n4dR9GuaWTEGnWU13GFoTb` (22:49). Antes Vault guardaba el texto de relleno y el cron daba `401`.
-  - [ ] **Vaciar la descripción de `cron_secret`:** quedó el secreto escrito ahí, en texto visible. No tocar el valor. Al cargar un secreto, pegarlo solo en *Secret value*.
+  - [x] **Vaciar la descripción de `cron_secret`:** hecho el 2026-12-05 con `vault.update_secret(id, null, null, '')` desde el SQL Editor. El valor no cambió y se sigue descifrando. Al cargar un secreto, pegarlo solo en *Secret value*.
 - [ ] Copiar el SQL (`pbcopy < ~/Desktop/prod_bootstrap_LISTO.sql`) → SQL Editor del proyecto `hioscbefryufsbypsmtx` → Run. Si pide confirmar una operación destructiva, confirmar (la base está vacía).
 - [ ] **Si falla:** no reintentar ni recrear el proyecto. Los `begin;`/`commit;` internos dejan aplicado lo anterior. Pasar el texto del error y el archivo (`-- ===== 0xxx =====`) donde cortó; se sigue desde ahí.
 - [ ] Borrar el *snippet* guardado en el SQL Editor y el archivo `~/Desktop/prod_bootstrap_LISTO.sql`: los dos tienen el secreto.
