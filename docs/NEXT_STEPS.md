@@ -64,7 +64,7 @@ Mockup **aprobado** el 2026-11-26. **Bloque A hecho** (2026-11-26, plan `docs/su
 - [ ] **Bloque B (registro):** sin contraseña, canal y teléfono (migración), Google (callback + pantalla «completar», aviso en navegadores internos). Mail de bienvenida: aprobado con correcciones el 2026-11-27 (DR67 (j)), publicado en `main` ese día (`89f8544`). Ya promete aviso por WhatsApp: falta pedir teléfono y actualizar `/terms` §24 y Privacidad.
 - [ ] **Bloque C (WhatsApp API):** cuenta de Meta verificada, número, plantillas, opt-in; degrada sin configurar. Verificar precios en la fuente de Meta.
   - Conexión (2026-11-29): guía en `docs/propuestas/WHATSAPP_CONEXION_2026-11-29.md`. Elegido (2026-11-30): Cloud API directa, número nuevo. Sin código.
-  - 2026-12-04 (DR86): teléfono con permiso, envío, webhook, baja y legales hechos. Falta la prueba con Meta (runbook).
+  - 2026-12-04 (DR86): teléfono con permiso, envío, webhook, baja y legales hechos. 2026-12-05: «entregado» en `staging` con el número de prueba. Falta «BAJA» y producción (runbook).
 - [ ] **Antes de enviar WhatsApp:** Privacidad, `lib/legal/termsText.ts`, `docs/21`, versión de consentimiento.
 - [ ] **Dueño:** cliente OAuth de Google (dev y prod) y número de WhatsApp.
 
