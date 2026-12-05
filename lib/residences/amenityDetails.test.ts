@@ -31,6 +31,7 @@ describe("amenityDetails", () => {
     };
     expect(run("  Calefacción central. Wifi en habitaciones. ").value).toEqual({ notes: "Calefacción central. Wifi en habitaciones." });
     expect(run("   ").value).toEqual({});
+    for (const ok of ["Desayuno 7.30-10.00", "Calefacción 8.00 - 22.00", "Agua caliente 06:00 a 23:30"]) expect(run(ok).error).toBeNull();
     expect(parseAmenityDetails({ notes: "Baño cada 4 personas" })).toEqual({ notes: "Baño cada 4 personas" });
     for (const bad of ["Escribí a hola@casa.com", "Mirá www.casa.com", "Llamá al 11 5555-4444", "a".repeat(601)]) expect(run(bad).error).toBeTruthy();
   });

@@ -16,6 +16,8 @@ export const CLEANING_PER_WEEK_MAX = 6;
 export const AMENITY_NOTES_MAX = 600;
 /** Siete dígitos o más, aunque vayan separados: un teléfono no entra en las aclaraciones. */
 const PHONE_RE = /(\d[\s().+-]*){7,}/;
+/** Los horarios («7.30», «22:00») no cuentan como dígitos de un teléfono. */
+const TIME_RE = /\b([01]?\d|2[0-3])[.:][0-5]\d\b/g;
 
 export const KITCHEN_AREA = "Cocina compartida";
 export const CLEANING_SERVICE = "Limpieza General";
@@ -70,7 +72,7 @@ export function amenityDetailsFromForm(
   const notes = String(formData.get("amenity_notes") ?? "").replace(/\r\n/g, "\n").trim();
   if (notes) {
     if (notes.length > AMENITY_NOTES_MAX) return { value, error: `Las aclaraciones sobre servicios admiten hasta ${AMENITY_NOTES_MAX} caracteres.` };
-    if (URL_RE.test(notes) || EMAIL_RE.test(notes) || PHONE_RE.test(notes)) return { value, error: "Las aclaraciones sobre servicios no pueden incluir teléfonos, enlaces ni emails." };
+    if (URL_RE.test(notes) || EMAIL_RE.test(notes) || PHONE_RE.test(notes.replace(TIME_RE, "h"))) return { value, error: "Las aclaraciones sobre servicios no pueden incluir teléfonos, enlaces ni emails." };
     value.notes = notes;
   }
   return { value, error: null };

@@ -6,6 +6,10 @@
 
 ---
 
+## [ABIERTO — medio] Guardar el perfil puede vaciar «servicios» pendientes (2026-12-04)
+
+Con servicios publicados fuera de la lista actual (etiquetas viejas), el formulario no tilda ninguno. «Guardar cambios» reemplaza el pedido pendiente por una lista vacía; si el admin lo aprueba, la ficha queda sin servicios. Visto en «Residencia Norte» (dev). Fix sugerido: no crear el pedido vacío y mapear etiquetas viejas. Falta revisar si prod tiene etiquetas viejas.
+
 ## [ABIERTO — alto, regla sin implementar] La búsqueda no oculta tipos vencidos (2026-11-26)
 
 > **Cubierto por DR81 (n) (2026-12-02), sin cerrar hasta implementar:** el catálogo ocultará los tipos con `hidden_from_search_at`, junto con el orden de DR80 (l). Plan: `docs/superpowers/plans/2026-12-02-correcciones-mapa-avisos.md`.
