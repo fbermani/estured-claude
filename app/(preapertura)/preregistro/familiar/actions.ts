@@ -21,6 +21,8 @@ import { clientIpFromHeaders } from "@/lib/receipts/verifyRateLimit";
 import { TURNSTILE_ERROR_MESSAGE, verifyTurnstile } from "@/lib/security/turnstile";
 import { isPlausibleEmail, normalizeEmail } from "@/lib/preapertura/validation";
 import type { FamilyState } from "@/lib/preapertura/formState";
+import { afterContactSaved, saveContact } from "@/lib/whatsapp/contacts";
+import { readPhoneChoice } from "@/lib/whatsapp/phone";
 
 const UNAVAILABLE = "La preapertura todavía no está disponible. Probá de nuevo más tarde.";
 const MAIL_UNAVAILABLE = "No pudimos enviar la invitación, probá más tarde. Lo que escribiste sigue acá.";
@@ -90,6 +92,8 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
   if (studentEmail === email) return cheap("mismo_email", fail("Ese es tu email. Escribí el de tu hijo/a.", values, "student_email"));
   if (!declaredAdult) return cheap("sin_mayoria", fail("Tenés que declarar que sos mayor de 18 años.", values, "accept_adult"));
   if (!acceptTerms) return cheap("sin_terminos", fail("Necesitamos que aceptes los Términos y la Privacidad para sumarte.", values, "accept_terms"));
+  const phone = readPhoneChoice(formData);
+  if (!phone.ok) return cheap("telefono_invalido", fail(phone.message, values, phone.field));
   if (!(await verifyTurnstile(formData, clientIpFromHeaders(headerStore)))) return cheap("captcha", fail(TURNSTILE_ERROR_MESSAGE, values));
   if (!devAuto && !(await signupAllowed(headerStore, email))) return cheap("limite_intentos", fail(PREAPERTURA_TOO_MANY_ATTEMPTS, values));
   // Tope de invitaciones a un mismo destinatario (3 por día): el formulario no puede usarse para llenar el buzón de un tercero. Va antes
@@ -157,6 +161,11 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
 
   // Bienvenida al familiar (DR82). Va después del control de la invitación: si falla, el alta sigue (nunca dispara el `deleteUser`).
   if (emailSent) await sendFamilyWelcome(email, studentEmail);
+
+  // WhatsApp (DR86): mejor esfuerzo, después de que el alta quedó firme.
+  if (phone.e164 && (await saveContact(admin, result.userId, phone.e164, { ip: clientIpOf(headerStore), userAgent: headerStore.get("user-agent") }))) {
+    await afterContactSaved(admin, result.userId);
+  }
 
   const supabase = await getSupabaseServer();
   if (supabase) await supabase.auth.signInWithPassword({ email, password });

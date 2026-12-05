@@ -7,6 +7,7 @@ import { Overview } from "@/components/admin/preapertura/Overview";
 import { FamiliesList, ResidencesList, StudentsList } from "@/components/admin/preapertura/Lists";
 import { DemandView, EventsView, HealthView } from "@/components/admin/preapertura/Insights";
 import { loadCounters, loadEvents, loadFamilies, loadHealth, loadResidences, loadStudents, loadVisitTotals } from "@/lib/admin/preapertura/data";
+import { WhatsAppView } from "@/components/admin/preapertura/WhatsAppView";
 import { CareerReview } from "@/components/admin/preapertura/CareerReview";
 import { careerList, pendingCareers } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
@@ -24,6 +25,7 @@ const TABS = [
   { key: "demanda", label: "Demanda" },
   { key: "eventos", label: "Eventos" },
   { key: "salud", label: "Salud" },
+  { key: "whatsapp", label: "WhatsApp" },
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
@@ -106,6 +108,8 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
     const safeKind = kind && ["failure", "server_error", "client_error"].includes(kind) ? kind : null;
     const events = await loadEvents(admin, { kind: safeKind, open, page });
     body = <EventsView events={events.rows} total={events.total} page={page} kind={safeKind} open={open} counters={counters?.rows ?? []} days7={days7} />;
+  } else if (tab === "whatsapp") {
+    body = <WhatsAppView admin={admin} />;
   } else {
     const health = await loadHealth(admin);
     const testCounts = {

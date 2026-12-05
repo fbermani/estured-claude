@@ -20,6 +20,6 @@ describe("Privacidad: cookies de Meta (decisión del dueño 2026-11-28)", () => 
   });
 
   it("la versión del texto es la del cambio", () => {
-    expect(LEGAL_DOCUMENTS.privacy).toMatchObject({ version: "2026-11-28", updatedLabel: "28 de noviembre de 2026" });
+    expect(LEGAL_DOCUMENTS.privacy).toMatchObject({ version: "2026-12-04", updatedLabel: "4 de diciembre de 2026" });
   });
 });

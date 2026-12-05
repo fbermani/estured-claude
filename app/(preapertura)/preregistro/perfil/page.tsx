@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { PreaperturaStage } from "@/components/preapertura/PreaperturaStage";
 import { HomeBackdrop } from "@/components/preapertura/HomeBackdrop";
 import { ProfileForm, type ProfileInitial } from "@/components/preapertura/ProfileForm";
+import { WhatsAppBlock } from "@/components/preapertura/WhatsAppBlock";
+import { loadWhatsAppView } from "@/lib/whatsapp/view";
 import { careerList, resolveCareer } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
 import { OTHER_CAREER, OTHER_UNIVERSITY, UNIVERSITY_OPTIONS } from "@/lib/preapertura/options";
@@ -67,6 +69,8 @@ export default async function PerfilPage() {
     community: row.consent_comunidad,
   };
 
+  const whatsapp = await loadWhatsAppView(admin, user.id);
+
   return (
     <PreaperturaStage preview={<HomeBackdrop />} labelledBy="pre-profile-title" size="xl" fullOnMobile initialFocus="#pre-first_name">
       <ProfileForm
@@ -76,6 +80,12 @@ export default async function PerfilPage() {
         isMinor={isMinorByBirthDate(row.birth_date)}
         devAccount={devAutoAccountsEnabled() && isDevAutoEmail(user.email)}
       />
+      {/* El perfil ya guardado puede sumar o quitar el WhatsApp; durante el primer llenado no distrae. */}
+      {whatsapp && row.first_name && (
+        <div className="px-5 pb-6 @min-[640px]:px-9">
+          <WhatsAppBlock view={whatsapp} />
+        </div>
+      )}
     </PreaperturaStage>
   );
 }

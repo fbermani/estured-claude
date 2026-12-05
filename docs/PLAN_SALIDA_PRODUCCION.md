@@ -478,6 +478,21 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - [ ] **Antes de abrir (WhatsApp; confirmado por el dueño el 2026-11-29):** pedir teléfono con consentimiento y actualizar `/terms` §24, Privacidad y versión (DR67, bloque B). A quien se registró sin teléfono, avisar por mail.
   - [ ] **Conexión de WhatsApp (2026-11-29):** guía en `docs/propuestas/WHATSAPP_CONEXION_2026-11-29.md`. Número nuevo elegido. 2026-11-30: app «EstuRed Mensajes» creada, términos aceptados y prueba desde la consola leída en el celular. **[Vos]** exigir 2FA en el portfolio de Meta, revisar la cuenta publicitaria personal deshabilitada y conseguir la línea. Falta código, token permanente, número real, medio de pago y verificación. Variables de Vercel: pendientes de nombre.
   - 2026-12-04: SIM de Claro comprada. **Decidido: WhatsApp entra al registro antes de pautar.** **[Vos]** activar la línea y confirmar que recibe SMS, **sin** crear WhatsApp ni WhatsApp Business con ese número. Después **[Yo]** el alta en Meta; el código lo ingresás vos.
+  - 2026-12-04 **[Yo]** (DR86): código en `staging`: teléfono opcional con permiso, baja, webhook, panel «WhatsApp» en preapertura y legales `2026-12-04`. Migración 0120 aplicada en dev. Sin variables no envía nada.
+  - **Para probar en `staging` (entorno Preview de la rama):**
+    - [ ] **[Vos]** Crear en Vercel: `WHATSAPP_ENABLED=on`, `WHATSAPP_ACCESS_TOKEN` (temporal), `WHATSAPP_PHONE_NUMBER_ID=1505094886021388`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (inventado), `WHATSAPP_TEMPLATE_WELCOME=hello_world`, `WHATSAPP_TEMPLATE_WELCOME_FAMILY=hello_world`. Redeploy.
+    - [ ] **[Yo, con tu OK]** En Meta: webhook `https://estured.vercel.app/api/whatsapp/webhook` y suscripción a `messages`.
+    - [ ] Alta de prueba con tu celular; en Admin → Preapertura → WhatsApp tiene que decir «Entregado».
+  - **Para producción, en este orden:**
+    - [ ] **[Vos]** Migración 0120: [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0120_whatsapp.sql`. **Antes** de publicar en `main`.
+    - [ ] **[Vos]** Activar la SIM (sin WhatsApp ni WhatsApp Business en el celular). **[Yo, con tu OK]** registrar el número con nombre «EstuRed»; el código lo ingresás vos.
+    - [ ] **[Vos]** Medio de pago de la cuenta de WhatsApp, 2FA del portfolio y publicar la app si Meta lo pide.
+    - [ ] **[Yo, con tu OK]** Usuario del sistema y plantillas de utilidad en `es_AR` (estudiante con `{{1}}` = número; familiar sin variables). Esperar «Aprobada».
+    - [ ] **[Vos]** Token permanente del usuario del sistema. Variables en **Production**: las de arriba con el ID del número real y los nombres de las plantillas.
+    - [ ] **[Yo, con tu OK]** Webhook de la cuenta real a `https://estured.com/api/whatsapp/webhook`. La app tiene un solo webhook: usar el reemplazo por cuenta (WABA) para no pisar `staging`.
+    - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Después **[Vos]** dispararlo desde el panel.
+    - [ ] Confirmar en Events Manager que la coincidencia avanzada automática del píxel no tome teléfonos.
+    - Límite inicial: 250 destinatarios únicos por 24 h. Apagado de emergencia: borrar `WHATSAPP_ENABLED` y redeploy.
   - [x] **[Yo]** (2026-11-27) Rama local `publicar/mails-2026-11-27` = `main` (`4f82924`) + los 5 commits de mails (punta `89f8544`; `MEMORY.md` queda como en `main`). Sin migración ni variables nuevas. Typecheck, lint, build y `npm audit` en verde. Suite: 3100 tests pasan; 3 archivos fallan igual en `main` (`expireNegotiationProposals`, `expireContactEstablished`, `support`): usan a Lucía, con una solicitud demo activa del seed de fase 3.
   - [x] **[Vos]** (2026-11-27) Publicado: `git push origin 89f8544:main` (`4f82924..89f8544`).
   - [x] **[Yo]** (2026-11-27) Tras publicar: `main` mergeado en `staging` (`4f7b154`, sin cambios de archivos) y pusheado. Deploy `dpl_t6wYFaJ3YEaPp6DL4BetfAqP23Mp` *Ready* en `gru1`, alias `estured.com`. Las 7 imágenes de `estured.com/email/` responden 200 y son idénticas a las del commit. `/`, `/preregistro`, `/preregistro/familiar`, `/fundadoras/datos` y `/login` en 200; `/preregistro/perfil` redirige a `/login`. Logs: solo avisos esperados de visitas sin sesión.

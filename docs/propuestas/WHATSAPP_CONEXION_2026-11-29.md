@@ -1,6 +1,6 @@
 # WhatsApp automático: cómo conectarlo (2026-11-29)
 
-Estado: **camino A elegido por el dueño (2026-11-30): número nuevo y exclusivo.** App creada y primera prueba hecha. Faltan código y número real.
+Estado: **camino A elegido por el dueño (2026-11-30): número nuevo y exclusivo.** App creada y primera prueba hecha. Código en `staging` (2026-12-04, DR86). Faltan prueba desde `staging` y número real.
 Alcance: la conexión. Los mensajes (cuáles, cuándo, por qué) se deciden después.
 
 ## 1. Recomendación

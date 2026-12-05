@@ -112,12 +112,17 @@ export function PreaperturaPrivacyBody() {
         <li>
           <b className="text-ink">Residencias:</b> nombre y dirección de la residencia, responsable, email y teléfono.
         </li>
+        <li>
+          <b className="text-ink">Avisos por WhatsApp (opcional):</b> tu número, el permiso que diste (texto, fecha y versión) y si cada mensaje se
+          entregó. Te das de baja respondiendo BAJA o desde tu cuenta. A un menor solo le escribimos si su familiar lo autoriza.
+        </li>
       </ul>
       <p>No pedimos presupuesto, documentos ni datos de pago en la preapertura.</p>
       <h3 className={h3}>Para qué los usamos</h3>
       <ul className={list}>
         <li>Crear y mantener tu cuenta.</li>
         <li>Avisarte cuando EstuRed abra y contarte novedades de la preapertura.</li>
+        <li>Si lo activás, mandarte por WhatsApp avisos sobre tu registro y tu cuenta, sin promociones.</li>
         <li>Mostrar tu tarjeta en la comunidad pública, solo si la activás.</li>
         <li>Medir cuántas personas se suman, siempre en números totales.</li>
       </ul>
@@ -137,7 +142,11 @@ export function PreaperturaPrivacyBody() {
           guardan datos fuera de Argentina; al aceptar esta política consentís esa transferencia.
         </li>
         <li>
-          <b className="text-ink">Meta (Facebook e Instagram):</b> solo si aceptás sus cookies. Recibe tu IP, datos de tu navegador, las páginas que visitás y si te registraste. Los usa para medir y mostrar anuncios. Puede guardarlos fuera de Argentina. No le mandamos tu nombre ni tu email.
+          <b className="text-ink">Meta (WhatsApp):</b> solo si activás los avisos. Como proveedor del envío recibe tu número y los mensajes. Puede
+          tratarlos fuera de Argentina.
+        </li>
+        <li>
+          <b className="text-ink">Meta (Facebook e Instagram):</b> solo si aceptás sus cookies. Recibe tu IP, datos de tu navegador, las páginas que visitás y si te registraste. Los usa para medir y mostrar anuncios. Puede guardarlos fuera de Argentina. No le mandamos tu nombre, tu email ni tu teléfono.
         </li>
       </ul>
       <p>Nunca vendemos tus datos ni los usamos para publicidad de terceros.</p>

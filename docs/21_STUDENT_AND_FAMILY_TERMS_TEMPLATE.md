@@ -446,7 +446,7 @@ EstuRed enviará notificaciones por email y dentro de la plataforma (in-app).
 
 El usuario deberá elegir al menos un canal obligatorio de notificación, siendo el email el respaldo obligatorio.
 
-**WhatsApp no es un canal de notificación de EstuRed.** No existe integración con la API de WhatsApp Business. El único uso de WhatsApp es el enlace pre-formateado que la residencia acciona manualmente al establecer contacto, según se describe en la sección 17.
+**WhatsApp es un canal opcional de avisos sobre el registro y la cuenta (`docs/00` DR86).** Requiere número y permiso explícito. Usa la Cloud API de Meta. No lleva promociones. La baja es respondiendo BAJA o desde la cuenta. A un menor se le escribe solo con autorización del familiar que lo invitó. El email sigue siendo el respaldo.
 
 Notificaciones posibles: propuesta de solicitud del familiar recibida, aprobada, rechazada o vencida; solicitud enviada; solicitud recibida por residencia; contacto establecido; propuesta de ajuste de condiciones recibida, aceptada, rechazada o vencida; plazo de 48 horas iniciado; solicitud por vencer; pago a residencia informado; fee pendiente; fee pagado; comprobante fiscal emitido; reserva confirmada; comprobante emitido; lista de espera; renovación; caso de soporte abierto; cambios relevantes.
 
@@ -457,6 +457,8 @@ El usuario es responsable de mantener actualizados sus datos de contacto.
 ## 32. WhatsApp y comunicación externa
 
 EstuRed habilita un mecanismo de contacto estructurado mediante un enlace pre-formateado hacia WhatsApp, que la residencia debe accionar manualmente. EstuRed no participa ni tiene acceso al contenido de dicha conversación.
+
+El número de EstuRed no atiende consultas: responde automáticamente con `hola@estured.com` y avisa al admin.
 
 El uso de WhatsApp no elimina la necesidad de registrar estados críticos dentro de EstuRed.
 

@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createAuditLog } from "@/lib/audit";
+import { sendInviteMails } from "@/lib/whatsapp/inviteMails";
 import { COMMUNITY_RAIL_TAG } from "@/lib/preapertura/communityRailData";
 import { careerKey, careerList } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
@@ -82,6 +83,26 @@ export async function resolveEventAction(_prev: AdminActionState, formData: Form
     .update(reopen ? { resolved_at: null, resolved_by: null } : { resolved_at: new Date().toISOString(), resolved_by: user.id })
     .eq("id", id);
   if (error) return { status: "error", message: "No pudimos actualizar el evento. Probá de nuevo." };
+  revalidatePath("/admin/preapertura");
+  return { status: "ok" };
+}
+
+/** Mail único «sumá tu WhatsApp» a quienes se registraron sin teléfono (DR86). Lo dispara el superadmin con confirmación. */
+export async function sendWhatsAppInviteAction(_prev: AdminActionState, _formData: FormData): Promise<AdminActionState> {
+  const user = await getSuperadminSession();
+  const admin = getSupabaseAdmin();
+  if (!user || !admin) return NO_ACCESS;
+  const result = await sendInviteMails(admin);
+  if (!result) return { status: "error", message: "No pudimos preparar el envío. Probá de nuevo." };
+  await createAuditLog(admin, {
+    actorUserId: user.id,
+    actorRole: "superadmin",
+    action: "whatsapp_invite_mails_sent",
+    entityType: "users",
+    entityId: user.id,
+    newValue: result,
+    source: "admin",
+  });
   revalidatePath("/admin/preapertura");
   return { status: "ok" };
 }

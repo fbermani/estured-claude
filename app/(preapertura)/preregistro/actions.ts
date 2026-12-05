@@ -27,6 +27,8 @@ import { clientIpFromHeaders } from "@/lib/receipts/verifyRateLimit";
 import { TURNSTILE_ERROR_MESSAGE, verifyTurnstile } from "@/lib/security/turnstile";
 import { isMinorByBirthDate } from "@/lib/students/isMinorByBirthDate";
 import { SITE_URL } from "@/lib/siteUrl";
+import { afterContactSaved, saveContact } from "@/lib/whatsapp/contacts";
+import { readPhoneChoice } from "@/lib/whatsapp/phone";
 import type { ProfileState, Step1State } from "@/lib/preapertura/formState";
 
 const UNAVAILABLE = "La preapertura todavía no está disponible. Probá de nuevo más tarde.";
@@ -127,6 +129,11 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
     trackFailure("estudiante", "sin_terminos");
     return stepError("Necesitamos que aceptes los Términos y la Privacidad para sumarte.", values, "accept_terms");
   }
+  const phone = readPhoneChoice(formData);
+  if (!phone.ok) {
+    trackFailure("estudiante", "telefono_invalido");
+    return stepError(phone.message, values, phone.field);
+  }
 
   // CAPTCHA solo en el alta abierta: con invitación familiar el token ya gatea el alta.
   if (!invitation && !(await verifyTurnstile(formData, clientIpFromHeaders(headerStore)))) {
@@ -161,6 +168,11 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
       return stepError("Ya hay una cuenta con ese email.", values, invitation ? undefined : "email", "email_exists");
     }
     return stepError(result.reason === "unavailable" ? UNAVAILABLE : GENERIC, values);
+  }
+
+  // WhatsApp (DR86): mejor esfuerzo, después de que el alta quedó firme. Un menor queda a la espera de su familiar.
+  if (phone.e164 && (await saveContact(admin, result.userId, phone.e164, { ip: clientIpOf(headerStore), userAgent: headerStore.get("user-agent") }))) {
+    await afterContactSaved(admin, result.userId);
   }
 
   // La cuenta de prueba autogenerada (`.test`) no manda mail.

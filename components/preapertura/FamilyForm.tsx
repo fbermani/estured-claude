@@ -10,6 +10,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { WhatsAppFields } from "@/components/preapertura/WhatsAppFields";
 import { registerFamilyInvite } from "@/app/(preapertura)/preregistro/familiar/actions";
 import { NETWORK_MESSAGE, type FamilyState } from "@/lib/preapertura/formState";
 import {
@@ -176,6 +177,8 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
           />
           <PasswordField value={password} onChange={setPassword} error={errors?.password} errorId="pre-password-error" hint="Mínimo 8 caracteres." />
         </div>
+
+        <WhatsAppFields errors={errors} />
 
         <div className="border-t border-dashed border-line-2 pt-3">
           <Input

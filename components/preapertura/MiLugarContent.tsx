@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { InstagramIcon } from "@/components/ui/InstagramIcon";
 import { DevAccountNotice } from "@/components/preapertura/DevAccountNotice";
+import { WhatsAppBlock } from "@/components/preapertura/WhatsAppBlock";
+import type { WhatsAppView } from "@/lib/whatsapp/view";
 import { LiveBand } from "@/components/preapertura/LiveBand";
 import { INSTAGRAM_URL } from "@/lib/constants/contact";
 import type { MiLugarData } from "@/lib/preapertura/miLugar";
@@ -67,7 +69,7 @@ function InvitationBox({ invitation }: { invitation: NonNullable<MiLugarData["in
  * incompleto: «Completar mi perfil». Con el perfil completo, familiar o cuenta sin fila de preapertura: Instagram. El número solo
  * aparece si está guardado (estudiantes, con la migración 0111). No dice que se mandó un mensaje: eso llega con el bloque B.
  */
-export function MiLugarContent({ data, devAccount = false }: { data: MiLugarData; devAccount?: boolean }) {
+export function MiLugarContent({ data, devAccount = false, whatsapp = null }: { data: MiLugarData; devAccount?: boolean; whatsapp?: WhatsAppView | null }) {
   const isStudent = data.role === "student";
   const needsProfile = isStudent && !data.profileComplete;
   // Sin fila de preapertura = la cuenta ya existía (no nació acá).
@@ -113,6 +115,8 @@ export function MiLugarContent({ data, devAccount = false }: { data: MiLugarData
             <InvitationBox invitation={data.invitation} />
           </div>
         )}
+
+        {whatsapp && <WhatsAppBlock view={whatsapp} />}
 
         {needsProfile && (
           <Button href="/preregistro/perfil" variant="secondary" size="lg" className="w-full shadow-orange">

@@ -8,6 +8,8 @@
 Decisiones: `docs/00_DECISION_LOG.md` DR42–DR47 (mandan ante cualquier contradicción). Referencia visual aprobada (v4): `design-proposals/preapertura-2026-11/` (9 HTML + `SPEC.md` + `CAMBIOS_SUGERIDOS.md`).
 
 > **DR67 (2026-11-25):** ante contradicción con §3, §4 o §6 rige `docs/00` DR67. **Bloque A implementado (2026-11-26, en `staging`):** popup nuevo, 15 fundadoras, número de registro desde 11, perfil obligatorio, 10 perfiles ficticios sin rótulo y «Registro listo». **Sin implementar:** registro sin contraseña, Google, canal mail o WhatsApp (bloque B) y API de WhatsApp (bloque C). **Mails de bienvenida:** estudiante (DR67 j, 2026-11-27) y familiar (DR82, 2026-12-01).
+>
+> **DR86 (2026-12-04):** teléfono opcional con permiso para WhatsApp; el familiar autoriza los avisos de un menor.
 
 ## 1. Objetivo y principios
 

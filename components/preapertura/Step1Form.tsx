@@ -11,6 +11,7 @@ import { TurnstileWidget } from "@/components/ui/TurnstileWidget";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/Input";
+import { WhatsAppFields } from "@/components/preapertura/WhatsAppFields";
 import { registerStudentStep1 } from "@/app/(preapertura)/preregistro/actions";
 import { NETWORK_MESSAGE, type Step1State } from "@/lib/preapertura/formState";
 import {
@@ -170,6 +171,8 @@ export function Step1Form({ invitation, loggedIn }: { invitation: { token: strin
             {...errorProps(errors, "birth_date", "pre")}
           />
         </div>
+
+        {!minor && <WhatsAppFields errors={errors} />}
 
         {minor ? (
           <div role="status" className="grid gap-2.5 rounded-field border-l-4 border-orange bg-orange-tint p-4">

@@ -17,3 +17,10 @@ export const RESIDENCE_RESPONSIBILITY_LABEL =
  */
 export const GUARDIAN_CONSENT_LABEL =
   "Declaro que soy el padre, la madre o el tutor de este estudiante. Acepto los Términos y la Política de Privacidad en su nombre. Autorizo el tratamiento de sus datos para gestionar solicitudes y estadías en residencias.";
+
+/** Permiso de WhatsApp (DR86): casilla aparte y sin tildar. Se guarda el texto literal con cada permiso. */
+export const WHATSAPP_CONSENT_LABEL =
+  "Quiero que EstuRed me envíe por WhatsApp avisos sobre mi registro y mi cuenta. Respondo BAJA para dejar de recibirlos.";
+
+/** Autorización del familiar de un menor de 14 a 17 (DR86). */
+export const WHATSAPP_GUARDIAN_LABEL = "Autorizo a EstuRed a enviar a mi hijo/a avisos de su cuenta por WhatsApp.";

@@ -307,7 +307,9 @@ export const TERMS_SECTIONS: TermsSection[] = [
     paras: [
       "EstuRed envía notificaciones por email y dentro de la plataforma. Tenés que elegir al menos un canal de notificación, siendo el email el respaldo obligatorio. Sos responsable de mantener actualizados tus datos de contacto.",
       "Entre las notificaciones posibles están: propuesta de solicitud del familiar (recibida, aprobada, rechazada o vencida), solicitud enviada o recibida por la residencia, contacto establecido, propuesta de ajuste de condiciones, inicio del plazo de 48 horas, solicitud por vencer, pago a la residencia informado, fee pendiente o pagado, comprobante fiscal emitido, reserva confirmada, comprobante emitido, lista de espera, renovación y casos de Soporte.",
-      "WhatsApp no es un canal de notificación de EstuRed y no existe integración con la API de WhatsApp Business. El único uso de WhatsApp es el enlace pre-formateado que la residencia acciona manualmente al establecer contacto. Su uso no elimina la necesidad de registrar los estados críticos dentro de EstuRed (contacto establecido, propuesta de ajuste, pago recibido, rechazo, cancelación, reserva confirmada, renovación e incidentes relevantes).",
+      "WhatsApp es un canal opcional para avisos sobre tu registro y tu cuenta. EstuRed solo te escribe si dejás tu número y tildás el permiso, que no es obligatorio para usar la plataforma. Los envíos usan la API de WhatsApp de Meta. No mandamos promociones por este canal. El email sigue siendo el canal de respaldo.",
+      "Podés darte de baja cuando quieras respondiendo BAJA o desde tu cuenta. Si sos menor de 18, no te escribimos hasta que el familiar que te invitó lo autorice, y puede retirar esa autorización. El número de WhatsApp de EstuRed no atiende consultas: respondé a hola@estured.com.",
+      "Además, la residencia puede abrir WhatsApp con un mensaje preparado para contactarte. EstuRed no accede a esa conversación. Los estados críticos se registran siempre dentro de EstuRed (contacto establecido, propuesta de ajuste, pago recibido, rechazo, cancelación, reserva confirmada, renovación e incidentes relevantes).",
     ],
   },
   {

@@ -2258,3 +2258,14 @@ Decisión del dueño. Ajusta DR28.
 - Corrección (2026-12-04): las guías no mandan a preguntar ni a visitar; enseñan a leer la ficha. «Descripción detallada» suma ayuda: completarla al final y no repetir datos.
 - **Ampliación (2026-12-04):** el reglamento modelo (`modelo-2026-12`, 64 artículos) suma mascotas, calefacción y aire acondicionado, y servicio de comida. La residencia suma «Aclaraciones sobre servicios» (600 caracteres, sin teléfonos, enlaces ni emails), en `amenity_details.notes`. Se publica directo, como las descripciones (`docs/09` §8.2). Se muestra en la ficha, en «Qué incluye». Los reglamentos propios ya publicados no cambian. Sin reglamento propio, rige el modelo nuevo para las próximas aceptaciones; las ya hechas conservan su versión.
 
+
+## DR86 — WhatsApp en la preapertura (2026-12-04)
+
+Decisiones del dueño. Modifica DR43.2 y `docs/23` §3: el familiar autoriza los avisos de un menor.
+
+- **(a) Menor de 14 a 17:** carga su propio número. No se envía nada hasta que lo autorice el familiar que lo invitó.
+- **(b) Teléfono opcional:** visible en el primer paso, en formato E.164. Casilla aparte, sin tildar, que nombra a EstuRed y WhatsApp.
+- **(c) Solo avisos:** de registro y de cuenta. Las novedades piden un consentimiento nuevo.
+- **(d) Registros anteriores:** un mail único y un bloque en «Registro listo» y en el perfil. El dueño aprueba el texto y dispara el envío.
+- **(e) Respuestas:** respuesta automática con `hola@estured.com` y aviso al admin. Sin chat. «BAJA» se aplica en el momento.
+- **Supuestos reversibles:** al cumplir 18 deja de hacer falta la autorización. La baja o un número nuevo la anulan. Sin casilla, el número no se guarda.

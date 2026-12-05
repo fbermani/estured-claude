@@ -5,6 +5,7 @@ import { DashboardPreview } from "@/components/preapertura/DashboardPreview";
 import { MiLugarContent } from "@/components/preapertura/MiLugarContent";
 import { devAutoAccountsEnabled, isDevAutoEmail } from "@/lib/preapertura/devAccounts";
 import { loadMiLugar, type MiLugarData } from "@/lib/preapertura/miLugar";
+import { loadWhatsAppView } from "@/lib/whatsapp/view";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { getSafeUser } from "@/lib/supabase/safe-get-user";
@@ -27,6 +28,8 @@ export default async function MiLugarPage() {
   const admin = getSupabaseAdmin();
   const data = admin ? await loadMiLugar(admin, user.id) : EMPTY;
 
+  const whatsapp = admin ? await loadWhatsAppView(admin, user.id) : null;
+
   return (
     <PreaperturaStage
       preview={<DashboardPreview firstName={data.firstName} />}
@@ -35,7 +38,7 @@ export default async function MiLugarPage() {
       size="entry"
       fullOnMobile
     >
-      <MiLugarContent data={data} devAccount={devAutoAccountsEnabled() && isDevAutoEmail(user.email)} />
+      <MiLugarContent data={data} whatsapp={whatsapp} devAccount={devAutoAccountsEnabled() && isDevAutoEmail(user.email)} />
     </PreaperturaStage>
   );
 }
