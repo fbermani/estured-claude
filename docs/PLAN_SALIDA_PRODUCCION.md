@@ -482,7 +482,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - **Para probar en `staging` (entorno Preview de la rama):**
     - [x] **[Yo]** (2026-12-05) Vercel, Preview de `staging`: `WHATSAPP_ENABLED=on`, `WHATSAPP_PHONE_NUMBER_ID=1505094886021388`, `WHATSAPP_TEMPLATE_WELCOME=hello_world`, `WHATSAPP_TEMPLATE_WELCOME_FAMILY=hello_world`.
     - [x] **[Vos]** (2026-12-05) Cargadas en Vercel, *Sensitive*: `WHATSAPP_ACCESS_TOKEN` (temporal, vence en horas) y `WHATSAPP_VERIFY_TOKEN` (Preview de `staging`), `WHATSAPP_APP_SECRET` (todo Preview). `staging` redesplegado.
-    - [ ] **[Yo, con tu OK]** En Meta: webhook `https://estured.vercel.app/api/whatsapp/webhook` y suscripción a `messages`.
+    - [x] **[Yo]** + **[Vos]** (2026-12-05) En Meta: webhook `https://estured.vercel.app/api/whatsapp/webhook` verificado, `messages` suscripto. El evento de prueba del panel llegó con firma válida. Meta avisa: con la app sin publicar solo llegan webhooks de prueba del panel.
     - [ ] **[Vos]** Alta de prueba con tu celular, **después** del redeploy; en Admin → Preapertura → WhatsApp tiene que decir «Entregado». Un número guardado antes no recibe nada: volvé a guardarlo. Sin probar todavía: el alta real por el formulario.
   - **Para producción, en este orden:**
     - [ ] **[Vos]** Migración 0120: [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0120_whatsapp.sql`. **Antes** de publicar en `main`.
