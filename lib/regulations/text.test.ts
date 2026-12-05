@@ -6,7 +6,7 @@ const GOOD = `CONVIVENCIA\n\nArt. 1. Silencio\n${"Se guarda silencio desde las 2
 
 describe("modelo de reglamento (DR14)", () => {
   it("tiene los 61 artículos del documento de propuestas, correlativos y sin copy prohibido", () => {
-    expect(MODEL_ARTICLES).toHaveLength(61);
+    expect(MODEL_ARTICLES).toHaveLength(64);
     MODEL_ARTICLES.forEach((a, i) => expect(a.n).toBe(i + 1));
     const all = buildModelText().toLowerCase();
     for (const banned of ["reserva garantizada", "garantía", "garantizad", "respaldo", "mediación"]) expect(all).not.toContain(banned);

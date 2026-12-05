@@ -28,6 +28,7 @@ export type ProfileDraftSetters<Room extends object, Conditions extends object> 
   setKitchens: (v: number) => void;
   setCleaningMode: (v: "daily" | "weekly") => void;
   setCleaningPerWeek: (v: number) => void;
+  setAmenityNotes: (v: string) => void;
   setNearUniversities: (v: Set<string>) => void;
   setStayDocKeys: (v: Set<string>) => void;
   setStayDocOther: (v: string[]) => void;
@@ -75,6 +76,7 @@ export function useProfileDraft<Room extends object, Conditions extends object>(
       if (data.kitchens !== undefined) setters.setKitchens(data.kitchens);
       if (data.cleaningMode) setters.setCleaningMode(data.cleaningMode);
       if (data.cleaningPerWeek !== undefined) setters.setCleaningPerWeek(data.cleaningPerWeek);
+      if (data.amenityNotes !== undefined) setters.setAmenityNotes(data.amenityNotes);
       if (data.nearUniversities) setters.setNearUniversities(new Set(data.nearUniversities));
       if (data.stayDocKeys) setters.setStayDocKeys(new Set(data.stayDocKeys));
       if (data.stayDocOther) setters.setStayDocOther(data.stayDocOther);

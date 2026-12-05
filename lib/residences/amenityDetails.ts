@@ -1,9 +1,11 @@
+import { EMAIL_RE, URL_RE } from "@/lib/residences/topRules";
 import { amenityKey } from "@/lib/residences/amenityKeys";
 import { serviceLabel } from "@/lib/residences/options";
 
 /**
  * Detalles de servicios/áreas con cantidad o frecuencia (migración 0073, `residences.amenity_details`, jsonb):
  *   { "kitchens": 2, "cleaning_general": { "mode": "daily" } | { "mode": "weekly", "per_week": 3 } }
+ * Más `notes`: aclaraciones libres sobre los servicios (se muestran en la ficha). Las normas de uso van en el reglamento.
  * Todo se valida acá (whitelist + rangos); lo que no calza se descarta. La columna puede no existir todavía: `undefined`/`null` = sin detalles.
  */
 export const KITCHENS_MIN = 1;
@@ -11,11 +13,15 @@ export const KITCHENS_MAX = 5;
 export const CLEANING_PER_WEEK_MIN = 1;
 export const CLEANING_PER_WEEK_MAX = 6;
 
+export const AMENITY_NOTES_MAX = 600;
+/** Siete dígitos o más, aunque vayan separados: un teléfono no entra en las aclaraciones. */
+const PHONE_RE = /(\d[\s().+-]*){7,}/;
+
 export const KITCHEN_AREA = "Cocina compartida";
 export const CLEANING_SERVICE = "Limpieza General";
 
 export type CleaningGeneral = { mode: "daily" } | { mode: "weekly"; perWeek: number };
-export type AmenityDetails = { kitchens?: number; cleaningGeneral?: CleaningGeneral };
+export type AmenityDetails = { kitchens?: number; cleaningGeneral?: CleaningGeneral; notes?: string };
 
 function intInRange(v: unknown, min: number, max: number): number | null {
   const n = typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v.trim()) ? Number(v) : NaN;
@@ -29,6 +35,7 @@ export function parseAmenityDetails(raw: unknown): AmenityDetails {
   const out: AmenityDetails = {};
   const k = intInRange(o.kitchens, KITCHENS_MIN, KITCHENS_MAX);
   if (k !== null) out.kitchens = k;
+  if (typeof o.notes === "string" && o.notes.trim()) out.notes = o.notes.trim().slice(0, AMENITY_NOTES_MAX);
   const c = o.cleaning_general as Record<string, unknown> | undefined;
   if (c && typeof c === "object") {
     if (c.mode === "daily") out.cleaningGeneral = { mode: "daily" };
@@ -59,6 +66,12 @@ export function amenityDetailsFromForm(
       if (p === null) return { value, error: `Elegí cuántas veces por semana se hace la limpieza general (de ${CLEANING_PER_WEEK_MIN} a ${CLEANING_PER_WEEK_MAX}).` };
       value.cleaning_general = { mode: "weekly", per_week: p };
     } else return { value, error: "Elegí la frecuencia de la limpieza general: todos los días o algunas veces por semana." };
+  }
+  const notes = String(formData.get("amenity_notes") ?? "").replace(/\r\n/g, "\n").trim();
+  if (notes) {
+    if (notes.length > AMENITY_NOTES_MAX) return { value, error: `Las aclaraciones sobre servicios admiten hasta ${AMENITY_NOTES_MAX} caracteres.` };
+    if (URL_RE.test(notes) || EMAIL_RE.test(notes) || PHONE_RE.test(notes)) return { value, error: "Las aclaraciones sobre servicios no pueden incluir teléfonos, enlaces ni emails." };
+    value.notes = notes;
   }
   return { value, error: null };
 }

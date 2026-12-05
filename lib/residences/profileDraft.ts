@@ -23,6 +23,8 @@ export type ProfileDraftData = {
   kitchens: number;
   cleaningMode: "daily" | "weekly";
   cleaningPerWeek: number;
+  /** Aclaraciones sobre servicios. Opcional para no romper borradores viejos. */
+  amenityNotes?: string;
   nearUniversities: string[];
   stayDocKeys: string[];
   stayDocOther: string[];
@@ -45,6 +47,7 @@ export type ProfileDraftSource = {
   kitchens: number;
   cleaningMode: "daily" | "weekly";
   cleaningPerWeek: number;
+  amenityNotes?: string;
   nearUniversities: Iterable<string>;
   stayDocKeys: Iterable<string>;
   stayDocOther: string[];
@@ -69,6 +72,7 @@ export function toProfileDraftData(src: ProfileDraftSource): ProfileDraftData {
     kitchens: src.kitchens,
     cleaningMode: src.cleaningMode,
     cleaningPerWeek: src.cleaningPerWeek,
+    amenityNotes: src.amenityNotes ?? "",
     nearUniversities: sorted(src.nearUniversities),
     stayDocKeys: sorted(src.stayDocKeys),
     stayDocOther: [...src.stayDocOther],
@@ -168,6 +172,8 @@ export function sanitizeProfileDraft(raw: unknown): Partial<ProfileDraftData> | 
   const stayDocOther = strList(raw.stayDocOther, undefined, 20, 80);
   if (stayDocOther) out.stayDocOther = stayDocOther;
 
+  const amenityNotes = str(raw.amenityNotes, 600);
+  if (amenityNotes !== undefined) out.amenityNotes = amenityNotes;
   const kitchens = num(raw.kitchens);
   if (kitchens !== undefined) out.kitchens = kitchens;
   const perWeek = num(raw.cleaningPerWeek);

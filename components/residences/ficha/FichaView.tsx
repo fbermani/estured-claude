@@ -615,6 +615,12 @@ export async function FichaView({
             <Chapter chapter={chapter("incluye")!}>
               <div className="space-y-5">
                 <CostsBoard included={includedItems} paid={paidSeparately} residenceName={residence.name} />
+                {amenityDetails.notes && (
+                  <div className="rounded-card border border-[1.5px] border-line bg-paper p-5 shadow-card">
+                    <h3 className="text-base font-bold text-ink">Sobre los servicios</h3>
+                    <p className="mt-2 whitespace-pre-line break-words text-sm text-ink-muted">{amenityDetails.notes}</p>
+                  </div>
+                )}
                 <EarlyExitPolicy
                   depositClausesText={conditions.earlyExitDepositClausesText}
                   costsText={conditions.earlyExitCostsText}

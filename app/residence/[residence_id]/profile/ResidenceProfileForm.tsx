@@ -1,6 +1,6 @@
 "use client";
 
-import { CLEANING_PER_WEEK_MAX, CLEANING_SERVICE, KITCHENS_MAX, KITCHEN_AREA, type AmenityDetails } from "@/lib/residences/amenityDetails";
+import { CLEANING_PER_WEEK_MAX, CLEANING_SERVICE, KITCHENS_MAX, KITCHEN_AREA, type AmenityDetails, AMENITY_NOTES_MAX } from "@/lib/residences/amenityDetails";
 import { ResidenceHero } from "@/components/residences/ResidenceHero";
 import { formatDate } from "@/lib/dates/format";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -287,6 +287,7 @@ export function ResidenceProfileForm({
   const [communityStatement, setCommunityStatement] = useState(initial.communityStatement);
   const [services, setServices] = useState<Set<string>>(new Set(initial.services));
   const [commonAreas, setCommonAreas] = useState<Set<string>>(new Set(initial.commonAreas));
+  const [amenityNotes, setAmenityNotes] = useState(initial.amenityDetails.notes ?? "");
   const [kitchens, setKitchens] = useState<number>(initial.amenityDetails.kitchens ?? 1);
   const [cleaningMode, setCleaningMode] = useState<"daily" | "weekly">(initial.amenityDetails.cleaningGeneral?.mode ?? "daily");
   const [cleaningPerWeek, setCleaningPerWeek] = useState<number>(
@@ -421,8 +422,8 @@ export function ResidenceProfileForm({
     userId: draftScope?.userId ?? "",
     stamp: draftStamp,
     enabled: !readOnly && draftScope !== undefined,
-    source: { tagline, description, communityStatement, services, commonAreas, kitchens, cleaningMode, cleaningPerWeek, nearUniversities, stayDocKeys, stayDocOther, rulesRows, rulesDirty, customItems, faqItems, roomTypes, conditions },
-    setters: { setTagline, setDescription, setCommunityStatement, setServices, setCommonAreas, setKitchens, setCleaningMode, setCleaningPerWeek, setNearUniversities, setStayDocKeys, setStayDocOther, setRulesRows, setRulesDirty, setCustomItems, setFaqItems, setRoomTypes, setConditions },
+    source: { tagline, description, communityStatement, services, commonAreas, kitchens, cleaningMode, cleaningPerWeek, amenityNotes, nearUniversities, stayDocKeys, stayDocOther, rulesRows, rulesDirty, customItems, faqItems, roomTypes, conditions },
+    setters: { setTagline, setDescription, setCommunityStatement, setServices, setCommonAreas, setKitchens, setCleaningMode, setCleaningPerWeek, setAmenityNotes, setNearUniversities, setStayDocKeys, setStayDocOther, setRulesRows, setRulesDirty, setCustomItems, setFaqItems, setRoomTypes, setConditions },
     roomTemplate: emptyRoomType(),
   });
   const formRef = useRef<HTMLFormElement>(null);
@@ -872,6 +873,21 @@ export function ResidenceProfileForm({
               </fieldset>
             )}
             {renderCustomItems("service")}
+            <p className="mt-5 text-sm text-ink-muted">
+              Aclará cómo funciona cada servicio: tipo de calefacción y refrigeración; tipo de internet y si llega a las habitaciones; baños; comida;
+              accesibilidad. Las normas de uso van en el reglamento.
+            </p>
+            <Textarea
+              label="Aclaraciones sobre servicios (opcional)"
+              id="amenity_notes"
+              name="amenity_notes"
+              value={amenityNotes}
+              onChange={(e) => setAmenityNotes(e.target.value)}
+              rows={4}
+              maxLength={AMENITY_NOTES_MAX}
+              className="mt-2"
+              hint="Se muestra en la ficha, en «Qué incluye». Sin teléfonos, enlaces ni emails."
+            />
           </Card>
 
           {/* Áreas comunes */}

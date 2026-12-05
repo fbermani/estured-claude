@@ -2256,4 +2256,5 @@ Decisión del dueño. Ajusta DR28.
 - **Enlaces:** cada guía enlaza al menos dos guías dentro del texto.
 - **Guía «Cómo elegir residencia»:** el dueño sacó el checklist final y pidió ampliarla. En las herramientas se usa «privacidad», no «intimidad».
 - Corrección (2026-12-04): las guías no mandan a preguntar ni a visitar; enseñan a leer la ficha. «Descripción detallada» suma ayuda: completarla al final y no repetir datos.
+- **Ampliación (2026-12-04):** el reglamento modelo (`modelo-2026-12`, 64 artículos) suma mascotas, calefacción y aire acondicionado, y servicio de comida. La residencia suma «Aclaraciones sobre servicios» (600 caracteres, sin teléfonos, enlaces ni emails), en `amenity_details.notes`. Se publica directo, como las descripciones (`docs/09` §8.2). Se muestra en la ficha, en «Qué incluye». Los reglamentos propios ya publicados no cambian.
 

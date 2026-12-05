@@ -23,6 +23,18 @@ describe("amenityDetails", () => {
     expect(amenityDetailsFromForm(form({ amenity_kitchens: "5" }), { services: [], commonAreas: [] }).value).toEqual({});
   });
 
+  it("guarda las aclaraciones de servicios y rechaza contactos", () => {
+    const run = (notes: string) => {
+      const fd = new FormData();
+      fd.set("amenity_notes", notes);
+      return amenityDetailsFromForm(fd, { services: [], commonAreas: [] });
+    };
+    expect(run("  Calefacción central. Wifi en habitaciones. ").value).toEqual({ notes: "Calefacción central. Wifi en habitaciones." });
+    expect(run("   ").value).toEqual({});
+    expect(parseAmenityDetails({ notes: "Baño cada 4 personas" })).toEqual({ notes: "Baño cada 4 personas" });
+    for (const bad of ["Escribí a hola@casa.com", "Mirá www.casa.com", "Llamá al 11 5555-4444", "a".repeat(601)]) expect(run(bad).error).toBeTruthy();
+  });
+
   it("arma el texto visible", () => {
     expect(amenityDisplayName("Limpieza General", { cleaningGeneral: { mode: "weekly", perWeek: 3 } })).toBe("Limpieza General · 3 veces por semana");
     expect(amenityDisplayName("Limpieza General", { cleaningGeneral: { mode: "daily" } })).toBe("Limpieza General · Todos los días");

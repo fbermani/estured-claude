@@ -89,152 +89,161 @@ Después de las {hora_circulacion_nocturna} no se circula por pasillos ni se per
 **Art. 19. Conductas no permitidas** [Obligatorio sugerido]
 No se permite: ingresar en estado de ebriedad, consumir sustancias ilegales, {fumar_o_vapear_politica}, subalquilar o ceder la cama, {otras_conductas_no_permitidas}. {conducta_sexual_politica} (opcional).
 
-**Art. 20. Bicicletas y objetos voluminosos** [Opcional/Configurable]
+**Art. 20. Mascotas** [Obligatorio sugerido]
+Tenencia de mascotas: {mascotas_politica}. Quien tenga una mascota autorizada responde por su higiene, sus ruidos y los daños que cause.
+
+**Art. 21. Bicicletas y objetos voluminosos** [Opcional/Configurable]
 {politica_bicicletas}: no se ingresan al edificio / se guardan en {lugar_guardado}.
 
 ## Sección 5. Visitas
 
-**Art. 21. Horario de visitas** [Obligatorio sugerido]
+**Art. 22. Horario de visitas** [Obligatorio sugerido]
 Las visitas se reciben {horario_visitas}. Se anuncian a {contacto_recepcion} {aviso_visitas}.
 
-**Art. 22. Dónde pueden estar las visitas** [Obligatorio sugerido]
+**Art. 23. Dónde pueden estar las visitas** [Obligatorio sugerido]
 Las visitas permanecen en {espacios_para_visitas}. {ingreso_a_habitaciones_politica}.
 
-**Art. 23. Pernocte de visitas** [Opcional/Configurable]
+**Art. 24. Pernocte de visitas** [Opcional/Configurable]
 {politica_pernocte}: no se permite pernocte / se permite hasta {noches_maximas} con autorización previa de {quien_autoriza}.
 
-**Art. 24. Responsabilidad por invitados** [Obligatorio sugerido]
+**Art. 25. Responsabilidad por invitados** [Obligatorio sugerido]
 Cada residente responde por lo que haga quien invita.
 
-**Art. 25. Excepciones de ingreso** [Opcional/Configurable]
+**Art. 26. Excepciones de ingreso** [Opcional/Configurable]
 Quienes dejaron de residir pueden visitar {politica_exresidentes} (por ejemplo, con autorización previa). No ingresan personas a las que la residencia haya restringido el acceso.
 
 ## Sección 6. Habitaciones
 
-**Art. 26. Uso de la habitación** [Obligatorio sugerido]
+**Art. 27. Uso de la habitación** [Obligatorio sugerido]
 La habitación {uso_habitacion} (por ejemplo, descanso y estudio / solo descanso en las compartidas, con zona de estudio común). Cada residente mantiene su espacio ordenado y se acuerda con sus compañeros de habitación.
 
-**Art. 27. Ropa de cama y toallas** [Opcional/Configurable]
+**Art. 28. Ropa de cama y toallas** [Opcional/Configurable]
 {ropa_de_cama_politica}: cada residente trae las propias / la residencia las provee, con {frecuencia_cambio}.
 
-**Art. 28. Alimentos en habitaciones** [Opcional/Configurable]
+**Art. 29. Alimentos en habitaciones** [Opcional/Configurable]
 {alimentos_en_habitacion_politica}. No se dejan platos, vasos ni utensilios sucios.
 
-**Art. 29. Artefactos eléctricos** [Obligatorio sugerido]
+**Art. 30. Artefactos eléctricos** [Obligatorio sugerido]
 Uso de artefactos eléctricos {artefactos_politica} (por ejemplo, con autorización de {quien_autoriza}). No se usan estufas, planchas ni calefactores no autorizados.
 
-**Art. 30. Modificaciones del espacio** [Obligatorio sugerido]
+**Art. 31. Calefacción y aire acondicionado** [Opcional/Configurable]
+Uso de la calefacción y el aire acondicionado: {uso_climatizacion}. Se apagan al salir de la habitación o del sector.
+
+**Art. 32. Modificaciones del espacio** [Obligatorio sugerido]
 No se colocan carteles, no se pinta ni se altera el mobiliario sin autorización.
 
-**Art. 31. Reubicación** [Opcional/Configurable]
+**Art. 33. Reubicación** [Opcional/Configurable]
 La residencia puede reubicar residentes por {motivos_reubicacion}, con {aviso_reubicacion} de aviso.
 
 ## Sección 7. Cocinas, heladeras y lockers
 
-**Art. 32. Uso de cocinas** [Obligatorio sugerido]
+**Art. 34. Uso de cocinas** [Obligatorio sugerido]
 Disponibles de {hora_cocina_inicio} a {hora_cocina_fin}. Cada residente lava y guarda lo que usa y deja la mesada limpia.
 
-**Art. 33. Heladeras** [Opcional/Configurable]
+**Art. 35. Heladeras** [Opcional/Configurable]
 {politica_heladeras}: heladera asignada por habitación / sector común. Los alimentos se rotulan y se guardan en recipientes. Compra sugerida: {pauta_de_compra}.
 
-**Art. 34. Lockers y pertenencias** [Opcional/Configurable]
+**Art. 36. Lockers y pertenencias** [Opcional/Configurable]
 Cada residente dispone de {cantidad_lockers}. Se usa con candado propio y {contenido_permitido_lockers}.
 
-**Art. 35. Orden y limpieza en cocina** [Obligatorio sugerido]
-El uso incorrecto o la falta de limpieza reiterada puede dar lugar a las medidas del Art. 53.
+**Art. 37. Orden y limpieza en cocina** [Obligatorio sugerido]
+El uso incorrecto o la falta de limpieza reiterada puede dar lugar a las medidas del Art. 56.
+
+**Art. 38. Servicio de comida** [Opcional/Configurable]
+El servicio de comida incluye {comidas_incluidas}, en el horario {horarios_comidas}. Las restricciones alimentarias se informan a {contacto_recepcion}.
 
 ## Sección 8. Baños
 
-**Art. 36. Uso de baños** [Obligatorio sugerido]
+**Art. 39. Uso de baños** [Obligatorio sugerido]
 Se dejan limpios después de usarlos. {tiempo_maximo_bano}. No se dejan objetos personales.
 
-**Art. 37. Agua caliente** [Opcional/Configurable]
+**Art. 40. Agua caliente** [Opcional/Configurable]
 El sistema de agua caliente es {tipo_agua_caliente} y se usa de forma responsable. Franjas de baja demanda sugeridas: {franjas_baja_demanda}.
 
-**Art. 38. Artículos de higiene** [Opcional/Configurable]
+**Art. 41. Artículos de higiene** [Opcional/Configurable]
 Cada residente trae {articulos_de_higiene_propios}. La residencia provee {articulos_de_higiene_provistos}.
 
 ## Sección 9. Espacios comunes
 
-**Art. 39. Horarios de espacios comunes** [Obligatorio sugerido]
+**Art. 42. Horarios de espacios comunes** [Obligatorio sugerido]
 Espacios disponibles: {lista_espacios_comunes}. Horario: de {hora_espacios_inicio} a {hora_espacios_fin}.
 
-**Art. 40. Terraza y espacios abiertos** [Opcional/Configurable]
+**Art. 43. Terraza y espacios abiertos** [Opcional/Configurable]
 Se usan hasta las {hora_cierre_terraza}. {fiestas_politica}.
 
-**Art. 41. Lavandería y salas con cronograma** [Opcional/Configurable]
+**Art. 44. Lavandería y salas con cronograma** [Opcional/Configurable]
 Se usan según el cronograma de {lugar_cronograma}. Al terminar queda todo limpio y ordenado. {costo_lavanderia}.
 
-**Art. 42. Internet** [Opcional/Configurable]
+**Art. 45. Internet** [Opcional/Configurable]
 {internet_politica}: incluido en la mensualidad / con costo de {costo_internet}. Ante una falla del proveedor, la residencia gestiona el reclamo, pero el tiempo de reparación depende de la empresa.
 
-**Art. 43. Zonas de uso específico** [Opcional/Configurable]
+**Art. 46. Zonas de uso específico** [Opcional/Configurable]
 La zona de estudio es para estudiar; el comedor, para comer y compartir.
 
 ## Sección 10. Limpieza
 
-**Art. 44. Frecuencia de limpieza** [Obligatorio sugerido]
+**Art. 47. Frecuencia de limpieza** [Obligatorio sugerido]
 Espacios comunes y baños: {frecuencia_limpieza_comun}. Habitaciones: {frecuencia_limpieza_habitaciones}.
 
-**Art. 45. Colaboración diaria** [Obligatorio sugerido]
+**Art. 48. Colaboración diaria** [Obligatorio sugerido]
 Los elementos de limpieza están en {ubicacion_elementos_limpieza}. Se pide colaboración para mantener el orden entre una limpieza y otra.
 
 ## Sección 11. Seguridad
 
-**Art. 46. Accesos** [Obligatorio sugerido]
+**Art. 49. Accesos** [Obligatorio sugerido]
 El acceso es por {sistema_de_acceso}. No se comparten códigos ni llaves con personas ajenas a la residencia, ni se hacen copias. No se deja la puerta abierta ni se da acceso a desconocidos.
 
-**Art. 47. Cámaras de seguridad** [Opcional/Configurable]
+**Art. 50. Cámaras de seguridad** [Opcional/Configurable]
 La residencia tiene {cantidad_camaras} cámaras en {sectores_con_camaras}, activas {horario_camaras}. Las imágenes las ve solo {quien_accede_a_imagenes}, con fines de seguridad y ante faltas graves. Se conservan {plazo_conservacion_imagenes}. *Este artículo trata datos personales: requiere revisión legal.*
 
-**Art. 48. Emergencias de salud** [Opcional/Configurable]
+**Art. 51. Emergencias de salud** [Opcional/Configurable]
 Servicio de emergencias: {servicio_emergencias}. Teléfono: {telefono_emergencias}. Los residentes informan {datos_de_salud_a_informar} solo si lo consideran necesario.
 
-**Art. 49. Instalaciones eléctricas y de agua** [Obligatorio sugerido]
+**Art. 52. Instalaciones eléctricas y de agua** [Obligatorio sugerido]
 No se manipulan instalaciones eléctricas ni de agua. Cualquier desperfecto se avisa a {contacto_mantenimiento}.
 
-**Art. 50. Pertenencias personales** [Obligatorio sugerido]
+**Art. 56. Pertenencias personales** [Obligatorio sugerido]
 Cada residente cuida sus pertenencias. Se recomienda usar candado. {responsabilidad_por_pertenencias} (qué cubre y qué no cubre la residencia).
 
 ## Sección 12. Responsable de la residencia
 
-**Art. 51. Rol del responsable** [Obligatorio sugerido]
-El responsable es {nombre_o_cargo_responsable}. Su función: acompañar el ingreso y explicar los puntos clave de este reglamento, ser referente ante consultas y conflictos, y aplicar las medidas del Art. 53.
+**Art. 54. Rol del responsable** [Obligatorio sugerido]
+El responsable es {nombre_o_cargo_responsable}. Su función: acompañar el ingreso y explicar los puntos clave de este reglamento, ser referente ante consultas y conflictos, y aplicar las medidas del Art. 56.
 
-**Art. 52. Cómo contactar** [Obligatorio sugerido]
+**Art. 55. Cómo contactar** [Obligatorio sugerido]
 Por {medio_contacto_responsable}, en {horario_atencion}. En ausencia, lo reemplaza {reemplazo_responsable}.
 
 ## Sección 13. Medidas por incumplimiento
 
-**Art. 53. Tipos de medida** [Obligatorio sugerido]
+**Art. 56. Tipos de medida** [Obligatorio sugerido]
 Según la gravedad o la repetición: llamado de atención oral con registro interno; advertencia escrita; {medida_intermedia_opcional}; terminación de la estadía en faltas graves. {politica_multas} (por ejemplo, la residencia no aplica multas).
 
-**Art. 54. Procedimiento** [Opcional/Configurable]
+**Art. 57. Procedimiento** [Opcional/Configurable]
 Antes de una terminación de estadía se informa al residente el motivo y se le ofrece {oportunidad_de_respuesta}. Faltas graves que habilitan terminación inmediata: {lista_faltas_graves}. {devolucion_en_caso_de_terminacion}.
 
-**Art. 55. Registro y renovaciones** [Opcional/Configurable]
+**Art. 58. Registro y renovaciones** [Opcional/Configurable]
 Las medidas quedan registradas internamente y {efecto_en_renovacion}.
 
-**Art. 56. Derecho de admisión y permanencia** [Opcional/Configurable]
+**Art. 59. Derecho de admisión y permanencia** [Opcional/Configurable]
 {texto_derecho_admision}. *Requiere revisión legal.*
 
 ## Sección 14. Egreso
 
-**Art. 57. Aviso de egreso** [Obligatorio sugerido]
+**Art. 60. Aviso de egreso** [Obligatorio sugerido]
 Se avisa con {preaviso_egreso} a {contacto_administracion}. {efecto_economico_preaviso}.
 
-**Art. 58. Estado de la habitación al salir** [Obligatorio sugerido]
+**Art. 61. Estado de la habitación al salir** [Obligatorio sugerido]
 Se entrega en {estado_de_entrega}, con las llaves y accesos. Se hace un recorrido con {quien_recorre}.
 
-**Art. 59. Devolución del depósito** [Opcional/Configurable, depende del Art. 11]
+**Art. 62. Devolución del depósito** [Opcional/Configurable, depende del Art. 11]
 Se devuelve en {plazo_devolucion_deposito}, descontando solo {conceptos_descontables}, con detalle por escrito.
 
 ## Sección 15. Aceptación
 
-**Art. 60. Declaración de aceptación** [Obligatorio sugerido]
+**Art. 63. Declaración de aceptación** [Obligatorio sugerido]
 Declaro haber leído y comprendido el reglamento y me comprometo a convivir con respeto, cuidar los espacios, respetar los horarios y al personal, y asumir mi responsabilidad individual. En caso de menor de edad, también acepta el familiar o responsable vinculado. Fecha: {fecha_aceptacion}.
 
-**Art. 61. Cambios del reglamento** [Obligatorio sugerido]
+**Art. 64. Cambios del reglamento** [Obligatorio sugerido]
 La residencia puede actualizarlo con el aviso del Art. 1. Los cambios rigen desde {vigencia_cambios} y no afectan lo ya pagado.
 
 ---

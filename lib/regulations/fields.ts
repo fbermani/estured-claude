@@ -27,6 +27,7 @@ export const FIELD_DEFS: Readonly<Record<string, FieldDef>> = {
   medios_de_pago: sel("Medios de pago", ["transferencia bancaria", "efectivo", "transferencia bancaria o efectivo"]),
   tipo_agua_caliente: sel("Agua caliente", ["central", "termotanque eléctrico", "termotanque a gas", "calefón"]),
   politica_ausencias: sel("Ausencias sobre la mensualidad", ["no generan descuento", "generan descuento si se avisa a tiempo", "se acuerdan caso por caso"]),
+  mascotas_politica: sel("Mascotas", ["no se admiten", "se admiten con autorización previa"]),
   edad_minima: num("Edad mínima"),
   edad_maxima: num("Edad máxima"),
   dia_inicio_pago: num("Día de inicio del pago"),

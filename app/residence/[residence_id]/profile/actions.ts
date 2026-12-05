@@ -28,7 +28,7 @@ import {
   type RoomTypeEditInput,
 } from "@/lib/residences/profileEdits";
 import { logTariffChange } from "@/lib/residences/tariffLog";
-import { amenityDetailsFromForm, normalizeAmenityLists } from "@/lib/residences/amenityDetails";
+import { amenityDetailsFromForm, normalizeAmenityLists, parseAmenityDetails } from "@/lib/residences/amenityDetails";
 import { SUBMITTABLE_RESIDENCE_STATUSES, VERIFICATION_STATUSES_RESET_ON_SUBMIT, isMissingColumnError, isResubmission } from "@/lib/residences/changesRequest";
 import { computeSubmitReadiness, submitBlockedMessage } from "@/lib/residences/submitReadiness";
 import { loadSubmitReadinessExternal } from "@/lib/residences/submitReadinessDb";
@@ -640,6 +640,12 @@ export async function saveResidenceProfile(
 
     // 0073: detalles (cocinas / frecuencia de limpieza). Si la columna aún no existe se avisa y el resto se guarda igual.
     {
+      // Un formulario viejo sin el campo de aclaraciones no borra las guardadas.
+      if (!formData.has("amenity_notes")) {
+        const { data: current } = await admin.from("residences").select("amenity_details").eq("id", residenceId).maybeSingle();
+        const { notes } = parseAmenityDetails(current?.amenity_details);
+        if (notes) amenityDetails.value.notes = notes;
+      }
       const { error: detailsError } = await admin.from("residences").update({ amenity_details: amenityDetails.value }).eq("id", residenceId);
       if (detailsError) {
         if (!isMissingColumnError(detailsError)) throw detailsError;

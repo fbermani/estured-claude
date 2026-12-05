@@ -71,9 +71,9 @@ Pensá en tu rutina y buscá cada tema en la ficha:
 
 - **Descanso.** Cuántas personas hay por habitación y qué dicen las reglas sobre silencio.
 - **Limpieza.** Qué muestran los servicios y las reglas, incluidos los turnos si los hay.
-- **Cocina.** Si figura entre los espacios comunes y qué reglas tiene.
-- **Internet.** Si aparece dentro de lo incluido en el precio.
-- **Acceso y seguridad.** Cámaras o coordinador, si figuran, y las respuestas sobre visitas.
+- **Cocina.** Si figura entre los espacios comunes y qué dice el reglamento sobre su uso.
+- **Internet.** Si está incluido en el precio y qué aclara «Sobre los servicios». Ahí puede figurar también la calefacción, los baños o la accesibilidad.
+- **Acceso y seguridad.** Cámaras o coordinador, si figuran, y qué dice el reglamento sobre visitas e ingreso.
 - **Ingreso y salida.** Estadía mínima, pago inicial y salida anticipada, si la informa.
 - **Lo que tenés que llevar.** Aparece en las preguntas, si la residencia lo respondió.
 
