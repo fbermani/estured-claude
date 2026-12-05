@@ -2266,6 +2266,6 @@ Decisiones del dueño. Modifica DR43.2 y `docs/23` §3: el familiar autoriza los
 - **(a) Menor de 14 a 17:** carga su propio número. No se envía nada hasta que lo autorice el familiar que lo invitó.
 - **(b) Teléfono opcional:** visible en el primer paso, en formato E.164. Casilla aparte, sin tildar, que nombra a EstuRed y WhatsApp.
 - **(c) Solo avisos:** de registro y de cuenta. Las novedades piden un consentimiento nuevo.
-- **(d) Registros anteriores:** un mail único y un bloque en «Registro listo» y en el perfil. El dueño aprueba el texto y dispara el envío.
+- **(d) Registros anteriores:** un mail único y un bloque en «Registro listo» y en el perfil. El dueño aprueba el texto y dispara el envío. Va solo a quien aceptó Términos anteriores al 2026-12-04; quien ya vio el campo no lo recibe.
 - **(e) Respuestas:** respuesta automática con `hola@estured.com` y aviso al admin. Sin chat. «BAJA» se aplica en el momento.
 - **Supuestos reversibles:** al cumplir 18 deja de hacer falta la autorización. La baja o un número nuevo la anulan. Sin casilla, el número no se guarda.
