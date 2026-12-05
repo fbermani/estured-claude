@@ -480,7 +480,8 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - 2026-12-04: SIM de Claro comprada. **Decidido: WhatsApp entra al registro antes de pautar.** **[Vos]** activar la línea y confirmar que recibe SMS, **sin** crear WhatsApp ni WhatsApp Business con ese número. Después **[Yo]** el alta en Meta; el código lo ingresás vos.
   - 2026-12-04 **[Yo]** (DR86): código en `staging`: teléfono opcional con permiso, baja, webhook, panel «WhatsApp» en preapertura y legales `2026-12-04`. Migración 0120 aplicada en dev. Sin variables no envía nada.
   - **Para probar en `staging` (entorno Preview de la rama):**
-    - [ ] **[Vos]** Crear en Vercel: `WHATSAPP_ENABLED=on`, `WHATSAPP_ACCESS_TOKEN` (temporal), `WHATSAPP_PHONE_NUMBER_ID=1505094886021388`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (inventado), `WHATSAPP_TEMPLATE_WELCOME=hello_world`, `WHATSAPP_TEMPLATE_WELCOME_FAMILY=hello_world`. Redeploy.
+    - [x] **[Yo]** (2026-12-05) Vercel, Preview de `staging`: `WHATSAPP_ENABLED=on`, `WHATSAPP_PHONE_NUMBER_ID=1505094886021388`, `WHATSAPP_TEMPLATE_WELCOME=hello_world`, `WHATSAPP_TEMPLATE_WELCOME_FAMILY=hello_world`.
+    - [ ] **[Vos]** [Variables en Vercel](https://vercel.com/fbermani-gmailcoms-projects/estured-claude/settings/environment-variables): crear `WHATSAPP_ACCESS_TOKEN` (temporal), `WHATSAPP_APP_SECRET` y `WHATSAPP_VERIFY_TOKEN` (inventado). Solo Preview, rama `staging`, tipo *Sensitive*. Redeploy.
     - [ ] **[Yo, con tu OK]** En Meta: webhook `https://estured.vercel.app/api/whatsapp/webhook` y suscripción a `messages`.
     - [ ] **[Vos]** Alta de prueba con tu celular, **después** del redeploy; en Admin → Preapertura → WhatsApp tiene que decir «Entregado». Un número guardado antes no recibe nada: volvé a guardarlo. Sin probar todavía: el alta real por el formulario.
   - **Para producción, en este orden:**
