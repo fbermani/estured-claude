@@ -491,7 +491,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
     - [ ] **[Vos]** Token permanente del usuario del sistema. Variables en **Production**: las de arriba con el ID del número real y los nombres de las plantillas.
     - [ ] **[Yo, con tu OK]** Webhook de la cuenta real a `https://estured.com/api/whatsapp/webhook`. La app tiene un solo webhook: usar el reemplazo por cuenta (WABA) para no pisar `staging`.
     - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Después **[Vos]** dispararlo desde el panel.
-    - [ ] Confirmar en Events Manager que la coincidencia avanzada automática del píxel no tome teléfonos.
+    - [x] **[Yo]** (2026-12-04) Píxel `1040608202386342`: coincidencia avanzada automática apagada. No activarla.
     - Límite inicial: 250 destinatarios únicos por 24 h. Apagado de emergencia: borrar `WHATSAPP_ENABLED` y redeploy.
   - [x] **[Yo]** (2026-11-27) Rama local `publicar/mails-2026-11-27` = `main` (`4f82924`) + los 5 commits de mails (punta `89f8544`; `MEMORY.md` queda como en `main`). Sin migración ni variables nuevas. Typecheck, lint, build y `npm audit` en verde. Suite: 3100 tests pasan; 3 archivos fallan igual en `main` (`expireNegotiationProposals`, `expireContactEstablished`, `support`): usan a Lucía, con una solicitud demo activa del seed de fase 3.
   - [x] **[Vos]** (2026-11-27) Publicado: `git push origin 89f8544:main` (`4f82924..89f8544`).
