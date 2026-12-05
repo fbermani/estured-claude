@@ -482,7 +482,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - **Para probar en `staging` (entorno Preview de la rama):**
     - [ ] **[Vos]** Crear en Vercel: `WHATSAPP_ENABLED=on`, `WHATSAPP_ACCESS_TOKEN` (temporal), `WHATSAPP_PHONE_NUMBER_ID=1505094886021388`, `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` (inventado), `WHATSAPP_TEMPLATE_WELCOME=hello_world`, `WHATSAPP_TEMPLATE_WELCOME_FAMILY=hello_world`. Redeploy.
     - [ ] **[Yo, con tu OK]** En Meta: webhook `https://estured.vercel.app/api/whatsapp/webhook` y suscripción a `messages`.
-    - [ ] Alta de prueba con tu celular; en Admin → Preapertura → WhatsApp tiene que decir «Entregado».
+    - [ ] **[Vos]** Alta de prueba con tu celular, **después** del redeploy; en Admin → Preapertura → WhatsApp tiene que decir «Entregado». Un número guardado antes no recibe nada: volvé a guardarlo. Sin probar todavía: el alta real por el formulario.
   - **Para producción, en este orden:**
     - [ ] **[Vos]** Migración 0120: [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0120_whatsapp.sql`. **Antes** de publicar en `main`.
     - [ ] **[Vos]** Activar la SIM (sin WhatsApp ni WhatsApp Business en el celular). **[Yo, con tu OK]** registrar el número con nombre «EstuRed»; el código lo ingresás vos.
@@ -490,7 +490,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
     - [ ] **[Yo, con tu OK]** Usuario del sistema y plantillas de utilidad en `es_AR` (estudiante con `{{1}}` = número; familiar sin variables). Esperar «Aprobada».
     - [ ] **[Vos]** Token permanente del usuario del sistema. Variables en **Production**: las de arriba con el ID del número real y los nombres de las plantillas.
     - [ ] **[Yo, con tu OK]** Webhook de la cuenta real a `https://estured.com/api/whatsapp/webhook`. La app tiene un solo webhook: usar el reemplazo por cuenta (WABA) para no pisar `staging`.
-    - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Después **[Vos]** dispararlo desde el panel.
+    - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Antes, **[Yo]** comparar el número del panel con una consulta en prod (cada lectura trae como máximo 1000 filas). Después **[Vos]** dispararlo desde el panel.
     - [x] **[Yo]** (2026-12-04) Píxel `1040608202386342`: coincidencia avanzada automática apagada. No activarla.
     - Límite inicial: 250 destinatarios únicos por 24 h. Apagado de emergencia: borrar `WHATSAPP_ENABLED` y redeploy.
   - [x] **[Yo]** (2026-11-27) Rama local `publicar/mails-2026-11-27` = `main` (`4f82924`) + los 5 commits de mails (punta `89f8544`; `MEMORY.md` queda como en `main`). Sin migración ni variables nuevas. Typecheck, lint, build y `npm audit` en verde. Suite: 3100 tests pasan; 3 archivos fallan igual en `main` (`expireNegotiationProposals`, `expireContactEstablished`, `support`): usan a Lucía, con una solicitud demo activa del seed de fase 3.

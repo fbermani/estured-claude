@@ -6,14 +6,18 @@ import { resolveInvitation } from "@/lib/preapertura/invitations";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { WHATSAPP_CONSENT_LABEL, WHATSAPP_GUARDIAN_LABEL } from "@/lib/legal/clauses";
 import { consentVersion } from "@/lib/legal/consentVersion";
-import { afterContactSaved, loadChildAuthorization, loadContact, optOut, saveContact, setGuardianAuthorization } from "@/lib/whatsapp/contacts";
+import { afterContactSaved, loadChildAuthorization, loadContact, optOut, saveContact, sendWelcomeNotice, setGuardianAuthorization } from "@/lib/whatsapp/contacts";
 import { pendingInvites } from "@/lib/whatsapp/inviteMails";
+
+// Apagado por defecto; el caso de reintento lo enciende con un envío falso.
+const meta = vi.hoisted(() => ({ config: null as object | null, send: vi.fn() }));
 
 /** Integración contra `estured-dev` (necesita 0080 y 0120). Ningún mail ni WhatsApp sale de verdad. */
 vi.mock("@/lib/email/sendEmail", () => ({ sendEmail: vi.fn(async () => true), isEmailProviderConfigured: () => false }));
 vi.mock("@/lib/whatsapp/client", async (original) => ({
   ...(await original<typeof import("@/lib/whatsapp/client")>()),
-  whatsappSendConfig: () => null,
+  whatsappSendConfig: () => meta.config,
+  sendWhatsApp: meta.send,
 }));
 
 const admin: SupabaseClient | null = getSupabaseAdmin();
@@ -74,6 +78,23 @@ describe.skipIf(!ready)("WhatsApp: permiso, baja, menor y mail a registros anter
     expect(row?.guardian_authorized_at).toBeTruthy();
     expect(await setGuardianAuthorization(admin!, family.userId, false, META)).toBe(true);
     expect((await loadContact(admin!, kid.userId))?.guardian_authorized_at).toBeNull();
+  });
+
+  it("un envío fallido no bloquea el número; uno enviado sí", async () => {
+    const id = await student("reintento");
+    await saveContact(admin!, id, `+54911${String(Date.now() + 1).slice(-8)}`, META);
+    meta.config = {};
+    vi.stubEnv("WHATSAPP_TEMPLATE_WELCOME", "hello_world");
+    meta.send.mockResolvedValueOnce({ ok: false });
+    expect(await sendWelcomeNotice(admin!, id)).toBe(false);
+    const wamid = `test-wamid-${stamp}`;
+    meta.send.mockResolvedValue({ ok: true, wamid, waId: null, waUserId: null });
+    expect(await sendWelcomeNotice(admin!, id)).toBe(true);
+    await admin!.from("whatsapp_messages").delete().eq("wamid", wamid);
+    expect(await sendWelcomeNotice(admin!, id)).toBe(false);
+    expect(meta.send).toHaveBeenCalledTimes(2);
+    meta.config = null;
+    vi.unstubAllEnvs();
   });
 
   it("el mail «Sumá tu WhatsApp» va solo a quien aceptó Términos anteriores al campo", async () => {

@@ -7,7 +7,7 @@ import { buildGuardianRequestEmail } from "@/lib/whatsapp/emails";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { CONTACT_EMAIL } from "@/lib/constants/contact";
 import { SITE_URL } from "@/lib/siteUrl";
-import { consumeRateLimit } from "@/lib/security/rateLimit";
+import { consumeRateLimit, isRateLimited } from "@/lib/security/rateLimit";
 import { isMinorByBirthDate } from "@/lib/students/isMinorByBirthDate";
 import { sendWhatsApp, whatsappSendConfig, type Outgoing } from "@/lib/whatsapp/client";
 
@@ -132,10 +132,13 @@ export async function sendWelcomeNotice(admin: SupabaseClient, userId: string): 
 
   const { data: previous } = await admin.from("whatsapp_messages").select("id").eq("user_id", userId).eq("kind", "welcome").neq("status", "failed").limit(1);
   if (previous && previous.length > 0) return false;
-  if (!(await consumeRateLimit({ bucket: "wa_welcome_phone", key: contact.phone_e164, windowSeconds: 86_400, max: 1 })).ok) return false;
+  const perPhone = { bucket: "wa_welcome_phone", key: contact.phone_e164, windowSeconds: 86_400, max: 1 };
+  if (await isRateLimited(perPhone)) return false;
 
   const sent = await sendWhatsApp(contact.phone_e164, message);
   if (!sent.ok) return false;
+  // Se cuenta recién al salir: un envío fallido no bloquea el número por un día.
+  await consumeRateLimit(perPhone);
   // El webhook puede haber creado la fila antes: se inserta sin pisar el estado y después se completan los datos propios.
   await admin.from("whatsapp_messages").upsert({ wamid: sent.wamid }, { onConflict: "wamid", ignoreDuplicates: true });
   await admin.from("whatsapp_messages").update({ user_id: userId, kind: "welcome", template: message.template.name }).eq("wamid", sent.wamid);
