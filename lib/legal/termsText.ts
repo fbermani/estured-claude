@@ -16,16 +16,7 @@ export interface TermsSection {
   sub?: { title: string; paras?: string[]; items?: string[] };
 }
 
-
 export const TERMS_SECTIONS: TermsSection[] = [
-  {
-    id: "quienes-somos",
-    title: "Quiénes somos",
-    paras: [
-      `EstuRed es el nombre de fantasía de la plataforma operada por ${LEGAL_OPERATOR.fullName}, CUIT ${LEGAL_OPERATOR.cuit}, con domicilio en ${LEGAL_OPERATOR.domicile}. En estos términos lo llamamos «EstuRed» o «el titular».`,
-      `Contacto general: ${LEGAL_OPERATOR.contactEmail}. Consultas y pedidos sobre tus datos personales: ${LEGAL_OPERATOR.privacyEmail}.`,
-    ],
-  },
   {
     title: "1. Quiénes quedan alcanzados y aceptación",
     paras: [
@@ -354,6 +345,14 @@ export const TERMS_SECTIONS: TermsSection[] = [
       "En la máxima medida permitida por la ley aplicable, y sin perjuicio de los derechos irrenunciables de los consumidores, EstuRed no responde por daños que provengan de actos u omisiones de la residencia o de otros usuarios.",
       "Podemos modificar estos términos. Te avisamos por email o en la app antes de que rijan. Si no estás de acuerdo, podés dejar de usar EstuRed. Los cambios no afectan solicitudes o reservas ya confirmadas. La fecha de última actualización figura al principio de esta página.",
       "Rigen las leyes de la República Argentina. Son competentes los tribunales ordinarios que correspondan. Si sos consumidor, podés reclamar ante los tribunales de tu domicilio y ante la autoridad de defensa del consumidor de tu jurisdicción, según la ley aplicable.",
+    ],
+  },
+  {
+    id: "quienes-somos",
+    title: "Quiénes somos",
+    paras: [
+      `EstuRed es el nombre de fantasía de la plataforma operada por ${LEGAL_OPERATOR.fullName}, CUIT ${LEGAL_OPERATOR.cuit}, con domicilio en ${LEGAL_OPERATOR.domicile}. En estos términos lo llamamos «EstuRed» o «el titular».`,
+      `Contacto general: ${LEGAL_OPERATOR.contactEmail}. Consultas y pedidos sobre tus datos personales: ${LEGAL_OPERATOR.privacyEmail}.`,
     ],
   },
 ];
