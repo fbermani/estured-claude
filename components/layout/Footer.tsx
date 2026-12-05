@@ -2,7 +2,6 @@ import Link from "next/link";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Icon } from "@/components/ui/Icon";
 import { FooterContact } from "@/components/layout/FooterContact";
-import { OPERATOR_SECTION_HREF } from "@/lib/legal/operator";
 import { LEGAL_TEXTS_UPDATED_LABEL } from "@/lib/legal/versions";
 
 const link =
@@ -135,11 +134,6 @@ export function Footer({ hideSignup = false, staffView = false }: { hideSignup?:
               <li>
                 <Link href="/terms/residencias" className={legalLink}>
                   Condiciones para residencias
-                </Link>
-              </li>
-              <li>
-                <Link href={OPERATOR_SECTION_HREF} className={legalLink}>
-                  Datos del titular
                 </Link>
               </li>
             </ul>

@@ -1,6 +1,6 @@
 /**
  * Titular de EstuRed (LEG-001). Decisión del dueño (2026-11-22): estos datos se publican SOLO en `/terms`, sección «Quiénes somos»
- * (`#quienes-somos`). El pie del sitio, `/privacy` y los comprobantes remiten a esa sección; no repiten nombre ni CUIT.
+ * (`#quienes-somos`). El pie no la enlaza (2026-12-05); `/privacy` y los comprobantes remiten a esa sección; no repiten nombre ni CUIT.
  * No copiar estos datos a docs, MEMORY.md ni mensajes de commit.
  */
 export const LEGAL_OPERATOR = {
