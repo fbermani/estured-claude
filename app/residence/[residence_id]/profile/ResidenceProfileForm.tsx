@@ -729,6 +729,23 @@ export function ResidenceProfileForm({
               hint={`Visible en resultados de búsqueda. Una idea breve que te distinga (ej.: «A 10 cuadras de Ciudad Universitaria»); sin teléfonos, enlaces ni promesas. ${tagline.length}/80 caracteres.`}
               className="mt-4"
             />
+            <div className="mt-4 rounded-card border border-sand-200 p-4 text-sm text-ink-soft">
+              <p className="font-semibold text-ink">«Vivir acá»: completala al final</p>
+              <p className="mt-1">Primero cargá el resto. Después contá solo lo que la ficha todavía no dice.</p>
+              <details className="mt-2">
+                <summary className="min-h-11 cursor-pointer py-3 font-semibold text-forest-700">Qué conviene contar</summary>
+                <ul className="list-disc space-y-1 pl-5">
+                  <li>Cómo es el ambiente un día de semana y el fin de semana.</li>
+                  <li>Qué se espera de cada persona en la convivencia diaria.</li>
+                  <li>Qué se hace ante un problema: a quién se avisa y cómo sigue.</li>
+                  <li>Qué costumbres tiene la casa que no se ven en las fotos.</li>
+                </ul>
+                <p className="mt-3">
+                  <strong className="text-ink">Evitá</strong> repetir servicios, ubicación, precios o las reglas de más abajo. Tampoco uses
+                  frases de relleno, como «un hogar lejos de casa». A quién buscás va en «Qué estudiantes buscan».
+                </p>
+              </details>
+            </div>
             <Textarea
               label="Descripción detallada"
               id="description"
@@ -737,7 +754,7 @@ export function ResidenceProfileForm({
               onChange={(e) => setDescription(e.target.value)}
               rows={4}
               className="mt-4"
-              hint="Contá lo que hace distinta a tu residencia: el ambiente, la convivencia, el barrio. No repitas lo que ya figura en servicios, áreas comunes o precios, ni pongas teléfonos, enlaces externos o promesas (por ejemplo, «siempre habrá lugar»)."
+              hint="Se muestra en «Vivir acá». Sin teléfonos, enlaces externos ni promesas (por ejemplo, «siempre habrá lugar»)."
             />
             <Textarea
               label="Qué estudiantes buscan"

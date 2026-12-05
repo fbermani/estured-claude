@@ -52,16 +52,16 @@ Las individuales suelen ser pocas y cuesta conseguirlas. Como primera experienci
 
 >> /guias/residencia-estudiantil-o-departamento-compartido | Residencia o departamento compartido | Qué enseña compartir y cuándo pasar a un departamento.
 
-## La vida diaria: lo que las fotos no cuentan
+## Cómo leer una ficha
 
-Pensá en un día de semana cualquiera y preguntá cómo se resuelve cada cosa:
+La ficha reúne lo que necesitás para decidir. Leela entera y en este orden:
 
-- **Descanso.** Qué pasa de noche, en época de exámenes y los fines de semana.
-- **Limpieza.** Quién limpia cada espacio y con qué frecuencia.
-- **Cocina.** Cómo se reparten heladera, alacena y horarios de uso.
-- **Internet.** Si alcanza para cursar o rendir desde la habitación.
-- **Seguridad.** Cómo se entra, quién tiene llaves y cómo se reciben visitas.
-- **Responsable.** A quién se acude ante una urgencia, también de noche.
+1. **Vivir acá.** El ambiente, la convivencia y lo que se espera de quien vive ahí.
+2. **Habitaciones y precio.** Tipo, baño, equipamiento, precio mensual y estadía mínima.
+3. **Qué incluye.** Servicios, lo que se paga aparte y las condiciones de salida, si las informa.
+4. **Preguntas.** Respuestas de la residencia sobre horarios, visitas, cocina y otros temas.
+5. **Comunidad y reglas.** Quiénes viven ahí, si hay datos, y cómo se convive.
+6. **Ubicación.** El mapa y las universidades cercanas.
 
 >> /guias/como-estudiar-organizarte-convivir-residencia | Cómo estudiar y convivir en una residencia | Para imaginar la rutina y los acuerdos de cada día.
 
@@ -69,36 +69,26 @@ Pensá en un día de semana cualquiera y preguntá cómo se resuelve cada cosa:
 
 Verificá horarios de descanso, visitas, limpieza, uso de espacios, política de cambios, salida anticipada y renovación. Chequeá el valor total: precio mensual, reserva o matrícula, depósito si corresponde, ajustes, servicios adicionales y condiciones de devolución.
 
-## Ingreso, egreso y cambios de plan
-
-Preguntá esto antes de reservar, no cuando ya estés con las valijas:
-
-1. **El ingreso.** Desde qué día se puede entrar, en qué horario y con qué documentos.
-2. **La estadía.** Cuál es el plazo mínimo y cómo se renueva.
-3. **Un cambio de planes.** Qué pasa si se atrasa el viaje o no llegás a viajar.
-4. **El egreso.** Con cuánto aviso hay que irse y qué se devuelve.
-
 ## Compará dos o tres opciones
 
-Anotá las mismas respuestas para cada una. Las diferencias aparecen solas.
+Mirá lo mismo en cada ficha. Las diferencias aparecen solas.
 
-| Qué comparar | Qué anotar |
+| Qué comparar | Qué mirar en la ficha |
 |---|---|
 | Costo total | Mensual, reserva, depósito, ajustes y extras |
-| Viaje | Minutos puerta a puerta en tu horario de cursada |
-| Habitación | Cuántas personas, qué muebles y qué baño |
-| Estudio | Dónde y en qué horarios se puede estudiar |
-| Reglas | Descanso, visitas y limpieza |
-| Salida | Plazo mínimo, aviso previo y devoluciones |
+| Viaje | La ubicación y tu recorrido en horario de cursada |
+| Habitación | Cuántas personas, qué equipamiento y qué baño |
+| Estudio | Los espacios comunes disponibles para estudiar |
+| Convivencia | Silencios, visitas y limpieza |
+| Salida | Estadía mínima y condiciones de salida anticipada |
 
-## Señales para frenar y preguntar
+## Si un dato importante no está
 
-Una señal sola no descarta una residencia. Sí es motivo para pedir una respuesta clara:
+Una ficha completa responde casi todo. Si falta algo decisivo para vos, tenelo en cuenta al comparar:
 
-- **Costos confusos.** No queda claro qué incluye el precio o cómo se ajusta.
-- **Reglas sin escribir.** No hay reglamento o condiciones para leer.
-- **Apuro.** Te piden decidir o pagar antes de entender las condiciones.
-- **Respuestas vagas.** Preguntás algo concreto y no te lo contestan.
+- **Costos.** Tenés que entender qué incluye el precio y qué se paga aparte.
+- **Reglas.** Leelas antes de reservar y pensá si podés cumplirlas.
+- **Rutina.** Imaginá un día tuyo con esos espacios y horarios.
 
 >> /guias/errores-comunes-mudarse-buenos-aires | Seis errores comunes al mudarte | Entre ellos, elegir solo por precio o cercanía.
 

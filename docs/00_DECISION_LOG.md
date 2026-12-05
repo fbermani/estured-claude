@@ -2255,4 +2255,5 @@ Decisión del dueño. Ajusta DR28.
 - **Formato:** resumen «En pocas palabras», tarjetas, pasos, frase destacada y checklist tildable (sin guardar).
 - **Enlaces:** cada guía enlaza al menos dos guías dentro del texto.
 - **Guía «Cómo elegir residencia»:** el dueño sacó el checklist final y pidió ampliarla. En las herramientas se usa «privacidad», no «intimidad».
+- Corrección (2026-12-04): las guías no mandan a preguntar ni a visitar; enseñan a leer la ficha. «Descripción detallada» suma ayuda: completarla al final y no repetir datos.
 
