@@ -6,7 +6,7 @@ Fuente: `PROMPT_SESION_ADS.md`, `META_ADS_TEST1.md`, video `EstuRed-9x16`, `publ
 ## Video A (9:16, ≤ 30 s, para estudiantes)
 
 Composición: `video/src/reel/AdsA.tsx`, entrada `video/src/reel/ads-index.tsx` (id `ADS-A`). No toca `Root.tsx` ni `scenes/`.
-Zonas seguras: texto entre y=270 y y=1250 (Meta deja libre el 35 % de abajo en Reels); capturas hasta y=1420.
+Zonas seguras: texto, precios y datos entre y=270 y y=1250 (14 % arriba y 35 % abajo libres, cifra de guías de terceros: Meta no publica porcentajes). Fotos decorativas hasta y=1420. El vacío de abajo es a propósito: ahí van el texto del anuncio y el botón «Registrarte».
 
 ### Ganchos
 
@@ -43,7 +43,7 @@ El gancho está entero en pantalla desde el frame 0.
 
 | # | Cambio sobre `publicar/07-P5-verificacion` |
 |---|---|
-| 1 | Gancho nuevo: «¿Son reales esas fotos?». Fotos con el sello «Verificada» estampado. Chip «Para familias». |
+| 1 | Gancho nuevo: «¿Son reales esas fotos?», sin bajada. Fotos con el sello «Verificada» estampado: la 2 responde. Chip «Para familias». |
 | 2–5 | Iguales. En la 3 sale «Se renueva todos los años» (pendiente de OK). |
 | 6 | «Creá tu cuenta y sumate ya». Habitaciones y chip «Registro gratis» en lugar de «Link en la bio». |
 
@@ -51,8 +51,11 @@ El gancho está entero en pantalla desde el frame 0.
 
 | # | Cambio sobre `publicar/01-P1-familias` |
 |---|---|
-| 1 | Gancho nuevo: «¿Se muda a estudiar a Buenos Aires?». Apoyo: «Acompañá su elección, aunque estés lejos.» |
+| 1 | Gancho nuevo: «¿Se muda a estudiar a Buenos Aires?». Apoyo: «Acompañá su elección, aunque estés lejos.» El celular se recorta sin el botón «Buscar». |
 | 2–7 | Iguales. Río de la Plata es `-demo`; banderas AR y PE. |
-| 8 | «Creá tu cuenta y sumate ya». Sin el popup de preapertura: espacio de familiar. Chip «Registro gratis». |
+| 8 | «Creá tu cuenta y sumate ya». Apoyo: «Gratis, como familia.» Sin el popup de preapertura: ficha de Residencia Norte con el sello, sin botones. Chip «Registro gratis». |
 
 Numeración 1/6…6/6 y 1/8…8/8. En Meta: apagar «mostrar primero las tarjetas con mejor rendimiento».
+Al cargar: confirmar que el carrusel del anuncio acepta 4:5 (1080×1350). Si exige 1:1, se rehacen las placas.
+
+Export: `node marketing/instagram/plantillas/carrusel/render.mjs marketing/instagram/produccion/ADS/B/diapositivas.html --hoja` (y `C`). Storyboard del video: `ADS/storyboard/` (`prep-ads.py`, `cuadros.py`, `stills-ads.cjs`, `hoja.py`).
