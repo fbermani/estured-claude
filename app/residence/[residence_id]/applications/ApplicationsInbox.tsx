@@ -298,8 +298,11 @@ export function ApplicationsInbox({
   );
 
   return (
-    <div className="tone-residence mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      <ResidenceHero icon="inbox" title="Solicitudes recibidas" subtitle="Revisá y respondé las solicitudes de reserva." actions={<span className="inline-flex items-center rounded-full bg-paper px-2.5 py-1 text-xs font-bold text-(--tone-700)">{applications.length === 1 ? "1 solicitud" : `${applications.length} solicitudes`}</span>} />
+    <div className={`tone-residence mx-auto max-w-6xl px-4 sm:px-6 sm:py-12 ${selected ? "py-4" : "py-8"}`}>
+      {/* Celular con una solicitud abierta: se oculta el encabezado para que la acción quede arriba. */}
+      <div className={selected ? "hidden lg:block" : undefined}>
+        <ResidenceHero icon="inbox" title="Solicitudes recibidas" subtitle="Revisá y respondé las solicitudes de reserva." actions={<span className="inline-flex items-center rounded-full bg-paper px-2.5 py-1 text-xs font-bold text-(--tone-700)">{applications.length === 1 ? "1 solicitud" : `${applications.length} solicitudes`}</span>} />
+      </div>
 
       {/* Desktop: 2 columnas — lista + detalle (el resumen vive dentro del detalle). */}
       <div className="mt-6 hidden gap-6 lg:grid lg:grid-cols-[340px_1fr]">
@@ -308,7 +311,7 @@ export function ApplicationsInbox({
       </div>
 
       {/* Mobile/tablet: lista sola, o detalle con botón de volver. */}
-      <div className="mt-6 lg:hidden">
+      <div className={`lg:hidden ${selected ? "mt-0" : "mt-6"}`}>
         {selected ? (
           <div>
             <button
@@ -343,7 +346,7 @@ function ApplicationDetail({
   const visible = visibleOf(app);
 
   return (
-    <Card className="p-6 sm:p-8">
+    <Card className="p-4 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-ink">Solicitud de {app.studentName}</h2>
@@ -353,7 +356,7 @@ function ApplicationDetail({
       </div>
 
       {/* DR88 (d): la acción principal va arriba, debajo del encabezado: estado, próxima acción y plazo. */}
-      <section aria-label="Qué hacer con esta solicitud" className="mt-5 rounded-card border-[1.5px] border-line bg-sand-50 p-4 sm:p-5">
+      <section aria-label="Qué hacer con esta solicitud" className="mt-4 sm:mt-5 sm:rounded-card sm:border-[1.5px] sm:border-line sm:bg-sand-50 sm:p-5">
         <ApplicationActions
           applicationId={app.id}
           residenceId={residenceId}
