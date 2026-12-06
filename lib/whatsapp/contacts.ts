@@ -23,7 +23,7 @@ export type Contact = {
   guardian_authorized_at: string | null;
 };
 
-type Student = { role: string; birth_date: string | null; invited_by_user_id: string | null; registration_number?: number | null };
+type Student = { role: string; birth_date: string | null; invited_by_user_id: string | null };
 
 const CONTACT_COLUMNS = "user_id, phone_e164, opted_out_at, guardian_authorized_at";
 
@@ -35,7 +35,7 @@ export async function loadContact(admin: SupabaseClient, userId: string): Promis
 async function loadPerson(admin: SupabaseClient, userId: string): Promise<Student | null> {
   const { data } = await admin
     .from("preapertura_estudiantes")
-    .select("role, birth_date, invited_by_user_id, registration_number")
+    .select("role, birth_date, invited_by_user_id")
     .eq("user_id", userId)
     .maybeSingle();
   return data as Student | null;
@@ -108,18 +108,13 @@ export async function afterContactSaved(admin: SupabaseClient, userId: string): 
 }
 
 /** Plantilla de aviso de registro según el rol. Sin nombre de plantilla configurado no se envía. */
-export function welcomeMessage(role: string, registrationNumber: number | null, env: Record<string, string | undefined> = process.env): Outgoing | null {
+export function welcomeMessage(role: string, env: Record<string, string | undefined> = process.env): Outgoing | null {
   const name = (role === "family" ? env.WHATSAPP_TEMPLATE_WELCOME_FAMILY : env.WHATSAPP_TEMPLATE_WELCOME)?.trim();
   if (!name) return null;
   // `hello_world` es la plantilla de ejemplo de Meta (solo para probar): inglés y sin variables.
   if (name === "hello_world") return { type: "template", template: { name, language: { code: "en_US" } } };
-  const language = { code: env.WHATSAPP_TEMPLATE_LANGUAGE?.trim() || "es_AR" };
-  if (role === "family") return { type: "template", template: { name, language } };
-  if (registrationNumber == null) return null;
-  return {
-    type: "template",
-    template: { name, language, components: [{ type: "body", parameters: [{ type: "text", text: String(registrationNumber) }] }] },
-  };
+  // Sin variables: Meta rechazó como «utilidad» el texto con el número de registro (2026-12-06).
+  return { type: "template", template: { name, language: { code: env.WHATSAPP_TEMPLATE_LANGUAGE?.trim() || "es_AR" } } };
 }
 
 /** Un solo aviso de registro por cuenta y uno por número por día (cualquiera puede escribir un número ajeno). */
@@ -127,7 +122,7 @@ export async function sendWelcomeNotice(admin: SupabaseClient, userId: string): 
   if (!whatsappSendConfig()) return false;
   const [contact, person] = await Promise.all([loadContact(admin, userId), loadPerson(admin, userId)]);
   if (!contact || !person || !canMessage(contact, needsGuardian(person))) return false;
-  const message = welcomeMessage(person.role, person.registration_number ?? null);
+  const message = welcomeMessage(person.role);
   if (!message || message.type !== "template") return false;
 
   const { data: previous } = await admin.from("whatsapp_messages").select("id").eq("user_id", userId).eq("kind", "welcome").neq("status", "failed").limit(1);

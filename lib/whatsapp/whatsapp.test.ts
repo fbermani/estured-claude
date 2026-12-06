@@ -51,10 +51,9 @@ describe("permiso y estados", () => {
   });
   it("plantillas por rol", () => {
     const env = { WHATSAPP_TEMPLATE_WELCOME: "registro" };
-    expect(welcomeMessage("student", 12, env)).toMatchObject({ template: { name: "registro", language: { code: "es_AR" } } });
-    expect(welcomeMessage("student", null, env)).toBeNull();
-    expect(welcomeMessage("family", null, env)).toBeNull();
-    expect(welcomeMessage("student", 12, { WHATSAPP_TEMPLATE_WELCOME: "hello_world" })).toEqual({ type: "template", template: { name: "hello_world", language: { code: "en_US" } } });
+    expect(welcomeMessage("student", env)).toEqual({ type: "template", template: { name: "registro", language: { code: "es_AR" } } });
+    expect(welcomeMessage("family", env)).toBeNull();
+    expect(welcomeMessage("student", { WHATSAPP_TEMPLATE_WELCOME: "hello_world" })).toEqual({ type: "template", template: { name: "hello_world", language: { code: "en_US" } } });
   });
 });
 
