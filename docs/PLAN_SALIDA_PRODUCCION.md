@@ -504,6 +504,9 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
       - [x] (2026-12-06) El aviso sin número está en producción (`main` ab71774).
       - [x] (2026-12-06) Vercel Production: `WHATSAPP_PHONE_NUMBER_ID=1490366597490843` y los dos nombres de plantilla. Faltan token, app secret, verify token y `WHATSAPP_ENABLED`.
       - [x] (2026-12-06) Medio de pago cargado en la cuenta de mensajes. Deploy de ab71774 listo. Falta suscribir la cuenta real al webhook.
+      - [x] (2026-12-06) **[Yo]** Cuenta real suscripta a la app. URL de privacidad `https://estured.com/privacy` guardada en la app.
+      - [ ] **[Vos]** [Publicar la app](https://developers.facebook.com/apps/1133799176228435/go_live/?business_id=1504579908242494): botón «Publicar».
+      - [ ] Tras cargar los secretos: webhook de la app a `https://estured.com/api/whatsapp/webhook`. Sin reemplazo por cuenta, `staging` deja de recibir eventos.
     - [ ] **[Vos]** Token permanente del usuario del sistema. Variables en **Production**: las de arriba con el ID del número real y los nombres de las plantillas.
     - [ ] **[Yo, con tu OK]** Webhook de la cuenta real a `https://estured.com/api/whatsapp/webhook`. La app tiene un solo webhook: usar el reemplazo por cuenta (WABA) para no pisar `staging`. Además, suscribir la app a la cuenta de WhatsApp real: sin eso no llegan «entregado» ni las respuestas. Completar antes los datos del negocio en Meta.
     - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Antes, **[Yo]** comparar el número del panel con una consulta en prod (cada lectura trae como máximo 1000 filas). Después **[Vos]** dispararlo desde el panel.
