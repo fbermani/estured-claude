@@ -501,6 +501,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
     - [ ] **[Vos]** Medio de pago de la cuenta de WhatsApp, 2FA del portfolio y publicar la app si Meta lo pide.
     - [ ] **[Yo, con tu OK]** Usuario del sistema y plantillas de utilidad en `es_AR` (sin variables, desde 2026-12-06). Esperar «Aprobada».
       - 2026-12-06: en revisión `alta_estudiante` y `aviso_registro_familiar` (cuenta real). Meta rechazó dos textos con el número de registro. En Production: `WHATSAPP_TEMPLATE_WELCOME=alta_estudiante`, `WHATSAPP_TEMPLATE_WELCOME_FAMILY=aviso_registro_familiar`. `WHATSAPP_ENABLED` no se enciende sin ambas aprobadas y medio de pago.
+      - [x] (2026-12-06) El aviso sin número está en producción (`main` ab71774).
     - [ ] **[Vos]** Token permanente del usuario del sistema. Variables en **Production**: las de arriba con el ID del número real y los nombres de las plantillas.
     - [ ] **[Yo, con tu OK]** Webhook de la cuenta real a `https://estured.com/api/whatsapp/webhook`. La app tiene un solo webhook: usar el reemplazo por cuenta (WABA) para no pisar `staging`. Además, suscribir la app a la cuenta de WhatsApp real: sin eso no llegan «entregado» ni las respuestas. Completar antes los datos del negocio en Meta.
     - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Antes, **[Yo]** comparar el número del panel con una consulta en prod (cada lectura trae como máximo 1000 filas). Después **[Vos]** dispararlo desde el panel.
