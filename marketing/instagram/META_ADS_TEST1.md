@@ -16,27 +16,34 @@ El conjunto «Latinoamérica» queda para después. Con USD 10/día, dos conjunt
 
 ## Anuncios del test
 
-### A · Búsqueda (`a-filtros`)
-- Pieza: `publicar/06-P4-filtros/reel.mp4`.
-- Texto: ¿Cerca de tu facu y en tu barrio? Así vas a buscar residencia en Buenos Aires. Sumate gratis antes de la apertura.
-- Título: Buscá residencia en Buenos Aires
+Creativos nuevos en modo venta (2026-12-06). Guion y fuentes: `produccion/ADS/guion.md`.
+Piezas en `produccion/ADS/` hasta el OK definitivo; después van a `publicar/`.
+
+### A · Video para estudiantes (`a-video`)
+- Pieza: `produccion/ADS/ads-a-video.mp4` (9:16, 29,5 s, voz y música, -14 LUFS). Liviano: `ads-a-video-liviano.mp4`.
+- Gancho: «Vamos a ver la residencia por vos».
+- Texto: Estamos visitando residencias en Buenos Aires para que vos no tengas que ir. Creá tu cuenta gratis y enterate primero cuáles quedaron verificadas.
+- Título: Residencias verificadas en persona
 - Descripción: Registro gratis
 
-### B · Verificación (`b-verificacion`)
-- Pieza: `publicar/07-P5-verificacion/01.png` a `05.png`.
-- Texto: ¿Y si la residencia no es como en las fotos? En EstuRed cada una se visita en persona antes de publicarse.
-- Título: Residencias visitadas en persona
-- Descripción: Muy pronto
-
-### C · Familias (`c-familias`)
-- Pieza: `publicar/01-P1-familias/01.png` a `07.png`.
-- Texto: ¿Se muda a estudiar a Buenos Aires? Acompañá la elección aunque estés lejos. Sumate gratis como familia.
-- Título: Elegí residencia con más datos
+### B · Verificación, para familias (`b-verificacion`)
+- Pieza: `produccion/ADS/B/export/01.png` a `06.png` (4:5).
+- Texto: Antes de que se mude, vamos a ver la residencia por vos. Solo se publican las que pasan la visita en persona.
+- Título: Residencias verificadas en persona
 - Descripción: Registro gratis
 
-La última diapositiva de B y C dice «Link en la bio». Por eso queda fuera. Quedan visibles los números «5/6» y «7/8».
+### C · Comprobante, para familias (`c-familias`)
+- Pieza: `produccion/ADS/C/export/01.png` a `08.png` (4:5).
+- Texto: ¿Vas a pagar una residencia que nunca viste? La visitamos en persona, y cada reserva confirmada tiene su comprobante con código y QR.
+- Título: Tu reserva, con comprobante
+- Descripción: Registro gratis
 
-La portada de B también dice «Para familias». B y C apuntan a familias; A, a estudiantes.
+Opcional, para dueños: sumar al texto «¿Tenés una residencia? estured.com/fundadoras». `/preregistro` no enlaza a Fundadoras.
+
+Los carruseles ya no dicen «Link en la bio»: entran todas las placas, con numeración 1/6…6/6 y 1/8…8/8.
+En Meta: apagar «mostrar primero las tarjetas con mejor rendimiento». Confirmar que el carrusel acepta 4:5.
+
+B y C apuntan a familias; A, a estudiantes.
 
 Con un solo conjunto, Meta no reparte parejo. Puede concentrar el gasto en un anuncio.
 
@@ -48,18 +55,18 @@ La métrica que decide es el costo por registro real en la base, por `utm_conten
 
 | Anuncio | Hipótesis |
 |---|---|
-| A | El video de búsqueda logra mayor porcentaje de clics que B y C. |
-| B | La verificación (portada para familias) logra menor costo por registro que C. |
-| C | Las familias completan el registro en mayor proporción por clic que A. |
+| A | El video logra mayor CTR de enlace que B y C en el mismo conjunto. |
+| C | Entre familias, el comprobante logra menor costo por registro que la verificación (B). |
 
 ## Banco de ganchos (para la ronda 2)
 
 | Formato | Ángulo | Ganchos | Métrica |
 |---|---|---|---|
+| Video | Vamos por vos | «¿Vas a pagar una residencia que nunca viste?» · «Elegí tu residencia antes de viajar.» | Clics en el enlace |
 | Video | Búsqueda | «¿Cerca de tu facu?» · «Filtrá por barrio y presupuesto.» · «Mirá la residencia antes de viajar.» | Clics en el enlace |
 | Video | Verificación | «¿Son reales esas fotos?» · «Visitada en persona, antes de publicarse.» · «Antes de transferir, mirá quién responde.» | Costo por registro |
-| Carrusel | Verificación | «¿Y si no es como en las fotos?» · «Qué controlamos en cada visita.» · «Una ficha con reglas y precios.» | Costo por registro |
-| Carrusel | Familias | «¿Cómo elegir sin estar ahí?» · «Sabé qué incluye y qué se paga aparte.» · «Vos acompañás. La decisión es suya.» | Registros por clic |
+| Carrusel | Verificación | «Fotos lindas hay muchas. Nosotros vamos a verla.» · «¿Está como en las fotos? Fuimos a comprobarlo.» · «¿Y si no es como en las fotos?» · «Qué controlamos en cada visita.» · «Una ficha con reglas y precios.» | Costo por registro |
+| Carrusel | Familias | «Se muda a estudiar a Buenos Aires. Vos acompañás desde casa.» · «Su residencia en Buenos Aires, elegida con datos» · «¿Cómo elegir sin estar ahí?» · «Sabé qué incluye y qué se paga aparte.» · «Vos acompañás. La decisión es suya.» | Registros por clic |
 
 Video de verificación disponible: `publicar/13-P5-reel-verificacion/reel.mp4`.
 

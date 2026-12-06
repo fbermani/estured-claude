@@ -1,6 +1,6 @@
 # Meta Ads · prueba 1 · creativos nuevos (guion de venta, 2026-12-06)
 
-Estado: guion y storyboard para el OK del dueño. Nada producido: sin voz, sin música, sin render.
+Estado: guion aprobado por el dueño (2026-12-06). Video A producido: `ads-a-video.mp4` (29,5 s, -14,2 LUFS, picos -1,4 dB) y `ads-a-video-liviano.mp4`. Carruseles exportados en `B/export/` y `C/export/`. Falta el OK definitivo para archivar en `publicar/`.
 Fuente: `PROMPT_SESION_ADS.md`, `META_ADS_TEST1.md`, video `EstuRed-9x16`, `publicar/07-P5-verificacion` y `publicar/01-P1-familias`.
 
 Enfoque: un ángulo líder por pieza. Dolor, solución de EstuRed y beneficio de sumarse ahora.
@@ -39,7 +39,7 @@ Cada gancho dice de qué se habla (residencias en Buenos Aires) y qué hace Estu
 | 6 | Ya estamos sumando residencias. Enterate primero cuáles quedaron verificadas. | Enterate primero | Cuáles quedaron verificadas | Cuatro fotos; los sellos caen de a uno |
 | 7 | Creá tu cuenta gratis y sé de los primeros en elegir. | Creá tu cuenta y sumate ya | Gratis. Sin tarjeta. | Logo; sin botón dibujado |
 
-68 palabras con G1. Tiempos provisionales: 845 frames (28,2 s). Se ajustan a la voz de Santo después del OK.
+68 palabras con G1. Voz de Santo (eleven_v4, [warm, confident]), tomas a 1,06× para entrar en 30 s: 885 frames (29,5 s). Producción: `storyboard/ads-timings.py` (Whisper a ciegas), `ads-music.py` (110 BPM, original), `render-ads.cjs` y loudnorm de dos pasadas a -14 LUFS.
 
 ### Copy del anuncio A (`a-video`)
 

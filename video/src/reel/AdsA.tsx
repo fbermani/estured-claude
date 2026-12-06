@@ -1,11 +1,12 @@
 /**
  * Meta Ads · prueba 1 · anuncio A (video para estudiantes). 1080×1920, 30 fps, ≤ 30 s.
- * Guion: marketing/instagram/produccion/ADS/guion.md. Storyboard sin voz ni música: tiempos provisionales.
+ * Guion: marketing/instagram/produccion/ADS/guion.md. Tiempos ajustados a la voz de Santo (tomas a 1,06×, ads-*-r.mp3).
  * Base: el video de presentación (EstuRed-9x16), reescrito con la gramática de los reels (P5, P9).
  * Zonas seguras de anuncios de Reels: texto entre y=270 y y=1250 (Meta deja libre el 35 % de abajo);
  * capturas hasta y=1420. Gancho completo en pantalla desde el frame 0.
  */
 import type React from "react";
+import { Audio } from "@remotion/media";
 import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { BODY, C, DISPLAY, ICONS } from "../hl/kit";
 import { BrandMark } from "../ui";
@@ -287,23 +288,57 @@ const P7: React.FC = () => {
   );
 };
 
-/* ---------- Guion y tiempos provisionales (se ajustan a la voz) ---------- */
+/* ---------- Guion y tiempos: un plano por línea de voz (entra a +6, 8 frames de aire antes de la siguiente) ---------- */
 export type Plano = { id: string; dur: number; bg: "oscuro" | "claro"; el: React.ReactNode };
 export const planosA = (g: Gancho = "porvos"): Plano[] => {
   const G = GANCHOS[g];
   return [
-    { id: "1", dur: 180, bg: "oscuro", el: <G /> },
-    { id: "2", dur: 105, bg: "oscuro", el: <P2 /> },
-    { id: "3", dur: 115, bg: "claro", el: <P3 /> },
-    { id: "4", dur: 95, bg: "oscuro", el: <P4 /> },
-    { id: "5", dur: 115, bg: "claro", el: <P5 /> },
-    { id: "6", dur: 120, bg: "oscuro", el: <P6 /> },
-    { id: "7", dur: 115, bg: "oscuro", el: <P7 /> },
+    { id: "1", dur: 165, bg: "oscuro", el: <G /> },
+    { id: "2", dur: 102, bg: "oscuro", el: <P2 /> },
+    { id: "3", dur: 117, bg: "claro", el: <P3 /> },
+    { id: "4", dur: 111, bg: "oscuro", el: <P4 /> },
+    { id: "5", dur: 131, bg: "claro", el: <P5 /> },
+    { id: "6", dur: 129, bg: "oscuro", el: <P6 /> },
+    { id: "7", dur: 130, bg: "oscuro", el: <P7 /> },
   ];
 };
 export const inicios = (ps: Plano[]) => ps.map((_, i) => ps.slice(0, i).reduce((s, p) => s + p.dur, 0));
 export const duracionDe = (ps: Plano[]) => ps.reduce((s, p) => s + p.dur, 0);
 export const ADS_A_DURACION = duracionDe(planosA());
+
+/* ---------- Sonido: voz de Santo, música original a 110 BPM (ads-a.wav) y efectos CC0 de «Costos» ---------- */
+/** [clip, plano, frame local de entrada] */
+const VOZ: [string, string, number][] = [
+  ["1.1", "1", 4], ["1.2", "1", 63], ["2", "2", 6], ["3", "3", 6], ["4", "4", 6], ["5", "5", 6], ["6", "6", 6], ["7", "7", 6],
+];
+const FX = {
+  whoosh: { src: "hl/sfx/fs-507466.mp3", vol: 0.3, lag: 9 },
+  whoosh2: { src: "hl/sfx/fs-389590.mp3", vol: 0.8, lag: 3 },
+  campana: { src: "hl/sfx/fs-878601.mp3", vol: 0.6, lag: 4 },
+} as const;
+const Sonido: React.FC<{ ps: Plano[]; ini: number[] }> = ({ ps, ini }) => {
+  const en = (id: string) => ini[ps.findIndex((p) => p.id === id)];
+  const fx: [keyof typeof FX, number][] = [
+    ...ps.slice(1).map((_, k): [keyof typeof FX, number] => [k % 2 ? "whoosh2" : "whoosh", ini[k + 1] + 2]),
+    ["campana", en("2") + 58],
+    ["campana", en("7") + 40],
+  ];
+  return (
+    <>
+      <Audio src={staticFile("hl/musica/ads-a.wav")} volume={0.13} />
+      {VOZ.map(([c, id, l]) => (
+        <Sequence key={c} from={en(id) + l}>
+          <Audio src={staticFile(`hl/voz-santo/ads-${c}-r.mp3`)} volume={1} />
+        </Sequence>
+      ))}
+      {fx.map(([n, f], k) => (
+        <Sequence key={k} from={Math.max(0, Math.round(f - FX[n].lag))} durationInFrames={50}>
+          <Audio src={staticFile(FX[n].src)} volume={FX[n].vol} />
+        </Sequence>
+      ))}
+    </>
+  );
+};
 
 /** Guía de zonas seguras, solo para los cuadros del storyboard. */
 const Guia: React.FC = () => (
@@ -342,7 +377,7 @@ export const AdsA: React.FC<{ gancho?: Gancho; guia?: boolean }> = ({ gancho = "
           </AbsoluteFill>
         );
       })}
-      {guia ? <Guia /> : null}
+      {guia ? <Guia /> : <Sonido ps={ps} ini={ini} />}
     </AbsoluteFill>
   );
 };
