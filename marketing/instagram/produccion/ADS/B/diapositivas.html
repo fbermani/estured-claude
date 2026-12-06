@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Meta Ads · B · Carrusel de verificación</title>
+<link rel="stylesheet" href="../../../plantillas/carrusel/carrusel.css">
+<style>
+  /* Ajustes propios de P5. Todo lo común vive en la plantilla. */
+  .photo { position: absolute; z-index: 2; background: var(--paper); padding: 18px 18px 22px; border-radius: 24px; box-shadow: var(--shadow); }
+  .photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+  .next { position: absolute; z-index: 6; right: 90px; bottom: 140px; width: 150px; height: 150px; border-radius: 50%; background: var(--orange); box-shadow: var(--shadow); }
+  .next svg { display: block; width: 100%; height: 100%; }
+  .list { top: 130px; gap: 36px; font-size: 52px; line-height: 1.25; font-weight: 700; }
+  .list li { padding-left: 80px; }
+  .list li::before { top: 6px; width: 52px; height: 52px; }
+  .list li::after { left: 19px; top: 15px; width: 12px; height: 25px; }
+  .renew { position: absolute; z-index: 6; left: 90px; font-size: 40px; font-weight: 700; padding: 22px 40px; border-radius: 999px; background: var(--forest); color: var(--paper); }
+  /* Anuncio: sin «Link en la bio» ni botón dibujado (Meta pone «Registrarte» debajo). */
+  .gratis { position: absolute; left: var(--safe); z-index: 6; display: inline-flex; align-items: center; gap: 18px; font-size: 44px; font-weight: 700; line-height: 1; padding: 26px 44px; border-radius: 999px; background: var(--forest); color: var(--paper); }
+  .gratis svg { width: 44px; height: 44px; }
+  .stamp { position: absolute; z-index: 5; width: 330px; height: 330px; border-radius: 50%; background: #0c3a2c; border: 8px solid var(--orange); box-sizing: border-box; box-shadow: var(--shadow); display: grid; place-items: center; }
+  .stamp img { width: 290px; }
+</style>
+</head>
+<body class="familias">
+
+<!-- 1 · Portada: las fotos y la pregunta -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <span class="tag">Para familias</span>
+  <h1 class="d hook" style="top:220px;font-size:132px">¿Son reales <span class="hl">esas fotos?</span></h1>
+  <p class="support" style="top:560px;font-size:44px">Antes de publicarla, vamos en persona.</p>
+  <div class="photo" style="left:60px;top:790px;width:500px;height:370px;transform:rotate(-7deg)"><img src="../../../../../video/public/photos/stock-mesas-compartidas.jpg" alt=""></div>
+  <div class="photo" style="left:560px;top:730px;width:470px;height:350px;transform:rotate(6deg)"><img src="../../../../../video/public/photos/stock-cuarto-escritorio.jpg" alt=""></div>
+  <div class="photo" style="left:300px;top:850px;width:560px;height:390px;transform:rotate(-1deg);z-index:3"><img src="../../../../../video/public/photos/stock-habitacion-compartida.jpg" alt=""></div>
+  <div class="stamp" style="left:690px;top:930px;transform:rotate(-12deg)"><img src="../../../../../video/public/hl/p5/sello.png" alt=""></div>
+  <span class="swipe" style="bottom:40px">Deslizá →</span>
+</section>
+
+<!-- 2 · Visita en persona, con flecha hacia la lista -->
+<section class="slide">
+  <h2 class="d title">Por eso, cada residencia se visita <span class="hl">en persona</span> antes de publicarse</h2>
+  <div class="desk" style="left:90px;top:505px;width:780px">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="shot" data-src="../../P5/capturas/hero.png" data-crop="60,960,2340,1470" style="width:780px"></div>
+  </div>
+  <div class="lens round" style="left:640px;top:700px;width:340px;height:340px">
+    <div class="shot" data-src="../../P5/capturas/hero.png" data-crop="1280,2030,345,345" style="width:328px"></div>
+  </div>
+  <p class="d" style="position:absolute;z-index:6;left:90px;bottom:150px;font-size:72px">y controlamos:</p>
+  <div class="next"><svg viewBox="0 0 150 150" aria-hidden="true"><path d="M42 75h62M80 47l28 28-28 28" fill="none" stroke="#fffdf8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <span class="count">2/6</span>
+</section>
+
+<!-- 3 · Los tres controles -->
+<section class="slide">
+  <ul class="bullets list">
+    <li>La identidad de quien responde por ella.</li>
+    <li>Que funcione en esa dirección.</li>
+    <li>Que las fotos coincidan con el lugar.</li>
+  </ul>
+  <div class="panel" style="left:60px;top:780px;width:960px;padding:30px 34px">
+    <div class="shot" data-src="../../P5/capturas/verificada.png" data-crop="345,80,1140,270" style="width:892px"></div>
+  </div>
+  <div class="lens round" style="left:690px;top:520px;width:320px;height:320px;border-color:var(--forest)">
+    <div class="shot" data-src="../../P5/capturas/verificada.png" data-crop="0,58,325,325" style="width:308px"></div>
+  </div>
+  <span class="count">3/6</span>
+</section>
+
+<!-- 4 · Lo que informa la residencia -->
+<section class="slide">
+  <h2 class="d title" style="font-size:68px">Los precios y la disponibilidad <span class="hl">los informa cada residencia</span></h2>
+  <p class="support" style="top:300px;font-size:40px">y los ves en la ficha junto con las reglas y las preguntas frecuentes.</p>
+  <div class="panel" style="left:126px;top:440px;width:828px">
+    <div class="shot" data-src="../../P5/capturas/ficha-escritorio.png" data-crop="332,4060,1372,640" style="width:800px"></div>
+  </div>
+  <div class="panel" style="left:40px;top:862px;width:500px;z-index:3;transform:rotate(-1.5deg)">
+    <div class="shot" data-src="../../P5/capturas/reglas.png" data-crop="0,0,1344,935" style="width:472px"></div>
+  </div>
+  <div class="panel" style="left:545px;top:862px;width:500px;z-index:4;transform:rotate(1.5deg)">
+    <div class="shot" data-src="../../P5/capturas/preguntas.png" data-crop="0,140,1344,935" style="width:472px"></div>
+  </div>
+  <span class="count">4/6</span>
+</section>
+
+<!-- 5 · Soporte -->
+<section class="slide">
+  <h2 class="d title">Y si algo no coincide, se abre un caso con <span class="hl">Soporte</span> desde la reserva</h2>
+  <div class="panel" style="left:76px;top:560px;width:928px">
+    <div class="shot" data-src="../../P5/capturas/soporte-angosto.png" data-crop="20,300,1760,1105" style="width:900px"></div>
+  </div>
+  <span class="count">5/6</span>
+</section>
+
+<!-- 6 · Cierre -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <h2 class="d title" style="top:210px;font-size:96px">Creá tu cuenta y <span class="hl">sumate ya</span></h2>
+  <div class="panel" style="left:110px;top:490px;width:860px">
+    <div class="shot" data-src="../../P5/capturas/ficha-escritorio.png" data-crop="332,4060,915,618" style="width:832px"></div>
+  </div>
+  <span class="gratis" style="top:1140px"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#e9b84b"/><path d="M13 22.5l6 6 12-13" fill="none" stroke="#0c3a2c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Registro gratis</span>
+  <span class="count">6/6</span>
+</section>
+
+<script src="../../../plantillas/carrusel/carrusel.js"></script>
+</body>
+</html>
