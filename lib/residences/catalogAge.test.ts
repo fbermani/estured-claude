@@ -8,8 +8,10 @@ let responses: Record<string, Res[]> = {};
 function builder(table: string, cols?: string) {
   const b: Record<string, unknown> = {};
   const done = () => {
-    const key = table === "residences" ? `residences:${cols?.includes("min_resident_age") ? "age" : "legacy"}` : table;
-    return Promise.resolve(responses[key]?.shift() ?? { data: [], error: null });
+    const key = table === "residences" ? `residences:${cols?.includes("rate_currency") ? "age" : cols?.includes("min_resident_age") ? "norate" : "legacy"}` : table;
+    // El reintento sin columnas de tarifa (DR89) falla por defecto con columna inexistente: así los tests de legacy siguen igual.
+    const fallback = key === "residences:norate" ? { data: null, error: { code: "42703", message: "column does not exist" } } : { data: [], error: null };
+    return Promise.resolve(responses[key]?.shift() ?? fallback);
   };
   for (const m of ["eq", "neq", "in", "order", "limit"]) b[m] = () => b;
   b.then = (ok: (v: unknown) => unknown, ko: (e: unknown) => unknown) => done().then(ok, ko);
@@ -47,6 +49,13 @@ describe("getCatalogResidencesWithTotal (filtro por edad)", () => {
     const r = await getCatalogResidencesWithTotal({ studentAge: 40 });
     expect(r.total).toBe(1);
     expect(r.residences).toHaveLength(1);
+  });
+  it("sin la migración de tarifa (DR89) conserva la edad", async () => {
+    responses["residences:age"] = [{ data: null, error: { code: "42703", message: "column rate_currency does not exist" } }];
+    responses["residences:norate"] = [{ data: [row("a", 18, 30), row("c", 30, null)], error: null }];
+    const r = await getCatalogResidencesWithTotal({ studentAge: 27 });
+    expect(r.total).toBe(2);
+    expect(r.residences.map((x) => x.slug)).toEqual(["a"]);
   });
   it("ante otro error no reintenta y devuelve vacío", async () => {
     responses["residences:age"] = [{ data: null, error: { code: "57014", message: "timeout" } }];

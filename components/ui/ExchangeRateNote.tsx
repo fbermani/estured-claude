@@ -12,10 +12,14 @@ const EXCHANGE_RATE_DISCLAIMER = {
   sent: "Estos pesos usan el dólar blue (valor venta) del día en que se envió la solicitud de reserva. Esa cotización queda fija para el pago de la reserva y el fee EstuRed. Los pagos posteriores se acuerdan con la residencia.",
   renewal:
     "Estos pesos usan el dólar blue (valor venta) del día en que se creó la oferta de renovación. Esa cotización queda fija para el fee EstuRed.",
+  /** DR89: la residencia anuncia en pesos; el dólar es el valor derivado. */
+  usdDerived:
+    "El valor en dólares es referencial, con el dólar blue (valor venta) de hoy. La residencia publica su tarifa en pesos y se paga en pesos.",
 } as const;
 
 /** Frase corta aprobada por el dueño (DR72) para `showNote` y el tooltip de `compact`. Solo en precios antes de enviar. */
 const COMPACT_TIP = "Referencial · el pago de la reserva queda fijo en pesos al enviar la solicitud";
+const COMPACT_TIP_USD_DERIVED = "Referencial · la residencia publica y cobra en pesos";
 
 /**
  * Docs/08 §9.9: aviso breve reutilizable, siempre junto a un monto convertido de USD a ARS.
@@ -37,7 +41,7 @@ export function ExchangeRateNote({
   compact?: boolean;
   onDark?: boolean;
   align?: "start" | "end";
-  variant?: "before" | "sent" | "renewal";
+  variant?: "before" | "sent" | "renewal" | "usdDerived";
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLSpanElement>(null);
@@ -72,6 +76,7 @@ export function ExchangeRateNote({
     buttonRef.current?.focus();
   }
 
+  const tipText = variant === "usdDerived" ? COMPACT_TIP_USD_DERIVED : COMPACT_TIP;
   const focusRing = onDark ? "focus-visible:outline-paper" : "focus-visible:outline-forest";
   const circleTone = onDark ? "border-[color:var(--paper-88)] text-[color:var(--paper-88)]" : "border-muted text-muted";
   const tipSide = align === "end" ? "right-0" : "-left-20";
@@ -80,7 +85,7 @@ export function ExchangeRateNote({
   return (
     <span ref={containerRef} className={`group/rn relative inline-flex align-middle ${showNote ? "max-w-full items-start gap-0.5" : ""}`}>
       {showNote && (
-        <span className="text-xs font-semibold text-ink-soft">{COMPACT_TIP}</span>
+        <span className="text-xs font-semibold text-ink-soft">{tipText}</span>
       )}
       <button
         ref={buttonRef}
@@ -88,7 +93,7 @@ export function ExchangeRateNote({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls={panelId}
-        aria-label="Más información sobre el valor en pesos"
+        aria-label={variant === "usdDerived" ? "Más información sobre el valor en dólares" : "Más información sobre el valor en pesos"}
         className={
           compact
             ? `inline-flex size-9 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-[-4px] ${focusRing}`
@@ -107,17 +112,17 @@ export function ExchangeRateNote({
           role="tooltip"
           className={`pointer-events-none absolute bottom-[calc(100%+4px)] ${tipSide} z-20 hidden w-56 rounded-field bg-ink px-3 py-2 text-left text-[12.5px] font-medium leading-snug text-white shadow-float [@media(hover:hover)]:group-focus-within/rn:block [@media(hover:hover)]:group-hover/rn:block`}
         >
-          {COMPACT_TIP}
+          {tipText}
         </span>
       )}
       {open && (
         <span
           id={panelId}
           role="region"
-          aria-label="Valor en pesos"
+          aria-label={variant === "usdDerived" ? "Valor en dólares" : "Valor en pesos"}
           className={`absolute bottom-full z-20 mb-2 w-64 max-w-[80vw] rounded-field border-[1.5px] border-line bg-paper p-3 text-left text-xs font-normal leading-relaxed text-ink-soft shadow-float ${panelSide}`}
         >
-          {compact && <b className="mb-1 block font-semibold text-ink">{COMPACT_TIP}</b>}
+          {compact && <b className="mb-1 block font-semibold text-ink">{tipText}</b>}
           {EXCHANGE_RATE_DISCLAIMER[variant]}
           <button
             type="button"

@@ -30,6 +30,8 @@ export async function createApplicationFromRoomType(
     roomTypeId: string;
     roomType: {
       monthly_price_usd: number;
+      /** DR89: tarifa en pesos de la residencia cuando anuncia en ARS; sin promoción se congela tal cual en el snapshot. */
+      native_monthly_price_ars?: number | null;
     };
     desiredStartDate: string;
     durationMonths: number;
@@ -131,7 +133,7 @@ export async function createApplicationFromRoomType(
         residence_id: params.residenceId,
         room_type_id: params.roomTypeId,
         monthly_price_usd: monthlyPriceUsd,
-        monthly_price_ars: usdToArs(monthlyPriceUsd, rate.arsPerUsd),
+        monthly_price_ars: !promotion && params.roomType.native_monthly_price_ars ? params.roomType.native_monthly_price_ars : usdToArs(monthlyPriceUsd, rate.arsPerUsd),
         exchange_rate_ars_per_usd: rate.arsPerUsd,
         exchange_rate_source: rate.source,
         exchange_rate_date: rate.rateDate,

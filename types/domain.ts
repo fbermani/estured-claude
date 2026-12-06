@@ -40,7 +40,10 @@ export type RoomTypeName =
 
 export interface RoomTypeOffer {
   type: RoomTypeName;
+  /** USD comparable: si la residencia anuncia en pesos (DR89), es el equivalente redondeado a 5 con el dólar blue del día. */
   priceUsd: number;
+  /** Tarifa en pesos redondeada a 500 (siempre presente en residencias que anuncian en pesos; opcional en las de USD). */
+  priceArs?: number;
   available: boolean;
   /** Solo cuando el tipo se ofrece en varios géneros (disponibilidad por género, migración 0075): una oferta por género. */
   gender?: "mixto" | "solo_mujeres" | "solo_hombres";
@@ -56,6 +59,15 @@ export interface Residence {
   availabilityMode: AvailabilityMode;
   published: boolean;
   priceFromUsd: number;
+  /** DR89: moneda en que la residencia anuncia su tarifa. Ausente = USD. */
+  rateCurrency?: "USD" | "ARS";
+  /** DR89: «desde» en pesos redondeado a 500; solo si la residencia anuncia en pesos (la fuente de verdad). */
+  priceFromArs?: number;
+  /** DR89: precio de lista en pesos (solo con promoción vigente y tarifa en pesos). */
+  priceFromListArs?: number;
+  /** DR89: ajuste por IPC (solo tarifas en pesos): periodicidad (`adjustment_policy`) y fecha ISO del próximo ajuste. */
+  adjustmentPolicy?: string | null;
+  rateNextAdjustmentOn?: string | null;
   /** Promoción vigente en el tipo más barato (DR18 t4): tarifa de lista («antes») y %. Sin promoción no existen. */
   priceFromListUsd?: number;
   promotionPercent?: number;

@@ -6,6 +6,7 @@ import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 import { getCatalogResidencesWithTotal } from "@/lib/residences/catalog";
 import Link from "next/link";
 import { SearchResultCard } from "@/components/residences/SearchResultCard";
+import { PriceViewToggle } from "@/components/ui/PriceViewToggle";
 import { SearchMap } from "@/components/residences/SearchMap";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
@@ -87,6 +88,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
         </p>
         {ageNotice && <p className="mt-2 text-[13px] text-ink-faint">{ageNotice}</p>}
         <GuidePicks keys={["01", "02"]} variant="strip" label="Antes de elegir:" className="mt-3" mobileSingle />
+        <PriceViewToggle className="mt-3" />
       </div>
       {residences.length > 0 && (
         <aside aria-label="Resumen del catálogo" className="hidden rounded-card border-[1.5px] border-line bg-paper p-4 shadow-card md:block">

@@ -61,7 +61,7 @@ export default async function ResidenceProfilePage({
       admin.from("residence_profile_sections").select("section_type, content").eq("residence_id", residenceId),
       admin
         .from("room_types")
-        .select("id, name, gender_policy, bathroom_type, features, capacity_per_room, monthly_price_usd, profile_availability(status)")
+        .select("id, name, gender_policy, bathroom_type, features, capacity_per_room, monthly_price_usd, monthly_price_ars, profile_availability(status)")
         .eq("residence_id", residenceId)
         .eq("is_active", true)
         .order("created_at", { ascending: true }),
@@ -218,10 +218,13 @@ export default async function ResidenceProfilePage({
           roomCount: (rooms ?? []).filter((r) => r.room_type_id === rt.id).length,
           capacityPerRoom: Math.max(1, rt.capacity_per_room ?? 1),
           monthlyPriceUsd: Number(rt.monthly_price_usd),
+          monthlyPriceArs: Number(rt.monthly_price_ars),
         })),
         conditions: {
           minimumStayMonths: residence.minimum_stay_months ?? "",
           adjustmentPolicy: residence.adjustment_policy ?? "quarterly",
+          rateCurrency: residence.rate_currency === "ARS" ? "ARS" : "USD",
+          rateNextAdjustmentOn: residence.rate_next_adjustment_on ?? "",
           initialPaymentMode: initialPayment.mode,
           initialPaymentUsd: initialPayment.customUsd ?? "",
           enrollmentEnabled: residence.enrollment_fee_mode != null,

@@ -325,11 +325,15 @@ Ruta base: `/admin`
 
 **Card de residencia:** foto principal, nombre, zona, precio desde en USD y ARS referencial (con nota "al dólar blue de hoy"), tipo de habitación disponible, estado de disponibilidad, sello de verificación, CTA "Ver residencia".
 
+**Moneda y ajuste (DR89, 2026-12-06):** toggle «Ver en USD / Ver en pesos» cambia el número grande de las cards (la otra moneda va con «≈»). Orden y filtro de precio usan el valor en USD. Las residencias con tarifa en pesos muestran la píldora `RateInfoPill`: «Ajusta por IPC» (o «Ajuste vencido» en ámbar si `rate_next_adjustment_on` pasó), con popover en hover (escritorio) o toque (celular).
+
 **Estados visuales:** cargando; sin resultados; error; residencia completa; sin disponibilidad actualizada; disponibilidad informada; disponibilidad asegurada.
 
 ---
 
 ### 4.5. Detalle público de residencia
+
+> **Moneda y ajuste en la ficha (DR89, 2026-12-06).** Mismo toggle «Ver en USD / Ver en pesos» y misma píldora `RateInfoPill`. En tarifas, bloque visible «Cómo ajusta esta residencia» (IPC, periodicidad y próximo ajuste; si venció, lo aclara). Cada «≈» lleva un ⓘ con la nota de cotización. Pendiente: `FichaSummary`, `ResidencePlate`, `CostBreakdown`, `ResidenceCard` y los pins del mapa muestran el USD derivado con «≈ ARS» que puede diferir levemente del ARS nativo.
 
 **Ruta:** `/residencias/[slug]` (`/r/[slug]` redirige acá)
 
@@ -893,6 +897,8 @@ Ruta base: `/residence`
 ### 7.2. Perfil de residencia
 
 **Ruta:** `/residence/[residence_id]/profile`
+
+**Moneda de la tarifa (DR89, 2026-12-06):** selector «USD / Pesos» y campo «Próximo ajuste» (fecha opcional, solo con pesos). Al cambiar la moneda el formulario convierte los montos cargados y los redondea (USD a 5, ARS a 500); la residencia los revisa antes de guardar.
 
 **Secciones:** fotos, descripción, servicios, áreas comunes, reglas, condiciones de reserva, política de ajustes, precios (recomendado en USD), matrícula, depósito, **«Cobro de la reserva» (DR63, antes «medios de pago aceptados para pagos a la residencia»)**, tipos de habitación, capacidad, FAQ, comunidad visible.
 

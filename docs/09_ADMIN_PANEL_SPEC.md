@@ -308,6 +308,8 @@ Precios; matrícula; depósito; política de ajustes; FAQ; descripciones menores
 
 Los cambios de precio generan alertas cuando la variación supera ±15% en una sola edición.
 
+El cambio de moneda de la tarifa (`rate_currency`) y de «Próximo ajuste» (`rate_next_adjustment_on`) (DR89) no es estructural: no requiere aprobación y se audita como edición de precio.
+
 ### 8.3 La pantalla de revisión debe mostrar
 
 Residencia; campo modificado; valor anterior; valor nuevo; fecha del cambio; usuario que lo hizo; nivel de riesgo; alerta relacionada si existe.

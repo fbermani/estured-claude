@@ -151,7 +151,7 @@ export async function createApplicationRequest(
     studentProfileId: studentProfile.id,
     residenceId,
     roomTypeId,
-    roomType: { monthly_price_usd: requestable.roomType.monthlyPriceUsd },
+    roomType: { monthly_price_usd: requestable.roomType.monthlyPriceUsd, native_monthly_price_ars: requestable.roomType.nativeMonthlyPriceArs },
     desiredStartDate,
     durationMonths,
     academicObjective,

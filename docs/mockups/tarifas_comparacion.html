@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: tarifas comparables en /search</title>
+<style>
+  :root{
+    --sand-50:#faf7f2; --sand-100:#f1ebe0; --sand-300:#d9cfbd;
+    --petrol-700:#14464f; --petrol-600:#1b5a65; --petrol-100:#dcebed;
+    --sage-700:#3f6b4f; --sage-100:#e3efe6;
+    --amber-700:#8a5a00; --amber-100:#fbefd2;
+    --ink:#1d2a2c; --ink-soft:#4d5b5e; --line:#e2dccf; --paper:#fffdf9;
+    --r-card:16px; --r-field:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sand-50);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:1040px;margin:0 auto;padding:24px 16px 56px}
+  h1{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--ink-soft);margin:0 0 20px}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .seg{display:inline-flex;background:var(--sand-100);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;padding:8px 16px;border-radius:999px;font:inherit;font-size:14px;color:var(--ink-soft);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--petrol-700);color:#fff}
+  .seg button:focus-visible,select:focus-visible{outline:3px solid var(--petrol-600);outline-offset:2px}
+  select{font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-field);background:var(--paper);color:var(--ink)}
+  .rate{font-size:13px;color:var(--ink-soft);margin:0 0 20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:16px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-card);display:flex;flex-direction:column;position:relative}
+  .ph{border-radius:var(--r-card) var(--r-card) 0 0;height:120px;background:var(--sand-100);display:flex;align-items:flex-end;padding:10px;
+      background-image:repeating-linear-gradient(45deg,transparent 0 10px,rgba(20,70,79,.05) 10px 11px)}
+  .tag{font-size:12px;background:var(--paper);border-radius:999px;padding:3px 10px;color:var(--ink-soft)}
+  .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .name{font-weight:600;font-size:16px}
+  .zone{font-size:13px;color:var(--ink-soft);margin-top:-6px}
+  .price{display:flex;align-items:baseline;gap:6px;margin-top:4px}
+  .price b{font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .price span{font-size:13px;color:var(--ink-soft)}
+  .ref{font-size:12px;color:var(--ink-soft);margin-top:-6px}
+  .pay{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+  .chip{display:inline-flex;align-items:center;gap:6px;width:fit-content;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+  .usd{background:var(--sage-100);color:var(--sage-700)}
+  .ars{background:var(--petrol-100);color:var(--petrol-700)}
+  .warn{background:var(--amber-100);color:var(--amber-700)}
+  .meta{color:var(--ink-soft)}
+  .meta strong{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+  .cta{margin-top:auto;display:block;text-align:center;text-decoration:none;background:var(--petrol-700);color:#fff;border-radius:999px;padding:10px;font-size:14px;font-weight:600}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
+  .info{border:0;background:none;color:var(--petrol-700);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 2px;text-decoration:underline;text-underline-offset:3px}
+  .info:focus-visible{outline:3px solid var(--petrol-600);outline-offset:2px;border-radius:6px}
+  .pop{display:none;position:absolute;left:12px;right:12px;top:calc(120px + 96px);z-index:5;background:var(--paper);border:1px solid var(--sand-300);border-radius:var(--r-field);padding:12px 14px;font-size:13px;color:var(--ink-soft);box-shadow:0 8px 24px rgba(20,70,79,.16)}
+  .pop strong{color:var(--ink);font-variant-numeric:tabular-nums}
+  .pop p{margin:0 0 6px}.pop p:last-child{margin:0}
+  .card.open .pop{display:block}
+  @media (hover:hover){.card:hover .pop{display:block}}
+  .legend{margin-top:28px;padding:16px;border:1px dashed var(--sand-300);border-radius:var(--r-card);font-size:14px;color:var(--ink-soft)}
+  .legend b{color:var(--ink)}
+  .legend ul{margin:8px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Residencias en Córdoba</h1>
+  <p class="sub">Mock: cuatro residencias con formas de tarifa distintas, comparadas en una sola unidad.</p>
+
+  <div class="bar">
+    <div class="seg" role="group" aria-label="Ver precios en">
+      <button id="bUsd" aria-pressed="true">Ver en USD</button>
+      <button id="bArs" aria-pressed="false">Ver en pesos</button>
+    </div>
+    <label>
+      <span class="sub" style="margin:0 8px 0 0;font-size:14px">Ordenar</span>
+      <select id="sort"><option value="asc">Menor precio referencial</option><option value="desc">Mayor precio referencial</option></select>
+    </label>
+  </div>
+  <p class="rate">Equivalencias con dólar blue venta: $1.480 · actualizado el 6 dic 2026. Es un valor referencial.</p>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="legend">
+    <b>Cómo leerlo</b>
+    <ul>
+      <li>El número grande es comparable en todas: se redondea a 5 en dólares y a 500 en pesos.</li>
+      <li>La píldora dice en qué moneda se paga de verdad.</li>
+      <li>"+info" abre el detalle: pasá el mouse en escritorio o tocá en celular.</li>
+      <li>El aviso ámbar queda a la vista porque cambia la decisión.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const RATE = 1480;
+  const r5 = n => Math.round(n/5)*5;
+  const r500 = n => Math.round(n/500)*500;
+  const fmt = (n) => new Intl.NumberFormat("es-AR",{maximumFractionDigits:0}).format(n);
+  const data = [
+    { n:"Casa Nogal (demo)", z:"Nueva Córdoba · 8 min a la UNC", tag:"Individual", cur:"USD", amt:320, adj:null },
+    { n:"Residencia Palermo (demo)", z:"Güemes · 12 min a la UTN", tag:"Compartida", cur:"ARS", amt:480000,
+      adj:{ idx:"IPC", every:3, next:"mar 2027", state:"ok" } },
+    { n:"Hogar del Parque (demo)", z:"Observatorio · 6 min a la UCC", tag:"Individual con baño", cur:"ARS", amt:650000,
+      adj:{ idx:"IPC", every:6, next:"ene 2027", state:"soon" } },
+    { n:"Residencia Rivera (demo)", z:"Alta Córdoba · 15 min a la UNC", tag:"Compartida", cur:"ARS", amt:390000,
+      adj:{ idx:"IPC", every:3, next:"oct 2026", state:"stale", last:"jul 2026" } }
+  ].map(d => ({...d,
+    usd: d.cur==="USD" ? d.amt : r5(d.amt/RATE),
+    ars: d.cur==="ARS" ? d.amt : r500(d.amt*RATE) }));
+
+  let mode = "USD", dir = "asc";
+  const grid = document.getElementById("grid");
+
+  function card(d){
+    const main = mode==="USD" ? "USD " + fmt(d.usd) : "$" + fmt(d.ars);
+    const native = d.cur==="USD";
+    const a = d.adj;
+    const chip = native ? '<span class="chip usd">Se paga en dólares</span>' : '<span class="chip ars">Se paga en pesos</span>';
+    let warn = "";
+    if(a && a.state==="soon")  warn = `<span class="chip warn">Ajusta pronto: ${a.next}</span>`;
+    if(a && a.state==="stale") warn = `<span class="chip warn">Tarifa de ${a.last}, falta actualizar</span>`;
+    let pop = native
+      ? `<p>Tarifa fija: <strong>USD ${fmt(d.amt)}</strong> por mes. Sin ajuste previsto.</p>
+         <p>Equivalente en pesos: <strong>$${fmt(d.ars)}</strong>, con dólar blue de $${fmt(RATE)} (6 dic). Es referencial.</p>`
+      : `<p>Tarifa de la residencia: <strong>$${fmt(d.amt)}</strong> por mes, en pesos.</p>
+         <p>Ajusta por ${a.idx} cada ${a.every} meses. Próximo ajuste: <strong>${a.next}</strong>.</p>
+         <p>Equivalente en dólares: <strong>USD ${fmt(d.usd)}</strong>, con dólar blue de $${fmt(RATE)} (6 dic). Es referencial.</p>`;
+    return `<article class="card">
+      <div class="ph"><span class="tag">${d.tag}</span></div>
+      <div class="body">
+        <div class="name">${d.n}</div>
+        <div class="zone">${d.z}</div>
+        <div class="price"><b>${main}</b><span>por mes</span></div>
+        <div class="row">${chip}<button class="info" aria-label="Más información sobre la tarifa">+info</button></div>
+        ${warn ? `<div class="row" style="margin-top:0">${warn}</div>` : ""}
+        <div class="pop" role="note">${pop}</div>
+        <a class="cta" href="#">Ver residencia</a>
+      </div>
+    </article>`;
+  }
+  function render(){
+    const list=[...data].sort((a,b)=> dir==="asc" ? a.usd-b.usd : b.usd-a.usd);
+    grid.innerHTML = list.map(card).join("");
+  }
+  const bU=document.getElementById("bUsd"), bA=document.getElementById("bArs");
+  bU.onclick=()=>{mode="USD";bU.setAttribute("aria-pressed","true");bA.setAttribute("aria-pressed","false");render()};
+  bA.onclick=()=>{mode="ARS";bA.setAttribute("aria-pressed","true");bU.setAttribute("aria-pressed","false");render()};
+  document.getElementById("sort").onchange=e=>{dir=e.target.value;render()};
+  grid.addEventListener("click", e => {
+    const btn = e.target.closest(".info");
+    const card = btn && btn.closest(".card");
+    document.querySelectorAll(".card.open").forEach(c => { if(c!==card) c.classList.remove("open"); });
+    if(card) card.classList.toggle("open");
+  });
+  render();
+</script>
+</body>
+</html>

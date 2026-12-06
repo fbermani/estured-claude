@@ -53,6 +53,12 @@ export default function RootLayout({
             __html: `try{if(/(?:^|;\\s*)er-has-session=1/.test(document.cookie)){document.documentElement.setAttribute("data-session-hint","1")}}catch(e){}`,
           }}
         />
+        {/* DR89: preferencia «Ver en USD / Ver en pesos» (localStorage). Se aplica antes del primer pintado para evitar el parpadeo. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("er-price-view")==="ars"){document.documentElement.setAttribute("data-price","ars")}}catch(e){}`,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* Material Symbols Outlined (design-references/fresh-style.md §1.2) — librería de íconos única del proyecto.

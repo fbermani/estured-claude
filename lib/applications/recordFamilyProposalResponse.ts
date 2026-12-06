@@ -156,7 +156,7 @@ export async function recordFamilyProposalResponse(
     studentProfileId: studentProfile.id,
     residenceId: proposal.residence_id,
     roomTypeId: proposal.room_type_id,
-    roomType: { monthly_price_usd: requestable.roomType.monthlyPriceUsd },
+    roomType: { monthly_price_usd: requestable.roomType.monthlyPriceUsd, native_monthly_price_ars: requestable.roomType.nativeMonthlyPriceArs },
     desiredStartDate: proposal.desired_start_date,
     durationMonths: proposal.initial_duration_months,
     academicObjective,

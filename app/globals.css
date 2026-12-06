@@ -551,3 +551,8 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .kit-skel { animation: none; }
 }
+
+/* DR89: «Ver en USD / Ver en pesos». Ambas variantes se renderizan en el servidor y el atributo `data-price` de <html> (script del layout +
+   `PriceViewToggle`) decide cuál se ve; sin JS queda en USD. */
+html:not([data-price="ars"]) .pv-ars { display: none !important; }
+html[data-price="ars"] .pv-usd { display: none !important; }

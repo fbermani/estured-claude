@@ -24,7 +24,7 @@ async function buildFichaData(admin: SupabaseClient, residence: ResidenceRow) {
     admin
       .from("room_types")
       .select(
-        "id, name, monthly_price_usd, capacity_per_room, gender_policy, bathroom_type, profile_availability(status, available_count, hidden_from_search_at)",
+        "id, name, monthly_price_usd, monthly_price_ars, capacity_per_room, gender_policy, bathroom_type, profile_availability(status, available_count, hidden_from_search_at)",
       )
       .eq("residence_id", residence.id)
       .eq("is_active", true),

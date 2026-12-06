@@ -420,16 +420,15 @@ Cuando se convierten tarifas entre monedas, el sistema debe redondear respetando
 
 ### 8.1 Moneda de publicación
 
-Las tarifas de las residencias se publican en dólares estadounidenses (USD) y se muestran también en pesos argentinos (ARS) como referencia.
+> **Actualizado por DR89 (2026-12-06):** cada residencia elige publicar su tarifa en dólares (USD) o en pesos (ARS).
 
-**Se recomienda fuertemente a todas las residencias configurar sus tarifas en USD**, por las siguientes razones:
-
-- el tipo de cambio a pesos se actualiza diariamente (dólar blue, valor venta);
-- los valores en ARS se redondean para comodidad visual;
-- al enviar la solicitud queda fija la cotización para el pago de la reserva (redondeado a 500 pesos) y el fee EstuRed; la residencia asume la variación del dólar hasta el cobro; los pagos posteriores se acuerdan con la residencia (`docs/00` DR72);
-- las tarifas en USD son más estables y evitan tener que actualizar el perfil constantemente.
-
-Si una residencia configura tarifas en ARS (no recomendado operativamente), el sistema mostrará también la referencia en USD calculada al dólar blue del día, redondeada para comodidad visual. En ese caso aplica el mismo aviso referencial.
+- La moneda elegida es la fuente de verdad. La otra moneda se calcula con el dólar blue (venta) de hoy y se muestra con «≈».
+- Siempre se paga en pesos. La moneda de la tarifa solo define cómo se anuncia.
+- USD termina en 0 o 5. ARS termina en 000 o 500 (§7.5).
+- Con tarifa en ARS, la residencia indica cada cuántos meses ajusta por IPC (`adjustment_policy`) y puede cargar la fecha del próximo ajuste. Si la fecha pasó, el sistema avisa «Ajuste vencido».
+- En /search y en la ficha, un toggle «Ver en USD / Ver en pesos» cambia el número grande. Orden y filtros usan el valor en USD.
+- Con USD: el valor en pesos cambia con el dólar y la residencia asume la variación hasta el cobro (DR72). Con ARS: el valor en USD cambia con el dólar, no con el IPC.
+- Aplica el aviso de cotización de §8.3 junto a cada valor con «≈».
 
 ### 8.2 Fuente del tipo de cambio — DECISIÓN CONFIRMADA
 

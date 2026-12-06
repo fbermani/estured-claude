@@ -16,7 +16,8 @@ import { DraftNotice } from "@/components/forms/DraftNotice";
 import { UnsavedChangesGuard } from "@/components/forms/UnsavedChangesGuard";
 import { useProfileDraft } from "@/app/residence/[residence_id]/profile/useProfileDraft";
 import { COMMUNITY_STATEMENT_MAX, profileStamp, saveImpactNote } from "@/lib/residences/profileDraft";
-import { formatArs, usdToArsRounded } from "@/lib/mock/exchange";
+import { formatArs, formatUsd, roundArs, usdToArsRounded } from "@/lib/mock/exchange";
+import { arsToUsdRounded } from "@/lib/pricing/rateDisplay";
 import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
 import { strengthFromReadiness } from "@/lib/residences/profileStrength";
 import { computeSubmitReadiness } from "@/lib/residences/submitReadiness";
@@ -86,12 +87,18 @@ export interface RoomTypeDraft {
   /** Camas por habitación (derivada del tipo; editable en Compartida). */
   capacityPerRoom: number;
   monthlyPriceUsd: number;
+  /** DR89: tarifa en pesos (se usa cuando la residencia anuncia en ARS; se mantiene sincronizada al cambiar de moneda). */
+  monthlyPriceArs: number;
 }
 
 /** Condiciones generales de reserva (migración 0025 — ref de configuración). */
 export interface ConditionsDraft {
   minimumStayMonths: number | "";
   adjustmentPolicy: string;
+  /** DR89: moneda en que la residencia anuncia su tarifa; la otra se deriva con el dólar del día. */
+  rateCurrency: "USD" | "ARS";
+  /** DR89: fecha (YYYY-MM-DD, opcional) del próximo ajuste por IPC; solo con tarifa en pesos. */
+  rateNextAdjustmentOn: string;
   /** Pago inicial para reservar (D7/H08, migración 0041): primer mes, monto fijo en USD o solo la matrícula (DR18 t3). */
   initialPaymentMode: "one_month" | "custom_usd" | "enrollment_only" | "deposit_only";
   initialPaymentUsd: number | "";
@@ -226,13 +233,14 @@ const statusCopy: Record<string, { label: string; tone: "neutral" | "amber" | "s
   verification_expired: { label: "Verificación vencida", tone: "amber" },
 };
 
-function emptyRoomType(): RoomTypeDraft {
+function emptyRoomType(arsPerUsd: number): RoomTypeDraft {
   return {
     name: "Individual",
     features: [],
     roomCount: 1,
     capacityPerRoom: 1,
     monthlyPriceUsd: 300,
+    monthlyPriceArs: roundArs(usdToArsRounded(300, arsPerUsd)),
   };
 }
 
@@ -408,7 +416,7 @@ export function ResidenceProfileForm({
   // Preguntas propias (sistema anterior al catálogo): solo las ya guardadas, sin casilleros vacíos; sumar nuevas se hace desde el catálogo.
   const [faqItems, setFaqItems] = useState<OwnFaqItem[]>(initial.faqItems);
   const [roomTypes, setRoomTypes] = useState<RoomTypeDraft[]>(
-    initial.roomTypes.length > 0 ? initial.roomTypes : [emptyRoomType()],
+    initial.roomTypes.length > 0 ? initial.roomTypes : [emptyRoomType(arsPerUsd)],
   );
   const [conditions, setConditions] = useState<ConditionsDraft>(initial.conditions);
   // Fotos del editor de la galería (se suben y se aprueban por su cuenta, no con el guardado del perfil).
@@ -427,7 +435,7 @@ export function ResidenceProfileForm({
       // Un borrador local no guarda etiquetas viejas: al recuperarlo se mantienen las publicadas.
       setServices: (v: Set<string>) => setServices(new Set([...v, ...legacyAmenities(initial.services, SERVICE_OPTIONS)])),
       setCommonAreas: (v: Set<string>) => setCommonAreas(new Set([...v, ...legacyAmenities(initial.commonAreas, COMMON_AREA_OPTIONS)])), setKitchens, setCleaningMode, setCleaningPerWeek, setAmenityNotes, setNearUniversities, setStayDocKeys, setStayDocOther, setRulesRows, setRulesDirty, setCustomItems, setFaqItems, setRoomTypes, setConditions },
-    roomTemplate: emptyRoomType(),
+    roomTemplate: emptyRoomType(arsPerUsd),
   });
   const formRef = useRef<HTMLFormElement>(null);
   const saveWaiter = useRef<((r: { ok: boolean; message?: string }) => void) | null>(null);
@@ -485,6 +493,19 @@ export function ResidenceProfileForm({
     setSet(next);
   }
 
+  /** DR89: al cambiar la moneda, el monto cargado se convierte con el dólar del día y se redondea (USD a 5, pesos a 500). */
+  function changeRateCurrency(next: "USD" | "ARS") {
+    if (next === conditions.rateCurrency) return;
+    setConditions((prev) => ({ ...prev, rateCurrency: next, rateNextAdjustmentOn: next === "ARS" ? prev.rateNextAdjustmentOn : "" }));
+    setRoomTypes((prev) =>
+      prev.map((rt) =>
+        next === "ARS"
+          ? { ...rt, monthlyPriceArs: usdToArsRounded(rt.monthlyPriceUsd, arsPerUsd) }
+          : { ...rt, monthlyPriceUsd: arsToUsdRounded(rt.monthlyPriceArs, arsPerUsd) },
+      ),
+    );
+  }
+
   function updateRoomType(index: number, patch: Partial<RoomTypeDraft>) {
     setRoomTypes((prev) => prev.map((rt, i) => (i === index ? { ...rt, ...patch } : rt)));
   }
@@ -506,7 +527,7 @@ export function ResidenceProfileForm({
         rulesSummary,
         nearUniversities: nearUniversities.size,
         roomTypesCount: roomTypes.length,
-        roomTypesPriced: roomTypes.every((rt) => rt.monthlyPriceUsd > 0),
+        roomTypesPriced: roomTypes.every((rt) => (conditions.rateCurrency === "ARS" ? rt.monthlyPriceArs > 0 : rt.monthlyPriceUsd > 0)),
         photos: photoCounts.total,
         regulationPublished: readinessExternal.regulationPublished,
         rulesPdf: readinessExternal.rulesPdf || rulesPdfPicked,
@@ -678,6 +699,8 @@ export function ResidenceProfileForm({
             JSON.stringify({
               minimumStayMonths: conditions.minimumStayMonths,
               adjustmentPolicy: conditions.adjustmentPolicy,
+              rateCurrency: conditions.rateCurrency,
+              rateNextAdjustmentOn: conditions.rateNextAdjustmentOn,
               initialPaymentMode: conditions.initialPaymentMode,
               initialPaymentUsd: conditions.initialPaymentMode === "custom_usd" ? conditions.initialPaymentUsd : null,
               enrollmentFeeMode: conditions.enrollmentEnabled ? conditions.enrollmentFeeMode : null,
@@ -1100,6 +1123,31 @@ export function ResidenceProfileForm({
           {/* Tipos de habitación */}
           <Card id="perfil-habitaciones" className="p-6 max-lg:scroll-mt-14">
             <h2 className="text-lg font-bold text-ink">Tipos de Habitaciones</h2>
+            <fieldset className="mt-4 rounded-card border border-sand-200 p-4">
+              <legend className="px-1 text-sm font-semibold text-ink">¿En qué moneda publicás tu tarifa?</legend>
+              <div className="flex flex-wrap items-center gap-4">
+                {([
+                  { value: "USD", label: "Dólares (USD)" },
+                  { value: "ARS", label: "Pesos (ARS)" },
+                ] as const).map((o) => (
+                  <label key={o.value} className="max-lg:min-h-11 flex items-center gap-1.5 text-sm text-ink">
+                    <input
+                      type="radio"
+                      name="rate_currency_choice"
+                      checked={conditions.rateCurrency === o.value}
+                      onChange={() => changeRateCurrency(o.value)}
+                      className="h-4 w-4 max-lg:size-5! accent-forest"
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-2 text-xs text-ink-soft">
+                {conditions.rateCurrency === "ARS"
+                  ? "Cargás tu tarifa en pesos y se paga en pesos. Los estudiantes ven el equivalente en dólares como referencia, y podés indicar cada cuánto ajustás por IPC."
+                  : "Cargás tu tarifa en dólares. Los estudiantes ven el equivalente en pesos como referencia."}
+              </p>
+            </fieldset>
             <div className="mt-4 space-y-4">
               {roomTypes.map((rt, i) => (
                 <div key={i} className="rounded-card border border-sand-200 p-4">
@@ -1171,20 +1219,37 @@ export function ResidenceProfileForm({
                         rt.roomCount * rt.capacityPerRoom
                       } plazas. Genera "Habitación 1…${rt.roomCount || "N"}", renombrables en el módulo de habitaciones.`}
                     />
-                    <Input
-                      label="Tarifa mensual (USD)"
-                      type="number"
-                      min={0}
-                      step={5}
-                      value={rt.monthlyPriceUsd}
-                      onChange={(e) => updateRoomType(i, { monthlyPriceUsd: Number(e.target.value) })}
-                      hint={
-                        <>
-                          ≈ {formatArs(usdToArsRounded(rt.monthlyPriceUsd, arsPerUsd))} referencial
-                          <ExchangeRateNote />
-                        </>
-                      }
-                    />
+                    {conditions.rateCurrency === "ARS" ? (
+                      <Input
+                        label="Tarifa mensual (pesos)"
+                        type="number"
+                        min={0}
+                        step={500}
+                        value={rt.monthlyPriceArs}
+                        onChange={(e) => updateRoomType(i, { monthlyPriceArs: Number(e.target.value) })}
+                        hint={
+                          <>
+                            ≈ {formatUsd(arsToUsdRounded(rt.monthlyPriceArs, arsPerUsd))} referencial · se redondea a $500
+                            <ExchangeRateNote />
+                          </>
+                        }
+                      />
+                    ) : (
+                      <Input
+                        label="Tarifa mensual (USD)"
+                        type="number"
+                        min={0}
+                        step={5}
+                        value={rt.monthlyPriceUsd}
+                        onChange={(e) => updateRoomType(i, { monthlyPriceUsd: Number(e.target.value) })}
+                        hint={
+                          <>
+                            ≈ {formatArs(usdToArsRounded(rt.monthlyPriceUsd, arsPerUsd))} referencial
+                            <ExchangeRateNote />
+                          </>
+                        }
+                      />
+                    )}
                   </div>
                   {rt.name === "Compartida" && (
                     <div className="mt-3 max-w-56">
@@ -1204,7 +1269,7 @@ export function ResidenceProfileForm({
             </div>
             <button
               type="button"
-              onClick={() => setRoomTypes((prev) => [...prev, emptyRoomType()])}
+              onClick={() => setRoomTypes((prev) => [...prev, emptyRoomType(arsPerUsd)])}
               className="mt-4 text-sm font-semibold text-forest-700 hover:text-forest-700"
             >
               + Agregar tipo de habitación
@@ -1261,7 +1326,7 @@ export function ResidenceProfileForm({
                 ))}
               </Select>
               <Select
-                label="Ajuste cada"
+                label={conditions.rateCurrency === "ARS" ? "Ajuste por IPC cada" : "Ajuste cada"}
                 value={conditions.adjustmentPolicy}
                 onChange={(e) => updateConditions({ adjustmentPolicy: e.target.value })}
               >
@@ -1271,6 +1336,15 @@ export function ResidenceProfileForm({
                   </option>
                 ))}
               </Select>
+              {conditions.rateCurrency === "ARS" && conditions.adjustmentPolicy !== "none" && (
+                <Input
+                  label="Próximo ajuste (opcional)"
+                  type="date"
+                  value={conditions.rateNextAdjustmentOn}
+                  onChange={(e) => updateConditions({ rateNextAdjustmentOn: e.target.value })}
+                  hint="Si la fecha pasa y no actualizaste la tarifa, tu ficha muestra «Ajuste vencido»."
+                />
+              )}
             </div>
 
             {/* Pago inicial para reservar (D7 / H08, migración 0041) */}
@@ -1749,7 +1823,7 @@ export function ResidenceProfileForm({
             approvedExtraServices={customItems.filter((i) => i.kind === "service" && i.status === "approved").map((i) => i.label)}
             approvedExtraAreas={customItems.filter((i) => i.kind === "area" && i.status === "approved").map((i) => i.label)}
             nearUniversities={nearUniversities}
-            roomTypes={roomTypes}
+            roomTypes={conditions.rateCurrency === "ARS" ? roomTypes.map((rt) => ({ ...rt, monthlyPriceUsd: arsToUsdRounded(rt.monthlyPriceArs, arsPerUsd) })) : roomTypes}
             photos={initial.photos}
             location={initial.location}
             arsPerUsd={arsPerUsd}

@@ -2341,3 +2341,34 @@ Decisión del dueño, a partir de un caso real: Camila avisó «Ya pagué» sin 
 **Código:** `lib/reservations/receivedPaymentDetails.ts`, `lib/reservations/recordResidencePaymentReceived.ts`, `lib/applications/requestPaymentProof.ts`, `lib/applications/visibleStatus.ts`, `lib/applications/studentPaymentReport.ts`, `lib/residences/sidebarCounts.ts`, `components/layout/NotificationBell.tsx`, `ApplicationsInbox`, `ApplicationActions`, `PaymentReportPanel`, `StudentPaymentCard`.
 **Migración:** `0121_payment_proof_requested.sql` (`proof_requested_at`, solo service role).
 **Estado:** implementado en `staging` (2026-12-06). Producción necesita la 0121.
+
+
+## DR89 — Tarifa en pesos o en dólares, con ajuste por IPC (2026-12-06)
+
+Decisión del dueño. Modifica `docs/00` §13.1 y `docs/03` §8.1: la residencia elige en qué moneda publica su tarifa. Protocolo `docs/13` §5: doc primero, código después.
+
+**Motivo:** muchas residencias anuncian en pesos y ajustan cada 3 o 6 meses según IPC. Hoy deben cargar un equivalente en dólares que no es su tarifa real.
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR89 (a) | Cada residencia elige la moneda de su tarifa: dólares (USD) o pesos (ARS). Vale para todos los tipos de habitación. | decisión del dueño |
+| DR89 (b) | La moneda elegida es la fuente de verdad. La otra moneda se calcula con el dólar blue (venta) de hoy y se marca con «≈». | decisión del dueño |
+| DR89 (c) | Redondeo: USD a múltiplos de 5, ARS a múltiplos de 500. Aplica a lo que se carga y a lo que se muestra. | decisión del dueño |
+| DR89 (d) | Siempre se paga en pesos. No hay píldora «se paga en pesos/dólares». | decisión del dueño |
+| DR89 (e) | Tarjeta de /search y ficha: toggle «Ver en USD / Ver en pesos» que cambia el número grande. Orden y filtros de precio usan el valor en USD, así comparan igual. | decisión del dueño |
+| DR89 (f) | Dos avisos separados, sin repetir información. Aviso 1 (cotización): ⓘ junto a cada «≈». Aviso 2 (tarifa de la residencia): etiqueta «Ajusta por IPC» con ⓘ en la tarjeta y bloque visible en la ficha. | decisión del dueño |
+| DR89 (g) | En la tarjeta, el detalle va en hover (escritorio) o toque (celular). La ficha lo muestra a la vista. | decisión del dueño |
+
+**Supuestos reversibles (listados para revisión del dueño):**
+
+- **Moneda por residencia, no por tipo.** Una sola columna `residences.rate_currency`. Si hace falta mezclar monedas dentro de una residencia, pasa a `room_types`.
+- **Índice fijo: IPC.** Solo se muestra «Ajusta por IPC» cuando la moneda es ARS y la política no es «Sin ajuste». La política y su periodicidad siguen en `residences.adjustment_policy`.
+- **Próximo ajuste.** Fecha opcional en `residences.rate_next_adjustment_on`. Si la fecha ya pasó, la tarjeta muestra «Ajuste vencido» en ámbar y la ficha lo aclara.
+- **Sin recálculo automático.** La residencia carga el nuevo valor al ajustar. No hay tabla de índices ni job de IPC.
+- **Cotización de las solicitudes.** Sin cambios (DR72): al enviar la solicitud queda fija para el pago de la reserva y el fee EstuRed. Con tarifa en ARS, el monto en pesos es el cargado y el USD del snapshot sale de esa cotización.
+- **Renovaciones y cambios de estadía.** En esta entrega se mantienen en USD. Para residencias en ARS queda pendiente adaptarlos.
+- **Cambio de moneda.** Al cambiar la moneda en la configuración, el formulario convierte los montos cargados y los redondea. La residencia los revisa antes de guardar.
+- **Textos.** El aviso 1 recorta el texto de `docs/00` §13.3 sin cambiar su contenido. Revisión legal pendiente, igual que DR72.
+
+**Migración:** `0122_rate_currency.sql` (`rate_currency`, `rate_next_adjustment_on`).
+**Estado:** en implementación (2026-12-06).

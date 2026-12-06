@@ -18,6 +18,9 @@ import { serviceLabel } from "@/lib/residences/options";
 import { GENDER_LABELS } from "@/lib/residences/searchFilters";
 import { abbreviateUniversity } from "@/lib/residences/universityLabel";
 import { formatArs, formatUsd, usdToArsRounded } from "@/lib/mock/exchange";
+import { RateInfoPill } from "@/components/residences/RateInfoPill";
+import { rateNoticeBullets } from "@/lib/pricing/rateDisplay";
+import { todayIso } from "@/lib/applications/reservationMoney";
 
 /**
  * Tarjeta de resultados de /search (auditoría 2026-11-03, A2): pensada para comparar sin abrir la ficha.
@@ -74,8 +77,21 @@ export function SearchResultCard({
   const offered = residence.roomTypes.some((rt) => rt.available) ? residence.roomTypes.filter((rt) => rt.available) : residence.roomTypes;
   const typePrices = [...offered.reduce((m, rt) => m.set(rt.type, Math.min(m.get(rt.type) ?? Infinity, rt.priceUsd)), new Map<string, number>())]
     .filter(([, usd]) => Number.isFinite(usd) && usd > 0)
+    .map(([type, usd]): [string, number, number] => {
+      const native = Math.min(...offered.filter((rt) => rt.type === type).map((rt) => rt.priceArs ?? Infinity));
+      return [type, usd, Number.isFinite(native) ? native : usdToArsRounded(usd, arsPerUsd)];
+    })
     .sort((a, b) => typeOrder.indexOf(a[0]) - typeOrder.indexOf(b[0]));
   const showTypePrices = list && typePrices.length > 1;
+  const layoutEnd = list ? "@min-[560px]/card:justify-end" : "";
+
+  // DR89: la residencia puede anunciar en pesos. El número grande sigue el toggle (CSS `.pv-usd` / `.pv-ars`); «≈» marca el valor derivado.
+  const arsNative = residence.rateCurrency === "ARS";
+  const fromArs = arsNative ? (residence.priceFromArs ?? usdToArsRounded(residence.priceFromUsd, arsPerUsd)) : usdToArsRounded(residence.priceFromUsd, arsPerUsd);
+  const listArs = residence.priceFromListUsd != null ? (arsNative ? (residence.priceFromListArs ?? usdToArsRounded(residence.priceFromListUsd, arsPerUsd)) : usdToArsRounded(residence.priceFromListUsd, arsPerUsd)) : null;
+  const rateNotice = arsNative
+    ? rateNoticeBullets({ currency: "ARS", policy: residence.adjustmentPolicy, nextOn: residence.rateNextAdjustmentOn, today: todayIso() })
+    : null;
 
   // Edad de residentes (solo vista lista): «De 18 a 30 años» / «Desde 18 años».
   const ageLine =
@@ -179,29 +195,52 @@ export function SearchResultCard({
         </div>
 
         <div className={list ? "@max-[480px]/card:col-start-2 @max-[480px]/card:px-3 @min-[560px]/card:col-start-2 @min-[560px]/card:row-start-1 @min-[560px]/card:row-span-3 @min-[560px]/card:text-right" : ""}>
-          <p className={`flex flex-wrap items-baseline gap-x-1 ${list ? "@min-[560px]/card:justify-end" : ""}`}>
-            <span className="text-[13px] text-ink-faint">desde</span>
-            {residence.priceFromListUsd != null && (
-              <span className="text-sm font-semibold text-ink-faint line-through">
-                <span className="sr-only">Antes </span>
-                {formatUsd(residence.priceFromListUsd)}
-              </span>
-            )}
-            <span className="whitespace-nowrap">
-              <b className="font-display text-[22px] font-bold tracking-tight text-ink tabular-nums">{formatUsd(residence.priceFromUsd)}</b>
-              <span className="ml-1 text-[13px] text-ink-faint">/mes</span>
-            </span>
-          </p>
-          <p className={`relative z-[2] flex items-center gap-0.5 text-[12.5px] tabular-nums text-ink-faint ${list ? "@min-[560px]/card:justify-end" : ""}`}>
-            ≈ {formatArs(usdToArsRounded(residence.priceFromUsd, arsPerUsd))}
-            <ExchangeRateNote compact />
-          </p>
+          {(["usd", "ars"] as const).map((view) => {
+            const isUsd = view === "usd";
+            const mainDerived = isUsd ? arsNative : !arsNative;
+            const main = isUsd ? formatUsd(residence.priceFromUsd) : formatArs(fromArs);
+            const sub = isUsd ? formatArs(fromArs) : formatUsd(residence.priceFromUsd);
+            const before = isUsd ? residence.priceFromListUsd : listArs;
+            return (
+              <div key={view} className={isUsd ? "pv-usd" : "pv-ars"}>
+                <p className={`flex flex-wrap items-baseline gap-x-1 ${layoutEnd}`}>
+                  <span className="text-[13px] text-ink-faint">desde</span>
+                  {before != null && (
+                    <span className="text-sm font-semibold text-ink-faint line-through">
+                      <span className="sr-only">Antes </span>
+                      {isUsd ? formatUsd(before) : formatArs(before)}
+                    </span>
+                  )}
+                  <span className="whitespace-nowrap">
+                    <b className="font-display text-[22px] font-bold tracking-tight text-ink tabular-nums">
+                      {mainDerived && "≈ "}
+                      {main}
+                    </b>
+                    <span className="ml-1 text-[13px] text-ink-faint">/mes</span>
+                  </span>
+                </p>
+                <p className={`relative z-[2] flex items-center gap-0.5 text-[12.5px] tabular-nums text-ink-faint ${layoutEnd}`}>
+                  {mainDerived ? "" : "≈ "}
+                  {sub}
+                  <ExchangeRateNote compact variant={arsNative ? "usdDerived" : "before"} />
+                </p>
+              </div>
+            );
+          })}
+          {rateNotice && (
+            <p className={`mt-1 flex ${layoutEnd}`}>
+              <RateInfoPill label={rateNotice.label} bullets={rateNotice.bullets} tone={rateNotice.tone} align={list ? "end" : "start"} />
+            </p>
+          )}
           {showTypePrices && (
             <dl className="mt-3 hidden min-w-44 gap-y-1 border-t border-line pt-2 text-[13px] tabular-nums @min-[560px]/card:grid @min-[560px]/card:grid-cols-[auto_auto] @min-[560px]/card:justify-end @min-[560px]/card:gap-x-3">
-              {typePrices.map(([type, usd]) => (
+              {typePrices.map(([type, usd, ars]) => (
                 <div key={type} className="contents">
                   <dt className="text-left text-ink-soft">{type}</dt>
-                  <dd className="font-semibold text-ink">{formatUsd(usd)}</dd>
+                  <dd className="font-semibold text-ink">
+                    <span className="pv-usd">{arsNative && "≈ "}{formatUsd(usd)}</span>
+                    <span className="pv-ars">{!arsNative && "≈ "}{formatArs(ars)}</span>
+                  </dd>
                 </div>
               ))}
             </dl>

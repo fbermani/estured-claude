@@ -13,6 +13,10 @@ export type FichaRoomType = {
   photoUrl?: string;
   /** ARS redondeados (`usdToArsRounded`), solo para mostrar, siempre con `ExchangeRateNote`. */
   arsRounded: number;
+  /** DR89: la residencia anuncia en pesos. `priceUsd` pasa a ser el equivalente (≈) y `arsRounded` la tarifa real, con la promoción aplicada. */
+  rateCurrency?: "ARS";
+  /** DR89: tarifa de lista en pesos, solo con promoción vigente y tarifa en pesos. */
+  listPriceArs?: number;
   /** "2 personas por habitación · mixta · baño compartido" (solo lo cargado). */
   subtitle: string;
   /** Datos estructurados para íconos (solo lo cargado). */

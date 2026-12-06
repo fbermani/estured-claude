@@ -28,6 +28,8 @@ import {
   type RoomTypeEditInput,
 } from "@/lib/residences/profileEdits";
 import { logTariffChange } from "@/lib/residences/tariffLog";
+import { parseRateCurrency, type RateCurrency } from "@/lib/pricing/rateDisplay";
+import { roundArs } from "@/lib/mock/exchange";
 import { amenityDetailsFromForm, normalizeAmenityLists, parseAmenityDetails, allowedAmenities } from "@/lib/residences/amenityDetails";
 import { SUBMITTABLE_RESIDENCE_STATUSES, VERIFICATION_STATUSES_RESET_ON_SUBMIT, isMissingColumnError, isResubmission } from "@/lib/residences/changesRequest";
 import { computeSubmitReadiness, submitBlockedMessage } from "@/lib/residences/submitReadiness";
@@ -70,6 +72,8 @@ const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 /** Topes de texto libre y de precio (B4); la base tiene CHECK equivalentes en la migración 0084. */
 const MAX_LONG_TEXT_CHARS = 5000;
 const MAX_MONTHLY_PRICE_USD = 100_000;
+/** DR89: tope de la tarifa mensual cuando la residencia anuncia en pesos. */
+const MAX_MONTHLY_PRICE_ARS = 100_000_000;
 
 function parseRoomTypes(raw: string): RoomTypeEditInput[] | null {
   try {
@@ -84,6 +88,7 @@ function parseRoomTypes(raw: string): RoomTypeEditInput[] | null {
       roomCount: Math.max(0, Math.min(60, Number(r.roomCount) || 0)),
       capacityPerRoom: Math.max(1, Math.min(10, Number(r.capacityPerRoom) || 1)),
       monthlyPriceUsd: Number(r.monthlyPriceUsd) || 0,
+      monthlyPriceArs: Number(r.monthlyPriceArs) || 0,
     }));
   } catch {
     return null;
@@ -99,6 +104,9 @@ function parseRoomTypes(raw: string): RoomTypeEditInput[] | null {
 interface ConditionsInput {
   minimumStayMonths: number | null;
   adjustmentPolicy: string;
+  /** DR89 (migración 0122): moneda en que la residencia anuncia su tarifa y fecha (opcional) del próximo ajuste por IPC. */
+  rateCurrency: RateCurrency;
+  rateNextAdjustmentOn: string | null;
   /** Pago inicial para reservar (D7/H08): se valida con `parseInitialPaymentInput`. */
   initialPayment: InitialPaymentConfig;
   enrollmentFeeMode: "one_month" | "manual" | null;
@@ -146,6 +154,11 @@ function parseConditions(raw: string): ConditionsInput | { error: string } | nul
           ? Math.max(1, Math.min(24, Number(c.minimumStayMonths) || 1))
           : null,
       adjustmentPolicy: String(c.adjustmentPolicy ?? "quarterly"),
+      rateCurrency: parseRateCurrency(c.rateCurrency),
+      rateNextAdjustmentOn:
+        parseRateCurrency(c.rateCurrency) === "ARS" && /^\d{4}-\d{2}-\d{2}$/.test(String(c.rateNextAdjustmentOn ?? ""))
+          ? String(c.rateNextAdjustmentOn)
+          : null,
       initialPayment: initialPayment.value,
       enrollmentFeeMode: mode,
       enrollmentFeeUsd:
@@ -367,9 +380,15 @@ export async function saveResidenceProfile(
       return { status: "error", message: "Uno de los tipos de habitación no es válido." };
     if (rt.genderPolicy && !GENDER_POLICIES.has(rt.genderPolicy as never))
       return { status: "error", message: "Género permitido inválido." };
-    if (rt.monthlyPriceUsd <= 0)
+    const price = conditions.rateCurrency === "ARS" ? rt.monthlyPriceArs ?? 0 : rt.monthlyPriceUsd;
+    if (!(price > 0))
       return { status: "error", message: "Cada tipo de habitación necesita una tarifa mayor a 0." };
-    if (!Number.isFinite(rt.monthlyPriceUsd) || rt.monthlyPriceUsd > MAX_MONTHLY_PRICE_USD)
+    if (conditions.rateCurrency === "ARS") {
+      if (!Number.isFinite(price) || price > MAX_MONTHLY_PRICE_ARS)
+        return { status: "error", message: `La tarifa de ${rt.name} es demasiado alta. Revisala (máximo $${MAX_MONTHLY_PRICE_ARS.toLocaleString("es-AR")} por mes).` };
+      if (roundArs(price) <= 0)
+        return { status: "error", message: `La tarifa de ${rt.name} es demasiado baja. Indicá al menos $500 por mes.` };
+    } else if (!Number.isFinite(price) || price > MAX_MONTHLY_PRICE_USD)
       return { status: "error", message: `La tarifa de ${rt.name} es demasiado alta. Revisala (máximo USD ${MAX_MONTHLY_PRICE_USD.toLocaleString("es-AR")} por mes).` };
     if (rt.roomCount <= 0)
       return { status: "error", message: `Indicá cuántas habitaciones ${rt.name} tenés (mínimo 1).` };
@@ -402,7 +421,7 @@ export async function saveResidenceProfile(
       rulesSummary,
       nearUniversities: nearUniversities.length,
       roomTypesCount: roomTypes.length,
-      roomTypesPriced: roomTypes.every((rt) => rt.monthlyPriceUsd > 0),
+      roomTypesPriced: roomTypes.every((rt) => (conditions.rateCurrency === "ARS" ? (rt.monthlyPriceArs ?? 0) > 0 : rt.monthlyPriceUsd > 0)),
       photos: external.photos + newPhotos,
       regulationPublished: external.regulationPublished,
       rulesPdf: external.rulesPdf || (newRulesPdf instanceof File && newRulesPdf.size > 0),
@@ -472,6 +491,8 @@ export async function saveResidenceProfile(
         tagline: tagline || null,
         description: description || null,
         adjustment_policy: conditions.adjustmentPolicy,
+        rate_currency: conditions.rateCurrency,
+        rate_next_adjustment_on: conditions.rateNextAdjustmentOn,
         reservation_initial_payment_mode: conditions.initialPayment.mode,
         reservation_initial_payment_usd:
           conditions.initialPayment.mode === "custom_usd" ? conditions.initialPayment.customUsd : null,
@@ -590,6 +611,7 @@ export async function saveResidenceProfile(
         oldValue: residenceRow?.adjustment_policy ?? null,
         newValue: conditions.adjustmentPolicy,
       }),
+
       logTariffChange(admin, {
         residenceId,
         changedByUserId: sessionUser.id,
@@ -918,6 +940,7 @@ export async function saveResidenceProfile(
         sessionUserId: sessionUser.id,
         roomTypes,
         arsPerUsd: rate.arsPerUsd,
+        rateCurrency: conditions.rateCurrency,
       });
       if (!result.ok) return { status: "error", message: result.error };
       warnings.push(...result.warnings);
@@ -930,7 +953,7 @@ export async function saveResidenceProfile(
       action: intent === "submit" && !wasNeedsChanges ? "residence_profile_submitted" : "residence_profile_saved_draft",
       entityType: "residences",
       entityId: residenceId,
-      newValue: { services, common_areas: commonAreas, room_types_count: roomTypes.length, pending_review: pendingGroups },
+      newValue: { services, common_areas: commonAreas, room_types_count: roomTypes.length, pending_review: pendingGroups, rate_currency: conditions.rateCurrency },
     });
 
     if (intent === "submit") {

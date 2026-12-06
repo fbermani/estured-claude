@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { ACTIVE_APPLICATION_STATUSES } from "@/lib/applications/types";
 import { createApplicationFromRoomType } from "@/lib/applications/createRequestFromRoomType";
+import { effectiveMonthlyPrice } from "@/lib/availability/loadRequestableRoomType";
 import { checkReservationWindowOverlap } from "@/lib/students/reservationWindow";
 import { notifyGuardianRegulationPending } from "@/lib/regulations/notifyGuardian";
 import { STALE_ROOM_MESSAGE, isStaleBlocked, typeAvailabilityState } from "@/lib/availability/typeAvailability";
@@ -68,7 +69,7 @@ export async function activateFromWaitlist(
 
   const { data: roomType } = await admin
     .from("room_types")
-    .select("id, monthly_price_usd, is_active, profile_availability(status, hidden_from_search_at)")
+    .select("id, monthly_price_usd, monthly_price_ars, is_active, profile_availability(status, hidden_from_search_at)")
     .eq("id", entry.room_type_id)
     .eq("residence_id", entry.residence_id)
     .maybeSingle();
@@ -90,7 +91,7 @@ export async function activateFromWaitlist(
     studentProfileId: studentProfile.id,
     residenceId: entry.residence_id,
     roomTypeId: entry.room_type_id,
-    roomType: { monthly_price_usd: Number(roomType.monthly_price_usd) },
+    roomType: await effectiveMonthlyPrice(admin, entry.residence_id, roomType).then((e) => ({ monthly_price_usd: e.usd, native_monthly_price_ars: e.nativeArs })),
     desiredStartDate: params.desiredStartDate,
     durationMonths: params.durationMonths,
     academicObjective: studentProfile.academic_objective,

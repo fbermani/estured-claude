@@ -146,6 +146,12 @@ Reglas:
 - tarifas en ARS terminan en 500 o 000;
 - fee EstuRed en ARS se redondea al múltiplo de 500 más cercano; en empate exacto, hacia arriba;
 - el fee puede cobrarse en ARS (MercadoPago) o USD (PayU);
+
+**Moneda de la tarifa de la residencia (DR89, migración `0122_rate_currency.sql`, 2026-12-06):**
+- `residences.rate_currency text not null default 'USD'` (`'USD'` | `'ARS'`): moneda en que la residencia anuncia su tarifa. Es la fuente de verdad; la otra moneda se calcula con el dólar blue del día.
+- `residences.rate_next_adjustment_on date null`: próximo ajuste por IPC (solo con `'ARS'`). Si ya pasó, la UI muestra «Ajuste vencido». La periodicidad sigue en `adjustment_policy`.
+- Con `'ARS'`, `room_types.monthly_price_ars` es el valor nativo y `monthly_price_usd` se deriva al guardar. Con `'USD'` no cambia nada.
+- Las residencias existentes quedan en `'USD'`. Renovaciones y cambios de estadía siguen en USD (pendiente).
 - cada solicitud guarda snapshot del tipo de cambio (fuente: monedapi.ar, blue venta); el `snapshot_final` hereda la cotización del snapshot original.
 
 ---

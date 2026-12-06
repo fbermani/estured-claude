@@ -104,7 +104,11 @@ describe("sanitizeRoomTypes", () => {
   const template = { name: "Individual", roomCount: 1, capacityPerRoom: 1, monthlyPriceUsd: 300 };
   it("completa con la plantilla lo que falta o viene mal", () => {
     const r = sanitizeRoomTypes([{ name: "Doble", features: "no-array", roomCount: "x", monthlyPriceUsd: 450, id: "abc" }], template);
-    expect(r).toEqual([{ id: "abc", name: "Doble", features: [], roomCount: 1, capacityPerRoom: 1, monthlyPriceUsd: 450 }]);
+    expect(r).toEqual([{ id: "abc", name: "Doble", features: [], roomCount: 1, capacityPerRoom: 1, monthlyPriceUsd: 450, monthlyPriceArs: 0 }]);
+  });
+  it("conserva la tarifa en pesos (DR89)", () => {
+    const r = sanitizeRoomTypes([{ name: "Doble", monthlyPriceUsd: 325, monthlyPriceArs: 480000 }], template);
+    expect(r?.[0]).toMatchObject({ monthlyPriceUsd: 325, monthlyPriceArs: 480000 });
   });
   it("conserva la característica propia de «Otro» junto con las de la lista (ida y vuelta del borrador)", () => {
     const rooms = [{ name: "Doble", features: ["Ventana", "Aire acondicionado"], roomCount: 2, capacityPerRoom: 2, monthlyPriceUsd: 400 }];

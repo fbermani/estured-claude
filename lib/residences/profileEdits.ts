@@ -6,6 +6,7 @@ import { roundUsd, roundArs, usdToArs } from "@/lib/mock/exchange";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 import { inheritedGenderChange } from "@/lib/residences/roomGender";
 import { logTariffChange } from "@/lib/residences/tariffLog";
+import { arsToUsdExact, parseRateCurrency, type RateCurrency } from "@/lib/pricing/rateDisplay";
 import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 
 /**
@@ -27,6 +28,8 @@ export interface RoomTypeEditInput {
   roomCount: number;
   capacityPerRoom: number;
   monthlyPriceUsd: number;
+  /** DR89: tarifa en pesos cuando la residencia anuncia en ARS (se redondea a 500). Ignorada si anuncia en USD. */
+  monthlyPriceArs?: number;
 }
 
 interface CurrentRoomTypeSnapshot {
@@ -181,14 +184,15 @@ export async function stageProfileEdit(
  */
 export async function applyRoomTypesUpdate(
   admin: SupabaseClient,
-  params: { residenceId: string; sessionUserId: string; roomTypes: RoomTypeEditInput[]; arsPerUsd: number },
+  params: { residenceId: string; sessionUserId: string; roomTypes: RoomTypeEditInput[]; arsPerUsd: number; rateCurrency?: RateCurrency },
 ): Promise<{ ok: true; warnings: string[] } | { ok: false; error: string }> {
   const { residenceId, sessionUserId, roomTypes, arsPerUsd } = params;
+  const rateCurrency = parseRateCurrency(params.rateCurrency);
   const warnings: string[] = [];
 
   const { data: existingTypes, error: existingError } = await admin
     .from("room_types")
-    .select("id, is_active, monthly_price_usd, gender_policy, capacity_per_room")
+    .select("id, is_active, monthly_price_usd, monthly_price_ars, gender_policy, capacity_per_room")
     .eq("residence_id", residenceId);
   if (existingError) {
     console.error("[profile-edits] room types read failed:", existingError);
@@ -198,7 +202,9 @@ export async function applyRoomTypesUpdate(
   if (findForeignRoomTypeIds((existingTypes ?? []).map((t) => t.id as string), roomTypes).length > 0) {
     return { ok: false, error: ROOM_TYPE_NOT_OWNED_MESSAGE };
   }
-  const priceById = new Map((existingTypes ?? []).map((t) => [t.id, Number(t.monthly_price_usd)]));
+  const priceById = new Map(
+    (existingTypes ?? []).map((t) => [t.id, Number(rateCurrency === "ARS" ? t.monthly_price_ars : t.monthly_price_usd)]),
+  );
   const draftIds = new Set(roomTypes.map((rt) => rt.id).filter(Boolean));
   const removed = (existingTypes ?? []).filter((t) => t.is_active && !draftIds.has(t.id));
   if (removed.length > 0) {
@@ -215,7 +221,14 @@ export async function applyRoomTypesUpdate(
   }
 
   for (const rt of roomTypes) {
-    const monthlyPriceUsd = roundUsd(rt.monthlyPriceUsd);
+    // DR89: la moneda elegida es la fuente de verdad; la otra se deriva con el dólar del día.
+    const nativeArs = rateCurrency === "ARS" ? roundArs(rt.monthlyPriceArs ?? 0) : null;
+    // Si el monto en pesos no cambió, no se re-deriva el USD guardado: cambia solo cuando la residencia cambia su tarifa.
+    const before = (existingTypes ?? []).find((t) => t.id === rt.id);
+    const unchangedArs = nativeArs != null && before != null && Number(before.monthly_price_ars) === nativeArs && Number(before.monthly_price_usd) > 0;
+    const monthlyPriceUsd = nativeArs != null ? (unchangedArs ? Number(before!.monthly_price_usd) : arsToUsdExact(nativeArs, arsPerUsd)) : roundUsd(rt.monthlyPriceUsd);
+    const monthlyPriceArs = nativeArs ?? roundArs(usdToArs(monthlyPriceUsd, arsPerUsd));
+    const nativePrice = nativeArs ?? monthlyPriceUsd;
     const baseFields = {
       name: rt.name,
       gender_policy: rt.genderPolicy || null,
@@ -223,7 +236,7 @@ export async function applyRoomTypesUpdate(
       features: rt.features,
       capacity_per_room: rt.capacityPerRoom,
       monthly_price_usd: monthlyPriceUsd,
-      monthly_price_ars: roundArs(usdToArs(monthlyPriceUsd, arsPerUsd)),
+      monthly_price_ars: monthlyPriceArs,
       is_active: true,
     };
 
@@ -263,8 +276,8 @@ export async function applyRoomTypesUpdate(
         changedByUserId: sessionUserId,
         fieldName: "monthly_price",
         oldValue: oldPrice,
-        newValue: monthlyPriceUsd,
-        currencyCode: "USD",
+        newValue: nativePrice,
+        currencyCode: rateCurrency,
       });
     } else {
       const { data: inserted, error } = await admin
@@ -363,11 +376,13 @@ export async function applyApprovedEdit(
       const { data: residence } = await admin.from("residences").select("id").eq("id", edit.residence_id).single();
       if (!residence) return { ok: false, error: "La residencia ya no existe." };
       const rate = await getCurrentExchangeRate();
+      const { data: currencyRow } = await admin.from("residences").select("rate_currency").eq("id", edit.residence_id).single();
       const result = await applyRoomTypesUpdate(admin, {
         residenceId: edit.residence_id,
         sessionUserId: reviewerUserId,
         roomTypes: (newValue.roomTypes as RoomTypeEditInput[]) ?? [],
         arsPerUsd: rate.arsPerUsd,
+        rateCurrency: parseRateCurrency(currencyRow?.rate_currency),
       });
       if (!result.ok) return { ok: false, error: result.error };
       return { ok: true };

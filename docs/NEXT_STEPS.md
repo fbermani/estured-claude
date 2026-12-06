@@ -2,6 +2,13 @@
 
 # EstuRed — Próximos pasos
 
+## Tarifa en pesos o dólares, DR89 — 2026-12-06
+
+- [x] Docs (`00`, `03`, `06`, `08`, `09`) y código en `staging`; migración 0122 aplicada en dev (demos en pesos: `casa-almagro-estudiantes-demo` al día, `casa-san-telmo-demo` con ajuste vencido). Sin commit.
+- [ ] **[Dueño]** Migración 0122 en prod antes de publicar en `main` (SQL Editor prod: pegar `db/migrations/0122_rate_currency.sql`).
+- [ ] Pendiente: `FichaSummary`, `ResidencePlate`, `CostBreakdown`, `ResidenceCard` y pins del mapa muestran USD derivado con «≈ ARS» (puede diferir del ARS nativo); renovaciones y cambios de estadía siguen en USD.
+- [ ] Revisión legal del aviso de cotización (igual que DR72).
+
 ## Pantalla de confirmar pago, DR88 — 2026-12-06
 
 - [x] Docs y código en `staging`; migración 0121 aplicada en dev. Sin commit.

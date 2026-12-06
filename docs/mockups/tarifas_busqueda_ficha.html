@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock: tarifas en búsqueda y ficha</title>
+<style>
+  :root{
+    --ink:#1d2722; --ink-soft:#44524b; --ink-faint:#5f6c65;
+    --line:#e8e0d2; --line-2:#ded4c2; --cream:#fbf6ec; --cream-2:#f4ecdc; --paper:#fffdf8;
+    --forest:#1f7d5c; --forest-600:#166349; --forest-700:#0f4d39; --forest-ink:#0c3a2c; --forest-tint:#e2f1ea;
+    --orange-700:#9a4118; --orange-tint:#fde7da;
+    --mint:#d7efe2; --lilac:#e7e2f8; --lilac-fg:#5b4ea8; --sky:#d9ebf5; --sky-fg:#2a6a91;
+    --r-card:22px; --r-field:12px;
+    --shadow-anchor:0 1px 0 rgb(29 39 34/.04),0 1px 2px rgb(29 39 34/.06),0 6px 18px -6px rgb(29 39 34/.14),inset 0 1px 0 rgb(255 255 255/.9);
+    --shadow-float:0 4px 12px rgb(29 39 34/.08),0 12px 40px rgb(29 39 34/.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.45 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+  h1,h2,h3,.disp{font-family:"Bricolage Grotesque","Hanken Grotesk",system-ui,sans-serif;letter-spacing:-.01em}
+  h1{font-size:26px;margin:0 0 2px} h2{font-size:22px;margin:0 0 4px} h3{margin:0}
+  .muted{color:var(--ink-soft)} .faint{color:var(--ink-faint)}
+  .top{position:sticky;top:0;z-index:30;background:var(--cream);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  .seg{display:inline-flex;background:var(--cream-2);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;min-height:40px;padding:0 18px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--forest-700);color:#fff}
+  button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+  .sec{margin:0 0 44px}
+  .tag-section{display:inline-block;font-size:13px;font-weight:700;color:var(--forest-700);background:var(--forest-tint);border-radius:999px;padding:3px 12px;margin-bottom:10px}
+
+  /* Tarjeta de /search (modo grilla) */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+  .card{position:relative;display:grid;grid-template-rows:auto 1fr auto;background:var(--paper);border:1.5px solid var(--line-2);border-radius:var(--r-card);box-shadow:var(--shadow-anchor)}
+  .ph{height:136px;border-radius:calc(var(--r-card) - 2px) calc(var(--r-card) - 2px) 0 0;background:var(--forest-700);background-image:repeating-linear-gradient(45deg,transparent 0 12px,rgb(255 255 255/.05) 12px 13px);display:flex;align-items:flex-end;padding:10px;color:#fff;font-size:13px}
+  .cbody{padding:12px 14px 10px;display:grid;gap:8px;align-content:start}
+  .cbody h3{font-size:17px;line-height:1.2}
+  .zone{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:4px}
+  .zone .z{font-size:15px;font-weight:600;color:var(--forest-700)}
+  .chip{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+  .mint{background:var(--mint);color:var(--forest-700)} .lilac{background:var(--lilac);color:var(--lilac-fg)} .sky{background:var(--sky);color:var(--sky-fg)}
+  .warn{background:var(--orange-tint);color:var(--orange-700)}
+  .adj{background:var(--cream-2);color:var(--forest-700);border:1px solid var(--line-2)}
+  .chip.has-info{gap:6px;padding:2px 6px 2px 10px;cursor:pointer;transition:background-color .15s,border-color .15s}
+  .chip.has-info:hover,.tw.open .chip.has-info{border-color:var(--forest-700)}
+  .chip.has-info .gl{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1.5px solid currentColor;border-radius:999px;font-size:11px;font-weight:700;line-height:1}
+  .chip.warn.has-info{border:1px solid #f3c4a8}
+  .price-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+  .price-line .d{font-size:13px;color:var(--ink-faint)}
+  .big{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:22px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .per{font-size:13px;color:var(--ink-faint)}
+  .sub{display:flex;align-items:center;gap:2px;font-size:12.5px;color:var(--ink-faint);font-variant-numeric:tabular-nums;min-height:28px}
+  .chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:26px}
+  ul.feat{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px;color:var(--ink-soft)}
+  ul.feat li{display:flex;gap:8px}
+  ul.feat i{font-style:normal;color:var(--forest-700);width:18px;text-align:center}
+  .cfoot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);background:var(--cream);padding:10px 14px;border-radius:0 0 calc(var(--r-card) - 2px) calc(var(--r-card) - 2px)}
+  .status{font-size:12px;font-weight:700;background:var(--forest-tint);color:var(--forest-700);border-radius:999px;padding:3px 10px;flex-basis:100%}
+  .btn{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--forest);color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+  .btn.out{background:transparent;color:var(--ink);border:1.5px solid var(--line-2)}
+
+  /* Tooltips / paneles */
+  .tw{position:relative;display:inline-flex;align-items:center}
+  .ib{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border:0;background:none;border-radius:999px;cursor:pointer;padding:0}
+  .ib span{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid var(--ink-faint);border-radius:999px;font-size:12px;font-weight:700;color:var(--ink-faint);line-height:1}
+  .pop{display:none;position:absolute;bottom:calc(100% + 4px);left:0;z-index:40;width:250px;max-width:78vw;background:var(--paper);border:1.5px solid var(--line-2);border-radius:var(--r-field);box-shadow:var(--shadow-float);padding:12px 14px;font-size:13px;line-height:1.45;color:var(--ink-soft);text-align:left;font-weight:400;cursor:auto}
+  .pop b.t{display:block;color:var(--ink);font-size:13px;margin-bottom:6px}
+  .pop ul{margin:0;padding-left:16px;display:grid;gap:4px} .pop li strong{color:var(--ink);font-variant-numeric:tabular-nums}
+  .pop .ok{margin-top:6px;border:0;background:none;color:var(--forest-700);font:inherit;font-size:12px;font-weight:700;text-decoration:underline;min-height:36px;padding:0;cursor:pointer}
+  .tw.open{z-index:41} .tw.open .pop{display:block}
+  @media (hover:hover){.tw:hover .pop{display:block} .tw:hover{z-index:41} .pop .ok{display:none}}
+    .tw > .ib ~ .pop{left:-72px}
+  .foot .pop{bottom:calc(100% + 4px)}
+
+  /* Ficha */
+  .ficha{background:var(--paper);border:1.5px solid var(--line-2);border-radius:var(--r-card);padding:20px;box-shadow:var(--shadow-anchor)}
+  .pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;font-size:14px}
+  .pick button{border:1.5px solid var(--line-2);background:var(--paper);min-height:36px;padding:0 14px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer}
+  .pick button[aria-pressed="true"]{background:var(--forest-tint);border-color:var(--forest-700);color:var(--forest-700)}
+  .adjbox{background:var(--cream-2);border:1.5px solid var(--line);border-radius:var(--r-field);padding:12px 16px;margin:12px 0 16px;font-size:14px;color:var(--ink-soft)}
+  .adjbox.stale{background:var(--orange-tint);border-color:#f3c4a8}
+  .adjbox b{display:block;color:var(--ink);margin-bottom:4px}
+  .adjbox ul{margin:0;padding-left:18px;display:grid;gap:3px} .adjbox strong{color:var(--ink);font-variant-numeric:tabular-nums}
+  .rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+  .room{display:flex;flex-direction:column;gap:10px;background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-card);padding:12px;box-shadow:0 1px 2px rgb(29 39 34/.05),0 4px 16px rgb(29 39 34/.07)}
+  .fig{aspect-ratio:16/10;border-radius:var(--r-field);background:var(--forest-700);background-image:repeating-linear-gradient(45deg,transparent 0 12px,rgb(255 255 255/.05) 12px 13px);display:flex;align-items:flex-end;padding:8px;color:#fff;font-size:13px;font-weight:700}
+  .room h3{font-size:20px;line-height:1.15;margin-top:6px}
+  .room .big{font-size:28px;line-height:1}
+  .room .sub2{font-size:14px;color:var(--ink-soft);margin-top:4px;font-variant-numeric:tabular-nums}
+  .foot{margin-top:14px;font-size:14px;color:var(--ink-faint);display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+
+  /* Las dos aclaraciones */
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .two .box{background:var(--paper);border:1.5px solid var(--line-2);border-radius:var(--r-card);padding:16px}
+  .two .box h3{font-size:16px;margin-bottom:2px}
+  .two .box .where{font-size:13px;color:var(--ink-faint);margin:0 0 10px}
+  .two .pp{border:1.5px solid var(--line-2);border-radius:var(--r-field);padding:12px 14px;font-size:13px;color:var(--ink-soft);background:var(--paper)}
+  .two .pp ul{margin:0;padding-left:16px;display:grid;gap:4px} .two .pp strong{color:var(--ink)}
+  .two .pp b.t{display:block;color:var(--ink);margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1 class="disp">Mock de tarifas</h1>
+      <span class="muted" style="font-size:14px">Búsqueda y ficha, con datos de ejemplo. Pasá el mouse o tocá los avisos.</span>
+    </div>
+    <div class="seg" role="group" aria-label="Ver precios en">
+      <button id="bUsd" aria-pressed="true">Ver en USD</button>
+      <button id="bArs" aria-pressed="false">Ver en pesos</button>
+    </div>
+  </div>
+
+  <section class="sec" aria-labelledby="s1">
+    <span class="tag-section">1 · Resultados de /search</span>
+    <h2 id="s1" class="disp">Residencias en Córdoba</h2>
+    <p class="muted" style="margin:0 0 14px;font-size:14px">Ordenadas por precio referencial, de menor a mayor.</p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="s2">
+    <span class="tag-section">2 · Ficha, sección Tarifas</span>
+    <div class="ficha">
+      <div class="pick" role="group" aria-label="Residencia de la ficha">
+        <span class="muted">Ver la ficha de:</span>
+        <span id="pickBtns" style="display:contents"></span>
+      </div>
+      <h2 id="s2" class="disp">Tarifas</h2>
+      <div id="adjbox"></div>
+      <div class="rooms" id="rooms"></div>
+      <p class="foot" id="foot"></p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="s3">
+    <span class="tag-section">3 · Las dos aclaraciones, sin repetir info</span>
+    <div class="two" id="two"></div>
+  </section>
+</div>
+
+<script>
+  const RATE = 1480, DATE = "6 dic 2026";
+  const r5 = n => Math.round(n/5)*5, r500 = n => Math.round(n/500)*500;
+  const fmtN = n => new Intl.NumberFormat("es-AR",{maximumFractionDigits:0}).format(n);
+  const usd = n => "USD " + fmtN(n), ars = n => "$" + fmtN(n);
+
+  // cur = moneda en que la residencia anuncia la tarifa
+  const R = [
+    { id:"nogal", n:"Casa Nogal (demo)", z:"Nueva Córdoba", g:["Mixta","mint"], uni:"UNC, 4 cuadras", types:"Individual, Doble y Triple",
+      cur:"USD", adj:null, rooms:[["Individual",320],["Doble",260],["Triple",220]] },
+    { id:"palermo", n:"Residencia Palermo (demo)", z:"Güemes", g:["Mujeres","lilac"], uni:"UTN, 6 cuadras", types:"Individual, Doble y Triple",
+      cur:"ARS", adj:{ every:3, next:"mar 2027", state:"ok" }, rooms:[["Individual",620000],["Doble",480000],["Triple",390000]] },
+    { id:"rivera", n:"Residencia Rivera (demo)", z:"Alta Córdoba", g:["Hombres","sky"], uni:"UNC, 9 cuadras", types:"Individual, Doble y Triple",
+      cur:"ARS", adj:{ every:3, last:"jul 2026", state:"stale" }, rooms:[["Individual",480000],["Doble",400000],["Triple",350000]] }
+  ];
+  // valores por moneda: la original exacta, la otra derivada y redondeada
+  function val(cur, amt, want){
+    if(cur===want) return { v:amt, derived:false };
+    return { v: want==="USD" ? r5(amt/RATE) : r500(amt*RATE), derived:true };
+  }
+  R.forEach(r => { r.rooms = r.rooms.map(([name,amt]) => ({name, amt})); r.from = Math.min(...r.rooms.map(x=>x.amt)); });
+
+  let mode = "USD", pick = "palermo";
+  const fmtIn = (cur,v) => cur==="USD" ? usd(v) : ars(v);
+  const other = m => m==="USD" ? "ARS" : "USD";
+
+  /* ---------- Aclaración 1: cotización (la existente, con bullets) ---------- */
+  const tip1 = () => `<b class="t">Valores con ≈: referenciales</b>
+    <ul>
+      <li>Usan el dólar blue (venta) de hoy: <strong>${ars(RATE)}</strong>.</li>
+      <li>El pago de la reserva y el fee EstuRed quedan fijos en pesos con la cotización del día en que enviás la solicitud.</li>
+      <li>Los pagos posteriores se acuerdan con la residencia.</li>
+    </ul>`;
+
+  /* ---------- Aclaración 2: tarifa de la residencia (nueva) ---------- */
+  function tip2(r){
+    const base = r.cur==="USD"
+      ? `<li>Tarifa anunciada en dólares.</li><li>Sin ajuste previsto.</li>`
+      : `<li>Tarifa anunciada en pesos.</li><li>Ajusta por IPC cada ${r.adj.every} meses.</li>` +
+        (r.adj.state==="ok" ? `<li>Próximo ajuste: <strong>${r.adj.next}</strong>.</li>`
+          : `<li>Última actualización: <strong>${r.adj.last}</strong>. Falta cargar el último ajuste: el valor vigente puede ser mayor.</li>`);
+    return { title: r.cur==="USD" ? "Tarifa de la residencia" : "Cómo ajusta esta residencia", list: base };
+  }
+  const tip2Html = r => { const t = tip2(r); return `<b class="t">${t.title}</b><ul>${t.list}</ul>`; };
+
+  function infoBtn(label){ return `<button class="ib" type="button" aria-label="${label}" aria-expanded="false"><span aria-hidden="true">i</span></button>`; }
+  const tw = (btn, html, extra="") => `<span class="tw ${extra}">${btn}<span class="pop" role="note">${html}<button class="ok" type="button">Entendido</button></span></span>`;
+
+  /* ---------- Tarjeta de búsqueda ---------- */
+  function card(r){
+    const m = val(r.cur, r.from, mode), o = val(r.cur, r.from, other(mode));
+    const bigTxt = (m.derived ? "≈ " : "") + fmtIn(mode, m.v);
+    const subTxt = (o.derived ? "≈ " : "") + fmtIn(other(mode), o.v);
+    const subNote = (m.derived || o.derived) ? tw(infoBtn("Más información sobre el valor aproximado"), tip1()) : "";
+    let tag = "";
+    if(r.adj && r.adj.state==="ok")    tag = tw(`<span class="chip adj has-info" tabindex="0" role="button" aria-label="Ajusta por IPC: más información">Ajusta por IPC <span class="gl" aria-hidden="true">i</span></span>`, tip2Html(r));
+    if(r.adj && r.adj.state==="stale") tag = tw(`<span class="chip warn has-info" tabindex="0" role="button" aria-label="Tarifa de ${r.adj.last}: más información">Tarifa de ${r.adj.last} <span class="gl" aria-hidden="true">i</span></span>`, tip2Html(r));
+    return `<article class="card" aria-label="${r.n}">
+      <div class="ph">Foto de ${r.n}</div>
+      <div class="cbody">
+        <div>
+          <h3>${r.n}</h3>
+          <div class="zone"><span class="z">📍 ${r.z}</span><span class="chip ${r.g[1]}">${r.g[0]}</span></div>
+        </div>
+        <div>
+          <div class="price-line"><span class="d">desde</span><span class="big">${bigTxt}</span><span class="per">/mes</span></div>
+          <div class="sub">${subTxt} ${subNote}</div>
+          <div class="chips">${tag}</div>
+        </div>
+        <ul class="feat"><li><i>🎓</i>${r.uni}</li><li><i>🛏</i>${r.types}</li></ul>
+      </div>
+      <div class="cfoot">
+        <span class="status">Disponibilidad informada</span>
+        <a class="btn" href="#">Ver residencia ›</a>
+      </div>
+    </article>`;
+  }
+
+  /* ---------- Ficha: tarifas ---------- */
+  function ficha(){
+    const r = R.find(x=>x.id===pick);
+    document.getElementById("pickBtns").innerHTML = R.map(x=>`<button type="button" data-p="${x.id}" aria-pressed="${x.id===pick}">${x.n.replace(" (demo)","")}</button>`).join("");
+    const t = tip2(r);
+    document.getElementById("adjbox").innerHTML = `<div class="adjbox ${r.adj&&r.adj.state==="stale"?"stale":""}"><b>${t.title}</b><ul>${t.list}</ul></div>`;
+    let anyDerived = false;
+    document.getElementById("rooms").innerHTML = r.rooms.map((rt,i)=>{
+      const m = val(r.cur, rt.amt, mode), o = val(r.cur, rt.amt, other(mode));
+      if(m.derived||o.derived) anyDerived = true;
+      return `<div class="room">
+        <div class="fig">${rt.name}</div>
+        <div><span class="chip mint">Disponibilidad informada</span>
+          <h3 class="disp">${rt.name}</h3></div>
+        <div><span class="big">${m.derived?"≈ ":""}${fmtIn(mode,m.v)}</span> <span class="per" style="font-size:15px;font-weight:600">/mes</span>
+          <div class="sub2">${o.derived?"≈ ":""}${fmtIn(other(mode),o.v)}</div></div>
+        <a class="btn out" href="#" style="margin-top:auto">Pedir esta habitación</a>
+      </div>`;
+    }).join("");
+    document.getElementById("foot").innerHTML = `Los valores con ≈ son referenciales: dólar blue de hoy, ${ars(RATE)}. ` + tw(infoBtn("Más información sobre los valores referenciales"), tip1(), "foot");
+  }
+
+  function dos(){
+    const r = R[1];
+    document.getElementById("two").innerHTML = `
+      <div class="box"><h3 class="disp">Aclaración 1 · Cotización (la actual, más corta)</h3>
+        <p class="where">Aparece en el ⓘ junto a cualquier valor con ≈. Solo habla de la conversión.</p>
+        <div class="pp">${tip1()}</div></div>
+      <div class="box"><h3 class="disp">Aclaración 2 · Tarifa de la residencia (nueva)</h3>
+        <p class="where">Aparece en la etiqueta «Ajusta por IPC» de la tarjeta y como bloque visible en la ficha. Solo habla de cómo cobra la residencia.</p>
+        <div class="pp">${tip2Html(r)}</div></div>`;
+  }
+
+  function render(){
+    const list = [...R].sort((a,b)=> val(a.cur,a.from,"USD").v - val(b.cur,b.from,"USD").v);
+    document.getElementById("grid").innerHTML = list.map(card).join("");
+    ficha(); dos();
+  }
+
+  const bU = document.getElementById("bUsd"), bA = document.getElementById("bArs");
+  bU.onclick = () => { mode="USD"; bU.setAttribute("aria-pressed","true"); bA.setAttribute("aria-pressed","false"); render(); };
+  bA.onclick = () => { mode="ARS"; bA.setAttribute("aria-pressed","true"); bU.setAttribute("aria-pressed","false"); render(); };
+
+  document.addEventListener("click", e => {
+    const p = e.target.closest("[data-p]");
+    if(p){ pick = p.dataset.p; ficha(); return; }
+    const ok = e.target.closest(".ok");
+    const trigger = e.target.closest(".tw > .ib, .tw > .chip");
+    document.querySelectorAll(".tw.open").forEach(t => { if(!trigger || t !== trigger.parentElement) t.classList.remove("open"); });
+    if(ok){ ok.closest(".tw").classList.remove("open"); return; }
+    if(trigger){ trigger.parentElement.classList.toggle("open"); }
+  });
+  document.addEventListener("keydown", e => {
+    if(e.key==="Escape") document.querySelectorAll(".tw.open").forEach(t=>t.classList.remove("open"));
+    if((e.key==="Enter"||e.key===" ") && e.target.matches(".tw > .chip")){ e.preventDefault(); e.target.parentElement.classList.toggle("open"); }
+  });
+  render();
+</script>
+</body>
+</html>

@@ -34,7 +34,8 @@ import { FavoriteButton } from "@/app/(public)/residencias/[slug]/FavoriteButton
 import { toggleStudentFavorite, toggleFamilyFavorite } from "@/app/students/favorites/actions";
 import { JoinWaitlistForm } from "@/app/(public)/residencias/[slug]/JoinWaitlistForm";
 import { residenceJsonLd } from "@/lib/seo/residenceJsonLd";
-import { usdToArsRounded } from "@/lib/mock/exchange";
+import { roundArs, usdToArsRounded } from "@/lib/mock/exchange";
+import { arsToUsdRounded, parseRateCurrency, rateNoticeBullets } from "@/lib/pricing/rateDisplay";
 import { getResidenceLocation } from "@/lib/residences/residenceLocation";
 import { startingPriceUsd, typeAvailabilityState } from "@/lib/availability/typeAvailability";
 import { initialPaymentConfigFromRow } from "@/lib/reservations/initialPayment";
@@ -45,7 +46,7 @@ import { HeroCta } from "@/components/residences/ficha/HeroCta";
 import { ResidencePlate } from "@/components/residences/ficha/ResidencePlate";
 import { EssentialsStrip } from "@/components/residences/ficha/EssentialsStrip";
 import { buildEssentialCells } from "@/lib/residences/fichaEssentials";
-import { applyPromotion, normalizeDepositMode } from "@/lib/applications/reservationMoney";
+import { applyPromotion, normalizeDepositMode, todayIso } from "@/lib/applications/reservationMoney";
 import { loadFamilyViewer, loadStudentViewer, type LinkedStudent, type StudentViewer } from "@/app/(public)/residencias/[slug]/loadViewerContext";
 import { findUniversitiesByName, haversineDistanceKm, withoutOtherUniversity } from "@/lib/data/buenosAiresUniversities";
 import { roomTypeSubtitle } from "@/lib/residences/fichaConditions";
@@ -217,17 +218,26 @@ export async function FichaView({
   });
 
   // Tipos de habitación listos para mostrar: la disponibilidad sale SOLO del tipo (D3/H03).
+  // DR89: si la residencia anuncia en pesos, la tarifa real es `monthly_price_ars`; el USD es el equivalente del día (redondeado a 5).
+  const rateCurrency = parseRateCurrency(residence.rate_currency);
+  const rateIsArs = rateCurrency === "ARS";
+  const promotedArs = (rt: (typeof roomTypes)[number]) => applyPromotion(Number(rt.monthly_price_ars), rt.promotion?.discountPercent);
+  const rateNotice = rateIsArs
+    ? rateNoticeBullets({ currency: "ARS", policy: residence.adjustment_policy, nextOn: residence.rate_next_adjustment_on, today: todayIso() })
+    : null;
   const fichaTypes: FichaRoomType[] = roomTypes.map((rt) => ({
     id: rt.id,
     name: rt.name,
-    priceUsd: applyPromotion(Number(rt.monthly_price_usd), rt.promotion?.discountPercent),
+    priceUsd: rateIsArs ? arsToUsdRounded(promotedArs(rt), rate.arsPerUsd) : applyPromotion(Number(rt.monthly_price_usd), rt.promotion?.discountPercent),
     ...(rt.promotion
       ? {
-          listPriceUsd: Number(rt.monthly_price_usd),
+          listPriceUsd: rateIsArs ? arsToUsdRounded(Number(rt.monthly_price_ars), rate.arsPerUsd) : Number(rt.monthly_price_usd),
+          ...(rateIsArs ? { listPriceArs: roundArs(Number(rt.monthly_price_ars)) } : {}),
           promotion: { label: rt.promotion.label, percent: rt.promotion.discountPercent, endsOn: rt.promotion.endsOn },
         }
       : {}),
-    arsRounded: usdToArsRounded(applyPromotion(Number(rt.monthly_price_usd), rt.promotion?.discountPercent), rate.arsPerUsd),
+    ...(rateIsArs ? { rateCurrency: "ARS" as const } : {}),
+    arsRounded: rateIsArs ? roundArs(promotedArs(rt)) : usdToArsRounded(applyPromotion(Number(rt.monthly_price_usd), rt.promotion?.discountPercent), rate.arsPerUsd),
     // Foto del tipo: la primera que la residencia clasificó «Por tipo de habitación» con este nombre (sin ella: ilustración de marca).
     ...(() => {
       const photoUrl = photos.find((p) => p.category === "room_type" && p.roomTypeName === rt.name)?.url;
@@ -583,6 +593,7 @@ export async function FichaView({
                     waitlistTypeIds={mode === "student" ? waitlistTypeIds : []}
                     mode={cardsMode}
                     slug={slug}
+                    rateNotice={rateNotice}
                   />
                 ) : (
                   <EmptyState

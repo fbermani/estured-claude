@@ -62,7 +62,7 @@ export function useProfileDraft<Room extends object, Conditions extends object>(
   source: ProfileDraftSource;
   setters: ProfileDraftSetters<Room, Conditions>;
   /** Valores por defecto de un tipo de habitación, para completar los campos faltantes de un borrador viejo. */
-  roomTemplate: { name: string; roomCount: number; capacityPerRoom: number; monthlyPriceUsd: number };
+  roomTemplate: { name: string; roomCount: number; capacityPerRoom: number; monthlyPriceUsd: number; monthlyPriceArs: number };
 }) {
   const value = toProfileDraftData(source);
 

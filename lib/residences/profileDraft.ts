@@ -122,7 +122,7 @@ export function mergeByTemplate<T extends object>(raw: unknown, base: T): T {
 const OPTIONAL_STRING_KEYS = ["id", "genderPolicy", "bathroomType"] as const;
 
 /** Sanea los tipos de habitación guardados contra una plantilla (campos con el tipo correcto, hasta 12 tipos). */
-export function sanitizeRoomTypes(raw: unknown, template: { name: string; roomCount: number; capacityPerRoom: number; monthlyPriceUsd: number }): Record<string, unknown>[] | undefined {
+export function sanitizeRoomTypes(raw: unknown, template: { name: string; roomCount: number; capacityPerRoom: number; monthlyPriceUsd: number; monthlyPriceArs?: number }): Record<string, unknown>[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const out: Record<string, unknown>[] = [];
   for (const item of raw.slice(0, 12)) {
@@ -133,6 +133,7 @@ export function sanitizeRoomTypes(raw: unknown, template: { name: string; roomCo
       roomCount: num(item.roomCount) ?? template.roomCount,
       capacityPerRoom: num(item.capacityPerRoom) ?? template.capacityPerRoom,
       monthlyPriceUsd: num(item.monthlyPriceUsd) ?? template.monthlyPriceUsd,
+      monthlyPriceArs: num(item.monthlyPriceArs) ?? template.monthlyPriceArs ?? 0,
     };
     for (const key of OPTIONAL_STRING_KEYS) {
       const v = str(item[key], 80);

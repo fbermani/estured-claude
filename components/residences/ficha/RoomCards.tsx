@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { StatusTag } from "@/components/ui/StatusTag";
 import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
+import { PriceViewToggle } from "@/components/ui/PriceViewToggle";
 import { BrandBackdrop } from "@/components/residences/ficha/BrandBackdrop";
 import { modeOpensSheet, type RequestPanelMode } from "@/lib/residences/requestPanelMode";
-import { formatArs, formatUsd } from "@/lib/mock/exchange";
+import { formatArs, formatUsd, usdToArsRounded } from "@/lib/mock/exchange";
 import { formatDateOnly } from "@/lib/dates/formatDateOnly";
 import { STALE_ROOM_MESSAGE, isTypeRequestable, typeAvailabilityMode } from "@/lib/availability/typeAvailability";
 import { useReservationSelection } from "@/components/residences/reservationSelection";
@@ -43,10 +44,13 @@ export function RoomCards({
   waitlistTypeIds,
   mode,
   slug,
+  rateNotice = null,
 }: {
   roomTypes: FichaRoomType[];
   /** Quién mira: define qué hace el botón (abrir el panel, ir a ingresar o no mostrarse). */
   mode: RequestPanelMode;
+  /** DR89: aviso de ajuste por IPC de la residencia (tarifa en pesos); `null` si anuncia en dólares o no ajusta. */
+  rateNotice?: { label: string; tone: "info" | "warning"; bullets: string[] } | null;
   slug: string;
   arsPerUsd: number;
   /** Tipos completos en los que el estudiante puede sumarse a la lista de espera (vacío = no se ofrece). */
@@ -100,6 +104,19 @@ export function RoomCards({
           </div>
         </div>
       )}
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <PriceViewToggle />
+      </div>
+      {rateNotice && (
+        <div className="mb-3 rounded-field border-[1.5px] border-line bg-cream-2 p-3 text-[14px] leading-snug text-ink-soft">
+          <b className="block font-semibold text-ink">Cómo ajusta esta residencia</b>
+          <ul className="m-0 mt-1 grid list-disc gap-0.5 pl-5">
+            {rateNotice.bullets.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <ul
         ref={trackRef}
         onScroll={carousel ? syncEdges : undefined}
@@ -143,20 +160,34 @@ export function RoomCards({
               </div>
 
               <div className={`min-w-0 ${dim ? "opacity-60" : ""}`}>
-                {rt.listPriceUsd != null && (
-                  <p className="text-sm font-semibold tabular-nums text-ink-faint line-through">
-                    <span className="sr-only">Antes </span>
-                    {formatUsd(rt.listPriceUsd)}
-                  </p>
-                )}
-                <p className="font-display text-[28px] font-bold leading-none tracking-tight tabular-nums text-ink">
-                  <span className="whitespace-nowrap">{formatUsd(rt.priceUsd)}</span>{" "}
-                  <small className="font-sans text-[15px] font-semibold tracking-normal text-ink-faint">/mes</small>
-                </p>
-                <p className="mt-1 flex items-center text-[14px] tabular-nums text-ink-soft">
-                  ≈ {formatArs(rt.arsRounded)}
-                  {!carousel && <ExchangeRateNote compact />}
-                </p>
+                {(["usd", "ars"] as const).map((view) => {
+                  const isUsd = view === "usd";
+                  const arsNative = rt.rateCurrency === "ARS";
+                  const mainDerived = isUsd ? arsNative : !arsNative;
+                  const before = isUsd ? rt.listPriceUsd : rt.listPriceArs ?? (rt.listPriceUsd != null ? usdToArsRounded(rt.listPriceUsd, arsPerUsd) : undefined);
+                  return (
+                    <div key={view} className={isUsd ? "pv-usd" : "pv-ars"}>
+                      {before != null && (
+                        <p className="text-sm font-semibold tabular-nums text-ink-faint line-through">
+                          <span className="sr-only">Antes </span>
+                          {isUsd ? formatUsd(before) : formatArs(before)}
+                        </p>
+                      )}
+                      <p className="font-display text-[28px] font-bold leading-none tracking-tight tabular-nums text-ink">
+                        <span className="whitespace-nowrap">
+                          {mainDerived && "≈ "}
+                          {isUsd ? formatUsd(rt.priceUsd) : formatArs(rt.arsRounded)}
+                        </span>{" "}
+                        <small className="font-sans text-[15px] font-semibold tracking-normal text-ink-faint">/mes</small>
+                      </p>
+                      <p className="mt-1 flex items-center text-[14px] tabular-nums text-ink-soft">
+                        {mainDerived ? "" : "≈ "}
+                        {isUsd ? formatArs(rt.arsRounded) : formatUsd(rt.priceUsd)}
+                        {!carousel && <ExchangeRateNote compact variant={arsNative ? "usdDerived" : "before"} />}
+                      </p>
+                    </div>
+                  );
+                })}
                 {rt.promotion && (
                   <p className="mt-1 text-[13px] font-bold text-forest-700">
                     {rt.promotion.label}: −{rt.promotion.percent}%
@@ -224,8 +255,8 @@ export function RoomCards({
         })}
       </ul>
       <p className="mt-3 text-sm leading-snug text-ink-faint">
-        Los pesos son referenciales, según la cotización de referencia de hoy (ARS {Math.round(arsPerUsd).toLocaleString("es-AR")}).
-        <ExchangeRateNote showNote={carousel} />
+        {roomTypes.some((t) => t.rateCurrency === "ARS") ? "Los dólares son referenciales" : "Los pesos son referenciales"}, según la cotización de referencia de hoy (ARS {Math.round(arsPerUsd).toLocaleString("es-AR")}).
+        <ExchangeRateNote showNote={carousel} variant={roomTypes.some((t) => t.rateCurrency === "ARS") ? "usdDerived" : "before"} />
       </p>
     </div>
   );
