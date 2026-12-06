@@ -32,9 +32,24 @@ export async function createPendingResidencePayment(
     status: "pending",
     ...(params.collection ?? {}),
   });
-  if (error) {
-    console.error("[residence-payment] no se pudo crear la fila pending:", error);
-    return false;
+  if (!error) return true;
+  if (error.code === "23505") {
+    // Fila `pending` que quedó de una vuelta anterior (la solicitud se pausó o se reactivó sin llegar a «Pago recibido»): `application_request_id`
+    // es único, así que se reutiliza con los datos nuevos en vez de dejar la solicitud sin poder habilitar el pago.
+    const { data: reused, error: reuseError } = await admin
+      .from("external_residence_payments")
+      .update({
+        chosen_method: params.collection?.chosen_method ?? null,
+        expected_amount_usd: params.collection?.expected_amount_usd ?? null,
+        expected_amount_ars: params.collection?.expected_amount_ars ?? null,
+        instructions_snapshot: params.collection?.instructions_snapshot ?? null,
+      })
+      .eq("application_request_id", params.applicationId)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+    if (!reuseError && reused) return true;
   }
-  return true;
+  console.error("[residence-payment] no se pudo crear la fila pending:", error);
+  return false;
 }
