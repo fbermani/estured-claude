@@ -1166,6 +1166,7 @@ Reglas:
 | `admin_alert_sent_at` | timestamptz null | *(DR63 (j) 1, 0102)* Marca de la alerta al admin a las 72 h. Evita que el job la repita. Interna: sin `grant select` a `authenticated` |
 | `reopen_count` | integer not null default 0 | *(DR66 (a), 0110)* Veces que la residencia volvió a habilitar el pago. Tope 2 (en código, `lib/payments/reopenCap.ts`); después solo Soporte. Solo service role |
 | `admin_escalated_at` | timestamptz null | *(DR66 (a), 0110)* Marca del escalado a los 7 días sin respuesta a todos los superadmin (una vez). Se limpia en cada evento nuevo. Solo service role |
+| `proof_requested_at` | timestamptz null | *(DR88, 0121)* Último «Pedir comprobante» de la residencia. Tope de 1 cada 12 h (en código). Solo se usa con el pago en `student_reported_paid`. Solo service role |
 | `created_at` | timestamptz | Alta |
 | `updated_at` | timestamptz | Actualización |
 

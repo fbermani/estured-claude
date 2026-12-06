@@ -17,12 +17,16 @@ const RELATED = (applicationId: string) => ({
   category: "requests_reservations" as const,
 });
 
-export type ResidenceNoticeKind = "student_reported_paid" | "student_payment_issue" | "reminder_reported_paid" | "reminder_payment_issue";
+export type ResidenceNoticeKind = "student_reported_paid" | "student_proof_attached" | "student_payment_issue" | "reminder_reported_paid" | "reminder_payment_issue";
 
 const RESIDENCE_COPY: Record<ResidenceNoticeKind, (isMinor: boolean) => { title: string; body: string }> = {
   student_reported_paid: () => ({
     title: "El estudiante avisó que pagó",
     body: "Revisá que el pago esté en tu cuenta y confirmalo en la solicitud. Si no lo recibiste, también lo registrás ahí.",
+  }),
+  student_proof_attached: () => ({
+    title: "El estudiante adjuntó el comprobante",
+    body: "Ya podés verlo en la solicitud. Revisá que el pago esté en tu cuenta y confirmalo.",
   }),
   student_payment_issue: (isMinor) => ({
     title: "El estudiante no pudo realizar el pago",

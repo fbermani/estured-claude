@@ -12,6 +12,8 @@ import { formatUsd } from "@/lib/mock/exchange";
 import type { CollectionChoiceView } from "@/lib/applications/collectionChoiceView";
 import { ApplicationActions, type ApplicationAllowed } from "@/app/residence/[residence_id]/applications/[id]/ApplicationActions";
 import { getVisibleStatus, type ReservationStatusInput } from "@/lib/applications/visibleStatus";
+import { isReportViewAwaitingConfirmation } from "@/lib/applications/paymentReportView";
+import { CollapsibleSection } from "@/components/ui/CollapsibleSection";
 import { describePaymentDeadline } from "@/lib/applications/paymentDeadline";
 import type { ApplicantProfileView } from "@/lib/applications/applicantProfile";
 import { ApplicantAvatar, ApplicantProfileBlock } from "@/app/residence/[residence_id]/applications/ApplicantProfileBlock";
@@ -56,7 +58,13 @@ export type FullApplication = {
 };
 
 function visibleOf(app: FullApplication) {
-  return getVisibleStatus({ applicationStatus: app.status, reservation: app.reservation, viewer: "residence" });
+  // DR88 (b): «Pagó: confirmá el pago» cuando el estudiante avisó «Ya pagué» y falta que la residencia confirme.
+  return getVisibleStatus({
+    applicationStatus: app.status,
+    reservation: app.reservation,
+    viewer: "residence",
+    paymentReported: isReportViewAwaitingConfirmation(app.collection?.report),
+  });
 }
 
 const NEW_STATUSES = ["submitted", "queued_for_place", "under_review"];
@@ -344,6 +352,21 @@ function ApplicationDetail({
         <Badge tone={visible.tone}>{visible.label}</Badge>
       </div>
 
+      {/* DR88 (d): la acción principal va arriba, debajo del encabezado: estado, próxima acción y plazo. */}
+      <section aria-label="Qué hacer con esta solicitud" className="mt-5 rounded-card border-[1.5px] border-line bg-sand-50 p-4 sm:p-5">
+        <ApplicationActions
+          applicationId={app.id}
+          residenceId={residenceId}
+          status={app.status}
+          reservation={app.reservation}
+          whatsappUrl={app.whatsappUrl}
+          collection={app.collection}
+          agreedAmount={app.agreedAmount}
+          paymentDeadlineAt={app.paymentDeadlineAt}
+          allowed={allowed}
+        />
+      </section>
+
       {app.moving && (
         <div className="mt-4 rounded-field border border-orange/30 bg-orange-tint/50 p-4">
           <p className="flex items-center gap-2 text-sm font-bold text-orange-700">
@@ -365,39 +388,51 @@ function ApplicationDetail({
         </div>
       )}
 
-      <ApplicantProfileBlock applicant={app.applicant} beforeContact={NEW_STATUSES.includes(app.status)} />
+      {/* Datos y documentación: secundarios, plegados. El perfil queda abierto solo mientras se decide si aceptar (Nueva / En revisión). */}
+      <div className="mt-6 space-y-3">
+        <CollapsibleSection title="Quién quiere reservar" icon="person" defaultOpen={NEW_STATUSES.includes(app.status)}>
+          <ApplicantProfileBlock applicant={app.applicant} beforeContact={NEW_STATUSES.includes(app.status)} className="pt-1" />
+        </CollapsibleSection>
 
-      {app.documents && (
-        <ApplicantDocumentsBlock
-          residenceId={residenceId}
-          documents={app.documents}
-          limited={documentsLimited}
-          identityStudentProfileId={app.identityStudentProfileId}
-        />
-      )}
+        {app.documents && (
+          <CollapsibleSection
+            title="Documentación"
+            icon="folder_shared"
+            meta={app.documents.length > 0 ? (app.documents.some((d) => !d.delivered) ? `Faltan ${app.documents.filter((d) => !d.delivered).length} de ${app.documents.length}` : "Completa") : undefined}
+          >
+            <ApplicantDocumentsBlock
+              residenceId={residenceId}
+              documents={app.documents}
+              limited={documentsLimited}
+              identityStudentProfileId={app.identityStudentProfileId}
+            />
+          </CollapsibleSection>
+        )}
 
-      <dl className="mt-6 grid gap-3 text-sm sm:grid-cols-2">
-        <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
-          <dt className="text-ink-faint">Fecha de ingreso deseada</dt>
-          <dd className="font-medium text-ink">{formatDateOnly(app.desiredStartDate)}</dd>
-        </div>
-        <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
-          <dt className="text-ink-faint">Duración estimada</dt>
-          <dd className="font-medium text-ink">{app.initialDurationMonths} meses</dd>
-        </div>
-        <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
-          <dt className="text-ink-faint">{app.priceAgreed ? "Tarifa acordada" : "Tarifa pedida"}</dt>
-          <dd className="font-medium text-ink">{app.priceUsd !== null ? formatUsd(app.priceUsd) : "—"}</dd>
-        </div>
-        <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
-          <dt className="text-ink-faint">Contacto dirigido a</dt>
-          <dd className="font-medium text-ink">{app.contactTarget === "family_member" ? "Familiar vinculado" : "Estudiante"}</dd>
-        </div>
-      </dl>
-
-      <p className="mt-6 text-sm text-ink-soft">
-        <span className="font-semibold text-ink">Objetivo académico:</span> {app.academicObjective}
-      </p>
+        <CollapsibleSection title="Datos de la solicitud" icon="description" defaultOpen={NEW_STATUSES.includes(app.status)}>
+          <dl className="grid gap-3 pt-1 text-sm sm:grid-cols-2">
+            <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
+              <dt className="text-ink-faint">Fecha de ingreso deseada</dt>
+              <dd className="font-medium text-ink">{formatDateOnly(app.desiredStartDate)}</dd>
+            </div>
+            <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
+              <dt className="text-ink-faint">Duración estimada</dt>
+              <dd className="font-medium text-ink">{app.initialDurationMonths} meses</dd>
+            </div>
+            <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
+              <dt className="text-ink-faint">{app.priceAgreed ? "Tarifa acordada" : "Tarifa pedida"}</dt>
+              <dd className="font-medium text-ink">{app.priceUsd !== null ? formatUsd(app.priceUsd) : "—"}</dd>
+            </div>
+            <div className="flex justify-between border-b border-sand-200 pb-2 sm:col-span-1">
+              <dt className="text-ink-faint">Contacto dirigido a</dt>
+              <dd className="font-medium text-ink">{app.contactTarget === "family_member" ? "Familiar vinculado" : "Estudiante"}</dd>
+            </div>
+          </dl>
+          <p className="mt-4 text-sm text-ink-soft">
+            <span className="font-semibold text-ink">Objetivo académico:</span> {app.academicObjective}
+          </p>
+        </CollapsibleSection>
+      </div>
 
       {app.waitlistRelatedCount > 0 && (
         <Link
@@ -447,19 +482,6 @@ function ApplicationDetail({
         </div>
       )}
 
-      <div className="mt-8 border-t border-sand-200 pt-6">
-        <ApplicationActions
-          applicationId={app.id}
-          residenceId={residenceId}
-          status={app.status}
-          reservation={app.reservation}
-          whatsappUrl={app.whatsappUrl}
-          collection={app.collection}
-          agreedAmount={app.agreedAmount}
-          paymentDeadlineAt={app.paymentDeadlineAt}
-          allowed={allowed}
-        />
-      </div>
     </Card>
   );
 }
@@ -478,14 +500,9 @@ function ApplicantDocumentsBlock({
 }) {
   const missing = documents.filter((d) => !d.delivered).length;
   return (
-    <section aria-labelledby="applicant-docs-title" className="mt-6 rounded-field border border-line bg-paper p-4">
-      <h3 id="applicant-docs-title" className="mb-3 flex items-center gap-1.5 text-sm font-bold text-ink">
-        <Icon name="folder_shared" className="text-base" /> Documentación
-        {documents.length > 0 && (
-          <span className="ml-1 text-xs font-semibold text-ink-faint">
-            {missing === 0 ? "Completa" : `Faltan ${missing} de ${documents.length}`}
-          </span>
-        )}
+    <section aria-labelledby="applicant-docs-title" className="pt-1">
+      <h3 id="applicant-docs-title" className="sr-only">
+        Documentación{documents.length > 0 ? (missing === 0 ? ": completa" : `: faltan ${missing} de ${documents.length}`) : ""}
       </h3>
       {documents.length === 0 ? (
         <p className="text-sm text-ink-soft">Tu residencia no pide documentos. Podés elegirlos en Configuración, en «Documentos que pedís a tus residentes».</p>

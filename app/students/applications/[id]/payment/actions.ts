@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/auth/session";
-import { reportResidencePaymentIssueCore, reportResidencePaymentPaidCore } from "@/lib/applications/studentPaymentReport";
+import { attachPaymentProofCore, reportResidencePaymentIssueCore, reportResidencePaymentPaidCore } from "@/lib/applications/studentPaymentReport";
 import { openPaymentSupportCaseCore } from "@/lib/applications/paymentSupportCase";
 
 export type ReportPaymentState = { status: "idle" | "error" | "saved"; message?: string };
@@ -70,5 +70,23 @@ export async function openStudentPaymentCase(applicationId: string, _prev: Repor
   });
   if (!result.ok) return { status: "error", message: result.error };
   revalidatePath(`/students/applications/${applicationId}`);
+  return { status: "saved" };
+}
+
+/** Adjunta el comprobante después de «Ya pagué» (DR88 (f), docs/07 §16.2b). El archivo es obligatorio; se valida en el servidor. */
+export async function attachPaymentProof(applicationId: string, _prev: ReportPaymentState, formData: FormData): Promise<ReportPaymentState> {
+  const sessionUser = await getSessionUser();
+  if (!sessionUser) return { status: "error", message: "Tu sesión expiró. Volvé a ingresar." };
+  const admin = getSupabaseAdmin();
+  if (!admin) return { status: "error", message: "No disponible en este momento." };
+
+  const result = await attachPaymentProofCore(admin, {
+    actorUserId: sessionUser.id,
+    applicationId,
+    proofInput: formData.get("proof_file"),
+  });
+  if (!result.ok) return { status: "error", message: result.error };
+  revalidatePath(`/students/applications/${applicationId}`);
+  revalidatePath("/residence/[residence_id]/applications", "page");
   return { status: "saved" };
 }

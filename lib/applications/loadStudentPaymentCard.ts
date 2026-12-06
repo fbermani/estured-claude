@@ -36,6 +36,8 @@ export type StudentPaymentCardView =
       deadlineAt: string | null;
       reportedPaidAt: string | null;
       hasProof: boolean;
+      /** DR88 (f): la residencia pidió el comprobante (fecha del último pedido). */
+      proofRequestedAt: string | null;
       issueAt: string | null;
       /** DR73: hay un caso de Soporte de pago abierto (frena el vencimiento). */
       paymentCaseOpen: boolean;
@@ -52,6 +54,7 @@ export type StudentPaymentCardView =
       stage: Exclude<StudentPaymentStage, "issue_open">;
       reportedPaidAt: string | null;
       hasProof: boolean;
+      proofRequestedAt: string | null;
       paymentCaseOpen: boolean;
       /** Solo con `collection_mode = whatsapp_direct` (el servidor rechaza «Ya pagué» sin camino definido). */
       canReportPaid: boolean;
@@ -67,6 +70,7 @@ type PaymentRow = {
   instructions_snapshot: string | null;
   student_reported_paid_at: string | null;
   student_proof_file_id: string | null;
+  proof_requested_at: string | null;
   student_payment_issue_at: string | null;
   student_payment_issue_resolved_at: string | null;
 };
@@ -92,7 +96,7 @@ async function directContactView(
   const [payment, snapshot, openCases] = await Promise.all([
     admin
       .from("external_residence_payments")
-      .select("status, expected_amount_usd, expected_amount_ars, student_reported_paid_at, student_proof_file_id")
+      .select("status, expected_amount_usd, expected_amount_ars, student_reported_paid_at, student_proof_file_id, proof_requested_at")
       .eq("application_request_id", application.id)
       .maybeSingle(),
     snapshotId
@@ -104,7 +108,7 @@ async function directContactView(
       : Promise.resolve({ data: null, error: null }),
     loadOpenPaymentCaseIds(admin, [application.id]),
   ]);
-  const p = payment.data as { status: string; student_reported_paid_at: string | null; student_proof_file_id: string | null } | null;
+  const p = payment.data as { status: string; student_reported_paid_at: string | null; student_proof_file_id: string | null; proof_requested_at: string | null } | null;
   const stage: Exclude<StudentPaymentStage, "issue_open"> =
     p?.status === "disputed" ? "disputed" : p?.status === "student_reported_paid" ? "reported" : "to_pay";
   const view = {
@@ -116,6 +120,7 @@ async function directContactView(
     stage,
     reportedPaidAt: p?.student_reported_paid_at ?? null,
     hasProof: Boolean(p?.student_proof_file_id),
+    proofRequestedAt: p?.proof_requested_at ?? null,
     paymentCaseOpen: openCases?.has(application.id) ?? false,
     canReportPaid,
   };
@@ -152,7 +157,7 @@ export async function loadStudentPaymentCard(admin: SupabaseClient, params: { us
   const { data, error } = await admin
     .from("external_residence_payments")
     .select(
-      "status, chosen_method, expected_amount_usd, expected_amount_ars, instructions_snapshot, student_reported_paid_at, student_proof_file_id, student_payment_issue_at, student_payment_issue_resolved_at",
+      "status, chosen_method, expected_amount_usd, expected_amount_ars, instructions_snapshot, student_reported_paid_at, student_proof_file_id, proof_requested_at, student_payment_issue_at, student_payment_issue_resolved_at",
     )
     .eq("application_request_id", params.applicationId)
     .maybeSingle();
@@ -181,6 +186,7 @@ export async function loadStudentPaymentCard(admin: SupabaseClient, params: { us
     deadlineAt: application.payment_deadline_at ?? null,
     reportedPaidAt: row.student_reported_paid_at,
     hasProof: Boolean(row.student_proof_file_id),
+    proofRequestedAt: row.proof_requested_at,
     issueAt: issueOpen ? row.student_payment_issue_at : null,
     paymentCaseOpen: openCases?.has(params.applicationId) ?? false,
   };

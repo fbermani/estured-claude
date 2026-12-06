@@ -2301,3 +2301,43 @@ Decisión del dueño. Reemplaza `docs/03` §10ter, `docs/07` §15.4 y el permiso
 
 **Código:** se borran `app/residence/[residence_id]/applications/[id]/negotiation/*` y `scripts/seed-negotiation-demo.mjs`. Se ajustan `ApplicationActions`, `CollectionPaymentPanel`, `enableResidencePayment`, `permissions`, `createRenewalOffer`, `lib/legal/*`, los seeds y los tests.
 **Estado:** implementado en `staging` (2026-12-06).
+
+
+## DR88 — Confirmar el pago de la reserva en un clic (2026-12-06)
+
+Decisión del dueño, a partir de un caso real: Camila avisó «Ya pagué» sin comprobante y la residencia no lo vio. Reemplaza parte de DR63 (e) y DR70. Protocolo `docs/13` §5: doc primero, código después.
+
+**Causa raíz del aviso perdido:** la notificación in-app sí se creaba para el equipo con `payments.residence`. No se veía por cuatro motivos:
+- la campana carga una sola vez al abrir la página, sin refrescar;
+- el contador del menú cuenta solo solicitudes nuevas;
+- «Para hacer hoy» no tenía un ítem de pago por confirmar;
+- la bandeja mostraba la misma etiqueta con y sin aviso.
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR88 (a) | «Ya pagué» deja una tarea pendiente para la residencia: marca en la campana, contador en el menú, ítem en «Para hacer hoy» y marca en la bandeja («Pagó: confirmá el pago»). La campana se refresca al volver a la pestaña y cada 60 s. | decisión del dueño |
+| DR88 (b) | Una sola verdad por estado: con `student_reported_paid_at` y sin problema ni disputa abierta, la residencia ve «Pagó: confirmá el pago» (tono de atención) y el estudiante ve «Esperando que la residencia confirme tu pago». | decisión del dueño |
+| DR88 (c) | «Marcar pago recibido» es un solo clic. Sin casilla, sin elegir moneda y sin escribir el medio. El servidor define moneda, medio y monto desde datos congelados. | decisión del dueño |
+| DR88 (d) | Moneda por medio. Pesos: transferencia en pesos, MercadoPago, Belo, Prex, Ualá, Brubank. Dólares: transferencia en dólares, PayPal, Airtm. | decisión del dueño |
+| DR88 (e) | Medios ambiguos (efectivo, Western Union, Otro, contacto directo) usan la moneda del monto acordado. Debajo del botón, un enlace secundario: «¿Recibiste otro monto o moneda? Abrí un caso en Soporte». | decisión del dueño |
+| DR88 (f) | El clic equivale a la confirmación legal. Se guarda en `consents` (`residence_payment_received`) con el texto fijo de `lib/legal/clauses.ts` y su hash. Ese texto se muestra como nota fija bajo el botón. | decisión del dueño |
+| DR88 (g) | El panel de acción va arriba, bajo el encabezado: estado, próxima acción y plazo, con un botón primario grande. Perfil, documentación, datos e historial pasan abajo, en secciones plegables. Vale para toda solicitud en curso y para «Nueva» y «En revisión». | decisión del dueño |
+| DR88 (h) | Recomendación visible: «Te recomendamos adjuntar siempre una prueba de pago», en el aviso «Ya pagué» y en la tarjeta de pago del estudiante. | decisión del dueño |
+| DR88 (i) | Sin comprobante, la residencia ve «Pedir comprobante». Avisa al estudiante (in-app, push y mail). Tope: 1 pedido cada 12 h. El estudiante puede adjuntarlo después. «No recibí el pago» sigue igual. | decisión del dueño |
+| DR88 (j) | El comprobante se abre en una ventana accesible (foco, Esc, clic afuera) con la imagen o el PDF embebido y un botón «Descargar». Nunca descarga solo. Usa un enlace firmado de vida corta, generado en el servidor tras revalidar permisos. | decisión del dueño |
+| DR88 (k) | Las entidades siguen separadas: propuesta del familiar, solicitud, pago a la residencia, fee, reserva, factura fiscal y comprobante. | regla del proyecto |
+
+**Supuestos reversibles (para revisión del dueño):**
+
+- **Moneda ambigua.** Sin un campo de moneda en la solicitud, rige: pesos si el snapshot trae un monto de reserva en pesos explícito; si no, dólares. Cambiar la regla toca solo `lib/reservations/receivedPaymentDetails.ts`.
+- **Etiqueta del medio.** En contacto directo se guarda «Contacto directo con la residencia». En «Otro» se guarda el nombre que la residencia cargó.
+- **Tope de 12 h.** Se aplica con un UPDATE condicional sobre `proof_requested_at`. El pedido solo existe con el pago en `student_reported_paid`; no hace falta limpiarlo.
+- **Adjuntar tarde.** El estudiante adjunta el comprobante con «Ya pagué» ya avisado. Eso avisa a la residencia con un mensaje nuevo.
+- **Renovaciones.** No cambian. Siguen con casilla, moneda y medio manuales (DR70 (c)).
+- **Casilla vieja.** El texto de la casilla no tenía versión propia. Se registra con versión y hash desde hoy; las filas anteriores conservan la versión con fecha.
+- **Términos.** El texto de los Términos no menciona la casilla de «Pago recibido». No se modifica ni se sube su versión.
+- **Enlace firmado.** Dura 300 s. El modal pide uno nuevo al abrirse y otro al tocar «Descargar».
+
+**Código:** `lib/reservations/receivedPaymentDetails.ts`, `lib/reservations/recordResidencePaymentReceived.ts`, `lib/applications/requestPaymentProof.ts`, `lib/applications/visibleStatus.ts`, `lib/applications/studentPaymentReport.ts`, `lib/residences/sidebarCounts.ts`, `components/layout/NotificationBell.tsx`, `ApplicationsInbox`, `ApplicationActions`, `PaymentReportPanel`, `StudentPaymentCard`.
+**Migración:** `0121_payment_proof_requested.sql` (`proof_requested_at`, solo service role).
+**Estado:** implementado en `staging` (2026-12-06). Producción necesita la 0121.

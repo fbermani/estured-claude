@@ -258,15 +258,18 @@ describe("comprobante del estudiante", () => {
     w.files = [{ id: "file-1", bucket: "payment-proofs", storage_path: "app-1/student-proof-x.pdf", document_type: "student_payment_proof_to_residence", related_entity_type: "application_requests", related_entity_id: "app-1", ...over.fileOver }];
     boot(w);
     const signed: string[] = [];
-    Object.assign(fake.client, { storage: { from: () => ({ createSignedUrl: async (p: string, s: number) => (signed.push(`${p}:${s}`), { data: { signedUrl: "https://signed.test/x" }, error: null }) }) } });
+    Object.assign(fake.client, { storage: { from: () => ({ createSignedUrl: async (p: string, s: number, o?: { download?: string }) => (signed.push(`${p}:${s}${o?.download ? ":dl" : ""}`), { data: { signedUrl: "https://signed.test/x" }, error: null }) }) } });
     return signed;
   }
   const open = (actor: string) => openStudentPaymentProofCore(fake.client, { actorUserId: actor, applicationId: "app-1" });
 
   it("el dueño y el staff con payments.residence reciben un link corto y queda registrado", async () => {
     const signed = storageClient();
-    expect(await open("ricardo")).toEqual({ ok: true, url: "https://signed.test/x" });
-    expect(signed).toEqual(["app-1/student-proof-x.pdf:300"]);
+    const result = await open("ricardo");
+    expect(result).toMatchObject({ ok: true, url: "https://signed.test/x", downloadUrl: "https://signed.test/x", kind: "other" });
+    // Una sola apertura: dos links firmados cortos (ver y descargar) y una fila de auditoría.
+    expect(signed).toEqual(["app-1/student-proof-x.pdf:300", "app-1/student-proof-x.pdf:300:dl"]);
+    expect(audits.filter((a) => a.action === "residence_payment_proof_accessed")).toHaveLength(1);
     expect(audits[0]).toMatchObject({ action: "residence_payment_proof_accessed", entityType: "files" });
     expect((await open("staff-pagos")).ok).toBe(true);
   });

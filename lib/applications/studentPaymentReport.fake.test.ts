@@ -18,7 +18,7 @@ vi.mock("@/lib/applications/paymentReportNotices", () => ({
 }));
 
 import { createInMemorySupabase, type Row } from "@/lib/testing/inMemorySupabase";
-import { reportResidencePaymentIssueCore, reportResidencePaymentPaidCore } from "@/lib/applications/studentPaymentReport";
+import { attachPaymentProofCore, reportResidencePaymentIssueCore, reportResidencePaymentPaidCore } from "@/lib/applications/studentPaymentReport";
 
 /** DR63 (e) y (l): «Ya pagué» y «No pude realizar el pago». Cliente en memoria; el actor sale de la base. */
 const NOW_MARKS = { residence_reminder_sent_at: "2026-11-20T00:00:00Z", student_reminder_sent_at: "2026-11-20T00:00:00Z", admin_alert_sent_at: "2026-11-20T00:00:00Z" };
@@ -309,5 +309,37 @@ describe("«No pude realizar el pago»", () => {
     boot(world({ app: { contact_target: "family_member" } }));
     expect((await reportResidencePaymentIssueCore(fake.client, { actorUserId: "u-family", applicationId: "app-1" })).ok).toBe(true);
     expect(notices.counterpart[0]).toMatchObject({ actorRole: "family_payer", kind: "issue" });
+  });
+});
+
+describe("Adjuntar el comprobante después de «Ya pagué» (DR88 (f))", () => {
+  const reported = { status: "student_reported_paid", student_reported_paid_at: "2026-11-20T10:00:00Z" };
+
+  it("guarda el archivo, lo vincula, audita y avisa a la residencia sin cambiar el estado", async () => {
+    boot(world({ payment: reported }));
+    const { client, uploaded } = withStorage();
+    expect(await attachPaymentProofCore(client, { actorUserId: "u-student", applicationId: "app-1", proofInput: pdf() })).toEqual({ ok: true });
+    expect(uploaded).toHaveLength(1);
+    expect(pay()).toMatchObject({ status: "student_reported_paid", student_proof_file_id: fake.tables.files[0].id });
+    expect(audits[0]).toMatchObject({ action: "residence_payment_proof_attached", newValue: { replaced: false, attached_by: "student" } });
+    expect(notices.residence[0]).toMatchObject({ kind: "student_proof_attached" });
+  });
+
+  it("exige el archivo y solo corre con un pago ya avisado", async () => {
+    boot(world({ payment: reported }));
+    const { client } = withStorage();
+    expect((await attachPaymentProofCore(client, { actorUserId: "u-student", applicationId: "app-1", proofInput: null })).ok).toBe(false);
+    boot(world());
+    const second = withStorage();
+    expect((await attachPaymentProofCore(second.client, { actorUserId: "u-student", applicationId: "app-1", proofInput: pdf() })).ok).toBe(false);
+    expect(second.uploaded).toEqual([]);
+    expect(notices.residence).toEqual([]);
+  });
+
+  it("un actor ajeno no adjunta nada", async () => {
+    boot(world({ payment: reported }));
+    const { client, uploaded } = withStorage();
+    expect((await attachPaymentProofCore(client, { actorUserId: "u-otro", applicationId: "app-1", proofInput: pdf() })).ok).toBe(false);
+    expect(uploaded).toEqual([]);
   });
 });

@@ -47,7 +47,7 @@ function contentSecurityPolicyReportOnly(): string {
     `img-src 'self' data: blob: https://tile.openstreetmap.org${supabaseOrigin}${META_PIXEL_ON ? " https://www.facebook.com" : ""}`,
     "font-src 'self' data: https://fonts.gstatic.com",
     `connect-src 'self'${supabaseOrigin}${META_PIXEL_ON ? " https://connect.facebook.net https://www.facebook.com" : ""}${IS_PROD ? "" : " ws: wss:"}`,
-    "frame-src https://challenges.cloudflare.com",
+    `frame-src https://challenges.cloudflare.com${supabaseOrigin}`,
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",

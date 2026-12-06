@@ -23,6 +23,8 @@ export const LEGAL_DOCUMENTS = {
   residence_responsibility: { version: "2026-11-22", updatedLabel: "22 de noviembre de 2026", title: "Responsabilidad de la residencia" },
   /** Consentimiento del familiar de un menor (`lib/legal/clauses.ts`, DR65 (e)). */
   guardian_consent: { version: "2026-11-25", updatedLabel: "25 de noviembre de 2026", title: "Consentimiento del familiar responsable" },
+  /** Confirmación de «Marcar pago recibido» en un clic (`lib/legal/clauses.ts`, DR88). */
+  residence_payment_received: { version: "2026-12-06", updatedLabel: "6 de diciembre de 2026", title: "Confirmación de pago recibido" },
   /** Casilla de avisos por WhatsApp y autorización del familiar (DR86). */
   whatsapp_notices: { version: "2026-12-04", updatedLabel: "4 de diciembre de 2026", title: "Avisos por WhatsApp" },
   whatsapp_guardian: { version: "2026-12-04", updatedLabel: "4 de diciembre de 2026", title: "Autorización de avisos por WhatsApp" },
@@ -30,7 +32,7 @@ export const LEGAL_DOCUMENTS = {
 
 /**
  * Versión de los consentimientos que no tienen un texto propio en este módulo (casillas que viven en su formulario, como
- * `student_visibility` o `residence_payment_received`). Reemplaza al viejo «v0.1-borrador». Pendiente: mover esos textos acá para
+ * `student_visibility`). Reemplaza al viejo «v0.1-borrador». Pendiente: mover esos textos acá para
  * versionarlos con hash.
  */
 export const DATED_CONSENT_VERSION = "2026-11-22";

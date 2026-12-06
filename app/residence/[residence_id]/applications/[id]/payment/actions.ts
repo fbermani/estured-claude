@@ -13,7 +13,7 @@ export type MarkReceivedState = { status: "idle" | "error" | "saved"; message?: 
  * (extraída en el Ciclo 19, GAPS.md, para que sea testeable sin
  * `next/headers`).
  *
- * DR70 (a): el formulario no manda montos. Solo la moneda (`payment_currency`); el monto lo pone el servidor.
+ * DR88: un solo clic. El formulario no manda monto, moneda, medio ni casilla: el servidor los deriva de datos congelados.
  */
 export async function markResidencePaymentReceived(
   applicationId: string,
@@ -26,15 +26,10 @@ export async function markResidencePaymentReceived(
   if (!admin) return { status: "error", message: "No disponible en este momento." };
 
   const receiptFile = formData.get("receipt_file");
-  const paymentMethodLabel = String(formData.get("payment_method_label") ?? "").trim();
-  if (paymentMethodLabel.length > 80) return { status: "error", message: "El medio de pago es demasiado largo (máximo 80 caracteres)." };
 
   const result = await recordResidencePaymentReceived(admin, {
     applicationId,
     actorUserId: sessionUser.id,
-    paymentCurrency: formData.get("payment_currency"),
-    paymentMethodLabel,
-    confirmationAccepted: formData.get("confirmation_checkbox_accepted") === "on",
     receiptFile: receiptFile instanceof File && receiptFile.size > 0 ? receiptFile : null,
   });
   if (!result.ok) return { status: "error", message: result.error };

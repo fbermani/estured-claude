@@ -308,3 +308,23 @@ describe("copy — reglas del proyecto", () => {
   });
 });
 
+
+describe("«Ya pagué» avisado (DR88 (b))", () => {
+  const base = { applicationStatus: "residence_payment_pending" } as const;
+
+  it("la residencia lee «Pagó: confirmá el pago» y el estudiante «Esperando que la residencia confirme tu pago»", () => {
+    const residence = getVisibleStatus({ ...base, viewer: "residence", paymentReported: true });
+    const student = getVisibleStatus({ ...base, viewer: "student", paymentReported: true });
+    expect(residence.label).toBe("Pagó: confirmá el pago");
+    expect(residence.tone).toBe("amber");
+    expect(student.label).toBe("Esperando que la residencia confirme tu pago");
+    expect(student.studentActionRequired).toBe(false);
+  });
+
+  it("sin el aviso se mantiene el rótulo base, y la bandera no cambia otros estados", () => {
+    const plain = getVisibleStatus({ ...base, viewer: "residence" });
+    expect(plain.label).not.toBe("Pagó: confirmá el pago");
+    const other = getVisibleStatus({ applicationStatus: "under_review", viewer: "residence", paymentReported: true });
+    expect(other.label).not.toBe("Pagó: confirmá el pago");
+  });
+});

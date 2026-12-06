@@ -34,7 +34,8 @@
     ],
     "external_residence_payments": [
       "reopen_count",
-      "admin_escalated_at"
+      "admin_escalated_at",
+      "proof_requested_at"
     ]
   },
   "privateTables": [

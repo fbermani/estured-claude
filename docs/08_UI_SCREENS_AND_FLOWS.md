@@ -997,6 +997,11 @@ Sin cambios de fondo. Modo Perfil Verificado: disponibilidad por tipo, estado Co
 - **«No recibí el pago»:** botón secundario junto a «Pago recibido». Pide un motivo de al menos 10 caracteres. Marca el pago como en disputa, avisa al estudiante y abre un caso de Soporte. A las 72 horas sin confirmar, el admin recibe una alerta (`docs/00` DR63 (j)).
 - Las acciones nuevas están en `docs/07` §16.3 a §16.10.
 - **Implementación (Fase 5):** `PaymentReportPanel.tsx` arriba de «Marcar pago recibido» (la acción principal sigue siendo esa). «Ya pagué»: fecha, comprobante («Ver comprobante», solo con `payments.residence`) y «No recibí el pago» con motivo y casilla de alcance de Soporte. «No pude realizar el pago»: motivo, «Contactar por WhatsApp» y «Volver a habilitar el pago» (solo el dueño). Con la disputa registrada, la pantalla lo indica y «Pago recibido» sigue disponible.
+- **DR88 (2026-12-06) — Reemplaza parte de DR63 (e)/DR70.**
+  - **Panel de acción arriba:** bajo el encabezado, estado, próxima acción y plazo con un botón primario grande. Perfil, documentación, datos e historial van abajo, plegables. Vale desde `contact_established` y para «Nueva» y «En revisión» (Establecer contacto y Rechazar arriba).
+  - **«Marcar pago recibido» en un clic:** sin casilla, moneda ni medio. El servidor toma moneda y medio de `chosen_method` y el monto de lo congelado. Nota fija bajo el botón con las consecuencias y el texto legal. Enlace secundario: «¿Recibiste otro monto o moneda? Abrí un caso en Soporte».
+  - **«Pagó: confirmá el pago»:** etiqueta de atención en la bandeja, en la lista lateral, en el contador del menú y en «Para hacer hoy». El estudiante ve «Esperando que la residencia confirme tu pago».
+  - **Comprobante:** «Te recomendamos adjuntar siempre una prueba de pago» en el aviso y en la tarjeta del estudiante. Sin comprobante, la residencia ve «Pedir comprobante» (tope: 1 cada 12 h). «Ver comprobante» abre una ventana con la imagen o el PDF y un botón «Descargar».
 
 ---
 

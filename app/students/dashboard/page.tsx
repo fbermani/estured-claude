@@ -45,6 +45,7 @@ import { FamilyApplicationsList } from "@/components/students/FamilyApplications
 import { FamilyStayChangeBlock } from "@/components/students/FamilyStayChangeBlock";
 import { loadFamilyStayChange, type StudentStayChangeView } from "@/lib/stayChange/load";
 import { getVisibleStatus } from "@/lib/applications/visibleStatus";
+import { loadPaymentReportedIds } from "@/lib/applications/loadPaymentReported";
 import { loadReservationInfoByApplication, type ReservationInfo } from "@/lib/applications/loadReservationInfo";
 import { FeeUrgentBanner } from "@/components/applications/FeeUrgentBanner";
 import { sortPendingFees } from "@/lib/payments/feeUrgentBanner";
@@ -412,6 +413,7 @@ export default async function StudentDashboardPage() {
   let favoritesTotal = 0;
   let applications: ApplicationSummaryRow[] = [];
   let reservationInfoByAppId = new Map<string, ReservationInfo>();
+  let paymentReportedIds = new Set<string>();
   let waitlistCount = 0;
   let waitlistNeedsAction = false;
   let openSupportCount = 0;
@@ -598,6 +600,11 @@ export default async function StudentDashboardPage() {
       supabase,
       applications.filter((a) => a.status === "converted_to_reservation").map((a) => a.id),
     );
+    // DR88 (b): «Ya pagué» avisado y sin confirmar por la residencia.
+    paymentReportedIds = await loadPaymentReportedIds(
+      supabase,
+      applications.filter((a) => a.status === "residence_payment_pending").map((a) => a.id),
+    );
 
     // DR40: no cuentan las entradas con mes ya terminado (el cron las vence después).
     const liveWaitlistRows = (waitlistRows ?? []).filter((w) => isCountableWaitlistEntry(w as { status: string; desired_start_date: string | null }));
@@ -640,6 +647,7 @@ export default async function StudentDashboardPage() {
       applicationStatus: a.status,
       reservation: reservationInfoByAppId.get(a.id),
       viewer: "student",
+      paymentReported: paymentReportedIds.has(a.id),
     });
   const applicationsActionNeeded = applications.filter((a) => visibleStatusOf(a).studentActionRequired);
   const primaryApplication = applicationsActionNeeded[0] ?? applications[0] ?? null;

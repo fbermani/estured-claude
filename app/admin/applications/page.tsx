@@ -9,6 +9,7 @@ import { ScrollTable } from "@/components/ui/ScrollTable";
 import { cmd } from "@/components/admin/ui/tokens";
 import { ReopenApplicationControl } from "@/app/admin/applications/ReopenApplicationControl";
 import { getVisibleStatus } from "@/lib/applications/visibleStatus";
+import { loadPaymentReportedIds } from "@/lib/applications/loadPaymentReported";
 import { loadReservationInfoByApplication } from "@/lib/applications/loadReservationInfo";
 import { isInProgressApplication } from "@/lib/applications/activeApplication";
 import { AdminFilterLinks } from "@/components/admin/ui/AdminFilterLinks";
@@ -56,12 +57,16 @@ export default async function AdminApplicationsPage({ searchParams }: { searchPa
         applications.filter((a) => a.status === "converted_to_reservation").map((a) => a.id),
       )
     : new Map();
+  // DR88 (b): «Ya pagué» avisado y sin confirmar por la residencia.
+  const paymentReportedIds = admin
+    ? await loadPaymentReportedIds(admin, applications.filter((a) => a.status === "residence_payment_pending").map((a) => a.id))
+    : new Set<string>();
   // Mismo universo para el contador y el filtro «En curso» (estado visible + docs/04 §5.2).
   const inProgressIds = new Set(
     applications
       .filter((a) =>
         isInProgressApplication(
-          getVisibleStatus({ applicationStatus: a.status, reservation: reservationInfoByAppId.get(a.id), viewer: "admin" }),
+          getVisibleStatus({ applicationStatus: a.status, reservation: reservationInfoByAppId.get(a.id), viewer: "admin", paymentReported: paymentReportedIds.has(a.id) }),
           a.status,
         ),
       )
@@ -97,6 +102,7 @@ export default async function AdminApplicationsPage({ searchParams }: { searchPa
               applicationStatus: a.status,
               reservation: reservationInfoByAppId.get(a.id),
               viewer: "admin",
+              paymentReported: paymentReportedIds.has(a.id),
             });
             const badgeTone = visible.key === "rejected" ? "rose" : ADMIN_TONE[visible.tone];
             return (
@@ -151,6 +157,7 @@ export default async function AdminApplicationsPage({ searchParams }: { searchPa
                 applicationStatus: a.status,
                 reservation: reservationInfoByAppId.get(a.id),
                 viewer: "admin",
+                paymentReported: paymentReportedIds.has(a.id),
               });
               // La solicitud rechazada conserva el rojo que ya tenía en el admin.
               const badgeTone = visible.key === "rejected" ? "rose" : ADMIN_TONE[visible.tone];

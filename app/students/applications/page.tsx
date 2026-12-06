@@ -17,6 +17,7 @@ import { effectiveContactDeadline } from "@/lib/applications/paymentDeadline";
 import { FeeDeadlineNote } from "@/components/applications/FeeDeadlineNote";
 import { ContactDeadlineNote } from "@/components/applications/ContactDeadlineNote";
 import { getVisibleStatus } from "@/lib/applications/visibleStatus";
+import { loadPaymentReportedIds } from "@/lib/applications/loadPaymentReported";
 import { loadReservationInfoByApplication, type ReservationInfo } from "@/lib/applications/loadReservationInfo";
 import { loadAgreedConditionsByApplication } from "@/lib/applications/loadApplicationSnapshots";
 import type { AgreedConditions } from "@/lib/applications/agreedConditions";
@@ -93,11 +94,15 @@ export default async function StudentApplicationsPage() {
     ]);
   }
 
+  // DR88 (b): «Ya pagué» avisado y sin confirmar por la residencia.
+  const paymentReportedIds = supabase
+    ? await loadPaymentReportedIds(supabase, applications.filter((a) => a.status === "residence_payment_pending").map((a) => a.id))
+    : new Set<string>();
   // H01: el estado visible sale de solicitud + reserva (la reserva manda).
   const visibleById = new Map(
     applications.map((a) => [
       a.id,
-      getVisibleStatus({ applicationStatus: a.status, reservation: reservationByAppId.get(a.id), viewer: "student" }),
+      getVisibleStatus({ applicationStatus: a.status, reservation: reservationByAppId.get(a.id), viewer: "student", paymentReported: paymentReportedIds.has(a.id) }),
     ]),
   );
   const actionNeeded = applications.filter((a) => visibleById.get(a.id)?.studentActionRequired);

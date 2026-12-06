@@ -30,11 +30,32 @@ export function NotificationBell() {
   const [alignLeft, setAlignLeft] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  // DR88 (a): la campana se actualiza sola (al volver a la pestaña y cada 60 s); antes solo leía al montar y el aviso
+  // de «Ya pagué» no se veía hasta recargar.
   useEffect(() => {
-    getMyNotifications().then(({ items, unreadCount }) => {
-      setItems(items);
-      setUnreadCount(unreadCount);
-    });
+    let active = true;
+    function load() {
+      getMyNotifications().then(({ items, unreadCount }) => {
+        if (!active) return;
+        setItems(items);
+        setUnreadCount(unreadCount);
+      });
+    }
+    load();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") load();
+    }, 60_000);
+    function onVisible() {
+      if (document.visibilityState === "visible") load();
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
   }, []);
 
   useEffect(() => {

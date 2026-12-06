@@ -7,6 +7,7 @@ import { formatDateTime } from "@/lib/dates/format";
 import { formatArs, formatUsd } from "@/lib/mock/exchange";
 import type { StudentPaymentCardView } from "@/lib/applications/loadStudentPaymentCard";
 import { DIRECT_CONTACT_MINOR_TEXT, DIRECT_CONTACT_STUDENT_TEXT } from "@/lib/applications/reservationCollectionChoice";
+import { AttachProofForm } from "@/app/students/applications/[id]/payment/AttachProofForm";
 import { StudentPaymentActions } from "@/app/students/applications/[id]/payment/StudentPaymentActions";
 import { openStudentPaymentCase } from "@/app/students/applications/[id]/payment/actions";
 import { PaymentSupportCaseForm } from "@/components/applications/PaymentSupportCaseForm";
@@ -84,6 +85,7 @@ export function StudentPaymentCard({ applicationId, view }: { applicationId: str
           La residencia tiene que confirmar que lo recibió. Hasta entonces la reserva no se confirma
           {view.hasProof ? ", y ya tiene tu comprobante" : ""}.
         </p>
+        {!view.hasProof && <AttachProofForm applicationId={applicationId} requested={Boolean(view.proofRequestedAt)} />}
         <SupportButton />
       </Card>
     );

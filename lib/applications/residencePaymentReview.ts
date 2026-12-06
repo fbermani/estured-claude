@@ -265,7 +265,13 @@ export async function resolveStudentPaymentIssueCore(
   return { ok: true };
 }
 
-export type ProofLinkResult = { ok: true; url: string } | { ok: false; error: string };
+/**
+ * DR88 (g): el popup de la residencia embebe `url` (imagen o PDF) y ofrece «Descargar» con `downloadUrl`. Ambos son links firmados
+ * cortos de una misma apertura (una sola fila de auditoría). `kind` decide cómo se embebe; `fileName` es el nombre ya saneado.
+ */
+export type ProofLinkResult =
+  | { ok: true; url: string; downloadUrl: string; mimeType: string; kind: "image" | "pdf" | "other"; fileName: string }
+  | { ok: false; error: string };
 
 const PROOF_LINK_SECONDS = 300;
 
@@ -295,7 +301,7 @@ export async function openStudentPaymentProofCore(
 
   const { data: file } = await admin
     .from("files")
-    .select("id, bucket, storage_path, document_type, related_entity_type, related_entity_id")
+    .select("id, bucket, storage_path, document_type, related_entity_type, related_entity_id, filename, mime_type")
     .eq("id", fileId)
     .maybeSingle();
   if (
@@ -319,10 +325,16 @@ export async function openStudentPaymentProofCore(
   });
   if (!logged) return { ok: false, error: "No pudimos registrar la apertura del comprobante. Probá de nuevo." };
 
-  const { data: signed, error: signError } = await admin.storage.from(PROOF_BUCKET).createSignedUrl(file.storage_path as string, PROOF_LINK_SECONDS);
-  if (signError || !signed?.signedUrl) {
-    console.error("[payment-review] no se pudo firmar el comprobante:", signError?.message ?? "sin url");
+  const storagePath = file.storage_path as string;
+  const fileName = (file.filename as string | null) || "comprobante";
+  const mimeType = (file.mime_type as string | null) ?? "application/octet-stream";
+  const bucket = admin.storage.from(PROOF_BUCKET);
+  const { data: signed, error: signError } = await bucket.createSignedUrl(storagePath, PROOF_LINK_SECONDS);
+  const { data: download, error: downloadError } = await bucket.createSignedUrl(storagePath, PROOF_LINK_SECONDS, { download: fileName });
+  if (signError || !signed?.signedUrl || downloadError || !download?.signedUrl) {
+    console.error("[payment-review] no se pudo firmar el comprobante:", (signError ?? downloadError)?.message ?? "sin url");
     return { ok: false, error: "No pudimos abrir el comprobante. Probá de nuevo en un rato." };
   }
-  return { ok: true, url: signed.signedUrl };
+  const kind = mimeType.startsWith("image/") ? "image" : mimeType === "application/pdf" ? "pdf" : "other";
+  return { ok: true, url: signed.signedUrl, downloadUrl: download.signedUrl, mimeType, kind, fileName };
 }

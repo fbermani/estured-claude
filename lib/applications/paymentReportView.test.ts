@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   buildPaymentReportView,
+  isPaymentAwaitingConfirmation,
+  isReportViewAwaitingConfirmation,
   isPaymentClosedForStudent,
   isPaymentIssueOpen,
   paymentHoldsDeadline,
@@ -74,5 +76,23 @@ describe("buildPaymentReportView", () => {
   });
   it("disputa con motivo", () => {
     expect(buildPaymentReportView({ status: "disputed", student_reported_paid_at: "t", dispute_reason: "no llegó" })).toMatchObject({ disputed: true, disputeReason: "no llegó" });
+  });
+});
+
+describe("isPaymentAwaitingConfirmation (DR88 (a))", () => {
+  const reported = { status: "student_reported_paid", student_reported_paid_at: "2026-11-20T10:00:00Z" };
+  it("«Ya pagué» sin problema abierto espera la confirmación de la residencia", () => {
+    expect(isPaymentAwaitingConfirmation(reported)).toBe(true);
+  });
+  it("no espera si no hay aviso, si hay un problema abierto o si ya se disputó", () => {
+    expect(isPaymentAwaitingConfirmation(null)).toBe(false);
+    expect(isPaymentAwaitingConfirmation({ status: "pending" })).toBe(false);
+    expect(isPaymentAwaitingConfirmation({ ...reported, student_payment_issue_at: "2026-11-21T10:00:00Z" })).toBe(false);
+    expect(isPaymentAwaitingConfirmation({ status: "disputed", student_reported_paid_at: reported.student_reported_paid_at })).toBe(false);
+  });
+  it("la vista armada coincide", () => {
+    expect(isReportViewAwaitingConfirmation({ status: "student_reported_paid", reportedPaidAt: "x", issueOpen: false, disputed: false })).toBe(true);
+    expect(isReportViewAwaitingConfirmation({ status: "student_reported_paid", reportedPaidAt: "x", issueOpen: true, disputed: false })).toBe(false);
+    expect(isReportViewAwaitingConfirmation(null)).toBe(false);
   });
 });

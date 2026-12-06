@@ -8,10 +8,12 @@ import { formatDateTime } from "@/lib/dates/format";
 import { formatArs, formatUsd } from "@/lib/mock/exchange";
 import type { PaymentReportView } from "@/lib/applications/paymentReportView";
 import { DISPUTE_REASON_MAX } from "@/lib/applications/paymentReportView";
+import { proofRequestAvailableAt } from "@/lib/applications/proofRequestCooldown";
+import { ProofViewerButton } from "@/app/residence/[residence_id]/applications/[id]/ProofViewerDialog";
 import { RESIDENCE_REOPEN_CAP_MESSAGE } from "@/lib/payments/reopenCap";
 import {
   disputeReportedPayment,
-  openStudentPaymentProof,
+  requestPaymentProof,
   resolveStudentPaymentIssue,
   type PaymentReviewState,
 } from "@/app/residence/[residence_id]/applications/[id]/payment/reportActions";
@@ -42,8 +44,8 @@ export function PaymentReportPanel({
   methods: { key: string; label: string }[];
   currentMethodKey: string | null;
 }) {
-  const [proofError, setProofError] = useState<string | null>(null);
-  const [isOpening, startOpen] = useTransition();
+  const [requestMessage, setRequestMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [isRequesting, startRequest] = useTransition();
   const [showDispute, setShowDispute] = useState(false);
 
   const disputeAction = disputeReportedPayment.bind(null, applicationId);
@@ -51,14 +53,20 @@ export function PaymentReportPanel({
   const resolveAction = resolveStudentPaymentIssue.bind(null, applicationId);
   const [resolveState, resolveFormAction, isResolvePending] = useActionState(resolveAction, initialState);
 
-  function openProof() {
-    setProofError(null);
-    startOpen(async () => {
-      const result = await openStudentPaymentProof(applicationId);
-      if (result.ok) window.open(result.url, "_blank", "noopener,noreferrer");
-      else setProofError(result.error);
+  /** DR88 (f): «Pedir comprobante». Solo deshabilita el botón; el tope de un pedido cada 12 h lo aplica el servidor. */
+  function askForProof() {
+    setRequestMessage(null);
+    startRequest(async () => {
+      const result = await requestPaymentProof(applicationId);
+      setRequestMessage(
+        result.status === "saved"
+          ? { ok: true, text: "Le pedimos el comprobante al estudiante. Te avisamos cuando lo adjunte." }
+          : { ok: false, text: result.message ?? "No pudimos pedir el comprobante." },
+      );
     });
   }
+
+  const nextRequestAt = proofRequestAvailableAt(report.proofRequestedAt);
 
   if (report.disputed) {
     return (
@@ -166,19 +174,30 @@ export function PaymentReportPanel({
 
       <div className="flex flex-wrap gap-2">
         {report.hasProof ? (
-          <Button type="button" variant="outline" size="sm" disabled={!canAct || isOpening} onClick={openProof}>
-            {isOpening ? "Abriendo…" : "Ver comprobante"}
-          </Button>
+          <ProofViewerButton applicationId={applicationId} disabled={!canAct} />
         ) : (
-          <span className="self-center text-xs text-ink-soft">Sin comprobante adjunto.</span>
+          <>
+            <span className="self-center text-xs text-ink-soft">Sin comprobante adjunto.</span>
+            <Button type="button" variant="outline" size="sm" disabled={!canAct || isRequesting || Boolean(nextRequestAt)} onClick={askForProof}>
+              {isRequesting ? "Pidiendo…" : "Pedir comprobante"}
+            </Button>
+          </>
         )}
         <Button type="button" variant="outline" size="sm" disabled={!canAct} aria-expanded={showDispute} onClick={() => setShowDispute((v) => !v)}>
           No recibí el pago
         </Button>
       </div>
-      {proofError && (
-        <p role="alert" className="rounded-field bg-danger-bg px-3 py-2 text-sm font-medium text-danger-fg">
-          {proofError}
+      {!report.hasProof && nextRequestAt && !requestMessage && (
+        <p role="status" className="text-xs text-ink-soft">
+          Ya le pediste el comprobante el {formatDateTime(report.proofRequestedAt as string)}. Podés volver a pedirlo pasadas 12 h.
+        </p>
+      )}
+      {requestMessage && (
+        <p
+          role={requestMessage.ok ? "status" : "alert"}
+          className={`rounded-field px-3 py-2 text-sm font-medium ${requestMessage.ok ? "bg-success-bg text-success-fg" : "bg-danger-bg text-danger-fg"}`}
+        >
+          {requestMessage.text}
         </p>
       )}
 

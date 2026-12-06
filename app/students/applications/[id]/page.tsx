@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/Button";
 import { StudentPaymentCard } from "@/app/students/applications/[id]/payment/StudentPaymentCard";
 import { loadStudentPaymentCard } from "@/lib/applications/loadStudentPaymentCard";
 import { getVisibleStatus } from "@/lib/applications/visibleStatus";
+import { loadPaymentReportedIds } from "@/lib/applications/loadPaymentReported";
 import { loadReservationInfoByApplication } from "@/lib/applications/loadReservationInfo";
 import { loadAgreedConditionsByApplication } from "@/lib/applications/loadApplicationSnapshots";
 import { buildApplicationTimeline } from "@/lib/applications/timeline";
@@ -88,7 +89,9 @@ export default async function StudentApplicationDetailPage({
     application.status === "converted_to_reservation"
       ? ((await loadReservationInfoByApplication(supabase, [id])).get(id) ?? null)
       : null;
-  const info = getVisibleStatus({ applicationStatus: application.status, reservation, viewer: "student" });
+  // DR88 (b): «Ya pagué» avisado y sin confirmar por la residencia.
+  const paymentReported = application.status === "residence_payment_pending" ? (await loadPaymentReportedIds(supabase, [id])).has(id) : false;
+  const info = getVisibleStatus({ applicationStatus: application.status, reservation, viewer: "student", paymentReported });
 
   // H07: montos y recorrido salen del snapshot y de los hitos reales, nunca del precio vigente de `room_types`.
   const [conditionsByApp, { data: residencePayment }, { data: reservationRow }] = await Promise.all([

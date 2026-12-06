@@ -149,6 +149,7 @@ describe.skipIf(!hasCreds)("recordResidencePaymentReceived (integración)", () =
         residence_id: residenceId,
         student_profile_id: studentProfileId,
         status: "pending",
+        chosen_method: "transfer_ars",
       })
       .select("id")
       .single();
@@ -176,9 +177,6 @@ describe.skipIf(!hasCreds)("recordResidencePaymentReceived (integración)", () =
     const result = await recordResidencePaymentReceived(admin, {
       applicationId: mainAppId,
       actorUserId: studentUserId, // no tiene residence_users para esta residencia
-      paymentCurrency: "ARS",
-      paymentMethodLabel: "Transferencia bancaria",
-      confirmationAccepted: true,
       receiptFile: null,
     });
     expect(result.ok).toBe(false);
@@ -191,9 +189,6 @@ describe.skipIf(!hasCreds)("recordResidencePaymentReceived (integración)", () =
     const result = await recordResidencePaymentReceived(admin, {
       applicationId: mainAppId,
       actorUserId: ownerId,
-      paymentCurrency: "ARS",
-      paymentMethodLabel: "Transferencia bancaria",
-      confirmationAccepted: true,
       receiptFile: null,
     });
     expect(result.ok).toBe(false);
@@ -202,30 +197,10 @@ describe.skipIf(!hasCreds)("recordResidencePaymentReceived (integración)", () =
     await admin.from("application_requests").update({ status: "residence_payment_pending" }).eq("id", mainAppId);
   });
 
-  it("rechaza sin la moneda en que se pagó (DR70 (a)) y no toca la solicitud", async () => {
-    for (const paymentCurrency of [null, "", "EUR"]) {
-      const result = await recordResidencePaymentReceived(admin, {
-        applicationId: mainAppId,
-        actorUserId: ownerId,
-        paymentCurrency,
-        paymentMethodLabel: "Transferencia bancaria",
-        confirmationAccepted: true,
-        receiptFile: null,
-      });
-      expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.error).toMatch(/moneda/i);
-    }
-    const { data: application } = await admin.from("application_requests").select("status").eq("id", mainAppId).single();
-    expect(application!.status).toBe("residence_payment_pending");
-  });
-
   it("registra el pago recibido y crea la reserva con el fee pendiente", async () => {
     const result = await recordResidencePaymentReceived(admin, {
       applicationId: mainAppId,
       actorUserId: ownerId,
-      paymentCurrency: "ARS",
-      paymentMethodLabel: "Transferencia bancaria",
-      confirmationAccepted: true,
       receiptFile: null,
     });
     expect(result.ok).toBe(true);
@@ -239,10 +214,10 @@ describe.skipIf(!hasCreds)("recordResidencePaymentReceived (integración)", () =
       .eq("id", residencePaymentId)
       .single();
     expect(payment!.status).toBe("reported_received_by_residence");
-    // DR70 (a): el monto lo pone el servidor (snapshot: USD 300 × 1520 = 456000), solo en la moneda elegida.
+    // DR88: moneda y medio salen de `chosen_method` (transfer_ars); el monto lo pone el servidor (USD 300 × 1520 = 456000).
     expect(Number(payment!.amount_reported_ars)).toBe(456000);
     expect(payment!.amount_reported_usd).toBeNull();
-    expect(payment!.payment_method_to_residence).toBe("Transferencia bancaria");
+    expect(payment!.payment_method_to_residence).toBe("Transferencia en pesos");
     expect(payment!.reservation_id).toBe(result.reservationId);
 
     const { data: reservation } = await admin

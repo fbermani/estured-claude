@@ -6,8 +6,10 @@ import { getSessionUser } from "@/lib/auth/session";
 import {
   disputeReportedResidencePaymentCore,
   openStudentPaymentProofCore,
+  type ProofLinkResult,
   resolveStudentPaymentIssueCore,
 } from "@/lib/applications/residencePaymentReview";
+import { requestPaymentProofCore } from "@/lib/applications/requestPaymentProof";
 import { openPaymentSupportCaseCore } from "@/lib/applications/paymentSupportCase";
 
 export type PaymentReviewState = { status: "idle" | "error" | "saved"; message?: string };
@@ -61,7 +63,7 @@ export async function resolveStudentPaymentIssue(applicationId: string, _prev: P
 }
 
 /** Link firmado corto al comprobante del estudiante. Recibe SOLO el id de la solicitud: el archivo sale del pago en el servidor. */
-export async function openStudentPaymentProof(applicationId: string): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
+export async function openStudentPaymentProof(applicationId: string): Promise<ProofLinkResult> {
   const ctx = await context();
   if (!ctx.ok) return { ok: false, error: ctx.error };
   return openStudentPaymentProofCore(ctx.admin, { actorUserId: ctx.sessionUser.id, applicationId });
@@ -78,6 +80,16 @@ export async function openResidencePaymentCase(applicationId: string, _prev: Pay
     description: formData.get("description"),
     termsAccepted: formData.get("terms_accepted") === "on",
   });
+  if (!result.ok) return { status: "error", message: result.error };
+  await revalidate(applicationId);
+  return { status: "saved" };
+}
+
+/** «Pedir comprobante» (DR88 (f), docs/07 §16.2b): avisa al estudiante, tope de un pedido cada 12 h. El permiso se valida en el servidor. */
+export async function requestPaymentProof(applicationId: string): Promise<PaymentReviewState> {
+  const ctx = await context();
+  if (!ctx.ok) return { status: "error", message: ctx.error };
+  const result = await requestPaymentProofCore(ctx.admin, { actorUserId: ctx.sessionUser.id, applicationId });
   if (!result.ok) return { status: "error", message: result.error };
   await revalidate(applicationId);
   return { status: "saved" };

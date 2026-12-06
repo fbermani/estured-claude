@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getVisibleStatus, type VisibleStatusTone } from "@/lib/applications/visibleStatus";
+import { loadPaymentReportedIds } from "@/lib/applications/loadPaymentReported";
 import { formatShortName } from "@/lib/format/shortName";
 import { familyStatusLabel } from "@/lib/family/familyStatusLabel";
 import { loadReservationInfoByApplication } from "@/lib/applications/loadReservationInfo";
@@ -98,6 +99,8 @@ export async function loadFamilyOverview(admin: SupabaseClient, familyUserId: st
 
   const convertedIds = apps.filter((a) => a.status === "converted_to_reservation").map((a) => a.id);
   const reservationByApp = await loadReservationInfoByApplication(admin, convertedIds);
+  // DR88 (b): «Ya pagué» avisado y sin confirmar por la residencia.
+  const paymentReportedIds = await loadPaymentReportedIds(admin, apps.filter((a) => a.status === "residence_payment_pending").map((a) => a.id));
   const reservationIds = [...reservationByApp.values()].map((r) => r.reservationId);
   const payerByReservation = new Map<string, string>();
   if (reservationIds.length > 0) {
@@ -156,7 +159,7 @@ export async function loadFamilyOverview(admin: SupabaseClient, familyUserId: st
       .filter((a) => a.student_profile_id === l.student_profile_id)
       .map((a) => {
         const reservation = reservationByApp.get(a.id) ?? null;
-        const info = getVisibleStatus({ applicationStatus: a.status, reservation, viewer: "student" });
+        const info = getVisibleStatus({ applicationStatus: a.status, reservation, viewer: "student", paymentReported: paymentReportedIds.has(a.id) });
         let nextAction: FamilyApplicationNextAction = null;
         if (reservation?.status === "pending_estured_fee" && reservation.feePaymentStatus === "pending_payment_method") {
           const payerView = resolveFeePayerView({

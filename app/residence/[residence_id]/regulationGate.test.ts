@@ -72,9 +72,6 @@ describe("bloqueo de la residencia sin aceptación del reglamento (DR14)", () =>
     const payment = await recordResidencePaymentReceived(db.client, {
       applicationId: "app-1",
       actorUserId: "ricardo",
-      paymentCurrency: "USD",
-      paymentMethodLabel: "Transferencia",
-      confirmationAccepted: true,
       receiptFile: null,
     });
     expect(payment).toEqual({ ok: false, error: REGULATION_PENDING_FOR_RESIDENCE_MESSAGE });

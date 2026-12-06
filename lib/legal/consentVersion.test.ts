@@ -14,7 +14,7 @@ describe("consentVersion (LEG-012)", () => {
 
   it("un tipo sin texto registrado usa la versión con fecha, nunca el viejo borrador", () => {
     expect(consentVersion("student_visibility")).toBe(DATED_CONSENT_VERSION);
-    expect(consentVersion("residence_payment_received")).not.toMatch(/borrador/);
+    expect(consentVersion("residence_payment_received")).toMatch(/^2026-12-06\+sha256:[0-9a-f]{16}$/);
   });
 });
 

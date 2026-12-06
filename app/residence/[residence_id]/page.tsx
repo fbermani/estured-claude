@@ -16,6 +16,7 @@ import { Icon } from "@/components/ui/Icon";
 import { GuidePicks } from "@/components/guides/GuidePicks";
 import { getStaleAvailabilityByResidence, staleAvailabilityMessage } from "@/lib/residences/staleAvailability";
 import { getVisibleStatus } from "@/lib/applications/visibleStatus";
+import { loadPaymentReportedIds } from "@/lib/applications/loadPaymentReported";
 import { loadReservationInfoByApplication } from "@/lib/applications/loadReservationInfo";
 import { countUnansweredStayChanges } from "@/lib/stayChange/load";
 import { DismissibleNote } from "@/components/residences/DismissibleNote";
@@ -202,6 +203,16 @@ export default async function ResidenceOverviewPage({
     admin,
     recentApplications.filter((a) => a.status === "converted_to_reservation").map((a) => a.id),
   );
+  // DR88 (a): pagos avisados por el estudiante que esperan confirmación (todas las solicitudes con pago pendiente, no solo las recientes).
+  const { data: payingApps } = await admin
+    .from("application_requests")
+    .select("id")
+    .eq("residence_id", residenceId)
+    .eq("status", "residence_payment_pending");
+  const paymentReportedIds = await loadPaymentReportedIds(
+    admin,
+    (payingApps ?? []).map((r) => (r as { id: string }).id),
+  );
   // H23: aviso cuando hay tipos de habitación con disponibilidad vencida u ocultos de las búsquedas.
   const staleAvailability = staleAvailabilityMap.get(residenceId);
   const availabilityNotice = staleAvailabilityMessage(staleAvailability);
@@ -349,6 +360,14 @@ export default async function ResidenceOverviewPage({
         (unansweredChangeCount > 0 ? ` · ${unansweredChangeCount} sin responder` : ""),
       href: `/residence/${residenceId}/residents?filtro=buscan-cambiar`,
       cta: "Ver residentes",
+    });
+  if (paymentReportedIds.size > 0)
+    todo.push({
+      key: "pagos-por-confirmar",
+      icon: "payments",
+      label: paymentReportedIds.size === 1 ? "1 pago por confirmar: el estudiante avisó que pagó" : `${paymentReportedIds.size} pagos por confirmar: los estudiantes avisaron que pagaron`,
+      href: `/residence/${residenceId}/applications?app=${[...paymentReportedIds][0]}`,
+      cta: paymentReportedIds.size === 1 ? "Confirmar pago" : "Ver solicitudes",
     });
   if ((newApplicationsCount ?? 0) > 0)
     todo.push({
@@ -607,6 +626,7 @@ export default async function ResidenceOverviewPage({
                     applicationStatus: app.status,
                     reservation: recentReservations.get(app.id),
                     viewer: "residence",
+                    paymentReported: paymentReportedIds.has(app.id),
                   });
                   return (
                     <li key={app.id} className="flex items-start justify-between gap-3 px-4 py-3">
@@ -647,6 +667,7 @@ export default async function ResidenceOverviewPage({
                       applicationStatus: app.status,
                       reservation: recentReservations.get(app.id),
                       viewer: "residence",
+                      paymentReported: paymentReportedIds.has(app.id),
                     });
                     return (
                       <tr key={app.id} className="hover:bg-cream-2">

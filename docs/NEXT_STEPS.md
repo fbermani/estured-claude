@@ -2,6 +2,13 @@
 
 # EstuRed — Próximos pasos
 
+## Pantalla de confirmar pago, DR88 — 2026-12-06
+
+- [x] Docs y código en `staging`; migración 0121 aplicada en dev. Sin commit.
+- [ ] **[Dueño]** Migración 0121 en prod antes de publicar en `main` (SQL Editor de Supabase prod: pegar `db/migrations/0121_payment_proof_requested.sql`).
+- [ ] **[Dueño]** Verificar en `staging` con Camila y Residencia Norte: campana, contador, un clic, panel arriba en celular, popup del comprobante, «Pedir comprobante».
+- [ ] Revisión legal del texto fijo bajo «Marcar pago recibido» (`RESIDENCE_PAYMENT_RECEIVED_LABEL`).
+
 ## Propuesta de ajuste eliminada, DR87 — 2026-12-06
 
 - [x] Docs y código en `staging`. Sin migración ni borrado de datos (legacy conservado).

@@ -230,3 +230,62 @@ export async function reportResidencePaymentIssueCore(
   }
   return { ok: true, alreadyReported: false };
 }
+
+/**
+ * Adjuntar el comprobante DESPUÉS de «Ya pagué» (DR88 (f); docs/07 §16.2b), p. ej. cuando la residencia lo pidió. El comprobante es
+ * obligatorio acá (si no, no hay nada que hacer). Solo con el pago en `student_reported_paid`; reemplaza al anterior, si había. Avisa al
+ * equipo de la residencia. No cambia ningún estado y no toca el plazo.
+ */
+export async function attachPaymentProofCore(
+  admin: SupabaseClient,
+  params: { actorUserId: string; applicationId: string; proofInput: FormDataEntryValue | null },
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const ctx = await loadActiveContext(admin, params.actorUserId, params.applicationId, { allowDirectContact: true });
+  if (!ctx.ok) return { ok: false, error: ctx.error };
+  const { actor, payment } = ctx;
+  if (payment.status !== "student_reported_paid") {
+    return { ok: false, error: "Solo podés adjuntar el comprobante de un pago que ya avisaste." };
+  }
+
+  const checked = await validateOptionalProof(params.proofInput);
+  if (!checked.ok) return { ok: false, error: checked.error };
+  if (!checked.proof) return { ok: false, error: "Elegí el archivo del comprobante." };
+  if (!(await proofUploadAllowed(admin, params.actorUserId))) return { ok: false, error: PROOF_UPLOAD_LIMIT_MESSAGE };
+  const stored = await storeStudentPaymentProof(admin, { applicationId: params.applicationId, ownerUserId: params.actorUserId, proof: checked.proof });
+  if (!stored) return { ok: false, error: "No pudimos subir el comprobante. Intentá de nuevo." };
+
+  const { data: claimed, error: claimError } = await admin
+    .from("external_residence_payments")
+    .update({ student_proof_file_id: stored.fileId })
+    .eq("id", payment.id)
+    .eq("status", "student_reported_paid")
+    .select("id");
+  if (claimError || !claimed || claimed.length === 0) {
+    await discardStoredProof(admin, stored);
+    if (claimError) {
+      console.error("[payment-report] attach proof failed:", claimError.code, claimError.message);
+      return { ok: false, error: SAVE_FAILED };
+    }
+    return { ok: false, error: "Este pago ya no admite cambios. Actualizá la página." };
+  }
+  if (payment.student_proof_file_id && payment.student_proof_file_id !== stored.fileId) {
+    await discardProofFileById(admin, payment.student_proof_file_id);
+  }
+
+  await createAuditLog(admin, {
+    actorUserId: params.actorUserId,
+    actorRole: actor.role === "student" ? "student" : "family_member",
+    action: "residence_payment_proof_attached",
+    entityType: "application_requests",
+    entityId: params.applicationId,
+    newValue: { replaced: Boolean(payment.student_proof_file_id), attached_by: actor.role },
+    source: "user",
+  });
+  await notifyResidencePaymentTeam(admin, {
+    applicationId: params.applicationId,
+    residenceId: actor.application.residence_id,
+    kind: "student_proof_attached",
+    isMinor: actor.isMinor,
+  });
+  return { ok: true };
+}

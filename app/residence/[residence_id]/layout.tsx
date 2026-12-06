@@ -6,7 +6,7 @@ import { getResidenceMembership } from "@/lib/residences/access";
 import { can } from "@/lib/residences/permissions";
 import { countUnansweredStayChanges } from "@/lib/stayChange/load";
 import { hasOperationalManagementAccess } from "@/lib/residences/operationalAccess";
-import { countNewApplications, countPendingQuestions } from "@/lib/residences/sidebarCounts";
+import { countNewApplications, countPaymentsToConfirm, countPendingQuestions } from "@/lib/residences/sidebarCounts";
 import { ResidenceAreaShell } from "@/components/layout/ResidenceAreaShell";
 import { isShareFeatureNew } from "@/lib/share/newBadge";
 
@@ -45,12 +45,15 @@ export default async function ResidenceDetailLayout({
     isOwner = membership.role === "owner";
     canEditProfile = can(membership, "profile.edit");
     let hasPremium = true;
-    [residentsBadge, applicationsBadge, faqBadge, hasPremium] = await Promise.all([
+    let paymentsToConfirm = 0;
+    [residentsBadge, applicationsBadge, paymentsToConfirm, faqBadge, hasPremium] = await Promise.all([
       countUnansweredStayChanges(admin, residenceId),
       countNewApplications(admin, residenceId),
+      countPaymentsToConfirm(admin, residenceId),
       countPendingQuestions(admin, residenceId),
       hasOperationalManagementAccess(admin, residenceId),
     ]);
+    applicationsBadge += paymentsToConfirm;
     premiumLocked = !hasPremium;
   }
 

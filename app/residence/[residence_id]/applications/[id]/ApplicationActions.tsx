@@ -12,6 +12,8 @@ import { REJECTION_REASONS } from "@/lib/applications/types";
 import { getVisibleStatus, type ReservationStatusInput } from "@/lib/applications/visibleStatus";
 import { describePaymentDeadline } from "@/lib/applications/paymentDeadline";
 import { Icon } from "@/components/ui/Icon";
+import { RESIDENCE_PAYMENT_RECEIVED_LABEL } from "@/lib/legal/clauses";
+import { isReportViewAwaitingConfirmation } from "@/lib/applications/paymentReportView";
 import { formatArs, formatUsd } from "@/lib/mock/exchange";
 import { COLLECTION_PATH_TITLES, studentCollectionPreview } from "@/lib/applications/reservationCollectionChoice";
 import type { CollectionChoiceView } from "@/lib/applications/collectionChoiceView";
@@ -53,14 +55,6 @@ const initialPaymentState: MarkReceivedState = { status: "idle" };
 
 const SUPPORT_LINK_CLASS =
   "font-semibold text-forest-700 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:cursor-not-allowed disabled:opacity-60";
-
-const PAYMENT_METHOD_OPTIONS = [
-  { value: "transfer", label: "Transferencia" },
-  { value: "cash", label: "Efectivo" },
-  { value: "virtual_wallet", label: "Billetera virtual" },
-  { value: "bank_deposit", label: "Depósito bancario" },
-  { value: "other", label: "Otro" },
-];
 
 /** Botón de WhatsApp (enlace manual `wa.me`, sin API). Con un menor va al familiar vinculado. Secundario: la acción principal es habilitar o confirmar el pago. */
 function WhatsappLink({ url, isMinor }: { url: string; isMinor: boolean }) {
@@ -138,7 +132,6 @@ export function ApplicationActions({
     markReceivedAction,
     initialPaymentState,
   );
-  const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [caseFormOpen, setCaseFormOpen] = useState(false);
 
   /** DR73: despliega el caso de pago de ESTA solicitud (el que frena el plazo) y lleva el foco a su campo. */
@@ -196,7 +189,7 @@ export function ApplicationActions({
 
   // H24: "cerrada" sale del helper de estado visible (cubre también vencida por falta de pago, cancelada
   // por la residencia, cerrada por otra reserva, etc.), no de una lista a mano.
-  const visibleStatus = getVisibleStatus({ applicationStatus: status, reservation, viewer: "residence" });
+  const visibleStatus = getVisibleStatus({ applicationStatus: status, reservation, viewer: "residence", paymentReported: collection?.report ? isReportViewAwaitingConfirmation(collection.report) : false });
   if (visibleStatus.isClosed && visibleStatus.source === "application") {
     return (
       <p className="text-sm text-ink-faint">
@@ -283,23 +276,30 @@ export function ApplicationActions({
   }
 
   if (status === "residence_payment_pending") {
+    const received = collection?.received ?? null;
+    const awaitingConfirmation = collection?.report ? isReportViewAwaitingConfirmation(collection.report) : false;
+    const supportLink = collection?.paymentCaseOpen ? null : collection ? (
+      <button type="button" onClick={openPaymentCaseForm} className={SUPPORT_LINK_CLASS}>
+        Abrí un caso en Soporte
+      </button>
+    ) : (
+      <Link href={`/residence/${residenceId}/support`} className={SUPPORT_LINK_CLASS}>
+        Abrí un caso en Soporte
+      </Link>
+    );
+    const payDeadline = !awaitingConfirmation && !collection?.paymentCaseOpen && !collection?.report?.issueOpen ? describePaymentDeadline(paymentDeadlineAt) : null;
     return (
       <div className="space-y-4">
-        {collection?.phase === "choose" ? (
-          <>
-            <CollectionPaymentPanel applicationId={applicationId} collection={collection} canAct={allowed.residencePayment} mode="choose" />
-            {whatsappUrl && <WhatsappLink url={whatsappUrl} isMinor={collection.isMinor} />}
-          </>
-        ) : (
-          <>
-            <p className="text-sm font-medium text-success-fg">
-              {collection?.chosen?.mode === "whatsapp_direct"
-                ? "Escribile para coordinar el pago y confirmá acá cuando lo recibas."
-                : "Esperando que el estudiante te pague directamente y confirmes acá que lo recibiste."}
-            </p>
-            {collection?.chosen && <ChosenCollectionSummary collection={collection} />}
-            {whatsappUrl && <WhatsappLink url={whatsappUrl} isMinor={collection?.isMinor ?? false} />}
-          </>
+        {payDeadline && (
+          <p className={`flex items-start gap-2 rounded-field px-4 py-3 text-sm ${payDeadline.urgent ? "bg-danger-bg text-danger-fg" : "bg-sand-100 text-ink-soft"}`}>
+            <Icon name="schedule" className="mt-0.5 text-base" />
+            <span>
+              <span className="font-bold">
+                {payDeadline.relative} ({payDeadline.absolute})
+              </span>
+              . Si antes no confirmás el pago, la solicitud vence y se cierra.
+            </span>
+          </p>
         )}
         {collection?.report && (
           <PaymentReportPanel
@@ -312,6 +312,86 @@ export function ApplicationActions({
             currentMethodKey={collection.chosen?.mode === "enabled_methods" ? (collection.methods.find((m) => m.label === collection.chosen?.methodLabel)?.key ?? null) : null}
           />
         )}
+        {collection?.phase === "choose" ? (
+          <>
+            <CollectionPaymentPanel applicationId={applicationId} collection={collection} canAct={allowed.residencePayment} mode="choose" />
+            {whatsappUrl && <WhatsappLink url={whatsappUrl} isMinor={collection.isMinor} />}
+          </>
+        ) : (
+          <>
+            <form action={paymentFormAction} className={`rounded-card border p-4 ${awaitingConfirmation ? "border-warning-fg bg-warning-bg" : "border-sand-200 bg-sand-50"}`}>
+              <fieldset disabled={!allowed.residencePayment} className="m-0 min-w-0 border-0 p-0">
+                <h3 className="font-bold text-ink">
+                  {awaitingConfirmation ? "Confirmá el pago recibido" : "Esperando el pago del estudiante"}
+                </h3>
+                <p className="mt-1 text-sm text-ink-soft">
+                  {awaitingConfirmation
+                    ? "Revisá que el importe ya esté en tu cuenta o en tu poder y confirmalo acá."
+                    : collection?.chosen?.mode === "whatsapp_direct"
+                      ? "Escribile para coordinar el pago y confirmá acá cuando lo recibas."
+                      : "Confirmá acá cuando recibas el pago directo del estudiante."}
+                </p>
+                <div className="mt-3 rounded-field bg-sand-100 px-4 py-3">
+                  <p className="text-xs font-bold text-ink-soft">Monto acordado</p>
+                  {agreedAmount ? (
+                    <p className="mt-0.5 text-sm text-ink">
+                      <span className="text-lg font-bold tabular-nums">{formatUsd(agreedAmount.usd)}</span>
+                      <span className="ml-2 tabular-nums text-ink-soft">· {formatArs(agreedAmount.ars)}</span>
+                    </p>
+                  ) : (
+                    <p role="alert" className="mt-0.5 text-sm text-danger-fg">
+                      No pudimos determinar el monto de la reserva. Escribile a Soporte.
+                    </p>
+                  )}
+                  {received && agreedAmount && (
+                    <p className="mt-1 text-xs text-ink-soft">
+                      Se registra en {received.currency === "ARS" ? "pesos" : "dólares"} · {received.methodLabel}
+                    </p>
+                  )}
+                </div>
+
+                {paymentState.status === "error" && (
+                  <p role="alert" className="mt-3 rounded-field bg-danger-bg px-4 py-3 text-sm font-medium text-danger-fg">
+                    {paymentState.message}
+                  </p>
+                )}
+
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={!agreedAmount || isPaymentPending || !allowed.residencePayment}
+                  className="mt-4 w-full sm:w-auto"
+                >
+                  {isPaymentPending ? "Confirmando…" : "Marcar pago recibido"}
+                </Button>
+                <p className="mt-2 text-xs text-ink-soft">{RESIDENCE_PAYMENT_RECEIVED_LABEL}</p>
+                {supportLink && (
+                  <p className="mt-2 text-xs text-ink-soft">¿Recibiste otro monto o moneda? {supportLink}.</p>
+                )}
+                <details className="mt-3 text-sm">
+                  <summary className="cursor-pointer font-medium text-forest-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+                    Adjuntar un recibo (opcional)
+                  </summary>
+                  <label className="mt-2 block text-sm font-medium text-ink" htmlFor="receipt_file">
+                    Recibo o evidencia
+                  </label>
+                  <input
+                    id="receipt_file"
+                    name="receipt_file"
+                    type="file"
+                    accept="application/pdf,image/jpeg,image/png,image/webp"
+                    className="mt-1.5 block w-full text-sm text-ink-soft file:mr-3 file:rounded-field file:border-0 file:bg-forest-tint file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-forest-700"
+                  />
+                </details>
+              </fieldset>
+              <div className="mt-3">
+                <PermissionHint missing={allowed.residencePayment ? [] : ["payments.residence"]} />
+              </div>
+            </form>
+            {collection?.chosen && <ChosenCollectionSummary collection={collection} />}
+            {whatsappUrl && <WhatsappLink url={whatsappUrl} isMinor={collection?.isMinor ?? false} />}
+          </>
+        )}
         {collection && (
           <PaymentSupportCaseForm
             action={openResidencePaymentCase.bind(null, applicationId)}
@@ -321,111 +401,6 @@ export function ApplicationActions({
             onOpenChange={setCaseFormOpen}
           />
         )}
-        <form action={paymentFormAction} className="rounded-card border border-sand-200 bg-sand-50 p-4">
-         <fieldset disabled={!allowed.residencePayment} className="m-0 min-w-0 border-0 p-0">
-          <h3 className="font-bold text-ink">Marcar pago recibido</h3>
-          <p className="mt-1 text-xs text-ink-faint">
-            Solo confirmá esto cuando el pago ya esté efectivamente en tu cuenta o en tu poder. Habilita la
-            reserva y el cobro del fee EstuRed — no se puede deshacer desde acá.
-          </p>
-          <div className="mt-4 rounded-field bg-sand-100 px-4 py-3">
-            <p className="text-xs font-bold text-ink-soft">Monto acordado</p>
-            {agreedAmount ? (
-              <p className="mt-0.5 text-sm text-ink">
-                <span className="text-lg font-bold tabular-nums">{formatUsd(agreedAmount.usd)}</span>
-                <span className="ml-2 tabular-nums text-ink-soft">· {formatArs(agreedAmount.ars)}</span>
-              </p>
-            ) : (
-              <p role="alert" className="mt-0.5 text-sm text-danger-fg">
-                No pudimos determinar el monto de la reserva. Escribile a Soporte.
-              </p>
-            )}
-          </div>
-          <fieldset className="mt-4 min-w-0 border-0 p-0">
-            <legend className="text-sm font-medium text-ink">¿En qué moneda te pagaron?</legend>
-            <div className="mt-1.5 flex flex-wrap gap-x-6 gap-y-2">
-              {[
-                { value: "ARS", label: "Pesos" },
-                { value: "USD", label: "Dólares" },
-              ].map((o) => (
-                <label key={o.value} className="flex items-center gap-2 text-sm text-ink">
-                  <input type="radio" name="payment_currency" value={o.value} required className="h-4 w-4 accent-forest" />
-                  {o.label}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <p className="mt-3 text-xs text-ink-soft">
-            ¿Recibiste otro monto? No confirmes el pago
-            {collection?.paymentCaseOpen ? null : (
-              <>
-                {" "}
-                y{" "}
-                {collection ? (
-                  <button type="button" onClick={openPaymentCaseForm} className={SUPPORT_LINK_CLASS}>
-                    abrí un caso en Soporte
-                  </button>
-                ) : (
-                  <Link href={`/residence/${residenceId}/support`} className={SUPPORT_LINK_CLASS}>
-                    abrí un caso en Soporte
-                  </Link>
-                )}
-              </>
-            )}
-            .
-          </p>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Select label="Medio de pago" name="payment_method_label" required defaultValue="">
-              <option value="" disabled>
-                Elegí una opción
-              </option>
-              {PAYMENT_METHOD_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </Select>
-            <div>
-              <label className="text-sm font-medium text-ink" htmlFor="receipt_file">
-                Recibo o evidencia (opcional)
-              </label>
-              <input
-                id="receipt_file"
-                name="receipt_file"
-                type="file"
-                accept="application/pdf,image/jpeg,image/png,image/webp"
-                className="mt-1.5 block w-full text-sm text-ink-soft file:mr-3 file:rounded-field file:border-0 file:bg-forest-tint file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-forest-700"
-              />
-            </div>
-          </div>
-
-          {paymentState.status === "error" && (
-            <p role="alert" className="mt-4 rounded-field bg-danger-bg px-4 py-3 text-sm font-medium text-danger-fg">
-              {paymentState.message}
-            </p>
-          )}
-
-          <label className="mt-4 flex items-start gap-3 text-sm text-ink">
-            <input
-              type="checkbox"
-              name="confirmation_checkbox_accepted"
-              checked={paymentConfirmed}
-              onChange={(e) => setPaymentConfirmed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 accent-forest"
-            />
-            Confirmo que recibí el importe correspondiente, que la plaza queda retenida para el estudiante,
-            que la información de la solicitud es correcta y vigente, y acepto que se active el cobro del
-            fee EstuRed.
-          </label>
-
-          <Button type="submit" disabled={!agreedAmount || !paymentConfirmed || isPaymentPending || !allowed.residencePayment} className="mt-4">
-            {isPaymentPending ? "Confirmando…" : "Marcar pago recibido"}
-          </Button>
-         </fieldset>
-         <div className="mt-3">
-           <PermissionHint missing={allowed.residencePayment ? [] : ["payments.residence"]} />
-         </div>
-        </form>
       </div>
     );
   }

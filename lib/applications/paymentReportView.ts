@@ -31,6 +31,21 @@ export function isPaymentClosedForStudent(status: string): boolean {
   return status === "reported_received_by_residence" || status === "expired" || status === "disputed";
 }
 
+/**
+ * DR88 (b): el estudiante avisó «Ya pagué» y falta que la residencia confirme. Se decide por el estado del pago y por las fechas:
+ * un problema abierto («No pude realizar el pago») o una disputa («No recibí el pago») tienen prioridad y no cuentan.
+ */
+export function isPaymentAwaitingConfirmation(row: PaymentReportRow | null | undefined): boolean {
+  if (!row) return false;
+  return row.status === "student_reported_paid" && Boolean(row.student_reported_paid_at) && !isPaymentIssueOpen(row);
+}
+
+/** Lo mismo, sobre la vista ya armada para la pantalla de la residencia. */
+export function isReportViewAwaitingConfirmation(report: Pick<PaymentReportView, "status" | "reportedPaidAt" | "issueOpen" | "disputed"> | null | undefined): boolean {
+  if (!report) return false;
+  return report.status === "student_reported_paid" && Boolean(report.reportedPaidAt) && !report.issueOpen && !report.disputed;
+}
+
 export type PaymentReportInput = PaymentReportRow & {
   student_proof_file_id?: string | null;
   amount_reported_usd?: number | string | null;
@@ -41,6 +56,8 @@ export type PaymentReportInput = PaymentReportRow & {
   dispute_reason?: string | null;
   /** DR66 (a): veces que la residencia volvió a habilitar el pago. */
   reopen_count?: number | string | null;
+  /** DR88 (f): último «Pedir comprobante» de la residencia. */
+  proof_requested_at?: string | null;
 };
 
 /** Lo que la pantalla de la residencia muestra del aviso del estudiante. Serializable al cliente; nunca lleva datos de cobro. */
@@ -59,6 +76,8 @@ export type PaymentReportView = {
   disputeReason: string | null;
   /** DR66 (a): ya se volvió a habilitar el pago el máximo de veces. «Volver a habilitar el pago» se deshabilita; solo resuelve Soporte. */
   reopenLimitReached: boolean;
+  /** DR88 (f): último «Pedir comprobante» (tope: uno cada 12 h). */
+  proofRequestedAt: string | null;
 };
 
 const num = (v: number | string | null | undefined): number | null => (v === null || v === undefined || v === "" ? null : Number(v));
@@ -85,6 +104,7 @@ export function buildPaymentReportView(row: PaymentReportInput | null | undefine
     disputed,
     disputeReason: disputed ? (row.dispute_reason ?? null) : null,
     reopenLimitReached: reopenCapReached(row.reopen_count),
+    proofRequestedAt: row.proof_requested_at ?? null,
   };
 }
 

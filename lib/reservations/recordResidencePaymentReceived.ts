@@ -11,7 +11,8 @@ import { promoteNextQueuedApplication } from "@/lib/applications/roomTypeQueue";
 import { extensionForMime, resolveDocumentType, toTypedBlob } from "@/lib/files/sniffFile";
 import { safeFilename } from "@/lib/files/safeFilename";
 import { consentVersion } from "@/lib/legal/consentVersion";
-import { parseReservationPaymentCurrency, reportedAmountColumns, resolveAgreedReservationAmount } from "@/lib/reservations/agreedReservationAmount";
+import { reportedAmountColumns, resolveAgreedReservationAmount } from "@/lib/reservations/agreedReservationAmount";
+import { resolveReceivedPaymentDetails } from "@/lib/reservations/receivedPaymentDetails";
 
 export type RecordResidencePaymentReceivedResult =
   | { ok: true; reservationId: string; residenceId: string }
@@ -31,8 +32,11 @@ const ALLOWED_RECEIPT_TYPES = ["application/pdf", "image/jpeg", "image/png", "im
  * mueve `application_requests.status` a `converted_to_reservation`
  * (docs/06 §13.1: "la entidad reserva toma el control").
  *
- * DR70 (a): la residencia no carga el monto. Solo elige la moneda en que le pagaron; el servidor guarda el monto acordado (el congelado en
- * el pago o, si falta, el del snapshot) en esa moneda. Las renovaciones siguen con monto libre (DR70 (c)).
+ * DR88 (reemplaza parte de DR63 (e)/DR70): un solo clic. La residencia no carga monto, moneda ni medio ni tilda una casilla. El servidor
+ * deriva la moneda y la etiqueta del medio de `chosen_method` (`resolveReceivedPaymentDetails`; en los medios ambiguos, la moneda del
+ * monto acordado) y guarda el monto acordado (el congelado en el pago o, si falta, el del snapshot) en esa moneda. El clic equivale a la
+ * confirmación legal: queda en `consents` con el texto fijo de `RESIDENCE_PAYMENT_RECEIVED_LABEL`. Las renovaciones siguen con monto
+ * libre (DR70 (c)).
  *
  * Extraído del server action (Ciclo 19, GAPS.md — gap de arquitectura
  * detectado en el Ciclo 14) para que la lógica de negocio sea testeable
@@ -45,10 +49,6 @@ export async function recordResidencePaymentReceived(
   params: {
     applicationId: string;
     actorUserId: string;
-    /** `ARS` o `USD`. Llega del formulario sin validar: se valida acá. */
-    paymentCurrency: unknown;
-    paymentMethodLabel: string;
-    confirmationAccepted: boolean;
     receiptFile: File | null;
   },
 ): Promise<RecordResidencePaymentReceivedResult> {
@@ -70,16 +70,10 @@ export async function recordResidencePaymentReceived(
   if (application.status !== "residence_payment_pending") {
     return { ok: false, error: "Esa solicitud no está esperando pago a la residencia." };
   }
-  if (!params.confirmationAccepted) {
-    return { ok: false, error: "Tenés que confirmar que recibiste el pago." };
-  }
-  if (!params.paymentMethodLabel) return { ok: false, error: "Indicá el medio de pago." };
-  const currency = parseReservationPaymentCurrency(params.paymentCurrency);
-  if (!currency.ok) return { ok: false, error: currency.error };
 
   const { data: payment } = await admin
     .from("external_residence_payments")
-    .select("id, status, expected_amount_usd, expected_amount_ars")
+    .select("id, status, expected_amount_usd, expected_amount_ars, chosen_method, instructions_snapshot")
     .eq("application_request_id", params.applicationId)
     .maybeSingle();
   if (!payment) return { ok: false, error: "No encontramos el registro de pago de esta solicitud." };
@@ -103,6 +97,12 @@ export async function recordResidencePaymentReceived(
     snapshot: snapshot as Record<string, unknown>,
   });
   if (!agreed.ok) return { ok: false, error: agreed.error };
+  // DR88: moneda y medio salen de datos congelados, nunca del cliente.
+  const received = resolveReceivedPaymentDetails({
+    chosenMethod: payment.chosen_method as string | null,
+    instructionsSnapshot: payment.instructions_snapshot as string | null,
+    snapshot: snapshot as Record<string, unknown>,
+  });
 
   // Recibo opcional (docs/03 §12.4: la residencia puede cargar evidencia propia).
   let receiptFileId: string | null = null;
@@ -195,8 +195,8 @@ export async function recordResidencePaymentReceived(
       .from("external_residence_payments")
       .update({
         status: "reported_received_by_residence",
-        ...reportedAmountColumns(currency.value, agreed.value),
-        payment_method_to_residence: params.paymentMethodLabel,
+        ...reportedAmountColumns(received.currency, agreed.value),
+        payment_method_to_residence: received.methodLabel,
         residence_receipt_file_id: receiptFileId,
         reported_received_by_user_id: params.actorUserId,
         reported_received_at: now.toISOString(),
@@ -282,7 +282,7 @@ export async function recordResidencePaymentReceived(
       action: "residence_payment_marked_received",
       entityType: "application_requests",
       entityId: params.applicationId,
-      newValue: { permission: access.permission, reservation_id: reservation.id, estured_fee_payment_id: feePayment.id },
+      newValue: { permission: access.permission, one_click: true, currency: received.currency, method: received.methodLabel, reservation_id: reservation.id, estured_fee_payment_id: feePayment.id },
     });
     if (!audited) {
       await alertAdminsOfAuditFailure(admin, {

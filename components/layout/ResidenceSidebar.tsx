@@ -59,7 +59,7 @@ export function ResidenceSidebar({
 
   const NAV: { href: string; label: string; icon: string; exact?: boolean; badge?: number; badgeNoun?: string; premium?: boolean; isNew?: boolean }[] = [
     { href: base, label: "Panel", icon: "dashboard", exact: true },
-    { href: `${base}/applications`, label: "Solicitudes", icon: "inbox", badge: applicationsBadge, badgeNoun: "solicitudes nuevas sin revisar" },
+    { href: `${base}/applications`, label: "Solicitudes", icon: "inbox", badge: applicationsBadge, badgeNoun: "solicitudes por atender (nuevas o con pago por confirmar)" },
     { href: `${base}/rooms`, label: "Habitaciones", icon: "meeting_room", premium: true },
     { href: `${base}/availability`, label: "Disponibilidad", icon: "bed" },
     { href: `${base}/renewals`, label: "Renovaciones", icon: "sync_alt", premium: true },

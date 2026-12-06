@@ -150,6 +150,7 @@ describe("loadStudentPaymentCard: los datos de cobro solo llegan a quien corresp
       stage: "to_pay",
       reportedPaidAt: null,
       hasProof: false,
+      proofRequestedAt: null,
       paymentCaseOpen: false,
       canReportPaid: true,
     });

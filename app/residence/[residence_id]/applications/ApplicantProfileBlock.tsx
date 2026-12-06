@@ -57,10 +57,13 @@ function Chips({ title, items }: { title: string; items: string[] }) {
 export function ApplicantProfileBlock({
   applicant,
   beforeContact,
+  className = "mt-6 rounded-card border-[1.5px] border-line p-4 sm:p-5",
 }: {
   applicant: ApplicantProfileView;
   /** `true` mientras la solicitud todavía no tiene contacto establecido. */
   beforeContact: boolean;
+  /** Contenedor: por defecto una tarjeta; dentro de una sección plegable (DR88 (d)) va sin borde. */
+  className?: string;
 }) {
   const tiles: { label: string; value: string }[] = [];
   if (applicant.age !== null) tiles.push({ label: "Edad", value: `${applicant.age} años` });
@@ -71,7 +74,7 @@ export function ApplicantProfileBlock({
   const hasPresentation = applicant.bio || applicant.habits.length > 0 || applicant.interests.length > 0;
 
   return (
-    <section aria-labelledby="applicant-title" className="mt-6 rounded-card border-[1.5px] border-line p-4 sm:p-5">
+    <section aria-labelledby="applicant-title" className={className}>
       <div className="flex items-center gap-3">
         <ApplicantAvatar initial={applicant.avatarInitial} className="h-11 w-11 text-base" />
         <div className="min-w-0">

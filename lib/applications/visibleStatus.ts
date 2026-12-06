@@ -408,6 +408,23 @@ const FEE_PROOF_SENT: Entry = {
   admin: { label: "Reserva — fee en validación" },
 };
 
+/**
+ * DR88 (b): `residence_payment_pending` con «Ya pagué» avisado y sin problema ni disputa abierta. No es un estado de dominio nuevo:
+ * es el mismo `application_requests.status`, leído con el aviso del estudiante. Cada parte ve lo que le toca hacer.
+ */
+const PAYMENT_REPORTED: Entry = {
+  tone: "amber",
+  student: {
+    label: "Esperando que la residencia confirme tu pago",
+    helper: "Avisaste que pagaste. La residencia tiene que confirmar que lo recibió y te avisamos cuando lo haga.",
+  },
+  residence: {
+    label: "Pagó: confirmá el pago",
+    helper: "El estudiante avisó que pagó. Cuando lo veas en tu cuenta, marcá el pago como recibido.",
+  },
+  admin: { label: "Pagó: la residencia debe confirmar" },
+};
+
 const UNKNOWN: Entry = {
   tone: "neutral",
   student: { label: "Estado en revisión" },
@@ -449,8 +466,10 @@ export function getVisibleStatus(input: {
   applicationStatus: string;
   reservation?: ReservationStatusInput | null;
   viewer: VisibleStatusViewer;
+  /** DR88 (b): el estudiante avisó «Ya pagué» y la residencia todavía no confirmó (ver `isPaymentAwaitingConfirmation`). */
+  paymentReported?: boolean;
 }): VisibleStatus {
-  const { applicationStatus, reservation, viewer } = input;
+  const { applicationStatus, reservation, viewer, paymentReported } = input;
 
   if (reservation) {
     const hasReceipt = reservation.hasReceipt ?? false;
@@ -467,6 +486,9 @@ export function getVisibleStatus(input: {
     // Estado de reserva desconocido: no inventamos un rótulo, caemos al de la solicitud.
   }
 
+  if (paymentReported && applicationStatus === "residence_payment_pending") {
+    return build("payment_reported_by_student", PAYMENT_REPORTED, viewer, "application", false);
+  }
   const appEntry = APPLICATION_STATUS[applicationStatus];
   if (appEntry) return build(applicationStatus, appEntry, viewer, "application", false);
   return build("unknown", UNKNOWN, viewer, "application", false);

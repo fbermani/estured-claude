@@ -12,6 +12,10 @@
  *   reported «Ya pagué» avisado hace 25 h (la residencia ve el aviso y «No recibí el pago»; el job manda el recordatorio de 24 h).
  *   issue    «No pude realizar el pago» abierto (la residencia ve «Contactar por WhatsApp» / «Volver a habilitar el pago»).
  *
+ * Con `--stage=reported` podés sumar `--proof=with` (DR88): sube un comprobante PNG ficticio y lo asocia, para ver el popup
+ * «Ver comprobante»; sin la bandera (`--proof=none`, por defecto) el pago queda SIN comprobante y la residencia ve «Pedir comprobante».
+ * Siempre limpia `proof_requested_at` (requiere la migración 0121 aplicada).
+ *
  * Uso (probar primero con --dry-run):
  *   node --env-file=.env.local scripts/seed-demo-payment-report.mjs --dry-run
  *   node --env-file=.env.local scripts/seed-demo-payment-report.mjs --stage=reported
@@ -25,6 +29,7 @@ const RESIDENCE_ID = "1c4daf03-e33f-490d-a0c9-c1e46f8bb82e"; // Residencia Norte
 const METHOD_KEY = "transfer_ars";
 const METHOD_LABEL = "Transferencia en pesos"; // paymentMethodLabel("transfer_ars")
 const dryRun = process.argv.includes("--dry-run");
+const withProof = process.argv.includes("--proof=with");
 const stage = (process.argv.find((a) => a.startsWith("--stage=")) ?? "--stage=to_pay").slice("--stage=".length);
 if (!["to_pay", "reported", "issue"].includes(stage)) {
   console.error("--stage debe ser to_pay, reported o issue.");
@@ -102,6 +107,7 @@ const paymentRow = {
   admin_escalated_at: null,
   reopen_count: 0,
   student_proof_file_id: null,
+  proof_requested_at: null,
   dispute_reason: null,
 };
 
@@ -118,6 +124,34 @@ const { error: appError } = await admin
   .update({ collection_mode: "enabled_methods", preferred_payment_method: METHOD_KEY, snapshot_final_id: snapshotId, payment_deadline_at: deadline })
   .eq("id", app.id);
 if (appError) fail(`No pude actualizar la solicitud: ${appError.message}`);
+
+if (withProof && stage === "reported") {
+  // PNG de 1x1 píxel (ficticio) al bucket privado + fila en `files`, igual que `storeStudentPaymentProof`.
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  const path = `${app.id}/student-proof-demo-${Date.now()}.png`;
+  const { error: upError } = await admin.storage.from("payment-proofs").upload(path, png, { contentType: "image/png" });
+  if (upError) fail(`No pude subir el comprobante demo: ${upError.message}`);
+  const { data: fileRow, error: fileError } = await admin
+    .from("files")
+    .insert({
+      owner_user_id: camilaUser.id,
+      related_entity_type: "application_requests",
+      related_entity_id: app.id,
+      bucket: "payment-proofs",
+      storage_path: path,
+      filename: "comprobante-demo.png",
+      mime_type: "image/png",
+      size_bytes: png.length,
+      visibility: "context_shared",
+      document_type: "student_payment_proof_to_residence",
+      status: "uploaded",
+      uploaded_by_user_id: camilaUser.id,
+    })
+    .select("id")
+    .single();
+  if (fileError || !fileRow) fail(`No pude registrar el archivo demo: ${fileError?.message}`);
+  paymentRow.student_proof_file_id = fileRow.id;
+}
 
 const { data: existing } = await admin.from("external_residence_payments").select("id").eq("application_request_id", app.id).maybeSingle();
 const { error: payError } = existing

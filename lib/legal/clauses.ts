@@ -24,3 +24,10 @@ export const WHATSAPP_CONSENT_LABEL =
 
 /** Autorización del familiar de un menor de 14 a 17 (DR86). */
 export const WHATSAPP_GUARDIAN_LABEL = "Autorizo a EstuRed a enviar a mi hijo/a avisos de su cuenta por WhatsApp.";
+
+/**
+ * «Marcar pago recibido» en un clic (DR88 (f)). Es la nota fija bajo el botón y, a la vez, el texto que equivale a la confirmación:
+ * el servidor guarda el consentimiento `residence_payment_received` con la versión y el hash de este texto.
+ */
+export const RESIDENCE_PAYMENT_RECEIVED_LABEL =
+  "Al marcar el pago como recibido, confirmás que el importe ya está en tu cuenta o en tu poder, que la plaza queda retenida para el estudiante y que la información de la solicitud es correcta y vigente. Aceptás que se active el cobro del fee EstuRed. No se puede deshacer desde acá.";

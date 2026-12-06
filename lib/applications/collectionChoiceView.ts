@@ -1,3 +1,4 @@
+import { resolveReceivedPaymentDetails, type ReceivedPaymentDetails } from "@/lib/reservations/receivedPaymentDetails";
 import { paymentMethodLabel } from "@/lib/payments/paymentMethods";
 import type { PaymentReportView } from "@/lib/applications/paymentReportView";
 import { ALTERNATIVE_PREFERENCE_KEY } from "@/lib/residences/offeredPaymentMethods";
@@ -31,6 +32,8 @@ export type CollectionChoiceView = {
   report: PaymentReportView | null;
   /** DR73: hay un caso de Soporte de pago abierto (frena el vencimiento). */
   paymentCaseOpen: boolean;
+  /** DR88: moneda y medio con los que el servidor va a registrar «Marcar pago recibido». Solo en `residence_payment_pending`; sin datos de cobro. */
+  received: ReceivedPaymentDetails | null;
 };
 
 export function buildCollectionView(input: {
@@ -70,6 +73,7 @@ export function buildCollectionView(input: {
     amountArs: amounts?.ok ? amounts.value.ars : null,
     report: input.status === "residence_payment_pending" ? (input.report ?? null) : null,
     paymentCaseOpen: input.status === "residence_payment_pending" && input.paymentCaseOpen === true,
+    received: null as ReceivedPaymentDetails | null,
   };
 
   if (input.status === "contact_established") {
@@ -77,11 +81,13 @@ export function buildCollectionView(input: {
   }
 
   // residence_payment_pending
+  const received = resolveReceivedPaymentDetails({ chosenMethod: input.payment?.chosenMethod ?? null, snapshot: input.snapshot });
   if (input.collectionMode === "enabled_methods") {
     const key = input.payment?.chosenMethod ?? null;
     const label = key ? (ctx.methods.find((m) => m.key === key)?.label ?? paymentMethodLabel(key)) : null;
     return {
       ...base,
+      received: label ? { ...received, methodLabel: label } : received,
       phase: "chosen",
       chosen: { mode: "enabled_methods", methodLabel: label, amountUsd: input.payment?.expectedUsd ?? null, amountArs: input.payment?.expectedArs ?? null },
       whatsappAllowed: false,
@@ -90,12 +96,12 @@ export function buildCollectionView(input: {
   // DR72 (f): con contacto directo el estudiante ve el monto acordado (el del snapshot); la residencia ve el mismo.
   const direct = { mode: "whatsapp_direct" as const, methodLabel: null, amountUsd: base.amountUsd, amountArs: base.amountArs };
   if (input.collectionMode === "whatsapp_direct") {
-    return { ...base, phase: "chosen", chosen: direct, whatsappAllowed: true };
+    return { ...base, received, phase: "chosen", chosen: direct, whatsappAllowed: true };
   }
   // Sin camino definido: solicitud anterior a DR63 (contacto directo) o pase automático tras una propuesta de ajuste (DR63 (k)).
   if (paths.length === 1 && paths[0] === "whatsapp_direct") {
-    return { ...base, phase: "chosen", chosen: direct, whatsappAllowed: true };
+    return { ...base, received, phase: "chosen", chosen: direct, whatsappAllowed: true };
   }
   // DR66 (g): con «Otro», la residencia puede escribirle mientras define cómo cobrar.
-  return { ...base, phase: "choose", chosen: null, whatsappAllowed: base.preferredAlternative };
+  return { ...base, received, phase: "choose", chosen: null, whatsappAllowed: base.preferredAlternative };
 }

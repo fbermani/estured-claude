@@ -1331,11 +1331,8 @@ Body:
 
 ```json
 {
-  "payment_currency": "ARS|USD", // DR70 (a): reemplaza a received_amount_ars / received_amount_usd
-  "received_at": "ISO_DATE",
-  "payment_method_label": "transfer|cash|virtual_wallet|bank_deposit|other", // DR63: pasa a las claves del catálogo (`lib/payments/paymentMethods.ts`)
-  "receipt_document_id": "uuid|null",
-  "confirmation_checkbox_accepted": true,
+  "receipt_document_id": "uuid|null", // opcional; el clic único de DR88 no lo exige
+  "confirmation_checkbox_accepted": true, // DR88: ya no lo manda el cliente; el clic equivale a la confirmación
   "terms_acceptance_version": "string", // versión del texto de términos aceptado
   "idempotency_key": "string"
 }
@@ -1343,7 +1340,7 @@ Body:
 
 Validaciones:
 - solicitud debe estar `contact_established`, `conditions_accepted` o `residence_payment_pending`;
-- `confirmation_checkbox_accepted = true` es obligatorio;
+- **DR88 (reemplaza parte de DR63 (e)/DR70):** un solo clic, sin casilla. El cliente no envía moneda, medio ni monto. El servidor deriva la moneda y la etiqueta del medio de `chosen_method` (`lib/reservations/receivedPaymentDetails.ts`): pesos (`transfer_ars`, `mercadopago`, `belo`, `prex`, `uala`, `brubank`), dólares (`transfer_usd`, `paypal`, `airtm`); en los ambiguos (`cash`, `western_union`, `other`, contacto directo) usa la moneda del monto acordado. Registra el consentimiento `residence_payment_received` con el texto fijo `RESIDENCE_PAYMENT_RECEIVED_LABEL` (`lib/legal/clauses.ts`) y su hash. Antes: `payment_currency` y `confirmation_checkbox_accepted = true` obligatorios;
 - **DR70 (a):** `payment_currency` es obligatorio (`ARS` o `USD`). El cliente no envía montos. El servidor guarda el monto acordado en esa moneda (`amount_reported_ars` o `amount_reported_usd`; la otra queda nula). El monto acordado es el congelado en `external_residence_payments` o, si falta (contacto directo), el del `snapshot_final`. Si no se puede determinar, no confirma. Solo solicitudes: las renovaciones siguen con monto libre (DR70 (c));
 - se crea registro en `consents` vinculado a esta operación.
 
@@ -1358,6 +1355,14 @@ Efectos secundarios:
 - notificar estudiante/familiar;
 - iniciar cobro automático si hay medio de pago cargado;
 - auditar.
+
+---
+
+### 16.2b. Residencia pide el comprobante *(DR88)*
+
+**Server action** `requestPaymentProof(applicationId)` (`lib/applications/requestPaymentProof.ts`). Permiso `payments.residence`. Solo con el pago en `student_reported_paid` y sin `student_proof_file_id`. Tope: un pedido cada 12 h, con UPDATE condicional sobre `external_residence_payments.proof_requested_at`. Avisa al estudiante (y a su familiar si es menor) por in-app, push y mail, sin datos de cobro. Audita `residence_payment_proof_requested`.
+
+**Comprobante tardío:** `attachPaymentProof` (estudiante o familiar pagador) guarda `student_proof_file_id` con el pago ya avisado y notifica al equipo de la residencia. **Ver y descargar:** `openStudentPaymentProof` devuelve tipo de archivo, URL de vista y URL de descarga firmadas (300 s), con permisos revalidados y una sola fila de auditoría.
 
 ---
 

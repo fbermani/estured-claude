@@ -550,9 +550,6 @@ describe.skipIf(!hasCreds)("auditoría complementaria 2026-11-15 (dev, fixtures 
       recordResidencePaymentReceived(admin, {
         applicationId: appA,
         actorUserId: o1,
-        paymentCurrency: "ARS",
-        paymentMethodLabel: "Transferencia bancaria (auditoría)",
-        confirmationAccepted: true,
         receiptFile: null,
       });
     const results = await Promise.all([call(), call(), call()]);

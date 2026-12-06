@@ -160,6 +160,20 @@ export function createInMemorySupabase(initial: Record<string, Row[]>, options: 
       this.filters.push((r) => (column(r, col) ?? null) !== value);
       return this;
     }
+    or(expr: string) {
+      // Solo alternativas `col.is.null` y `col.lt.valor` (el tope de 12 h de «Pedir comprobante»).
+      const parts = expr.split(",").map((part) => {
+        const m = /^(\w+)\.(is|lt)\.(.+)$/.exec(part.trim());
+        if (!m) throw new Error(`inMemorySupabase: or(${part}) no soportado`);
+        return { col: m[1], op: m[2], value: m[3] };
+      });
+      this.filters.push((r) =>
+        parts.some(({ col, op, value }) =>
+          op === "is" ? (column(r, col) ?? null) === (value === "null" ? null : value) : r[col] !== null && r[col] !== undefined && String(r[col]) < value,
+        ),
+      );
+      return this;
+    }
     ilike(col: string, pattern: string) {
       // Solo el comodín «%» y el escape «\\» que usa el código (sin patrones parciales: se compara el texto entero, sin distinguir mayúsculas).
       const text = pattern.replace(/\\(.)/g, "$1").toLowerCase();

@@ -32,7 +32,7 @@ export function StudentPaymentActions({ applicationId, allowIssue = true }: { ap
       <form ref={paidForm} action={paidFormAction} className="space-y-3">
         <div>
           <label htmlFor="proof_file" className="text-sm font-bold text-ink-soft">
-            Comprobante (opcional)
+            Comprobante de pago
           </label>
           <input
             id="proof_file"
@@ -41,6 +41,7 @@ export function StudentPaymentActions({ applicationId, allowIssue = true }: { ap
             accept="application/pdf,image/jpeg,image/png,image/webp"
             className="mt-1.5 block w-full text-sm text-ink-soft file:mr-3 file:rounded-field file:border-0 file:bg-forest-tint file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-forest-700"
           />
+          <p className="mt-1 text-xs font-medium text-ink-soft">Te recomendamos adjuntar siempre una prueba de pago.</p>
           <p className="mt-1 text-xs text-muted">PDF, JPG, PNG o WebP, hasta 10 MB. Solo lo ve la residencia.</p>
         </div>
         {paidState.status === "error" && (
@@ -56,7 +57,7 @@ export function StudentPaymentActions({ applicationId, allowIssue = true }: { ap
       <ConfirmDialog
         open={confirming}
         title="¿Ya hiciste el pago?"
-        description="Le avisamos a la residencia, que lo tiene que confirmar. Avisá solo si el pago ya salió de tu cuenta."
+        description="Le avisamos a la residencia, que lo tiene que confirmar. Avisá solo si el pago ya salió de tu cuenta. Te recomendamos adjuntar siempre una prueba de pago."
         confirmLabel="Sí, ya pagué"
         cancelLabel="Todavía no"
         onCancel={() => setConfirming(false)}
