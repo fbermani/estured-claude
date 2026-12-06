@@ -181,11 +181,11 @@ const P3: React.FC = () => {
   const marca = ease(f, 70, 84, 0, 1, INOUT);
   return (
     <>
-      <Titulo lines={[["Todo", "a"], ["la", "vista"]]} size={150} hl={[3]} apoyo="Qué incluye y qué se paga aparte" />
-      <Tarjeta left={SX} top={760} w={430} h={564} at={2} tilt={[6, 6]}>
+      <Titulo lines={[["Todo", "a"], ["la", "vista"]]} size={136} hl={[3]} apoyo="Qué incluye y qué se paga aparte" />
+      <Tarjeta left={SX} top={700} w={430} h={564} at={2} tilt={[6, 6]}>
         <Img src={IMG("p5/hab-1.png")} style={{ width: 430 }} />
       </Tarjeta>
-      <Tarjeta left={SX + 456} top={730} w={480} h={533} at={34} tilt={[5, -6]}>
+      <Tarjeta left={SX + 456} top={700} w={480} h={533} at={34} tilt={[5, -6]}>
         <Img src={IMG("ads/aparte.png")} style={{ width: 480 }} />
         <div style={{ position: "absolute", left: 22, top: 12, width: 230, height: 44, borderRadius: 10, background: "#ffe08a", mixBlendMode: "multiply", transformOrigin: "left center", transform: `scaleX(${marca})` }} />
       </Tarjeta>
@@ -197,11 +197,11 @@ const P3: React.FC = () => {
 const P4: React.FC = () => (
   <>
     <Titulo lines={[["Tus", "posibles"], ["compañeros"]]} size={128} hl={[2]} apoyo="De dónde son y qué estudian" dark />
-    <Tarjeta left={SX} top={700} w={ANCHO} h={340} at={2} tilt={[5, 5]} bg={C.cream}>
-      <Lienzo w={ANCHO} h={340} src={IMG("p9/carrusel.png")} nw={1198} keys={[{ f: 0, x: 470, y: 188, z: 0.93 }, { f: 130, x: 530, y: 188, z: 0.95 }]} />
+    <Tarjeta left={SX} top={650} w={ANCHO} h={330} at={2} tilt={[5, 5]} bg={C.cream}>
+      <Lienzo w={ANCHO} h={330} src={IMG("p9/carrusel.png")} nw={1198} keys={[{ f: 0, x: 470, y: 188, z: 0.93 }, { f: 130, x: 530, y: 188, z: 0.95 }]} />
     </Tarjeta>
-    <Tarjeta left={SX} top={1080} w={ANCHO} h={330} at={30} tilt={[5, -5]} bg={C.cream}>
-      <Lienzo w={ANCHO} h={330} src={IMG("p9/comunidad.png")} nw={2208} keys={[{ f: 30, x: 560, y: 390, z: 0.84 }, { f: 135, x: 1650, y: 390, z: 0.84 }]} />
+    <Tarjeta left={SX} top={1005} w={ANCHO} h={245} at={30} tilt={[5, -5]} bg={C.cream}>
+      <Lienzo w={ANCHO} h={245} src={IMG("p9/comunidad.png")} nw={2208} keys={[{ f: 30, x: 560, y: 390, z: 0.84 }, { f: 135, x: 1650, y: 390, z: 0.84 }]} />
     </Tarjeta>
   </>
 );

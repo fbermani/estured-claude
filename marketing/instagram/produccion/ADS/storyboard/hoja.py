@@ -18,7 +18,7 @@ TW, TH, M, COLS, TX = 300, 533, 20, 5, 170
 rows = (len(CUADROS) + COLS - 1) // COLS
 s = Image.new("RGB", (COLS * (TW + M) + M, rows * (TH + TX + M) + M + 70), (22, 30, 26))
 d = ImageDraw.Draw(s)
-d.text((M, 20), "Meta Ads · anuncio A · storyboard (sin voz ni música) · 1080×1920 · ~26 s · rojo = zona que tapa Meta", font=F(26, True), fill=(250, 246, 236))
+d.text((M, 20), "Meta Ads · anuncio A · storyboard (sin voz ni música) · 1080×1920 · ~26 s · rojo = 14 % arriba y 35 % abajo que tapa Meta", font=F(26, True), fill=(250, 246, 236))
 def wrap(t, f, w):
     out, cur = [], ""
     for p in t.split():
