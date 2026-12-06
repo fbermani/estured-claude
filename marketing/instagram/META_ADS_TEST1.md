@@ -17,23 +17,23 @@ El conjunto «Latinoamérica» queda para después. Con USD 10/día, dos conjunt
 ## Anuncios del test
 
 Creativos nuevos en modo venta (2026-12-06). Guion y fuentes: `produccion/ADS/guion.md`.
-Piezas en `produccion/ADS/` hasta el OK definitivo; después van a `publicar/`.
+Piezas archivadas en `publicar/19` a `21` (OK definitivo, 2026-12-06), con texto y destino en cada `texto.md`.
 
 ### A · Video para estudiantes (`a-video`)
-- Pieza: `produccion/ADS/ads-a-video.mp4` (9:16, 29,5 s, voz y música, -14 LUFS). Liviano: `ads-a-video-liviano.mp4`.
+- Pieza: `publicar/19-ADS-A-video/video.mp4` (9:16, 29,5 s, voz y música, -14 LUFS).
 - Gancho: «Vamos a ver la residencia por vos».
 - Texto: Estamos visitando residencias en Buenos Aires para que vos no tengas que ir. Creá tu cuenta gratis y enterate primero cuáles quedaron verificadas.
 - Título: Residencias verificadas en persona
 - Descripción: Registro gratis
 
 ### B · Verificación, para familias (`b-verificacion`)
-- Pieza: `produccion/ADS/B/export/01.png` a `06.png` (4:5).
+- Pieza: `publicar/20-ADS-B-verificacion/01.png` a `06.png` (4:5).
 - Texto: Antes de que se mude, vamos a ver la residencia por vos. Solo se publican las que pasan la visita en persona.
 - Título: Residencias verificadas en persona
 - Descripción: Registro gratis
 
 ### C · Comprobante, para familias (`c-familias`)
-- Pieza: `produccion/ADS/C/export/01.png` a `08.png` (4:5).
+- Pieza: `publicar/21-ADS-C-comprobante/01.png` a `08.png` (4:5).
 - Texto: ¿Vas a pagar una residencia que nunca viste? La visitamos en persona, y cada reserva confirmada tiene su comprobante con código y QR.
 - Título: Tu reserva, con comprobante
 - Descripción: Registro gratis
