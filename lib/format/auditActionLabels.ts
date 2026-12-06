@@ -29,6 +29,9 @@ const ACTION_PHRASES: Record<string, string> = {
   preapertura_unmarked_test: "quitó la marca de prueba a un alta de preapertura",
   preapertura_community_enabled: "activó su perfil de comunidad en la preapertura",
   preapertura_community_disabled: "dejó su perfil de comunidad desactivado en la preapertura",
+  whatsapp_guardian_authorized: "autorizó los avisos de WhatsApp de un menor a cargo",
+  whatsapp_guardian_revoked: "quitó la autorización de WhatsApp de un menor a cargo",
+  whatsapp_invite_mails_sent: "envió el mail para sumar el WhatsApp",
   user_logged_out: "cerró sesión",
   admin_user_created: "creó un usuario admin",
   admin_mfa_verified: "verificó el segundo factor de su cuenta de admin",
@@ -122,6 +125,8 @@ const ACTION_PHRASES: Record<string, string> = {
   favorite_removed: "quitó una residencia de favoritos",
   // Pagos, fee, reserva y comprobantes
   residence_payment_proof_uploaded: "subió un comprobante de pago a la residencia",
+  residence_payment_proof_requested: "pidió el comprobante de un pago a la residencia",
+  residence_payment_proof_attached: "adjuntó el comprobante a un pago ya avisado",
   residence_payment_marked_received: "marcó el pago a la residencia como recibido",
   estured_fee_manual_payment_registered: "informó el pago del fee EstuRed con su comprobante",
   estured_fee_method_chosen: "eligió el medio de pago del fee EstuRed",

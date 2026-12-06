@@ -70,7 +70,7 @@ describe.skipIf(!hasCreds)("loadRequestableRoomType (integración, DR69)", () =>
 
   it("entre los días 30 y 45 admite la solicitud y devuelve el tipo", async () => {
     const result = await loadRequestableRoomType(admin, residenceId, ids.visible);
-    expect(result).toEqual({ ok: true, roomType: { id: ids.visible, monthlyPriceUsd: 200 } });
+    expect(result).toEqual({ ok: true, roomType: { id: ids.visible, monthlyPriceUsd: 200, nativeMonthlyPriceArs: null } });
   });
 
   it("un tipo disponible se admite", async () => {
