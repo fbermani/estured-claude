@@ -4,8 +4,8 @@ import { ADS_A_DURACION, AdsA, type Gancho } from "./AdsA";
 
 const Todas = () => (
   <>
-    <Composition id="ADS-A" component={AdsA} durationInFrames={ADS_A_DURACION} fps={30} width={1080} height={1920} defaultProps={{ gancho: "estudiantes" as Gancho, guia: false }} />
-    {(["estudiantes", "fotos", "viajar"] as Gancho[]).map((g) => (
+    <Composition id="ADS-A" component={AdsA} durationInFrames={ADS_A_DURACION} fps={30} width={1080} height={1920} defaultProps={{ gancho: "porvos" as Gancho, guia: false }} />
+    {(["porvos", "pagar", "viajar"] as Gancho[]).map((g) => (
       <Composition key={g} id={`ADS-A-guia-${g}`} component={AdsA} durationInFrames={ADS_A_DURACION} fps={30} width={1080} height={1920} defaultProps={{ gancho: g, guia: true }} />
     ))}
   </>

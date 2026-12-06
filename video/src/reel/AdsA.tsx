@@ -9,7 +9,7 @@ import type React from "react";
 import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { BODY, C, DISPLAY, ICONS } from "../hl/kit";
 import { BrandMark } from "../ui";
-import { Claro, ease, Frase, INOUT, Oscuro, pop, Puntero } from "../hl/motion";
+import { Claro, ease, Frase, INOUT, Oscuro, pop } from "../hl/motion";
 
 const BASE = "#082a20";
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
@@ -89,68 +89,98 @@ const Icono: React.FC<{ n: string; size: number; color: string }> = ({ n, size, 
   <span style={{ fontFamily: ICONS, fontSize: size, lineHeight: 1, color, fontVariationSettings: "'FILL' 1" }}>{n}</span>
 );
 
-/* ---------- Ganchos ---------- */
-export type Gancho = "estudiantes" | "fotos" | "viajar";
+/* ---------- Ganchos: categoría + dolor o beneficio + qué hace EstuRed, enteros desde el frame 0 ---------- */
+export type Gancho = "porvos" | "pagar" | "viajar";
 
-/** G1 · ¿Te mudás a estudiar a Buenos Aires? Fotos de residencias que pasan. */
-const G1: React.FC = () => {
+/** Sello «Verificada» que se estampa (círculo forest, borde naranja, onda dorada). */
+const Sello: React.FC<{ at: number; size: number; left: number; top: number; rot?: number }> = ({ at, size, left, top, rot = -12 }) => {
   const f = useCurrentFrame();
-  const top = 760, alto = VIS_FIN - top, fh = 520, gap = 26;
-  const y = interpolate(f, [0, 90], [0, 2 * (fh + gap)], { ...cl, easing: INOUT });
+  const e = ease(f, at - 8, at + 2);
+  const onda = ease(f, at, at + 22);
+  if (f < at - 10) return null;
+  return (
+    <div style={{ position: "absolute", left, top, width: size, height: size, ...pop(f, at - 10) }}>
+      <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: C.forestInk, border: `${size * 0.025}px solid #c0521d`, boxSizing: "border-box", boxShadow: "0 24px 50px rgba(0,0,0,.45)" }} />
+      <div style={{ position: "absolute", inset: 0, borderRadius: "50%", border: `${size * 0.025}px solid ${C.gold}`, transform: `scale(${1 + onda * 0.4})`, opacity: f < at ? 0 : 1 - onda }} />
+      <Img src={IMG("p5/sello.png")} style={{ position: "absolute", left: size * 0.06, top: size * 0.06, width: size * 0.88, opacity: e, transform: `scale(${2 - e}) rotate(${rot + 8 * e}deg)` }} />
+    </div>
+  );
+};
+
+/** Mosaico de fotos de residencias (stock) que reciben el sello de a una. */
+const Mosaico: React.FC<{ top: number; alto: number; sellos: number[] }> = ({ top, alto, sellos }) => {
+  const f = useCurrentFrame();
+  const fotos = ["habitacion-compartida", "cuarto-escritorio", "mesas-compartidas", "sala-lectura"];
+  const g = 22, w = (ANCHO - g) / 2, h = (alto - g) / 2;
   return (
     <>
-      <Titulo lines={[["¿Te", "mudás", "a"], ["estudiar", "a"], ["Buenos", "Aires?"]]} size={118} hl={[5, 6]} pill="Para estudiantes" dark ya />
-      <div style={{ position: "absolute", left: SX, top, width: ANCHO, height: alto, overflow: "hidden", borderRadius: 32 }}>
-        {["habitacion-compartida", "cuarto-escritorio", "mesas-compartidas", "sala-lectura"].map((n, i) => (
-          <div key={n} style={{ position: "absolute", left: 0, top: i * (fh + gap) - y, width: ANCHO, height: fh, borderRadius: 32, overflow: "hidden" }}>
-            <Img src={FOTO(n)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.04 + f * 0.0012})` }} />
+      {fotos.map((n, i) => {
+        const x = SX + (i % 2) * (w + g), y = top + Math.floor(i / 2) * (h + g);
+        return (
+          <div key={n} style={{ position: "absolute", left: x, top: y, width: w, height: h, borderRadius: 26, overflow: "hidden", boxShadow: "0 30px 60px rgba(0,0,0,.3)" }}>
+            <Img src={FOTO(n)} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.04 + f * 0.0008})` }} />
           </div>
-        ))}
-      </div>
+        );
+      })}
+      {sellos.map((at, i) => (
+        <Sello key={i} at={at} size={Math.min(w, h) * 0.62} left={SX + (i % 2) * (w + g) + w - Math.min(w, h) * 0.62 - 14} top={top + Math.floor(i / 2) * (h + g) + h - Math.min(w, h) * 0.62 - 14} rot={i % 2 ? -8 : -14} />
+      ))}
     </>
   );
 };
 
-/** G2 · ¿Es como en las fotos? Una foto de publicación que pierde color y foco. */
+/** G1 · «Vamos a ver la residencia por vos». Las fotos reciben el sello de a una. */
+const G1: React.FC = () => (
+  <>
+    <Titulo lines={[["Vamos", "a", "ver"], ["la", "residencia"], ["por", "vos"]]} size={128} hl={[5, 6]} pill="Estudiantes en Buenos Aires" dark ya />
+    <Mosaico top={790} alto={620} sellos={[24, 44, 64, 84]} />
+  </>
+);
+
+/** G2 · «¿Vas a pagar una residencia que nunca viste?» y la respuesta en el mismo cuadro. */
 const G2: React.FC = () => {
   const f = useCurrentFrame();
-  const s = interpolate(f, [14, 70], [1, 0.3], cl);
-  const b = interpolate(f, [14, 70], [0, 3], cl);
+  const s = interpolate(f, [0, 40], [0.35, 1], cl);
   return (
     <>
-      <Titulo lines={[["¿Es", "como"], ["en", "las", "fotos?"]]} size={150} hl={[3, 4]} dark ya />
-      <Tarjeta left={SX + 40} top={720} w={ANCHO - 80} h={680} tilt={[4, -5]} at={-20}>
-        <Img src={FOTO("habitacion-compartida")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.04 + f * 0.001})`, filter: `saturate(${s}) blur(${b}px)` }} />
+      <Titulo lines={[["¿Vas", "a", "pagar", "una"], ["residencia", "que"], ["nunca", "viste?"]]} size={112} hl={[6, 7]} dark ya />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 690, display: "flex", justifyContent: "center" }}>
+        <span style={{ padding: "14px 34px", borderRadius: 999, background: C.gold, color: C.forestInk, fontFamily: BODY, fontWeight: 700, fontSize: 44 }}>EstuRed la visita en persona</span>
+      </div>
+      <Tarjeta left={SX + 60} top={790} w={ANCHO - 120} h={520} tilt={[4, -5]} at={-20}>
+        <Img src={FOTO("habitacion-compartida")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${1.04 + f * 0.001})`, filter: `saturate(${s})` }} />
       </Tarjeta>
+      <Sello at={30} size={300} left={640} top={1030} />
     </>
   );
 };
 
-/** G3 · Elegí residencia sin viajar a verla. Ruta punteada desde tu ciudad hasta la ficha. */
+/** G3 · «Elegí tu residencia antes de viajar». Ruta punteada desde tu ciudad hasta una ficha verificada. */
 const G3: React.FC = () => {
   const f = useCurrentFrame();
   const d = interpolate(f, [0, 40], [0.55, 1], { ...cl, easing: INOUT });
   const P = "M 190 1170 C 330 900, 640 1120, 760 1000";
   return (
     <>
-      <Titulo lines={[["Elegí", "residencia"], ["sin", "viajar"], ["a", "verla"]]} size={120} hl={[2, 3]} dark ya />
+      <Titulo lines={[["Elegí", "tu"], ["residencia"], ["antes", "de", "viajar"]]} size={128} hl={[3, 4, 5]} dark ya />
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <path d={P} fill="none" stroke={C.gold} strokeWidth={10} strokeLinecap="round" strokeDasharray="2 26" pathLength={1000} style={{ strokeDashoffset: 0, clipPath: `inset(0 ${(1 - d) * 100}% 0 0)` }} />
+        <path d={P} fill="none" stroke={C.gold} strokeWidth={10} strokeLinecap="round" strokeDasharray="2 26" style={{ clipPath: `inset(0 ${(1 - d) * 100}% 0 0)` }} />
       </svg>
       <div style={{ position: "absolute", left: 110, top: 1150, display: "flex", alignItems: "center", gap: 14, padding: "14px 26px", borderRadius: 999, background: "rgba(255,253,248,.14)", color: C.paper, fontFamily: BODY, fontWeight: 600, fontSize: 40 }}>
         <Icono n="luggage" size={48} color={C.gold} /> Tu ciudad
       </div>
-      <Tarjeta left={540} top={720} w={460} h={400} at={-20} tilt={[5, -8]} bar bg={C.forestInk}>
-        <Lienzo w={460} h={356} src={IMG("p5/hero.jpg")} nw={3600} keys={[{ f: 0, x: 1500, y: 1330, z: 0.2 }, { f: 90, x: 1500, y: 1330, z: 0.23 }]} />
+      <Tarjeta left={470} top={690} w={540} h={420} at={-20} tilt={[5, -8]} bar bg={C.forestInk}>
+        <Lienzo w={540} h={376} src={IMG("p5/hero.jpg")} nw={3600} keys={[{ f: 0, x: 1380, y: 1330, z: 0.24 }, { f: 90, x: 1380, y: 1330, z: 0.27 }]} />
       </Tarjeta>
-      <div style={{ position: "absolute", left: 610, top: 1150, display: "flex", alignItems: "center", gap: 12, padding: "14px 26px", borderRadius: 999, background: C.gold, color: C.forestInk, fontFamily: BODY, fontWeight: 700, fontSize: 40 }}>
-        <Icono n="location_on" size={46} color={C.forestInk} /> Buenos Aires
+      <Sello at={36} size={190} left={850} top={620} />
+      <div style={{ position: "absolute", left: 470, top: 1150, whiteSpace: "nowrap", display: "flex", alignItems: "center", gap: 12, padding: "14px 26px", borderRadius: 999, background: C.gold, color: C.forestInk, fontFamily: BODY, fontWeight: 700, fontSize: 36 }}>
+        <Icono n="verified" size={44} color={C.forestInk} /> Verificada en persona
       </div>
     </>
   );
 };
 
-const GANCHOS: Record<Gancho, React.FC> = { estudiantes: G1, fotos: G2, viajar: G3 };
+const GANCHOS: Record<Gancho, React.FC> = { porvos: G1, pagar: G2, viajar: G3 };
 
 /* ---------- 2 · Vamos en persona: el sello se estampa ---------- */
 const P2: React.FC = () => {
@@ -160,7 +190,7 @@ const P2: React.FC = () => {
   const onda = ease(f, golpe, golpe + 22);
   return (
     <>
-      <Titulo lines={[["Vamos"], ["en", "persona"]]} size={150} hl={[2]} apoyo="Antes de publicarse" dark />
+      <Titulo lines={[["Verificada"], ["en", "persona"]]} size={140} hl={[2]} apoyo="Identidad, dirección y fotos" dark />
       <Tarjeta left={70} top={720} w={940} h={560} at={2} bar bg={C.forestInk}>
         <Lienzo w={940} h={516} src={IMG("p5/hero.jpg")} nw={3600} keys={[{ f: 0, x: 1500, y: 1330, z: 0.3 }, { f: 18, x: 1500, y: 1330, z: 0.31 }, { f: 54, x: 905, y: 1790, z: 0.55 }, { f: 130, x: 905, y: 1790, z: 0.58 }]}>
           {() => <Img src={IMG("p5/sello.png")} style={{ position: "absolute", left: 1324, top: 1804, width: 256, opacity: e }} />}
@@ -181,7 +211,7 @@ const P3: React.FC = () => {
   const marca = ease(f, 70, 84, 0, 1, INOUT);
   return (
     <>
-      <Titulo lines={[["Todo", "a"], ["la", "vista"]]} size={136} hl={[3]} apoyo="Qué incluye y qué se paga aparte" />
+      <Titulo lines={[["Costos"], ["claros"]]} size={140} hl={[1]} apoyo="Qué incluye y qué se paga aparte" />
       <Tarjeta left={SX} top={700} w={430} h={564} at={2} tilt={[6, 6]}>
         <Img src={IMG("p5/hab-1.png")} style={{ width: 430 }} />
       </Tarjeta>
@@ -196,7 +226,7 @@ const P3: React.FC = () => {
 /* ---------- 4 · Tus posibles compañeros ---------- */
 const P4: React.FC = () => (
   <>
-    <Titulo lines={[["Tus", "posibles"], ["compañeros"]]} size={128} hl={[2]} apoyo="De dónde son y qué estudian" dark />
+    <Titulo lines={[["Conocé", "la"], ["comunidad"]]} size={128} hl={[2]} apoyo="De dónde son y qué estudian" dark />
     <Tarjeta left={SX} top={650} w={ANCHO} h={330} at={2} tilt={[5, 5]} bg={C.cream}>
       <Lienzo w={ANCHO} h={330} src={IMG("p9/carrusel.png")} nw={1198} keys={[{ f: 0, x: 470, y: 188, z: 0.93 }, { f: 130, x: 530, y: 188, z: 0.95 }]} />
     </Tarjeta>
@@ -206,28 +236,35 @@ const P4: React.FC = () => (
   </>
 );
 
-/* ---------- 5 · Desde donde estés: cursor sobre «Elegir habitación», sin clic ---------- */
-const P5: React.FC = () => (
-  <>
-    <Titulo lines={[["Desde", "donde"], ["estés"]]} size={150} hl={[2]} apoyo="Enviás tu solicitud de reserva" />
-    <Tarjeta left={SX} top={800} w={ANCHO} h={460} at={2} bg={C.forestInk} tilt={[6, 6]}>
-      <Lienzo w={ANCHO} h={460} src={IMG("p5/reserva.png")} nw={1344} keys={[{ f: 0, x: 672, y: 330, z: 0.69 }, { f: 120, x: 672, y: 330, z: 0.72 }]}>
-        {(z) => <Puntero path={[{ f: 30, x: 1180, y: 250 }, { f: 62, x: 800, y: 500 }]} size={70 / z} />}
-      </Lienzo>
-    </Tarjeta>
-  </>
-);
+/* ---------- 5 · Tu comprobante: cabecera del Comprobante de Reserva Confirmada (demo) y su QR, sin las filas del fee ---------- */
+const P5: React.FC = () => {
+  const f = useCurrentFrame();
+  const marca = ease(f, 34, 48, 0, 1, INOUT);
+  const latido = 1 + Math.sin(Math.max(0, f - 56) / 6) * 0.05 * ease(f, 56, 66);
+  const k = ANCHO / 1340;
+  const qw = 820, qk = qw / 910;
+  return (
+    <>
+      <Titulo lines={[["Tu"], ["comprobante"]]} size={140} hl={[1]} apoyo="Con código y QR" />
+      <Tarjeta left={SX} top={680} w={ANCHO} h={550 * k} at={2} tilt={[6, 6]} bg="#f9f5ec">
+        <div style={{ position: "absolute", left: 0, top: 0, width: ANCHO }}>
+          <Img src={IMG("ads/comprobante.png")} style={{ width: ANCHO, display: "block" }} />
+          <div style={{ position: "absolute", left: 40 * k, top: 188 * k, width: 300 * k, height: 44 * k, borderRadius: 8, background: "#ffe08a", mixBlendMode: "multiply", transformOrigin: "left center", transform: `scaleX(${marca})` }} />
+          <div style={{ position: "absolute", left: 1172 * k, top: 130 * k, width: 128 * k, height: 48 * k, borderRadius: 99, border: `4px solid ${C.forest}`, transform: `scale(${latido})`, opacity: ease(f, 54, 62) }} />
+        </div>
+      </Tarjeta>
+      <Tarjeta left={SX + ANCHO - qw - 10} top={1040} w={qw} h={280 * qk} at={40} tilt={[-5, 4]} bg="#fffdf8">
+        <Img src={IMG("ads/comprobante-qr.png")} style={{ width: qw, display: "block" }} />
+      </Tarjeta>
+    </>
+  );
+};
 
-/* ---------- 6 · ¿Algo no coincide? Formulario de Soporte, sin enviar ---------- */
-const FORM_NH = 1239;
+/* ---------- 6 · Enterate primero: estamos sumando residencias y el sello cae de a una ---------- */
 const P6: React.FC = () => (
   <>
-    <Titulo lines={[["¿Algo", "no"], ["coincide?"]]} size={150} hl={[2]} apoyo="Abrís un caso de Soporte" dark />
-    <Tarjeta left={SX} top={720} w={ANCHO} h={700} at={2} bar bg="#faf5ea">
-      <Lienzo w={ANCHO} h={656} src={IMG("p5/soporte-form.png")} nw={1440} keys={[{ f: 0, x: 720, y: FORM_NH / 2, z: 0.64 }, { f: 120, x: 720, y: FORM_NH / 2 + 30, z: 0.67 }]}>
-        {(z) => <Puntero path={[{ f: 30, x: 1150, y: FORM_NH - 40 }, { f: 60, x: 560, y: FORM_NH - 270 }]} clicks={[64]} size={70 / z} />}
-      </Lienzo>
-    </Tarjeta>
+    <Titulo lines={[["Enterate"], ["primero"]]} size={150} hl={[1]} apoyo="Cuáles quedaron verificadas" dark />
+    <Mosaico top={700} alto={560} sellos={[20, 40, 60, 80]} />
   </>
 );
 
@@ -243,7 +280,7 @@ const P7: React.FC = () => {
       <Frase lines={[["Creá", "tu", "cuenta"], ["y", "sumate", "ya"]]} at={[10, 16, 22, 28, 34, 40]} size={140} y={780} dark hl={[4, 5]} under={5} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 1010, display: "flex", justifyContent: "center", opacity: e, transform: `translateY(${(1 - e) * 24}px)` }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 12, padding: "16px 38px", borderRadius: 999, background: "rgba(255,253,248,.14)", color: C.paper, fontFamily: BODY, fontWeight: 600, fontSize: 48 }}>
-          <Icono n="check_circle" size={52} color={C.gold} /> Registro gratis
+          <Icono n="check_circle" size={52} color={C.gold} /> Gratis. Sin tarjeta.
         </span>
       </div>
     </>
@@ -252,16 +289,16 @@ const P7: React.FC = () => {
 
 /* ---------- Guion y tiempos provisionales (se ajustan a la voz) ---------- */
 export type Plano = { id: string; dur: number; bg: "oscuro" | "claro"; el: React.ReactNode };
-export const planosA = (g: Gancho = "estudiantes"): Plano[] => {
+export const planosA = (g: Gancho = "porvos"): Plano[] => {
   const G = GANCHOS[g];
   return [
-    { id: "1", dur: 84, bg: "oscuro", el: <G /> },
-    { id: "2", dur: 126, bg: "oscuro", el: <P2 /> },
-    { id: "3", dur: 132, bg: "claro", el: <P3 /> },
-    { id: "4", dur: 135, bg: "oscuro", el: <P4 /> },
-    { id: "5", dur: 105, bg: "claro", el: <P5 /> },
-    { id: "6", dur: 105, bg: "oscuro", el: <P6 /> },
-    { id: "7", dur: 105, bg: "oscuro", el: <P7 /> },
+    { id: "1", dur: 180, bg: "oscuro", el: <G /> },
+    { id: "2", dur: 105, bg: "oscuro", el: <P2 /> },
+    { id: "3", dur: 115, bg: "claro", el: <P3 /> },
+    { id: "4", dur: 95, bg: "oscuro", el: <P4 /> },
+    { id: "5", dur: 115, bg: "claro", el: <P5 /> },
+    { id: "6", dur: 120, bg: "oscuro", el: <P6 /> },
+    { id: "7", dur: 115, bg: "oscuro", el: <P7 /> },
   ];
 };
 export const inicios = (ps: Plano[]) => ps.map((_, i) => ps.slice(0, i).reduce((s, p) => s + p.dur, 0));
@@ -279,7 +316,7 @@ const Guia: React.FC = () => (
   </AbsoluteFill>
 );
 
-export const AdsA: React.FC<{ gancho?: Gancho; guia?: boolean }> = ({ gancho = "estudiantes", guia = false }) => {
+export const AdsA: React.FC<{ gancho?: Gancho; guia?: boolean }> = ({ gancho = "porvos", guia = false }) => {
   const f = useCurrentFrame();
   const ps = planosA(gancho);
   const ini = inicios(ps);
