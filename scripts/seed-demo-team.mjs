@@ -56,7 +56,6 @@ const KEYS = [
   "applications.review_contact",
   "applications.reject",
   "payments.residence",
-  "applications.send_adjustment",
   "operations.rooms_availability",
   "residents.manage",
   "renewals.manage",
@@ -67,7 +66,7 @@ const KEYS = [
 const mapOf = (enabled) => Object.fromEntries(KEYS.map((k) => [k, enabled.includes(k)]));
 // Mismos atajos que la pantalla Equipo (lib/residences/permissions.ts).
 const ATENCION = mapOf(["applications.review_contact", "applications.reject", "payments.residence", "waitlist.manage", "faq.manage"]);
-const POR_DEFECTO = mapOf(KEYS.filter((k) => k !== "applications.send_adjustment" && k !== "profile.edit"));
+const POR_DEFECTO = mapOf(KEYS.filter((k) => k !== "profile.edit"));
 const day = 24 * 3600_000;
 const valid = mint();
 const expired = mint();

@@ -303,7 +303,6 @@ export default async function ResidenceApplicationsPage({
         reviewContact: can(membership, "applications.review_contact"),
         reject: can(membership, "applications.reject"),
         residencePayment: can(membership, "payments.residence"),
-        sendAdjustment: can(membership, "applications.send_adjustment"),
       }}
       documentsLimited={!docsSchemaReady}
     />

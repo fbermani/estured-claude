@@ -4,15 +4,15 @@
  * `lib/legal/consentVersion.ts` (solo servidor) y se guarda junto con la versión en cada consentimiento.
  */
 export const LEGAL_DOCUMENTS = {
-  terms: { version: "2026-12-05", updatedLabel: "5 de diciembre de 2026", title: "Términos y condiciones" },
+  terms: { version: "2026-12-06", updatedLabel: "6 de diciembre de 2026", title: "Términos y condiciones" },
   privacy: { version: "2026-12-04", updatedLabel: "4 de diciembre de 2026", title: "Política de privacidad" },
   /**
    * DR80 (n): sección 11 nueva. `effectiveForExisting`: desde cuándo rige para las residencias ya registradas (aviso Q10 por email con
    * 15 días de anticipación; supuesto reversible). Si cambia la fecha, cambia el texto y el hash: actualizá también `version`.
    */
   residence_terms: {
-    version: "2026-12-03",
-    updatedLabel: "3 de diciembre de 2026",
+    version: "2026-12-06",
+    updatedLabel: "6 de diciembre de 2026",
     title: "Condiciones para residencias",
     effectiveForExisting: "2026-12-18",
     effectiveForExistingLabel: "18 de diciembre de 2026",

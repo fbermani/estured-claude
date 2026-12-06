@@ -452,7 +452,7 @@ await admin.from("application_status_events").insert([
 ]);
 console.log("✓ Solicitud 2 — Lucía @ Norte/Doble (contacto establecido):", app2.appId);
 
-// 3. Camila → Río de la Plata/Estudio — propuesta de ajuste pendiente.
+// 3. Camila → Río de la Plata/Estudio — pago a la residencia habilitado con las condiciones originales (DR87).
 const app3 = await createApplication({
   student: camila,
   residenceId: rioplataId,
@@ -460,26 +460,16 @@ const app3 = await createApplication({
   usd: 350,
   ars: 532000,
   months: 4,
-  status: "offer_pending_student_acceptance",
+  status: "residence_payment_pending",
   startDate: "2026-09-01",
   contactEstablished: true,
 });
 await admin.from("application_status_events").insert([
   { application_request_id: app3.appId, from_status: "submitted", to_status: "under_review", changed_by_role: "residence_owner" },
   { application_request_id: app3.appId, from_status: "under_review", to_status: "contact_established", changed_by_role: "residence_owner" },
-  { application_request_id: app3.appId, from_status: "contact_established", to_status: "offer_pending_student_acceptance", changed_by_role: "residence_owner" },
+  { application_request_id: app3.appId, from_status: "contact_established", to_status: "residence_payment_pending", changed_by_role: "residence_owner" },
 ]);
-const proposedUsd = 320;
-await admin.from("application_negotiation_proposals").insert({
-  application_request_id: app3.appId,
-  sent_by_user_id: ricardoId,
-  residence_id: rioplataId,
-  proposed_monthly_price_usd: proposedUsd,
-  proposed_monthly_price_ars: usdToArs(proposedUsd),
-  proposed_duration_months: 6,
-  special_conditions: "Podemos extenderte a 6 meses con un pequeño descuento mensual.",
-});
-console.log("✓ Solicitud 3 — Camila @ Río de la Plata/Estudio (propuesta de ajuste pendiente):", app3.appId);
+console.log("✓ Solicitud 3 — Camila @ Río de la Plata/Estudio (pago a la residencia habilitado):", app3.appId);
 
 // 4. Lucía → Río de la Plata/Estudio — loop completo: reserva confirmada + comprobante.
 const app4 = await createApplication({

@@ -950,7 +950,7 @@ describe("updateTeamMemberPermissions (DR11)", () => {
     w.residence_users.find((r) => r.id === "ru3")!.permissions = presetPermissions("full_operation");
     const { client, tables } = createInMemorySupabase(w);
     for (const memberUserId of ["sofia", "ricardo"]) {
-      const r = await updateTeamMemberPermissions(client, params({ actorUserId: "sofia", memberUserId, permissions: { ...presetPermissions("full_operation"), "profile.edit": true, "applications.send_adjustment": true } }));
+      const r = await updateTeamMemberPermissions(client, params({ actorUserId: "sofia", memberUserId, permissions: { ...presetPermissions("full_operation"), "profile.edit": true } }));
       expect(r).toEqual({ ok: false, error: OWNER_ONLY_MESSAGE });
     }
     expect(tables.residence_users.find((x) => x.id === "ru3")?.permissions).toEqual(presetPermissions("full_operation"));

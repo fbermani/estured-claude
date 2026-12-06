@@ -389,6 +389,8 @@ Esto es necesario para detectar residencias que no actualizan disponibilidad cor
 
 ### 10.5 Intervención en negociaciones trabadas
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo aplica a filas legacy.
+
 Si una propuesta de ajuste queda sin respuesta cerca de vencer, o si hay disputa entre residencia y estudiante sobre lo acordado por WhatsApp, el admin puede:
 
 - Ver el detalle completo de la propuesta (campos modificados, fecha de envío).
@@ -425,6 +427,8 @@ Tasa de rechazo de propuestas por familiar. Una tasa alta y sostenida puede indi
 ---
 
 ## 12. Negociaciones activas (admin) — sección nueva
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Vista de solo lectura, marcada legacy. No se crean propuestas nuevas.
 
 **Ruta:** `/admin/negotiations`
 

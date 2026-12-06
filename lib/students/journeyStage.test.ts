@@ -14,7 +14,8 @@ const app = (over: Partial<JourneyApplication> = {}): JourneyApplication => ({
 describe("stageForStatusKey", () => {
   it("mapea los estados a las 6 etapas", () => {
     expect(stageForStatusKey("under_review")).toBe(3);
-    expect(stageForStatusKey("offer_pending_student_acceptance")).toBe(4);
+    expect(stageForStatusKey("offer_pending_student_acceptance")).toBe(4); // legacy DR87
+    expect(stageForStatusKey("contact_established")).toBe(4);
     expect(stageForStatusKey("residence_payment_pending")).toBe(5);
     expect(stageForStatusKey("pending_estured_fee")).toBe(5);
     expect(stageForStatusKey("receipt_issued")).toBe(6);

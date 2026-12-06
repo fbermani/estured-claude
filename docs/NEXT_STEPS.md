@@ -2,6 +2,13 @@
 
 # EstuRed — Próximos pasos
 
+## Propuesta de ajuste eliminada, DR87 — 2026-12-06
+
+- [x] Docs y código en `staging`. Sin migración ni borrado de datos (legacy conservado).
+- [ ] **[Dueño]** Verificar en producción si hay filas con `offer_pending_student_acceptance` o `proposal_count > 0`.
+- [ ] **[Dueño]** Revisión legal de Términos (versión nueva) y de `docs/10`, `docs/20`, `docs/21`.
+- [ ] **[Dueño]** Decidir si la residencia puede rechazar tras el contacto.
+
 ## Guías con formato nuevo, DR85 — 2026-12-04
 
 - [x] En `staging`.

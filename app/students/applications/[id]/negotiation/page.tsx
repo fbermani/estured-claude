@@ -10,6 +10,7 @@ import { calculateFeeEstimate } from "@/lib/applications/fee";
 import { normalizeInitialPaymentMode, resolveNegotiatedInitialPaymentUsd } from "@/lib/reservations/initialPayment";
 import { NegotiationResponse } from "@/app/students/applications/[id]/negotiation/NegotiationResponse";
 
+// legacy DR87: solo filas previas. Ya no se envían propuestas de ajuste; esta pantalla deja responder las pendientes.
 export const metadata: Metadata = { title: "Propuesta de ajuste recibida" };
 export const dynamic = "force-dynamic";
 

@@ -79,7 +79,7 @@ export default async function ResidenceTeamPage({ params }: { params: Promise<{ 
         </h2>
         <p className="mt-2 text-sm text-ink-soft">
           Vos elegís, staff por staff, qué puede hacer: revisar y rechazar solicitudes, el pago a la residencia, habitaciones y disponibilidad, residentes,
-          renovaciones, lista de espera, preguntas y, si querés, proponer ajustes o editar el perfil. Todo staff activo puede ver el panel y las pantallas en
+          renovaciones, lista de espera, preguntas y, si querés, editar el perfil. Todo staff activo puede ver el panel y las pantallas en
           solo lectura, abrir un caso de Soporte y recibir avisos. Gestionar el equipo y sus permisos, enviar el perfil a verificación, sumar otra
           residencia y el reporte PDF son solo tuyos.
         </p>

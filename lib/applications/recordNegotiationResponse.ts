@@ -17,6 +17,8 @@ import { reactivatePausedApplications } from "@/lib/applications/reactivatePause
 export type RecordNegotiationResponseResult = { ok: true } | { ok: false; error: string };
 
 /**
+ * legacy DR87: solo filas previas. Ya no se envían propuestas de ajuste; esta función deja responder las que quedaron pendientes.
+ *
  * Responder a la propuesta de ajuste (docs/07 §15.5, docs/03 §10ter.7-9).
  *
  * `accepted`: crea snapshot_final combinando lo propuesto (donde no sea

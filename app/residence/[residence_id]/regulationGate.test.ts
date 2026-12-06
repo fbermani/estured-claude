@@ -34,7 +34,6 @@ import { REGULATION_PENDING_FOR_RESIDENCE_MESSAGE } from "@/lib/regulations/gate
 import { acceptRegulationForApplication } from "@/lib/regulations/acceptance";
 import { hashRegulationText } from "@/lib/regulations/text";
 import { enableResidencePayment, establishContact, markUnderReview, rejectApplication } from "@/app/residence/[residence_id]/applications/actions";
-import { sendNegotiationProposal } from "@/app/residence/[residence_id]/applications/[id]/negotiation/actions";
 import { recordResidencePaymentReceived } from "@/lib/reservations/recordResidencePaymentReceived";
 
 const NORTE = "res-norte";
@@ -68,11 +67,8 @@ describe("bloqueo de la residencia sin aceptación del reglamento (DR14)", () =>
     expect(db.tables.application_status_events).toHaveLength(0);
   });
 
-  it("proponer un ajuste y confirmar el pago a la residencia también se rechazan", async () => {
+  it("confirmar el pago a la residencia también se rechaza", async () => {
     const db = setup("contact_established");
-    const proposal = await sendNegotiationProposal("app-1", { status: "idle" }, new FormData());
-    expect(proposal).toMatchObject({ status: "error", message: REGULATION_PENDING_FOR_RESIDENCE_MESSAGE });
-    expect(db.tables.application_negotiation_proposals).toHaveLength(0);
     const payment = await recordResidencePaymentReceived(db.client, {
       applicationId: "app-1",
       actorUserId: "ricardo",

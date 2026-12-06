@@ -19,14 +19,14 @@ import {
  * La residencia habilita el pago de la reserva de UNA solicitud y define cómo se cobra (DR63 (d), `docs/00`; `docs/07` §16.5).
  * Dos pasos, ambos con validación en el servidor:
  *
- *  - `enableResidencePaymentCore`: `contact_established` → `residence_payment_pending`, sin propuesta de ajuste.
+ *  - `enableResidencePaymentCore`: `contact_established` → `residence_payment_pending` con las condiciones originales (DR87: único camino).
  *  - `chooseResidencePaymentCollectionCore`: solicitud YA en `residence_payment_pending` sin camino definido (tras una propuesta de
  *    ajuste el pase es automático, DR63 (k)); la residencia lo elige desde el detalle y el plazo de 48 h se reinicia.
  *
  * Camino A («Cobro con medios habilitados»): congela en `external_residence_payments` el medio, el monto y el texto de instrucciones
  * (armado con los datos de cobro APROBADOS). Solo el DUEÑO (el staff no ve ni congela datos de cobro). Camino B («Contacto directo por
  * WhatsApp»): sin instrucciones; lo puede hacer quien tenga `payments.residence`, como antes de DR63.
- * El monto sale siempre del snapshot: la residencia no lo cambia fuera de la propuesta de ajuste (`docs/04` §6.3).
+ * El monto sale siempre del snapshot: la residencia no lo cambia (`docs/04` §6.3; DR87 quitó la propuesta de ajuste).
  * La máquina de estados no cambia. Los datos de cobro nunca van a la auditoría ni a los avisos completos.
  */
 
@@ -123,7 +123,7 @@ export async function enableResidencePaymentCore(
   const { actorUserId, applicationId } = params;
   const { data: application } = await admin
     .from("application_requests")
-    .select("id, status, residence_id, student_profile_id, proposal_count, snapshot_original_id, contact_target, payment_deadline_at")
+    .select("id, status, residence_id, student_profile_id, snapshot_original_id, contact_target, payment_deadline_at")
     .eq("id", applicationId)
     .maybeSingle();
   if (!application) return err("No encontramos esa solicitud.");
@@ -135,7 +135,9 @@ export async function enableResidencePaymentCore(
   if (!regulation.ok) return err(regulation.error);
 
   if (application.status !== "contact_established") return err("Esa solicitud no está en un estado válido para habilitar el pago.");
-  if (application.proposal_count > 0) return err("Ya enviaste una propuesta de ajuste — el estudiante tiene que responderla primero.");
+  // DR87: ya no hay propuesta de ajuste. Una propuesta legacy pendiente deja la solicitud en `offer_pending_student_acceptance`, y el chequeo
+  // de estado de arriba ya impide habilitar el pago. `proposal_count` ya no decide nada (una solicitud reabierta conserva el 1 de la propuesta
+  // vencida y no tiene que quedar trabada).
 
   // DR3: una solicitud creada bajo el aviso "Quiero cambiar" no avanza a pago antes de 48 h (supuesto reversible).
   const gate = await checkStayChangeAdvanceGate(admin, { applicationId, audience: "residence" });
@@ -200,7 +202,7 @@ export async function enableResidencePaymentCore(
     to_status: "residence_payment_pending",
     changed_by_user_id: actorUserId,
     changed_by_role: access.actorRole,
-    reason_text: `Sin propuesta de ajuste — condiciones originales confirmadas.${pathNote}`,
+    reason_text: `Condiciones originales confirmadas.${pathNote}`,
   });
 
   await createAuditLog(admin, {

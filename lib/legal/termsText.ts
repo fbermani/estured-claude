@@ -21,13 +21,13 @@ export const TERMS_SECTIONS: TermsSection[] = [
     title: "1. Quiénes quedan alcanzados y aceptación",
     paras: [
       "Estos términos regulan el uso de EstuRed por parte de estudiantes; padres, madres o familiares vinculados; y usuarios registrados que exploran residencias, envían o aprueban solicitudes, pagan fees, cargan documentación o participan en procesos de reserva, ajuste de condiciones, renovación, lista de espera, comunidad visible o Soporte.",
-      "Al registrarte, crear una cuenta, vincularte como familiar, enviar o aprobar una solicitud, responder a una propuesta de ajuste de condiciones, pagar el fee EstuRed, cargar documentación, activar un perfil visible o usar cualquier funcionalidad de la plataforma, declarás haber leído y aceptado estos términos, la política de privacidad, las reglas de visibilidad, las condiciones de uso de datos y los avisos específicos que se muestren en cada paso crítico.",
+      "Al registrarte, crear una cuenta, vincularte como familiar, enviar o aprobar una solicitud, pagar el fee EstuRed, cargar documentación, activar un perfil visible o usar cualquier funcionalidad de la plataforma, declarás haber leído y aceptado estos términos, la política de privacidad, las reglas de visibilidad, las condiciones de uso de datos y los avisos específicos que se muestren en cada paso crítico.",
     ],
   },
   {
     title: "2. Qué es EstuRed",
     paras: [
-      "EstuRed es una plataforma intermediaria que facilita la búsqueda, comparación, solicitud, negociación estructurada de condiciones, reserva registrada, cobro y facturación del fee de servicio, emisión de comprobantes, soporte operativo, lista de espera, renovaciones y herramientas de confianza vinculadas a residencias estudiantiles.",
+      "EstuRed es una plataforma intermediaria que facilita la búsqueda, comparación, solicitud, reserva registrada, cobro y facturación del fee de servicio, emisión de comprobantes, soporte operativo, lista de espera, renovaciones y herramientas de confianza vinculadas a residencias estudiantiles.",
       "EstuRed no es propietaria, operadora ni administradora directa de las residencias publicadas, salvo acuerdo específico por escrito. No presta directamente el alojamiento ofrecido por las residencias y no garantiza el comportamiento futuro de residencias, estudiantes, familiares, residentes, personal de residencia ni terceros.",
       "EstuRed puede actuar como plataforma de búsqueda; canal de solicitud; registrador de operaciones; emisor de comprobantes de reserva o renovación confirmada; emisor del comprobante fiscal correspondiente a su propio fee de servicio; canal de Soporte; e intermediario operativo.",
       "La prestación efectiva del alojamiento, las reglas internas, los pagos mensuales, las condiciones de permanencia, la convivencia, los servicios incluidos y las obligaciones propias de la residencia corresponden a cada residencia.",
@@ -57,10 +57,6 @@ export const TERMS_SECTIONS: TermsSection[] = [
       [
         "Contacto establecido",
         "estado en el cual una residencia decide avanzar con una solicitud y habilita el contacto estructurado con el estudiante (o con el familiar, cuando la solicitud la inició este último o el estudiante es menor de edad) para coordinar el pago requerido por la residencia.",
-      ],
-      [
-        "Propuesta de ajuste de condiciones",
-        "comunicación formal que la residencia puede enviar, una única vez por cada solicitud, para modificar condiciones como tarifa, tipo de habitación, fecha de ingreso, duración, depósito, matrícula, política de ajustes o monto requerido para reservar.",
       ],
       [
         "Pago a la residencia",
@@ -120,7 +116,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
       "El familiar puede proponer una solicitud de reserva al estudiante, pero esa propuesta solo se convierte en una solicitud real, y solo entonces resulta visible para la residencia, si el estudiante la aprueba expresamente.",
       "Si el estudiante aprueba una propuesta iniciada por el familiar, el contacto posterior de la residencia se dirige al familiar, no al estudiante.",
       "El familiar puede pagar el fee EstuRed de una solicitud o renovación, cargar documentación, subir comprobantes y acceder a comprobantes según permisos.",
-      "El familiar no puede modificar la identidad del estudiante, aceptar una propuesta de ajuste de condiciones en su nombre, ni actuar de forma incompatible con la voluntad del estudiante.",
+      "El familiar no puede modificar la identidad del estudiante ni actuar de forma incompatible con la voluntad del estudiante.",
     ],
     sub: {
       title: "Quién figura en los comprobantes",
@@ -160,7 +156,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     paras: [
       "EstuRed puede mostrar tarifas en dólares estadounidenses y pesos argentinos. El fee EstuRed puede abonarse en pesos o en dólares, según el medio de pago que elijas entre los habilitados.",
       "Las conversiones en pantalla usan la fuente de tipo de cambio configurada por EstuRed. Antes de enviar una solicitud de reserva, el valor en pesos es referencial. Al enviarla, queda fija la cotización de ese día para el pago de la reserva y el fee EstuRed. El pago de la reserva en pesos se redondea a múltiplos de 500 pesos. Una propuesta de ajuste de condiciones puede cambiar los montos, pero no la cotización. En las renovaciones, la cotización del fee queda fija cuando se crea la oferta. Los pagos posteriores se acuerdan con la residencia.",
-      "Cada solicitud guarda un snapshot con: tarifa en USD y en ARS, tipo de cambio utilizado, fecha y hora del cálculo, duración inicial declarada, matrícula, depósito, política de ajustes, base de cálculo del fee y fee EstuRed estimado o final. Si la residencia envía una propuesta de ajuste de condiciones y la aceptás, se genera un nuevo snapshot con los valores acordados, que reemplaza al original a efectos del cálculo del fee y del comprobante.",
+      "Cada solicitud guarda un snapshot con: tarifa en USD y en ARS, tipo de cambio utilizado, fecha y hora del cálculo, duración inicial declarada, matrícula, depósito, política de ajustes, base de cálculo del fee y fee EstuRed estimado o final.",
       "Las tarifas de meses futuros pueden estar sujetas a modificaciones según la política de ajuste de cada residencia, que es responsable de informar si aplica ajuste mensual, trimestral, semestral, anual o ninguno. El fee EstuRed se calcula sobre las condiciones finalmente aceptadas y no considera ajustes futuros.",
     ],
   },
@@ -186,13 +182,12 @@ export const TERMS_SECTIONS: TermsSection[] = [
     ],
   },
   {
-    title: "13. Propuesta de ajuste de condiciones y snapshot",
+    title: "13. Condiciones de la solicitud y snapshot",
     paras: [
-      "Después de establecido el contacto, la residencia puede enviar, una única vez por cada solicitud, una propuesta formal de ajuste sobre las condiciones originalmente informadas (tarifa, tipo de habitación, fecha de ingreso, duración, depósito, matrícula, política de ajustes o monto requerido para reservar). La propuesta no puede modificar tus datos personales.",
-      "Vas a ver una comparación entre las condiciones originales y las propuestas, y vas a poder: aceptarla, en cuyo caso las nuevas condiciones reemplazan a las originales, incluso para el cálculo del fee EstuRed; rechazarla y continuar con las condiciones originales; o rechazarla y cerrar la solicitud.",
-      "El plazo de 48 horas para completar el pago a la residencia se reinicia cuando se envía una propuesta de ajuste.",
-      "Las conversaciones o acuerdos informales entre el estudiante o el familiar y la residencia, incluidos los mantenidos por WhatsApp, no modifican las condiciones de la solicitud a menos que se formalicen mediante este mecanismo.",
-      "El sistema conserva el snapshot original de la solicitud y, cuando corresponde, un snapshot final con la propuesta de ajuste aceptada. Todos los cálculos posteriores (incluido el fee EstuRed y el contenido del comprobante) se basan en el snapshot final vigente.",
+      "Las condiciones de tu solicitud (tarifa, tipo de habitación, fecha de ingreso, duración, depósito, matrícula y monto requerido para reservar) quedan fijas al enviarla. La residencia no las modifica dentro de EstuRed.",
+      "Si cambian las fechas o el precio, la residencia puede rechazar la solicitud y vos podés enviar otra con las condiciones nuevas.",
+      "Las conversaciones o acuerdos informales entre el estudiante o el familiar y la residencia, incluidos los mantenidos por WhatsApp, no modifican las condiciones de la solicitud.",
+      "El sistema conserva el snapshot de la solicitud. Todos los cálculos posteriores (incluido el fee EstuRed y el contenido del comprobante) se basan en ese snapshot.",
     ],
   },
   {
@@ -210,7 +205,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
   {
     title: "15. Fee EstuRed",
     paras: [
-      "El fee EstuRed lo abona el estudiante o el familiar. Equivale al 5% del total de la estadía inicial reservada, calculado sobre las condiciones finalmente aceptadas por el estudiante (las originales, o las de una propuesta de ajuste aceptada), sin considerar ajustes futuros.",
+      "El fee EstuRed lo abona el estudiante o el familiar. Equivale al 5% del total de la estadía inicial reservada, calculado sobre las condiciones finalmente aceptadas por el estudiante, sin considerar ajustes futuros.",
     ],
     items: [
       "Incluye: tarifa de alojamiento por la duración inicial reservada, matrícula y cargo de ingreso obligatorio no reembolsable.",
@@ -288,7 +283,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
   {
     title: "23. Conducta del usuario y antidiscriminación",
     paras: [
-      "Te comprometés a brindar información verdadera; actuar de buena fe; respetar a residencias, estudiantes, familiares, residentes y al equipo de EstuRed; no usar la plataforma para fraude, acoso, discriminación o abuso; no cargar documentación falsa; no suplantar identidad; no manipular solicitudes, propuestas, negociaciones, comprobantes, pagos o estados; no usar datos de otros usuarios fuera de la finalidad de alojamiento y convivencia; y no intentar vulnerar la seguridad, los permisos o la privacidad de la plataforma.",
+      "Te comprometés a brindar información verdadera; actuar de buena fe; respetar a residencias, estudiantes, familiares, residentes y al equipo de EstuRed; no usar la plataforma para fraude, acoso, discriminación o abuso; no cargar documentación falsa; no suplantar identidad; no manipular solicitudes, propuestas, comprobantes, pagos o estados; no usar datos de otros usuarios fuera de la finalidad de alojamiento y convivencia; y no intentar vulnerar la seguridad, los permisos o la privacidad de la plataforma.",
       "EstuRed puede suspender, bloquear o limitar cuentas ante incumplimientos, abuso, riesgo, fraude, documentación falsa, maltrato, discriminación o uso indebido.",
       "EstuRed no admite conductas discriminatorias por motivos raciales, étnicos, religiosos, nacionales, de género, orientación sexual, discapacidad, condición social u otros criterios prohibidos por la normativa aplicable. Las residencias pueden declarar condiciones objetivas y públicas de admisión o convivencia cuando formen parte real del alojamiento ofrecido (por ejemplo, residencia femenina, masculina o mixta, habitaciones separadas por género, reglas de convivencia o requisitos operativos no discriminatorios). Podés reportar conductas discriminatorias por los canales de contacto de EstuRed; ante un comportamiento sistemático inadecuado, EstuRed puede suspender o expulsar de la red a la residencia o al usuario.",
     ],
@@ -297,7 +292,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     title: "24. Notificaciones y WhatsApp",
     paras: [
       "EstuRed envía notificaciones por email y dentro de la plataforma. Tenés que elegir al menos un canal de notificación, siendo el email el respaldo obligatorio. Sos responsable de mantener actualizados tus datos de contacto.",
-      "Entre las notificaciones posibles están: propuesta de solicitud del familiar (recibida, aprobada, rechazada o vencida), solicitud enviada o recibida por la residencia, contacto establecido, propuesta de ajuste de condiciones, inicio del plazo de 48 horas, solicitud por vencer, pago a la residencia informado, fee pendiente o pagado, comprobante fiscal emitido, reserva confirmada, comprobante emitido, lista de espera, renovación y casos de Soporte.",
+      "Entre las notificaciones posibles están: propuesta de solicitud del familiar (recibida, aprobada, rechazada o vencida), solicitud enviada o recibida por la residencia, contacto establecido, inicio del plazo de 48 horas, solicitud por vencer, pago a la residencia informado, fee pendiente o pagado, comprobante fiscal emitido, reserva confirmada, comprobante emitido, lista de espera, renovación y casos de Soporte.",
       "WhatsApp es un canal opcional para avisos sobre tu registro y tu cuenta. EstuRed solo te escribe si dejás tu número y tildás el permiso, que no es obligatorio para usar la plataforma. Los envíos usan la API de WhatsApp de Meta. No mandamos promociones por este canal. El email sigue siendo el canal de respaldo.",
       "Podés darte de baja cuando quieras respondiendo BAJA o desde tu cuenta. Si sos menor de 18, no te escribimos hasta que el familiar que te invitó lo autorice, y puede retirar esa autorización. El número de WhatsApp de EstuRed no atiende consultas: respondé a hola@estured.com.",
       "Además, la residencia puede abrir WhatsApp con un mensaje preparado para contactarte. EstuRed no accede a esa conversación. Los estados críticos se registran siempre dentro de EstuRed (contacto establecido, propuesta de ajuste, pago recibido, rechazo, cancelación, reserva confirmada, renovación e incidentes relevantes).",
@@ -314,7 +309,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
   {
     title: "26. Datos personales y auditoría",
     paras: [
-      "EstuRed trata datos personales para operar la plataforma: búsqueda, solicitudes, propuestas del familiar, negociación de condiciones, reservas, comprobantes, pagos y facturación del fee, comunidad visible, Soporte, seguridad, auditoría y mejora del servicio. Los datos deben ser adecuados, pertinentes y no excesivos para esa finalidad, y EstuRed implementa medidas razonables de seguridad, confidencialidad y control de acceso. El detalle está en la política de privacidad.",
+      "EstuRed trata datos personales para operar la plataforma: búsqueda, solicitudes, propuestas del familiar, reservas, comprobantes, pagos y facturación del fee, comunidad visible, Soporte, seguridad, auditoría y mejora del servicio. Los datos deben ser adecuados, pertinentes y no excesivos para esa finalidad, y EstuRed implementa medidas razonables de seguridad, confidencialidad y control de acceso. El detalle está en la política de privacidad.",
       "EstuRed puede registrar auditoría sobre acciones críticas (creación y edición de cuenta, cambios de visibilidad, cargas documentales, propuestas y solicitudes, propuestas de ajuste, pagos, facturación del fee, comprobantes, contacto establecido, cancelaciones, reclamos, acciones de familiares vinculados y accesos a información sensible) para seguridad, Soporte, resolución de incidentes, prevención de abuso, cumplimiento operativo y mejora de la plataforma.",
     ],
   },
@@ -329,7 +324,7 @@ export const TERMS_SECTIONS: TermsSection[] = [
     title: "28. Aceptación digital",
     paras: [
       "La aceptación de estos términos puede realizarse mediante casilla de verificación, botón de aceptación, firma digital simple, aceptación dentro de la plataforma o cualquier mecanismo operativo definido por EstuRed.",
-      "Aceptás que ciertas acciones críticas puedan requerir aceptaciones adicionales, por ejemplo: enviar una solicitud, crear o aprobar una propuesta de solicitud del familiar, responder a una propuesta de ajuste de condiciones, compartir documentos, hacer visible tu perfil, pagar el fee EstuRed, confirmar una renovación, iniciar un caso de Soporte, vincularte como familiar o avanzar siendo menor de edad.",
+      "Aceptás que ciertas acciones críticas puedan requerir aceptaciones adicionales, por ejemplo: enviar una solicitud, crear o aprobar una propuesta de solicitud del familiar, compartir documentos, hacer visible tu perfil, pagar el fee EstuRed, confirmar una renovación, iniciar un caso de Soporte, vincularte como familiar o avanzar siendo menor de edad.",
     ],
   },
   {

@@ -30,7 +30,6 @@ vi.mock("@/lib/residences/PortfolioPdfDocument", () => ({ PortfolioPdfDocument: 
 import { createInMemorySupabase } from "@/lib/testing/inMemorySupabase";
 import { OWNER_ONLY_MESSAGE, PERMISSION_DENIED_MESSAGE, ownerPermissions, permissionsFromChecked, permissionsVersion } from "@/lib/residences/permissions";
 import { saveResidenceProfile } from "@/app/residence/[residence_id]/profile/actions";
-import { sendNegotiationProposal } from "@/app/residence/[residence_id]/applications/[id]/negotiation/actions";
 import { enableResidencePayment, establishContact, markUnderReview, rejectApplication } from "@/app/residence/[residence_id]/applications/actions";
 import {
   cancelTeamInvitationAction,
@@ -66,7 +65,7 @@ function seed() {
         user_id: "paula",
         role: "staff",
         is_active: true,
-        permissions: permissionsFromChecked(["applications.send_adjustment", "profile.edit"]),
+        permissions: permissionsFromChecked(["profile.edit"]),
       },
     ],
     application_requests: [
@@ -133,37 +132,6 @@ describe("acciones de solicitudes: cada una pide su permiso (DR11)", () => {
     asUser("solo-rio");
     expect(await markUnderReview("app-2")).toEqual({ status: "error", message: "No tenés acceso a esta residencia." });
     expect(writes()).toHaveLength(0);
-  });
-});
-
-describe("propuesta de ajuste: `applications.send_adjustment` (apagado por defecto para el staff)", () => {
-  const proposal = () => {
-    const fd = new FormData();
-    fd.set("warning_acknowledged", "on");
-    fd.set("proposed_monthly_price_usd", "100");
-    return fd;
-  };
-
-  it("el staff con los valores iniciales NO puede (nunca pudo), ni por POST directo", async () => {
-    for (const user of ["sofia", "nadia"]) {
-      asUser(user);
-      expect(await sendNegotiationProposal("app-1", idle, proposal())).toEqual({ status: "error", message: PERMISSION_DENIED_MESSAGE });
-    }
-    expect(writes()).toHaveLength(0);
-  });
-
-  it("con el permiso encendido (Paula) se envía (la acción termina redirigiendo) y queda auditada como residence_staff", async () => {
-    asUser("paula");
-    await expect(sendNegotiationProposal("app-1", idle, proposal())).rejects.toThrow("REDIRECT:");
-    expect(fake.tables.application_status_events).toEqual([
-      expect.objectContaining({ application_request_id: "app-1", changed_by_user_id: "paula", changed_by_role: "residence_staff" }),
-    ]);
-  });
-
-  it("el dueño siempre puede y queda como residence_owner", async () => {
-    asUser("ricardo", ["residence_owner"]);
-    await expect(sendNegotiationProposal("app-1", idle, proposal())).rejects.toThrow("REDIRECT:");
-    expect(fake.tables.application_status_events[0]).toMatchObject({ changed_by_role: "residence_owner" });
   });
 });
 

@@ -140,7 +140,7 @@ describe("createRenewalOffer: renewalRequestId validado en el servidor", () => {
   });
 });
 
-describe("createRenewalOffer: cambiar precio, matrícula o depósito exige además applications.send_adjustment (Ciclo 74, revisión)", () => {
+describe("createRenewalOffer: cambiar precio, matrícula o depósito es solo del dueño (DR87; antes exigía applications.send_adjustment)", () => {
   const staff = (permissions: string[]) =>
     createInMemorySupabase({
       ...world(),
@@ -178,14 +178,14 @@ describe("createRenewalOffer: cambiar precio, matrícula o depósito exige adem�
     }
   });
 
-  it("staff con renewals.manage Y applications.send_adjustment puede cambiar las condiciones", async () => {
+  it("una clave vieja `applications.send_adjustment` guardada se ignora: no habilita cambiar las condiciones", async () => {
     const f = staff(["renewals.manage", "applications.send_adjustment"]);
     const r = await createRenewalOffer(f.client, { ...asStaff, monthlyPriceUsd: 450, depositUsd: 900, enrollmentOrRenewalFeeUsd: 100 });
-    expect(r.ok).toBe(true);
-    expect(f.tables.renewal_offers[0]).toMatchObject({ monthly_price_usd: 450, deposit_usd: 900 });
+    expect(r).toEqual({ ok: false, error: RENEWAL_CONDITIONS_PERMISSION_MESSAGE });
+    expect(f.tables.renewal_offers).toHaveLength(0);
   });
 
-  it("staff con solo send_adjustment (sin renewals.manage) no puede crear ofertas, ni siquiera iguales a las vigentes", async () => {
+  it("staff con solo una clave vieja (sin renewals.manage) no puede crear ofertas, ni siquiera iguales a las vigentes", async () => {
     const f = staff(["applications.send_adjustment"]);
     const r = await createRenewalOffer(f.client, asStaff);
     expect(r.ok).toBe(false);
@@ -197,7 +197,7 @@ describe("createRenewalOffer: cambiar precio, matrícula o depósito exige adem�
     expect((await createRenewalOffer(f.client, { ...base, renewalRequestId: null, monthlyPriceUsd: 999 })).ok).toBe(true);
   });
 
-  it("falla cerrado: si no se pueden leer las condiciones vigentes (reserva sin snapshot), el staff sin send_adjustment no puede ofrecer", async () => {
+  it("falla cerrado: si no se pueden leer las condiciones vigentes (reserva sin snapshot), el staff no puede ofrecer", async () => {
     const w = world();
     w.reservations[0].snapshot_id = null;
     const f = createInMemorySupabase({

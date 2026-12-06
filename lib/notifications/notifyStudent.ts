@@ -36,9 +36,9 @@ export async function notifyStudentByProfileId(
   }
 }
 
-export type StudentApplicationMilestone = "accepted" | "payment_enabled" | "adjustment_proposed";
+export type StudentApplicationMilestone = "accepted" | "payment_enabled";
 
-/** Hitos de la SOLICITUD para el estudiante: contacto establecido, pago a la residencia habilitado y propuesta de ajuste recibida. */
+/** Hitos de la SOLICITUD para el estudiante: contacto establecido, pago a la residencia habilitado (DR87: ya no hay propuesta de ajuste). */
 export async function notifyStudentApplicationMilestone(
   admin: SupabaseClient,
   applicationId: string,
@@ -60,10 +60,6 @@ export async function notifyStudentApplicationMilestone(
       payment_enabled: {
         title: `Ya podés pagar la reserva en ${residenceName}`,
         body: "La residencia habilitó el pago. Se paga directamente a la residencia, dentro del plazo informado, y después se abona el fee EstuRed.",
-      },
-      adjustment_proposed: {
-        title: `${residenceName} te propuso un ajuste`,
-        body: "Revisá las condiciones propuestas y respondé dentro del plazo. Si no respondés a tiempo, la solicitud vence.",
       },
     };
     await notifyStudentByProfileId(admin, data.student_profile_id as string, {

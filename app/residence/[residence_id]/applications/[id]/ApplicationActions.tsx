@@ -39,7 +39,6 @@ export type ApplicationAllowed = {
   reviewContact: boolean;
   reject: boolean;
   residencePayment: boolean;
-  sendAdjustment: boolean;
 };
 
 /** Nota "Pedile al dueño el permiso: X" con el nombre de lo que falta (reutiliza `PermissionNote`). No renderiza nada si no falta nada. */
@@ -188,6 +187,7 @@ export function ApplicationActions({
     );
   }
 
+  // legacy DR87: solo filas previas. Ya no se envían propuestas de ajuste; esta rama cubre las que quedaron pendientes.
   if (status === "offer_pending_student_acceptance") {
     return (
       <p className="text-sm font-medium text-warning-fg">
@@ -217,33 +217,24 @@ export function ApplicationActions({
               <span className="font-bold">
                 {contactDeadline.relative} ({contactDeadline.absolute})
               </span>
-              . Si antes no habilitás el pago ni enviás una propuesta de ajuste, la solicitud vence y se cierra.
+              . Si antes no habilitás el pago, la solicitud vence y se cierra.
             </span>
           </p>
         )}
         {collection && <CollectionPaymentPanel applicationId={applicationId} collection={collection} canAct={allowed.residencePayment} mode="enable" />}
         <div className="flex flex-wrap gap-3">
           {whatsappUrl && <WhatsappLink url={whatsappUrl} isMinor={collection?.isMinor ?? false} />}
-          {allowed.sendAdjustment ? (
-            <Button href={`/residence/${residenceId}/applications/${applicationId}/negotiation`} variant="outline">
-              Enviar propuesta de ajuste
-            </Button>
-          ) : (
-            <Button variant="outline" disabled>
-              Enviar propuesta de ajuste
-            </Button>
-          )}
           {!collection && (
             <Button
               variant="outline"
               disabled={isPending || !allowed.residencePayment}
               onClick={() => runSimpleAction(() => enableResidencePayment(applicationId))}
             >
-              Continuar sin cambios (habilitar pago)
+              Habilitar pago
             </Button>
           )}
         </div>
-        <PermissionHint missing={[...(allowed.sendAdjustment ? [] : ["applications.send_adjustment" as const]), ...(allowed.residencePayment ? [] : ["payments.residence" as const])]} />
+        <PermissionHint missing={allowed.residencePayment ? [] : ["payments.residence" as const]} />
       </div>
     );
   }
@@ -431,8 +422,8 @@ export function ApplicationActions({
         <Icon name="info" className="mt-0.5 text-base" />
         <span>
           <span className="font-bold text-ink">Establecer contacto equivale a aceptar la solicitud.</span> Desde ahí
-          tenés 48 h para habilitar el pago o enviar una propuesta de ajuste; si no, la solicitud vence. Después: contacto
-          → ajuste opcional → habilitar pago → marcar pago recibido.
+          tenés 48 h para habilitar el pago; si no, la solicitud vence. Después: contacto → habilitar pago → marcar pago
+          recibido.
         </span>
       </p>
 

@@ -25,7 +25,7 @@ const initialState: ApplicationActionState = { status: "idle" };
  * (elige un medio entre los aprobados; el monto sale de las condiciones acordadas y NO se edita acá) o «Contacto directo por WhatsApp».
  * Radios nativos (`collection_mode`, `chosen_method`) y un solo botón principal. El servidor valida todo de nuevo: esto es solo
  * presentación. No recibe ni muestra datos de cobro: solo nombres de medio y montos.
- * `mode="choose"`: la solicitud ya espera el pago pero sin camino definido (tras una propuesta de ajuste); al elegir, el plazo de 48 h se reinicia.
+ * `mode="choose"`: la solicitud ya espera el pago pero sin camino definido (legacy DR87: solo filas previas, tras una propuesta de ajuste ya aceptada); al elegir, el plazo de 48 h se reinicia.
  */
 export function CollectionPaymentPanel({
   applicationId,
@@ -71,7 +71,7 @@ export function CollectionPaymentPanel({
           <h3 className="font-bold text-ink">{title}</h3>
           {mode === "choose" && (
             <p className="mt-1 text-xs text-ink-soft">
-              Las condiciones ya están acordadas. Al confirmar, el plazo de 48 h para el pago se reinicia.
+              Las condiciones ya están confirmadas. Al confirmar, el plazo de 48 h para el pago se reinicia.
             </p>
           )}
         </div>
@@ -81,7 +81,7 @@ export function CollectionPaymentPanel({
             <span className="font-bold tabular-nums">{formatUsd(collection.amountUsd)}</span>
             {collection.amountArs !== null && <span className="tabular-nums text-ink-soft"> · {formatArs(collection.amountArs)}</span>}
             <span className="block text-xs text-ink-soft">
-              Monto de la reserva según las condiciones acordadas. Para cambiarlo, enviá una propuesta de ajuste.
+              Monto de la reserva según las condiciones de la solicitud. Es fijo: si cambian el precio o las fechas, el estudiante envía otra solicitud.
             </span>
           </p>
         )}

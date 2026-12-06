@@ -21,6 +21,7 @@ export const ACTIVE_APPLICATION_STATUSES = [
   "queued_for_place",
   "under_review",
   "contact_established",
+  // legacy DR87: solo filas previas (propuesta de ajuste).
   "offer_pending_student_acceptance",
   "conditions_accepted",
   "paused_due_to_other_active_request",

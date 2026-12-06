@@ -120,6 +120,7 @@ const APPLICATION_STATUS: Record<string, Entry> = {
     residence: { label: "Contacto establecido" },
     admin: { label: "Contacto establecido" },
   },
+  // legacy DR87: solo filas previas (ya no se envían propuestas de ajuste; el estudiante todavía puede responder las pendientes).
   offer_pending_student_acceptance: {
     tone: "amber",
     studentAction: true,
@@ -131,6 +132,7 @@ const APPLICATION_STATUS: Record<string, Entry> = {
     residence: { label: "Propuesta enviada", helper: "Esperando la respuesta del estudiante a tu propuesta de ajuste." },
     admin: { label: "Propuesta enviada" },
   },
+  // legacy DR87: solo filas previas.
   conditions_accepted: {
     tone: "sage",
     student: {
@@ -207,6 +209,7 @@ const APPLICATION_STATUS: Record<string, Entry> = {
     residence: { label: "Vencida — sin pago a la residencia", helper: "El estudiante no pagó a la residencia dentro de las 48 horas." },
     admin: { label: "Vencida — sin pago a la residencia", helper: "No se registró el pago a la residencia dentro de las 48 horas." },
   },
+  // legacy DR87: solo filas previas (propuesta de ajuste sin respuesta).
   expired_offer_no_response: {
     tone: "neutral",
     closed: true,

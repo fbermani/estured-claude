@@ -18,7 +18,6 @@ const GUARDED: Record<string, string[]> = {
   "app/residence/[residence_id]/applications/actions.ts": ["assertResidencePermission(", "applications.review_contact", "applications.reject"],
   // DR63 fase 4: habilitar el pago vive en el núcleo (la acción solo delega): `payments.residence`, y solo el dueño en el camino de medios
   "lib/applications/enableResidencePayment.ts": ["assertResidencePermission(", "payments.residence", "assertResidenceOwner("],
-  "app/residence/[residence_id]/applications/[id]/negotiation/actions.ts": ["assertResidencePermission(", "applications.send_adjustment"],
   "lib/reservations/recordResidencePaymentReceived.ts": ["assertResidencePermission(", "payments.residence"],
   // DR63 fase 5: disputar «Ya pagué», responder «No pude pagar» y abrir el comprobante viven en el núcleo (reportActions solo delega)
   "lib/applications/residencePaymentReview.ts": ["assertResidencePermission(", "payments.residence"],
@@ -214,7 +213,7 @@ describe("cobertura de permisos en acciones de escritura (DR11)", () => {
     }
   });
 
-  it("cada una de las 10 claves de permiso está usada por al menos una acción controlada, y no se usan claves inventadas", () => {
+  it("cada una de las 9 claves de permiso está usada por al menos una acción controlada, y no se usan claves inventadas", () => {
     const used = new Set<string>();
     for (const rel of Object.keys(GUARDED)) {
       const src = read(rel);

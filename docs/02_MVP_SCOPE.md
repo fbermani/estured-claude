@@ -359,6 +359,8 @@ Vencimiento de solicitud: **48 horas** desde el envío. Al vencer mostrar detall
 
 ### 7.9 Flujo de negociación de condiciones
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo quedan las filas previas (legacy: el estudiante responde una propuesta ya enviada). 
+
 Debe permitir:
 
 - que la residencia envíe una propuesta de ajuste de condiciones (1 vez por solicitud);

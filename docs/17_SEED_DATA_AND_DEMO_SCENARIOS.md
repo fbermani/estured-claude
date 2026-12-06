@@ -485,6 +485,8 @@ Debe probar: al establecer contacto, el botón de WhatsApp usa el teléfono de L
 
 ### Solicitud H: en negociación de condiciones (nuevo)
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. No hay seed nuevo: `seed-negotiation-demo.mjs` se borró.
+
 ```txt
 student: Lucia F.
 residence: Residencia Norte
@@ -501,6 +503,8 @@ Debe probar: vista comparativa condiciones originales vs. propuestas; aceptació
 
 ### Solicitud I: negociación rechazada, continúa con condiciones originales (nuevo)
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. No hay seed nuevo.
+
 ```txt
 student: Camila R.
 residence: Casa Universitaria Sur
@@ -511,6 +515,8 @@ negotiation_history:
 ```
 
 ### Solicitud J: negociación vencida sin respuesta (nuevo)
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. No hay seed nuevo.
 
 ```txt
 student: Estudiante Demo 7
@@ -801,6 +807,8 @@ Sin cambios de fondo.
 
 ### Escenario 8: negociación de condiciones aceptada (nuevo)
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Escenario retirado.
+
 1. Lucia tiene Solicitud A en `contact_established`.
 2. Residencia Norte envía propuesta de ajuste (Solicitud H): descuento en tarifa mensual y depósito.
 3. Lucia ve comparación original vs. propuesta.
@@ -811,6 +819,8 @@ Sin cambios de fondo.
 Debe probar: límite de 1 propuesta; comparación; aceptación; recalculo de fee.
 
 ### Escenario 9: negociación rechazada y solicitud cerrada (nuevo)
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Escenario retirado.
 
 1. Una residencia envía propuesta de ajuste con condiciones peores a las esperadas por el estudiante.
 2. El estudiante rechaza y elige cerrar la solicitud.

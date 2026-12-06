@@ -96,13 +96,13 @@ describe("assertResidencePermission (DR11)", () => {
     expect(await assertResidencePermission(client, "staff-a", A, "profile.edit")).toMatchObject({ ok: true });
     // Una clave ausente toma el valor inicial (encendido): el staff conserva lo que ya hacía.
     expect(await assertResidencePermission(client, "staff-a", A, "waitlist.manage")).toMatchObject({ ok: true });
-    // `applications.reject` está apagado a propósito; `send_adjustment` nunca estuvo guardado y vale el inicial (apagado).
+    // `applications.reject` está apagado a propósito. Una clave que ya no existe (`applications.send_adjustment`, DR87) no habilita nada.
     for (const key of ["applications.reject", "applications.send_adjustment"] as ResidencePermission[]) {
       expect(await assertResidencePermission(client, "staff-a", A, key), key).toEqual({ ok: false, reason: "no_permission", error: PERMISSION_DENIED_MESSAGE });
     }
   });
 
-  it("staff anterior a DR11 (sin permisos guardados): valores iniciales; proponer ajustes y editar el perfil siguen apagados", async () => {
+  it("staff anterior a DR11 (sin permisos guardados): valores iniciales; editar el perfil sigue apagado", async () => {
     const client = db(withPerms);
     for (const user of ["legacy", "legacy2"]) {
       for (const key of RESIDENCE_PERMISSION_KEYS) {

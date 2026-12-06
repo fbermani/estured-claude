@@ -117,7 +117,6 @@ import {
   markUnderReview,
   rejectApplication,
 } from "@/app/residence/[residence_id]/applications/actions";
-import { sendNegotiationProposal } from "@/app/residence/[residence_id]/applications/[id]/negotiation/actions";
 
 const STALE = "La solicitud ya cambió de estado, actualizá la página.";
 
@@ -183,28 +182,5 @@ describe("acciones de la residencia con el estado cambiado de por medio", () => 
     const result = await rejectApplication("app-1", { status: "idle" }, form);
     expect(result).toEqual({ status: "saved" });
     expect(state.reactivations).toBe(1);
-  });
-
-  it("sendNegotiationProposal: inserta la propuesta y después actualiza condicionado; si la solicitud ya cambió, borra la propuesta", async () => {
-    resetState("contact_established", "expired_no_student_payment");
-    const form = new FormData();
-    form.set("warning_acknowledged", "on");
-    form.set("proposed_monthly_price_usd", "280");
-    const result = await sendNegotiationProposal("app-1", { status: "idle" }, form);
-    expect(result).toEqual({ status: "error", message: STALE });
-    expect(state.inserts.filter((i) => i.table === "application_negotiation_proposals")).toHaveLength(1);
-    expect(state.updates[0].filters).toContainEqual(["status", "contact_established"]);
-    expect(state.deletes).toEqual([{ table: "application_negotiation_proposals", filters: [["id", "prop-1"]] }]);
-    expect(state.inserts.filter((i) => i.table === "application_status_events")).toHaveLength(0);
-  });
-
-  it("sendNegotiationProposal: si el estado coincide no borra nada y registra el evento", async () => {
-    resetState("contact_established", "contact_established");
-    const form = new FormData();
-    form.set("warning_acknowledged", "on");
-    form.set("proposed_monthly_price_usd", "280");
-    await expect(sendNegotiationProposal("app-1", { status: "idle" }, form)).rejects.toThrow(/^REDIRECT:/);
-    expect(state.deletes).toHaveLength(0);
-    expect(state.inserts.filter((i) => i.table === "application_status_events")).toHaveLength(1);
   });
 });

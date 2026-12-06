@@ -3,7 +3,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { notifyStudentRenewalOfferSent } from "@/lib/notifications/notifyStudent";
 import { assertResidencePermission } from "@/lib/residences/access";
-import { can } from "@/lib/residences/permissions";
 import { calculateFeeEstimate } from "@/lib/applications/fee";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 
@@ -18,7 +17,7 @@ const RENEWAL_REQUEST_UNAVAILABLE = "Esa solicitud de renovación ya no está di
 
 /** Mensaje cuando quien ofrece la renovación solo tiene `renewals.manage` y cambia el precio, la matrícula o el depósito vigentes. */
 export const RENEWAL_CONDITIONS_PERMISSION_MESSAGE =
-  "Cambiar el precio, la matrícula o el depósito de la renovación requiere el permiso de Proponer un ajuste de condiciones. Pedíselo al dueño.";
+  "Cambiar el precio, la matrícula o el depósito de la renovación solo lo puede hacer el dueño. Pedíselo al dueño.";
 
 const sameUsd = (a: number, b: number) => Math.round(a * 100) === Math.round(b * 100);
 
@@ -26,7 +25,7 @@ const sameUsd = (a: number, b: number) => Math.round(a * 100) === Math.round(b *
  * ¿La oferta cambia las condiciones vigentes de la reserva? Las vigentes son las del snapshot de la reserva (lo que se acordó al reservar:
  * tarifa mensual, matrícula y depósito). El precio tiene que ser igual; la matrícula o el depósito, si la oferta trae un monto, también
  * (no cobrar matrícula ni depósito en la renovación no es "fijar" nada, así que `null`/0 no cuentan como cambio). Si no se pueden leer las
- * condiciones vigentes se asume que cambian (falla cerrado: solo pasa quien puede proponer ajustes).
+ * condiciones vigentes se asume que cambian (falla cerrado: solo pasa el dueño).
  */
 async function offerChangesCurrentConditions(
   admin: SupabaseClient,
@@ -104,9 +103,9 @@ export async function createRenewalOffer(
   if (!access.ok) return { ok: false, error: access.error };
   const actorRole = access.actorRole;
 
-  // `renewals.manage` crea ofertas que MANTIENEN las condiciones vigentes. Si el precio, la matrícula o el depósito cambian, es una propuesta
-  // de ajuste y exige además `applications.send_adjustment` (apagado por defecto para el staff; el dueño siempre puede, sin consultar nada).
-  const mayChangeConditions = can(access.membership, "applications.send_adjustment");
+  // `renewals.manage` crea ofertas que MANTIENEN las condiciones vigentes. Si el precio, la matrícula o el depósito cambian, solo lo puede
+  // hacer el dueño. DR87 (supuesto reversible): antes lo habilitaba `applications.send_adjustment`, que ya no existe; el staff queda sin esa vía.
+  const mayChangeConditions = access.membership.role === "owner";
   if (!mayChangeConditions) {
     const changes = await offerChangesCurrentConditions(admin, (reservation.snapshot_id as string | null) ?? null, {
       monthlyPriceUsd: params.monthlyPriceUsd,

@@ -20,8 +20,8 @@ export type TimelineStep = {
 
 const CONTACT_REACHED = new Set([
   "contact_established",
-  "offer_pending_student_acceptance",
-  "conditions_accepted",
+  "offer_pending_student_acceptance", // legacy DR87
+  "conditions_accepted", // legacy DR87
   "residence_payment_pending",
   "residence_payment_reported",
   "converted_to_reservation",

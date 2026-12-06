@@ -44,7 +44,7 @@ El MVP de EstuRed debe estar gobernado por un loop principal único:
 Estudiante busca residencia
 → envía solicitud de reserva (o aprueba propuesta del familiar)
 → residencia responde / establece contacto
-→ [negociación opcional: la residencia puede proponer ajustes, 1 sola vez]
+→ [negociación opcional: reemplazada por DR87 (2026-12-06); la residencia ya no propone ajustes]
 → estudiante acepta condiciones finales
 → estudiante paga a la residencia lo requerido para reservar
 → residencia marca "Pago recibido"
@@ -97,6 +97,8 @@ Contacto establecido es el estado en el que la residencia decide avanzar con una
 Este estado inicia el plazo de 48 horas para que el estudiante avance con el pago o para que la residencia y el estudiante acuerden ajustes de condiciones. El vencimiento de 48 horas por falta de respuesta de la residencia (contado desde el envío) se detiene en este momento.
 
 ### 3.4 Negociación de condiciones
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo quedan las filas previas (legacy: el estudiante responde una propuesta ya enviada). 
 
 Instancia posterior al contacto donde la residencia puede proponer ajustes a las condiciones originales de la solicitud.
 
@@ -199,7 +201,7 @@ Puede:
 - configurar disponibilidad;
 - gestionar solicitudes;
 - establecer contacto;
-- enviar propuesta de ajuste de condiciones (1 vez por solicitud);
+- ~~enviar propuesta de ajuste de condiciones (1 vez por solicitud)~~ (reemplazado por DR87);
 - marcar pago recibido;
 - gestionar habitaciones/plazas (Gestión Operativa);
 - gestionar residentes (Gestión Operativa);
@@ -708,6 +710,8 @@ El familiar no puede:
 ---
 
 ## 10ter. Flujo de negociación y ajuste de condiciones
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo quedan las filas previas (legacy: el estudiante responde una propuesta ya enviada). No se envían propuestas nuevas.
 
 ### 10ter.1 Cuándo aplica
 

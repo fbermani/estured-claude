@@ -5,7 +5,7 @@
  *
  * Modelo (reemplaza al "un solo nivel de staff" de DR10):
  *  - `owner`: el dueño puede TODO en su residencia. Es el único que gestiona el equipo y sus permisos.
- *  - `staff`: el dueño elige, staff por staff, qué acciones puede hacer (10 casilleros, abajo). Los permisos viven en
+ *  - `staff`: el dueño elige, staff por staff, qué acciones puede hacer (9 casilleros, abajo; DR87 quitó `applications.send_adjustment`). Los permisos viven en
  *    `residence_users.permissions` (jsonb, por miembro y por residencia: la misma persona puede tener permisos distintos en dos
  *    residencias). No hace falta migración: la columna existe desde la 0003.
  *  - Siempre disponible para todo staff activo, sin casillero: ver el panel y las pantallas en solo lectura, abrir un caso de Soporte
@@ -26,9 +26,9 @@ export const STAFF_PERMISSION_GROUPS = [
 export type StaffPermissionGroup = (typeof STAFF_PERMISSION_GROUPS)[number]["id"];
 
 /**
- * Los 10 permisos delegables, con etiqueta, descripción corta y valor inicial (aprobados por el dueño del producto, DR11). El orden es el
+ * Los 9 permisos delegables, con etiqueta, descripción corta y valor inicial (aprobados por el dueño del producto, DR11). El orden es el
  * de la pantalla Equipo. `defaultEnabled` es el valor inicial al invitar y también el que se usa para una clave AUSENTE (staff creados
- * antes de DR11 sin permisos guardados: su comportamiento no cambia, salvo los permisos 4 y 10 que el staff nunca tuvo y quedan apagados).
+ * antes de DR11 sin permisos guardados: su comportamiento no cambia, salvo el permiso 9 que el staff nunca tuvo y queda apagado). Una clave guardada que ya no existe (`applications.send_adjustment`) se ignora.
  */
 export const STAFF_PERMISSIONS = [
   {
@@ -51,13 +51,6 @@ export const STAFF_PERMISSIONS = [
     label: "Pago a la residencia",
     description: "Habilitar el pago a la residencia, marcar el pago como recibido y ver los documentos de esos solicitantes.",
     defaultEnabled: true,
-  },
-  {
-    key: "applications.send_adjustment",
-    group: "applications",
-    label: "Proponer un ajuste de condiciones",
-    description: "Enviar una propuesta que cambia el precio o las fechas de una solicitud.",
-    defaultEnabled: false,
   },
   {
     key: "operations.rooms_availability",
@@ -239,8 +232,8 @@ export const PERMISSION_PRESETS = [
   {
     id: "full_operation",
     label: "Operación completa",
-    description: "Todo lo del día a día, sin proponer ajustes ni editar el perfil.",
-    enabled: STAFF_PERMISSIONS.filter((p) => p.key !== "applications.send_adjustment" && p.key !== "profile.edit").map(
+    description: "Todo lo del día a día, sin editar el perfil.",
+    enabled: STAFF_PERMISSIONS.filter((p) => p.key !== "profile.edit").map(
       (p) => p.key,
     ) as readonly ResidencePermission[],
   },

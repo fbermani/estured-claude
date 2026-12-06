@@ -1122,6 +1122,8 @@ Efectos secundarios:
 
 ### 15.4. Enviar propuesta de ajuste de condiciones *(sección nueva)*
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. No existe más el envío. Se conserva la respuesta del estudiante (§15.5) y el job de expiración (§15.6) para filas legacy.
+
 **POST** `/api/v1/application-requests/{application_id}/negotiation-proposal`
 
 Roles: residence owner; staff con `send_negotiation_proposal`; admin.
@@ -1167,6 +1169,8 @@ Efectos secundarios:
 
 ### 15.5. Responder propuesta de ajuste *(sección nueva)*
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo quedan las filas previas (legacy: el estudiante responde una propuesta ya enviada). 
+
 **POST** `/api/v1/application-requests/{application_id}/negotiation-proposal/respond`
 
 Roles: estudiante dueño.
@@ -1206,6 +1210,8 @@ Efectos: notificar a la residencia; auditar.
 ---
 
 ### 15.6. Job de expiración de propuesta de ajuste *(nuevo)*
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo quedan las filas previas (legacy: el estudiante responde una propuesta ya enviada). 
 
 **JOB** `expire_negotiation_proposals`
 

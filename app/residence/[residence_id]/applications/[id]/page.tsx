@@ -6,8 +6,7 @@ export const dynamic = "force-dynamic";
  * Ciclo 41quinquies: el detalle de solicitud se unificó dentro del
  * inbox de 3 columnas de /applications (selección por ?app=). Esta
  * ruta se deja como redirect para no romper links existentes (ej. la
- * tabla "Solicitudes recientes" del panel, o el redirect de
- * negotiation/actions.ts tras enviar una propuesta).
+ * tabla "Solicitudes recientes" del panel).
  */
 export default async function ResidenceApplicationDetailRedirect({
   params,

@@ -6,6 +6,8 @@ import { reactivatePausedApplications } from "@/lib/applications/reactivatePause
 import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 
 /**
+ * legacy DR87: solo filas previas (ya no se envían propuestas de ajuste; este job vence las que quedaron pendientes).
+ *
  * Job `expire_negotiation_proposals` (docs/07 §15.6, §31) — cada hora.
  * Propuestas de ajuste sin respuesta del estudiante dentro de 48h hacen
  * que la solicitud pase a `expired_offer_no_response`. La propuesta en

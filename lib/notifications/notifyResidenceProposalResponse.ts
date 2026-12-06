@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createNotification } from "@/lib/notifications/createNotification";
 import { rowCan } from "@/lib/residences/permissions";
 
+// legacy DR87: solo filas previas. Ya no se envían propuestas de ajuste; esto muestra o responde las que existen.
+
 export type ProposalResponse = "accepted" | "rejected_chose_original" | "rejected_closed";
 
 const COPY: Record<ProposalResponse, { title: string; body: string }> = {

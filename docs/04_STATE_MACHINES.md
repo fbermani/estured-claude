@@ -231,7 +231,7 @@ Representa la intención formal del estudiante de reservar una plaza, habitació
 | `queued_for_place` | Entró en cola porque la plaza/tipo ya tiene el máximo visible. | Sí |
 | `under_review` | La residencia abrió o comenzó a revisar la solicitud. | Sí |
 | `contact_established` | La residencia decidió avanzar. En «Contacto directo por WhatsApp» habilitó el contacto. En «Cobro con medios habilitados» alcanza con «Aceptar» (DR63). | Sí |
-| `offer_pending_student_acceptance` | La residencia envió propuesta de ajuste de condiciones. El estudiante debe responder. | Sí |
+| `offer_pending_student_acceptance` | **Legacy (DR87):** la residencia envió una propuesta de ajuste antes del 2026-12-06. El estudiante debe responder. No se crean estados nuevos. | Sí |
 | `conditions_accepted` | El estudiante respondió a la propuesta de ajuste (aceptó las nuevas condiciones o eligió continuar con las originales). Solo existe en el flujo con negociación. Listo para pagar. | Sí |
 | `paused_due_to_other_active_request` | Pausada porque el estudiante está avanzando con otra solicitud. | No |
 | `residence_payment_pending` | El estudiante debe pagar a la residencia lo configurado. | Sí |
@@ -284,7 +284,7 @@ Representa la intención formal del estudiante de reservar una plaza, habitació
 | `submitted` | `under_review` | Residencia abre solicitud | Residencia |
 | `submitted` | `contact_established` | Residencia decide avanzar directamente | Residencia |
 | `under_review` | `contact_established` | Residencia decide avanzar | Residencia |
-| `contact_established` | `offer_pending_student_acceptance` | Residencia envía propuesta de ajuste (1 vez) | Residencia |
+| ~~`contact_established`~~ | ~~`offer_pending_student_acceptance`~~ | Reemplazado por DR87: la residencia ya no envía propuestas de ajuste | — |
 | `contact_established` | `residence_payment_pending` | Sin propuesta de ajuste: al establecerse el contacto se habilita el pago con las condiciones originales (`snapshot_final = snapshot_original`) | Sistema |
 | `offer_pending_student_acceptance` | `conditions_accepted` | Estudiante acepta propuesta | Estudiante |
 | `offer_pending_student_acceptance` | `conditions_accepted` | Estudiante rechaza propuesta y elige continuar con condiciones originales | Estudiante |
@@ -377,9 +377,8 @@ La cola aplica **por plaza** en Gestión Operativa y **por tipo de habitación**
 Ver la tabla canónica de plazos en `00_DECISION_LOG.md` §9.1. Resumen:
 
 - La solicitud **vence a las 48 horas** de ser enviada si la residencia no responde. Ese plazo **se detiene** cuando la residencia establece contacto. Al vencer: mostrar detalle + botón "Actualizar con mismos parámetros".
-- Después de `contact_established`, el estudiante tiene **48 horas** para pagar a la residencia (o para que ocurra la negociación y el pago).
-- Cuando la residencia envía propuesta de ajuste (`offer_pending_student_acceptance`), el plazo de 48 horas **se reinicia**.
-- El estudiante tiene **48 horas** para responder a la propuesta de ajuste.
+- Después de `contact_established`, la residencia tiene **48 horas** para habilitar el pago (DR87: sin negociación).
+- *(Legacy, DR87: solo filas previas)* Al enviarse una propuesta de ajuste (`offer_pending_student_acceptance`), el plazo de 48 horas se reiniciaba. El estudiante tiene 48 horas para responderla.
 - **Si el estudiante acepta la propuesta, el plazo de 48 horas para el pago a la residencia se reinicia nuevamente desde la aceptación.**
 - La residencia recibe recordatorios diarios sobre solicitudes nuevas o pendientes.
 

@@ -3,7 +3,7 @@
  * los estados oficiales ya resueltos por `getVisibleStatus` (docs/04) y nunca muestra el estado técnico — el texto
  * sale de `label`/`helper` de ese helper. No decide permisos ni transiciones.
  */
-export const JOURNEY_STEPS = ["Perfil", "Buscar", "Solicitud", "Propuesta", "Pago", "Reserva"] as const;
+export const JOURNEY_STEPS = ["Perfil", "Buscar", "Solicitud", "Contacto", "Pago", "Reserva"] as const;
 export type JourneyStage = 1 | 2 | 3 | 4 | 5 | 6;
 
 export type JourneyApplication = {
@@ -24,7 +24,9 @@ export type NextStep = {
   secondary: { label: string; href: string } | null;
 };
 
+// DR87: la etapa 4 es «Contacto» (ya no hay propuesta de ajuste). `offer_pending_student_acceptance` y `conditions_accepted` son legacy: solo filas previas.
 const STAGE_BY_KEY: Record<string, JourneyStage> = {
+  contact_established: 4,
   offer_pending_student_acceptance: 4,
   conditions_accepted: 4,
   residence_payment_pending: 5,
@@ -44,7 +46,7 @@ export function stageForStatusKey(key: string): JourneyStage {
 }
 
 function titleFor(stage: JourneyStage, name: string, action: boolean): string {
-  if (stage === 4) return action ? `Revisá la propuesta de ${name}` : `Tu propuesta de ${name}`;
+  if (stage === 4) return action ? `Revisá la propuesta de ${name}` : `Tu contacto con ${name}`; // la propuesta es legacy DR87
   if (stage === 5) return action ? `Seguí con tu reserva en ${name}` : `Tu pago en ${name}`;
   if (stage === 6) return `Tu reserva en ${name}`;
   return `Tu solicitud a ${name}`;

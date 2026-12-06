@@ -198,7 +198,7 @@ Ruta base: `/residence`
 | `/residence/[residence_id]/availability` | Disponibilidad | Owner/Staff |
 | `/residence/[residence_id]/applications` | Solicitudes | Owner/Staff |
 | `/residence/[residence_id]/applications/[id]` | Detalle de solicitud | Owner/Staff |
-| `/residence/[residence_id]/applications/[id]/negotiation` | Enviar propuesta de ajuste | Owner / Staff con `applications.send_adjustment` (DR11) |
+| ~~`/residence/[residence_id]/applications/[id]/negotiation`~~ | Eliminada por DR87 (2026-12-06) | — |
 | `/residence/[residence_id]/reservations` | Reservas | Owner/Staff |
 | `/residence/[residence_id]/waitlist` | Lista de espera | Owner/Staff |
 | `/residence/[residence_id]/residents` | Residentes (Gestión Operativa) | Owner/Staff |
@@ -612,6 +612,8 @@ Ruta base: `/students`
 
 ### 6.6. Propuesta de ajuste recibida (pantalla nueva)
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Se conserva solo para propuestas legacy ya enviadas.
+
 **Ruta:** `/students/applications/[id]/negotiation`
 
 **Objetivo:** que el estudiante revise con claridad los cambios propuestos por la residencia y decida.
@@ -1000,6 +1002,8 @@ Sin cambios de fondo. Modo Perfil Verificado: disponibilidad por tipo, estado Co
 
 ### 7.9. Enviar propuesta de ajuste (pantalla nueva)
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. La pantalla `/negotiation` de la residencia se elimina.
+
 **Ruta:** `/residence/[residence_id]/applications/[id]/negotiation`
 
 **Objetivo:** permitir que la residencia formalice cambios acordados por WhatsApp dentro de la plataforma.
@@ -1173,7 +1177,7 @@ Sin cambios de fondo. Incluye Factura C asociada visible/descargable si es relev
 **Secciones:**
 - **Cómo funcionan los permisos** (nota breve y fija): el dueño elige, staff por staff, qué puede hacer; todo staff activo puede ver el panel y las pantallas en solo lectura, abrir Soporte y recibir avisos; gestionar el equipo y los permisos, enviar el perfil a verificación, sumar otra residencia y el PDF son solo del dueño.
 - **Miembros:** email, rol (Dueño / Staff), estado (Activo) y "desde" (fecha de alta). "Vos" marca tu fila. El dueño no tiene acciones sobre su propia fila ni sobre otro dueño. Cada **staff** tiene:
-  - un panel desplegable **«Permisos (N de 10 activos)»** con los 10 casilleros agrupados («Solicitudes y pagos», «Operación del día a día», «Perfil de la residencia»), cada uno con su etiqueta y una descripción corta; **tres atajos** («Solo lectura», «Atención de solicitudes», «Operación completa») que solo rellenan los casilleros sin enviar; y el botón **«Guardar permisos»** (submit nativo, deshabilitado mientras guarda). Lo tildado se conserva ante un error; el cambio rige de inmediato y le llega al staff un aviso genérico;
+  - un panel desplegable **«Permisos (N de 9 activos)»** con los 9 casilleros agrupados («Solicitudes y pagos», «Operación del día a día», «Perfil de la residencia»), cada uno con su etiqueta y una descripción corta; **tres atajos** («Solo lectura», «Atención de solicitudes», «Operación completa») que solo rellenan los casilleros sin enviar; y el botón **«Guardar permisos»** (submit nativo, deshabilitado mientras guarda). Lo tildado se conserva ante un error; el cambio rige de inmediato y le llega al staff un aviso genérico;
   - **"Quitar acceso"** con confirmación («Va a perder el acceso a esta residencia ahora. Podés invitarlo de nuevo cuando quieras.»).
 - **Invitar:** campo de email + panel desplegable **«Permisos iniciales (N de 10 activos)»** (los casilleros con los valores por defecto y los mismos atajos) + botón "Enviar invitación". Siempre rol staff; los permisos elegidos se guardan en la invitación y se aplican al aceptar. Validaciones: email válido; no invitar a quien ya es miembro activo; no duplicar una invitación pendiente; tope de 10 staff (activos + pendientes); espera de 10 minutos y tope de 5 envíos por invitación; tope de 5 envíos por hora y por residencia; no se invita si la residencia está en borrador, rechazada, suspendida o archivada. Respuesta neutra: «Le enviamos la invitación a {email}.» exista o no una cuenta con ese email; si el email no sale: «Creamos la invitación pero no pudimos enviar el email. Podés reenviarla.»
 - **Invitaciones pendientes:** email, "enviada el", "vence el" (o chip "Vencida"), acciones **"Reenviar"** (token nuevo, 7 días más; si el email no sale no se cambia nada) y **"Cancelar"**.
@@ -1281,6 +1285,8 @@ Sin cambios de fondo, salvo agregar filtro por `initiated_by` (estudiante / fami
 ---
 
 ### 8.8. Negociaciones activas (pantalla nueva)
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Vista de solo lectura, marcada legacy.
 
 **Ruta:** `/admin/negotiations`
 
@@ -1444,6 +1450,8 @@ Debe mostrar: responsabilidad de la residencia, datos de solicitud, condiciones 
 
 ### 9.4. Modal de advertencia antes de propuesta de ajuste (nuevo)
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. El modal se elimina.
+
 Ver sección 7.9. Bloqueante, requiere confirmación explícita antes de habilitar el formulario.
 
 ---
@@ -1530,6 +1538,8 @@ Ver sección 6.9bis. Debe mostrar: consecuencias (cancelación de reserva, anula
 11. Otras solicitudes del estudiante se cierran.
 
 ### Flujo B2 — Solicitud a reserva confirmada (con negociación) (nuevo)
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. El flujo ya no se crea; vale el Flujo B.
 
 1-5. Igual que Flujo B hasta "contacto establecido".
 6. Residencia y estudiante/familiar conversan por WhatsApp (fuera de la plataforma) y acuerdan cambios.

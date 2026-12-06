@@ -6,6 +6,8 @@ import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { ScrollTable } from "@/components/ui/ScrollTable";
 import { cmd } from "@/components/admin/ui/tokens";
 
+// legacy DR87: solo filas previas. Ya no se envían propuestas de ajuste; esto muestra o responde las que existen.
+
 
 type ProposalRow = {
   id: string;

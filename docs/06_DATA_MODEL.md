@@ -591,7 +591,7 @@ Reglas:
 - un owner puede tener hasta 10 residencias (`residence_users` con role=owner); el límite se valida server-side en el alta (y opcionalmente con trigger);
 - un staff puede estar asignado a múltiples residencias (un vínculo por residencia, creado por el dueño de cada una al invitarlo: DR10);
 - **`role` es `owner` o `staff` y vale por residencia (DR10)**; el servidor lo lee de esta fila y nunca del formulario ni del rol global de la cuenta. **El dueño siempre puede todo; lo que puede hacer un staff lo decide `permissions` (DR11)**, por miembro y por residencia (la misma persona puede tener permisos distintos en dos residencias; no hace falta migración: la columna existe desde la 0003);
-- **uso de `permissions` (DR11):** objeto con las 10 claves `applications.review_contact`, `applications.reject`, `payments.residence`, `applications.send_adjustment`, `operations.rooms_availability`, `residents.manage`, `renewals.manage`, `waitlist.manage`, `faq.manage` y `profile.edit`, con valor `true` o `false`. Una clave **ausente** vale el valor inicial de la lista (los staff anteriores a DR11 tienen `{}` y conservan lo que ya hacían, salvo `applications.send_adjustment` y `profile.edit`, apagados); un valor que no sea booleano o una clave desconocida no habilita nada (falla cerrado). Se escribe completo (las 10 claves) al aceptar una invitación y cada vez que el dueño guarda los permisos; solo la escribe el servidor con el service role;
+- **uso de `permissions` (DR11):** objeto con las 9 claves (DR87 quitó `applications.send_adjustment`; una clave vieja guardada se ignora) `applications.review_contact`, `applications.reject`, `payments.residence`, `operations.rooms_availability`, `residents.manage`, `renewals.manage`, `waitlist.manage`, `faq.manage` y `profile.edit`, con valor `true` o `false`. Una clave **ausente** vale el valor inicial de la lista (los staff anteriores a DR11 tienen `{}` y conservan lo que ya hacían, salvo `applications.send_adjustment` y `profile.edit`, apagados); un valor que no sea booleano o una clave desconocida no habilita nada (falla cerrado). Se escribe completo (las 10 claves) al aceptar una invitación y cada vez que el dueño guarda los permisos; solo la escribe el servidor con el service role;
 - quitar acceso a un staff = `is_active = false` e `invitation_status = 'revoked'` (no se borra la fila); aceptar de nuevo una invitación reactiva el vínculo como `staff`;
 - una residencia siempre conserva al menos un `owner` activo (no se quita el acceso a un dueño desde la pantalla Equipo);
 - el staff solo ve datos de las residencias donde tiene `residence_users` activo;
@@ -2196,6 +2196,8 @@ Evidencia de casos de soporte. Privado; acceso por partes del caso y admin.
 - mostrar al estudiante el detalle + botón "Actualizar con mismos parámetros".
 
 ### 27.4. Expiración de propuestas de ajuste
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo quedan las filas previas (legacy: el estudiante responde una propuesta ya enviada). 
 - detectar `application_negotiation_proposals` con `expires_at < now()` sin respuesta;
 - pasar solicitud a `expired_offer_no_response`.
 

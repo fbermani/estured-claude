@@ -2269,3 +2269,34 @@ Decisiones del dueño. Modifica DR43.2 y `docs/23` §3: el familiar autoriza los
 - **(d) Registros anteriores:** un mail único y un bloque en «Registro listo» y en el perfil. El dueño aprueba el texto y dispara el envío. Va solo a quien aceptó Términos anteriores al 2026-12-04; quien ya vio el campo no lo recibe.
 - **(e) Respuestas:** respuesta automática con `hola@estured.com` y aviso al admin. Sin chat. «BAJA» se aplica en el momento.
 - **Supuestos reversibles:** al cumplir 18 deja de hacer falta la autorización. La baja o un número nuevo la anulan. Sin casilla, el número no se guarda.
+
+
+## DR87 — Se elimina la propuesta de ajuste (2026-12-06)
+
+Decisión del dueño. Reemplaza `docs/03` §10ter, `docs/07` §15.4 y el permiso `applications.send_adjustment` de DR11. Protocolo `docs/13` §5: doc primero, código después.
+
+**Motivo:** la propuesta de ajuste agrega tarea administrativa y no hay caso real de uso. Si cambian las fechas o el precio, la residencia rechaza y el estudiante envía otra solicitud.
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR87 (a) | La residencia ya no envía propuestas de ajuste. Se quitan la pantalla, los botones, el aviso de «propuesta recibida» y la acción de envío. | decisión del dueño |
+| DR87 (b) | Flujo nuevo: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. | decisión del dueño |
+| DR87 (c) | «Establecer contacto» no cambia: contacto directo por WhatsApp y cobro con medios habilitados siguen igual. | decisión del dueño |
+| DR87 (d) | Habilitar el pago fija `snapshot_final` igual a `snapshot_original`. La cotización sigue fija desde el envío (DR72). | decisión del dueño |
+| DR87 (e) | El permiso `applications.send_adjustment` desaparece. Los permisos delegables pasan de 10 a 9. | decisión del dueño |
+| DR87 (f) | Las entidades siguen separadas: propuesta del familiar, solicitud, pago a la residencia, fee, reserva, factura fiscal y comprobante. | regla del proyecto |
+
+**Supuestos reversibles (listados para revisión del dueño):**
+
+- **Legacy sin migración.** No se borran columnas, tablas ni valores de enum (`application_negotiation_proposals`, `proposal_count`, `offer_pending_student_acceptance`, `conditions_accepted`). No hay migración nueva.
+- **Camino de respuesta conservado.** El estudiante puede responder una propuesta ya enviada. El job `expireNegotiationProposals`, el recordatorio S17 y el aviso S18 siguen vigentes. Se marcan «legacy DR87: solo filas previas».
+- **Pago con propuesta pendiente.** Con una propuesta legacy pendiente la solicitud está en `offer_pending_student_acceptance`: no se habilita el pago hasta que se responda o venza.
+- **Vista de admin.** «Negociaciones» queda de solo lectura, marcada legacy. No se pudo verificar si hay filas reales en producción.
+- **Renovaciones.** Cambiar precio, matrícula o depósito en una oferta de renovación exigía `applications.send_adjustment`. Sin ese permiso, solo el dueño cambia esas condiciones. El staff con `renewals.manage` crea ofertas que mantienen las condiciones vigentes.
+- **Claves guardadas.** La clave vieja puede seguir en `residence_users.permissions`. El sistema la ignora. No hace falta limpiar datos.
+- **Rechazo tras el contacto.** La residencia no puede rechazar desde `contact_established` (regla vigente). Si cambian fechas o precio, el estudiante envía otra solicitud y la anterior vence a las 48 h. Queda abierto si conviene permitir el rechazo tras el contacto.
+- **Textos legales.** Se saca la mención de la propuesta de ajuste en los Términos y se sube su versión. Los documentos `docs/10`, `docs/20` y `docs/21` quedan con revisión legal pendiente.
+- **Historial.** Los textos viejos de `docs/archive/` y de auditorías no se reescriben. Las etiquetas de auditoría `negotiation_*` se conservan.
+
+**Código:** se borran `app/residence/[residence_id]/applications/[id]/negotiation/*` y `scripts/seed-negotiation-demo.mjs`. Se ajustan `ApplicationActions`, `CollectionPaymentPanel`, `enableResidencePayment`, `permissions`, `createRenewalOffer`, `lib/legal/*`, los seeds y los tests.
+**Estado:** implementado en `staging` (2026-12-06).

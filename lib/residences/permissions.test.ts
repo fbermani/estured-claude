@@ -26,12 +26,11 @@ import {
   type ResidencePermission,
 } from "@/lib/residences/permissions";
 
-/** Las 10 claves aprobadas por el dueño del producto (DR11), con su valor inicial. */
+/** Las 9 claves vigentes (DR11; DR87 quitó `applications.send_adjustment`), con su valor inicial. */
 const EXPECTED: Record<ResidencePermission, boolean> = {
   "applications.review_contact": true,
   "applications.reject": true,
   "payments.residence": true,
-  "applications.send_adjustment": false,
   "operations.rooms_availability": true,
   "residents.manage": true,
   "renewals.manage": true,
@@ -41,7 +40,7 @@ const EXPECTED: Record<ResidencePermission, boolean> = {
 };
 
 describe("lista de permisos (DR11)", () => {
-  it("son exactamente las 10 claves aprobadas, en orden, con su valor inicial", () => {
+  it("son exactamente las 9 claves vigentes, en orden, con su valor inicial", () => {
     expect(STAFF_PERMISSIONS.map((p) => p.key)).toEqual(Object.keys(EXPECTED));
     expect(defaultPermissions()).toEqual(EXPECTED);
   });
@@ -58,9 +57,9 @@ describe("lista de permisos (DR11)", () => {
     expect(permissionLabel("clave.inventada")).toBe("clave.inventada");
   });
 
-  it("proponer ajustes y editar el perfil nacen apagados; todo lo demás, encendido", () => {
+  it("editar el perfil nace apagado; todo lo demás, encendido", () => {
     const off = STAFF_PERMISSIONS.filter((p) => !p.defaultEnabled).map((p) => p.key);
-    expect(off).toEqual(["applications.send_adjustment", "profile.edit"]);
+    expect(off).toEqual(["profile.edit"]);
   });
 
   it("lo no delegable y lo siempre disponible están documentados", () => {
@@ -92,7 +91,7 @@ describe("resolveStaffPermissions: valores guardados → mapa completo", () => {
     expect(map["faq.manage"]).toBe(false);
     expect(map["profile.edit"]).toBe(true);
     expect(map["applications.reject"]).toBe(true); // ausente → inicial (encendido)
-    expect(map["applications.send_adjustment"]).toBe(false); // ausente → inicial (apagado)
+    expect(Object.keys(map)).not.toContain("applications.send_adjustment"); // DR87: la clave vieja no existe más
   });
 
   it("falla cerrado: un valor que no es booleano (texto, número, objeto, null) queda apagado", () => {
@@ -136,10 +135,10 @@ describe("parseStrictPermissions: lo que escribe el dueño (clave ausente = fals
 
   it("permissionsVersion: un dígito por clave, cambia si cambia cualquier permiso efectivo", () => {
     const base = defaultPermissions();
-    expect(permissionsVersion(base)).toBe("1110111110");
+    expect(permissionsVersion(base)).toBe("111111110");
     expect(permissionsVersion({ ...base, "faq.manage": false })).not.toBe(permissionsVersion(base));
-    expect(permissionsVersion(noPermissions())).toBe("0000000000");
-    expect(permissionsVersion(ownerPermissions())).toBe("1111111111");
+    expect(permissionsVersion(noPermissions())).toBe("000000000");
+    expect(permissionsVersion(ownerPermissions())).toBe("111111111");
   });
 });
 
@@ -195,11 +194,10 @@ describe("atajos y formulario", () => {
     expect(on.sort()).toEqual(["applications.reject", "applications.review_contact", "faq.manage", "payments.residence", "waitlist.manage"].sort());
   });
 
-  it("«Operación completa»: todo encendido salvo proponer ajustes y editar el perfil", () => {
+  it("«Operación completa»: todo encendido salvo editar el perfil", () => {
     const map = presetPermissions("full_operation");
-    expect(map["applications.send_adjustment"]).toBe(false);
     expect(map["profile.edit"]).toBe(false);
-    expect(STAFF_PERMISSIONS.filter((p) => !map[p.key]).map((p) => p.key)).toEqual(["applications.send_adjustment", "profile.edit"]);
+    expect(STAFF_PERMISSIONS.filter((p) => !map[p.key]).map((p) => p.key)).toEqual(["profile.edit"]);
     expect(map).toEqual(defaultPermissions()); // hoy coincide con los valores iniciales
   });
 

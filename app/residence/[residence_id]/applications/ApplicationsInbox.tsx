@@ -60,6 +60,7 @@ function visibleOf(app: FullApplication) {
 }
 
 const NEW_STATUSES = ["submitted", "queued_for_place", "under_review"];
+// «negociación» es el nombre interno del grupo «En contacto y pago». `offer_pending_student_acceptance` y `conditions_accepted` son legacy DR87 (solo filas previas).
 const NEGOTIATION_STATUSES = [
   "contact_established",
   "offer_pending_student_acceptance",

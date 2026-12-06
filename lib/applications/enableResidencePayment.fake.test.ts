@@ -214,10 +214,15 @@ describe("estado y degradación", () => {
     expect(writes()).toEqual([]);
   });
 
-  it("con propuesta de ajuste enviada no habilita", async () => {
-    boot(world({ applicationExtra: { proposal_count: 1 } }));
+  it("con una propuesta de ajuste legacy pendiente (offer_pending_student_acceptance) no habilita", async () => {
+    boot(world({ applicationExtra: { status: "offer_pending_student_acceptance", proposal_count: 1 } }));
     expect((await run("ricardo")).ok).toBe(false);
     expect(writes()).toEqual([]);
+  });
+
+  it("una solicitud reabierta con proposal_count 1 y contacto establecido sí habilita (DR87)", async () => {
+    boot(world({ applicationExtra: { proposal_count: 1 } }));
+    expect((await run("ricardo")).ok).toBe(true);
   });
 
   it("sin la migración 0102 sigue el flujo anterior sin columnas nuevas", async () => {

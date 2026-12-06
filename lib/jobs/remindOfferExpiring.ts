@@ -2,6 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notifyApplicationLifecycle } from "@/lib/applications/lifecycleNotices";
 
+// legacy DR87: solo filas previas. Ya no se envían propuestas de ajuste; esto muestra o responde las que existen.
+
 /**
  * Job S17 (DR81 (g)): una solicitud en `offer_pending_student_acceptance` vence 48 h después de enviada la propuesta de ajuste
  * (`expireNegotiationProposals`, S18). 24 h antes avisa al estudiante y a su familiar, con mail (hay un plazo para actuar). La

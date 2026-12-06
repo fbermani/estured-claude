@@ -390,7 +390,7 @@ Usuario principal del lado oferta. Tiene control sobre sus residencias dentro de
 - marcar pago recibido (con confirmación explícita y aceptación de términos);
 - gestionar lista de espera;
 - contactar estudiantes de lista de espera sin activar solicitud automáticamente;
-- invitar por email a staff de cada una de sus residencias y quitarles el acceso (pantalla "Equipo", DR10, `docs/00` §31) y **elegir, staff por staff, qué acciones puede hacer** (10 permisos, DR11);
+- invitar por email a staff de cada una de sus residencias y quitarles el acceso (pantalla "Equipo", DR10, `docs/00` §31) y **elegir, staff por staff, qué acciones puede hacer** (9 permisos, DR11 + DR87);
 - ver métricas básicas de sus residencias;
 - crear ofertas de renovación;
 - confirmar pagos de renovación;
@@ -438,7 +438,7 @@ Usuario invitado por email por el **dueño** de una residencia (pantalla "Equipo
 | 1 | `applications.review_contact` | Revisar solicitudes y establecer contacto | Sí |
 | 2 | `applications.reject` | Rechazar solicitudes | Sí |
 | 3 | `payments.residence` | Habilitar el pago a la residencia y marcar pago recibido | Sí |
-| 4 | `applications.send_adjustment` | Proponer un ajuste de condiciones (cambia precio o fechas) | **No** |
+| ~~4~~ | ~~`applications.send_adjustment`~~ | Eliminado por DR87 (2026-12-06). Los permisos pasan de 10 a 9. Una clave guardada se ignora. En una oferta de renovación, solo el dueño cambia precio, matrícula o depósito. | — |
 | 5 | `operations.rooms_availability` | Habitaciones, camas y disponibilidad (incluye pausar solicitudes por tipo) | Sí |
 | 6 | `residents.manage` | Residentes: altas, salidas, notas, responder "Quiero cambiar" y salidas anticipadas | Sí |
 | 7 | `renewals.manage` | Renovaciones: crear y enviar ofertas, marcar el pago | Sí |
@@ -588,7 +588,7 @@ Rol técnico para automatizaciones y jobs.
 | Cancelar solicitud propia | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ | ✓ |
 | Revisar solicitud | ✗ | Propia | Vinculada | ✓ | Con permiso `applications.review_contact` (DR11) | ✓ | ✓ |
 | Establecer contacto | ✗ | ✗ | ✗ | ✓ | Con permiso `applications.review_contact` (DR11) | Excepcional | Excepcional |
-| Enviar propuesta de ajuste (1 vez) | ✗ | ✗ | ✗ | ✓ | Con permiso `applications.send_adjustment` (apagado por defecto, DR11) | ✗ | ✗ |
+| ~~Enviar propuesta de ajuste (1 vez)~~ | — | — | — | — | Eliminado por DR87 (2026-12-06) | — | — |
 | Marcar pago recibido residencia | ✗ | ✗ | ✗ | ✓ | Con permiso `payments.residence` (DR11) | Excepcional | Excepcional |
 | Pagar fee EstuRed | ✗ | ✓ | ✓ | ✗ | ✗ | Manual | Manual |
 | Ejercer revocación del fee (10 días) | ✗ | ✓ | ✓ solo si es el pagador, tiene vínculo activo y el estudiante es menor de edad (DR6) | ✗ | ✗ | Gestiona revisión | Gestiona revisión |
@@ -747,6 +747,8 @@ Si `contact_target = family_member`, el botón usa el número del familiar. Si e
 
 ### 7.5. Enviar propuesta de ajuste de condiciones
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. El permiso `applications.send_adjustment` desaparece: los permisos delegables pasan de 10 a 9.
+
 `residence_owner`, o `residence_staff` solo si el dueño le encendió el permiso `applications.send_adjustment` (DR11; apagado por defecto). Sin ese permiso el staff igual puede habilitar el pago con las condiciones originales (`payments.residence`) o rechazar (`applications.reject`).
 
 **Máximo 1 propuesta por solicitud.** El sistema bloquea un segundo intento con advertencia.
@@ -758,6 +760,8 @@ Antes de enviar, el sistema muestra advertencia obligatoria:
 ---
 
 ### 7.6. Aceptar o rechazar propuesta de ajuste
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Solo quedan las filas previas (legacy: el estudiante responde una propuesta ya enviada). 
 
 Solo el estudiante puede hacerlo.
 

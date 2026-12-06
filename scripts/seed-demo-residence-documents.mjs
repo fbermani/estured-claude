@@ -241,7 +241,7 @@ if (!staffId) {
   say(`el staff ${STAFF_EMAIL} ya existe`);
 }
 if (staffId) {
-  const KEYS = ["applications.review_contact", "applications.reject", "payments.residence", "applications.send_adjustment", "operations.rooms_availability", "residents.manage", "renewals.manage", "waitlist.manage", "faq.manage", "profile.edit"];
+  const KEYS = ["applications.review_contact", "applications.reject", "payments.residence", "operations.rooms_availability", "residents.manage", "renewals.manage", "waitlist.manage", "faq.manage", "profile.edit"];
   const permissions = Object.fromEntries(KEYS.map((k) => [k, false]));
   const { data: link } = await admin.from("residence_users").select("id").eq("residence_id", NORTE).eq("user_id", staffId).maybeSingle();
   if (link) say("el staff ya está vinculado a Norte");

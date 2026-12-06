@@ -125,6 +125,8 @@ Individuales, dobles, triples; plazas en cada estado: `available`, `in_contact`,
 
 ### 6.5. Negociación de condiciones (nuevo)
 
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Los casos de envío se retiran. Quedan los de respuesta y vencimiento para filas legacy.
+
 1 solicitud `offer_pending_student_acceptance`; 1 con propuesta `accepted` (snapshot_final generado); 1 con propuesta `rejected_chose_original`; 1 con propuesta `expired_offer_no_response`; 1 intento bloqueado de segunda propuesta (para test de constraint).
 
 ### 6.6. Solicitudes
@@ -273,6 +275,8 @@ Esperado: consulta disponibilidad y tarifa actuales con nuevo tipo de cambio; mu
 ---
 
 ### 8.5. Contacto establecido y negociación de condiciones (bloque nuevo)
+
+> **Reemplazado por DR87 (2026-12-06):** se elimina la propuesta de ajuste. Flujo vigente: solicitud, contacto establecido (48 h), habilitar el pago con las condiciones originales, pago recibido. Los casos de envío se retiran. Quedan los de respuesta y vencimiento para filas legacy.
 
 **CONTACT-001 — Residencia establece contacto**
 Esperado: `contact_established`; botón WhatsApp habilitado con **el número correcto según `contact_target`**; plazo de 48h inicia; audit log; pausa otra solicitud activa del estudiante si existe.

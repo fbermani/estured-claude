@@ -6,6 +6,8 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSessionUser } from "@/lib/auth/session";
 import { recordNegotiationResponse } from "@/lib/applications/recordNegotiationResponse";
 
+// legacy DR87: solo filas previas. Ya no se envían propuestas de ajuste; esto muestra o responde las que existen.
+
 export type RespondProposalState = { status: "idle" | "error"; message?: string };
 
 /**
