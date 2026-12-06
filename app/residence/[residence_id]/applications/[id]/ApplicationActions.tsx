@@ -157,6 +157,43 @@ export function ApplicationActions({
     });
   }
 
+  // Mismo formulario de rechazo para «Nueva», «En revisión» y «Contacto establecido» (DR87 (g)).
+  const rejectFormNode =
+    showRejectForm && allowed.reject ? (
+      <form action={rejectFormAction} className="rounded-card border border-sand-200 bg-sand-50 p-4">
+        <Select label="Motivo de rechazo" id="reject-reason" name="reason_code" required defaultValue="">
+          <option value="" disabled>
+            Elegí una opción
+          </option>
+          {REJECTION_REASONS.map((r) => (
+            <option key={r.value} value={r.value}>
+              {r.label}
+            </option>
+          ))}
+        </Select>
+        <Textarea
+          label="Detalle (obligatorio si elegís «Otro motivo»)"
+          id="reject-text"
+          name="reason_text"
+          rows={2}
+          className="mt-3"
+        />
+        {rejectState.status === "error" && (
+          <p role="alert" className="mt-3 rounded-field bg-danger-bg px-4 py-2 text-sm font-medium text-danger-fg">
+            {rejectState.message}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={isRejectPending}
+          className="mt-3 border-danger-fg text-danger-fg hover:bg-danger-bg"
+        >
+          {isRejectPending ? "Rechazando…" : "Confirmar rechazo"}
+        </Button>
+      </form>
+    ) : null;
+
   // H24: "cerrada" sale del helper de estado visible (cubre también vencida por falta de pago, cancelada
   // por la residencia, cerrada por otra reserva, etc.), no de una lista a mano.
   const visibleStatus = getVisibleStatus({ applicationStatus: status, reservation, viewer: "residence" });
@@ -217,7 +254,7 @@ export function ApplicationActions({
               <span className="font-bold">
                 {contactDeadline.relative} ({contactDeadline.absolute})
               </span>
-              . Si antes no habilitás el pago, la solicitud vence y se cierra.
+              . Si antes no habilitás el pago ni rechazás, la solicitud vence y se cierra.
             </span>
           </p>
         )}
@@ -233,8 +270,14 @@ export function ApplicationActions({
               Habilitar pago
             </Button>
           )}
+          <Button variant="outline" disabled={isPending || !allowed.reject} onClick={() => setShowRejectForm((v) => !v)}>
+            Rechazar
+          </Button>
         </div>
-        <PermissionHint missing={allowed.residencePayment ? [] : ["payments.residence" as const]} />
+        <PermissionHint
+          missing={[...(allowed.residencePayment ? [] : ["payments.residence" as const]), ...(allowed.reject ? [] : ["applications.reject" as const])]}
+        />
+        {rejectFormNode}
       </div>
     );
   }
@@ -446,40 +489,7 @@ export function ApplicationActions({
       </div>
       <PermissionHint missing={[...(allowed.reviewContact ? [] : ["applications.review_contact" as const]), ...(allowed.reject ? [] : ["applications.reject" as const])]} />
 
-      {showRejectForm && allowed.reject && (
-        <form action={rejectFormAction} className="rounded-card border border-sand-200 bg-sand-50 p-4">
-          <Select label="Motivo de rechazo" id="reject-reason" name="reason_code" required defaultValue="">
-            <option value="" disabled>
-              Elegí una opción
-            </option>
-            {REJECTION_REASONS.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </Select>
-          <Textarea
-            label="Detalle (obligatorio si elegís «Otro motivo»)"
-            id="reject-text"
-            name="reason_text"
-            rows={2}
-            className="mt-3"
-          />
-          {rejectState.status === "error" && (
-            <p role="alert" className="mt-3 rounded-field bg-danger-bg px-4 py-2 text-sm font-medium text-danger-fg">
-              {rejectState.message}
-            </p>
-          )}
-          <Button
-            type="submit"
-            variant="outline"
-            disabled={isRejectPending}
-            className="mt-3 border-danger-fg text-danger-fg hover:bg-danger-bg"
-          >
-            {isRejectPending ? "Rechazando…" : "Confirmar rechazo"}
-          </Button>
-        </form>
-      )}
+      {rejectFormNode}
     </div>
   );
 }

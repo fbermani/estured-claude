@@ -2285,6 +2285,7 @@ Decisión del dueño. Reemplaza `docs/03` §10ter, `docs/07` §15.4 y el permiso
 | DR87 (d) | Habilitar el pago fija `snapshot_final` igual a `snapshot_original`. La cotización sigue fija desde el envío (DR72). | decisión del dueño |
 | DR87 (e) | El permiso `applications.send_adjustment` desaparece. Los permisos delegables pasan de 10 a 9. | decisión del dueño |
 | DR87 (f) | Las entidades siguen separadas: propuesta del familiar, solicitud, pago a la residencia, fee, reserva, factura fiscal y comprobante. | regla del proyecto |
+| DR87 (g) | La residencia puede rechazar desde `contact_established`, antes de habilitar el pago. Con el pago habilitado no: va a Soporte. Rechazar reactiva las solicitudes pausadas del estudiante. | decisión del dueño (2026-12-06) |
 
 **Supuestos reversibles (listados para revisión del dueño):**
 
@@ -2294,7 +2295,7 @@ Decisión del dueño. Reemplaza `docs/03` §10ter, `docs/07` §15.4 y el permiso
 - **Vista de admin.** «Negociaciones» queda de solo lectura, marcada legacy. No se pudo verificar si hay filas reales en producción.
 - **Renovaciones.** Cambiar precio, matrícula o depósito en una oferta de renovación exigía `applications.send_adjustment`. Sin ese permiso, solo el dueño cambia esas condiciones. El staff con `renewals.manage` crea ofertas que mantienen las condiciones vigentes.
 - **Claves guardadas.** La clave vieja puede seguir en `residence_users.permissions`. El sistema la ignora. No hace falta limpiar datos.
-- **Rechazo tras el contacto.** La residencia no puede rechazar desde `contact_established` (regla vigente). Si cambian fechas o precio, el estudiante envía otra solicitud y la anterior vence a las 48 h. Queda abierto si conviene permitir el rechazo tras el contacto.
+- **Rechazo tras el contacto.** Resuelto por DR87 (g): la residencia puede rechazar desde `contact_established`.
 - **Textos legales.** Se saca la mención de la propuesta de ajuste en los Términos y se sube su versión. Los documentos `docs/10`, `docs/20` y `docs/21` quedan con revisión legal pendiente.
 - **Historial.** Los textos viejos de `docs/archive/` y de auditorías no se reescriben. Las etiquetas de auditoría `negotiation_*` se conservan.
 

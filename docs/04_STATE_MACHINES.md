@@ -293,6 +293,7 @@ Representa la intención formal del estudiante de reservar una plaza, habitació
 | `conditions_accepted` | `residence_payment_pending` | Se habilita pago a residencia | Sistema |
 | `residence_payment_pending` | `residence_payment_reported` | Residencia marca Pago recibido | Residencia |
 | `residence_payment_reported` | `converted_to_reservation` | Se crea reserva asociada | Sistema |
+| `contact_established` | `rejected` | Residencia rechaza antes de habilitar el pago (DR87 (g)) | Residencia |
 | `submitted` | `rejected` | Residencia rechaza | Residencia |
 | `under_review` | `rejected` | Residencia rechaza | Residencia |
 | `queued_for_place` | `cancelled_by_student` | Estudiante cancela | Estudiante |

@@ -24,8 +24,8 @@ const STALE_STATE_MESSAGE = "La solicitud ya cambió de estado, actualizá la p�
 
 const REASON_CODES = new Set(REJECTION_REASONS.map((r) => r.value));
 
-/** Estados desde los que la residencia puede rechazar (docs/04 §5.4: `submitted → rejected` y `under_review → rejected`). */
-const REJECTABLE_APPLICATION_STATUSES: readonly string[] = ["submitted", "under_review"];
+/** Estados desde los que la residencia puede rechazar (docs/04 §5.4; DR87 (g): también `contact_established → rejected`). */
+const REJECTABLE_APPLICATION_STATUSES: readonly string[] = ["submitted", "under_review", "contact_established"];
 
 const CLOSED_APPLICATION_STATUSES: readonly string[] = [
   "rejected",
@@ -44,7 +44,7 @@ function rejectBlockedMessage(status: string): string {
   if (status === "paused_due_to_other_active_request") {
     return "Esta solicitud está pausada porque el estudiante avanzó con otra residencia. No hace falta que hagas nada.";
   }
-  if (["contact_established", "offer_pending_student_acceptance", "conditions_accepted", "residence_payment_pending", "residence_payment_reported"].includes(status)) {
+  if (["offer_pending_student_acceptance", "conditions_accepted", "residence_payment_pending", "residence_payment_reported"].includes(status)) {
     return "Esta solicitud ya avanzó (contacto o pago) y no se puede rechazar desde acá. Si hay un problema, escribí a Soporte desde el panel de la residencia.";
   }
   return "Esta solicitud no está en un estado en el que se pueda rechazar. Si necesitás ayuda, escribí a Soporte.";
@@ -255,10 +255,8 @@ export async function rejectApplication(
       message: "Esta solicitud está en cola — todavía no es visible. Se vuelve rechazable cuando pase a \"Nueva\".",
     };
   }
-  // Lista blanca (docs/04 §5.4): la residencia solo rechaza una solicitud "Nueva" (`submitted`) o "En revisión" (`under_review`).
-  // `contact_established` NO está permitido (no es una transición del doc ni lo ofrece la pantalla): después de establecer el contacto la
-  // solicitud ya "equivale a aceptada" y sigue por pago y reserva. Rechazar en esas fases cortaría un pago en curso: lo no
-  // rechazable se deriva a Soporte con un mensaje claro, en vez de listar los estados prohibidos (una lista negra deja pasar los nuevos).
+  // Lista blanca (docs/04 §5.4, DR87 (g)): la residencia rechaza una solicitud «Nueva», «En revisión» o con contacto establecido (sin pago habilitado).
+  // Con el pago habilitado ya no: cortaría un pago en curso y se deriva a Soporte con un mensaje claro.
   if (!REJECTABLE_APPLICATION_STATUSES.includes(currentStatus)) {
     return { status: "error", message: rejectBlockedMessage(currentStatus) };
   }
