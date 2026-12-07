@@ -8,8 +8,12 @@ import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { DocumentAccessButton } from "@/components/admin/ui/DocumentAccessButton";
 import { cmd } from "@/components/admin/ui/tokens";
+import { QuickApproveButton } from "@/app/admin/payments/QuickApproveButton";
+import { expectedAmountFor } from "@/lib/payments/evaluateManualFeePayment";
+import { formatArs, formatUsd } from "@/lib/mock/exchange";
+import { FEE_RECEIPT_REASON } from "@/lib/payments/feeAdminLimits";
 import { markRenewalFeePaidManually, type MarkFeePaidState } from "@/app/admin/payments/actions";
-import { Input, Select, Textarea } from "@/components/ui/Input";
+import { Input, Select } from "@/components/ui/Input";
 
 interface RenewalFeePayment {
   id: string;
@@ -17,6 +21,9 @@ interface RenewalFeePayment {
   fee_amount_ars: number;
   fee_base_usd: number;
   fee_base_ars: number;
+  fee_amount_usd: number | null;
+  chosen_method: string | null;
+  payment_currency: string | null;
   payment_channel: string | null;
   payer_billing_name: string | null;
   payer_billing_cuit: string | null;
@@ -42,6 +49,18 @@ export function RenewalPaymentDetail({
   const action = markRenewalFeePaidManually.bind(null, feePayment.id);
   const [state, formAction] = useActionState(action, initialState);
   const offer = feePayment.renewal_offers;
+
+  // Misma regla de moneda que el servidor (quickApproveFees).
+  const usd =
+    feePayment.chosen_method && feePayment.payment_currency === "USD"
+      ? expectedAmountFor("USD", {
+          feeAmountArs: Number(feePayment.fee_amount_ars),
+          feeAmountUsd: feePayment.fee_amount_usd === null ? null : Number(feePayment.fee_amount_usd),
+          feeBaseUsd: Number(feePayment.fee_base_usd),
+          feeBaseArs: Number(feePayment.fee_base_ars),
+        })
+      : null;
+  const quickLabel = usd !== null ? formatUsd(usd) : formatArs(Number(feePayment.fee_amount_ars));
 
   return (
     <form action={formAction} className="max-w-2xl space-y-6">
@@ -92,7 +111,7 @@ export function RenewalPaymentDetail({
         </dl>
         {proofFileId ? (
           <div className="mt-4">
-            <DocumentAccessButton fileId={proofFileId} label="Ver comprobante subido →" />
+            <DocumentAccessButton fileId={proofFileId} label="Ver comprobante ↗" quickReason={FEE_RECEIPT_REASON} />
           </div>
         ) : (
           <p className="mt-4 text-sm" style={{ color: cmd.outline }}>
@@ -101,8 +120,25 @@ export function RenewalPaymentDetail({
         )}
       </AdminCard>
 
+      {proofFileId && feePayment.status === "pending_manual_payment" && (
+        <AdminCard className="p-6">
+          <QuickApproveButton
+            feePaymentId={feePayment.id}
+            receiptFileId={proofFileId}
+            amountLabel={quickLabel}
+          />
+        </AdminCard>
+      )}
+
+      {feePayment.status === "paid" ? (
+        <AdminCard className="p-6">
+          <p role="status" className="text-sm font-medium" style={{ color: cmd.emerald }}>
+            Pago aprobado.
+          </p>
+        </AdminCard>
+      ) : (
       <AdminCard className="p-6">
-        <Select label="Moneda del pago recibido" name="payment_currency" defaultValue="ARS">
+        <Select label="Moneda del pago recibido" name="payment_currency" defaultValue={usd !== null ? "USD" : "ARS"}>
           <option value="ARS">ARS</option>
           <option value="USD">USD</option>
         </Select>
@@ -114,15 +150,11 @@ export function RenewalPaymentDetail({
           className="mt-4"
         />
 
-        <Textarea
-          label="Motivo (obligatorio)"
-          hint="Notas de la validación."
-          name="reason"
-          rows={2}
-          required
-          placeholder="Ej: confirmado por comprobante de transferencia, coincide con el monto"
-          className="mt-4"
-        />
+        <Select label="Motivo" name="reason" className="mt-4" defaultValue="Pago verificado en la cuenta de cobro">
+          <option value="Pago verificado en la cuenta de cobro">Pago verificado en la cuenta de cobro</option>
+          <option value="Diferencia por comisión o tipo de cambio">Diferencia por comisión o tipo de cambio</option>
+          <option value="Excepción acordada con Soporte">Excepción acordada con Soporte</option>
+        </Select>
 
         {state.status === "error" && (
           <p role="alert" className="mt-3 text-sm font-medium" style={{ color: cmd.rose }}>
@@ -139,6 +171,7 @@ export function RenewalPaymentDetail({
           Marcar pagado y confirmar renovación
         </AdminButton>
       </AdminCard>
+      )}
     </form>
   );
 }

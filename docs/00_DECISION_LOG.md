@@ -2379,3 +2379,16 @@ Decisión del dueño. Modifica `docs/00` §13.1 y `docs/03` §8.1: la residencia
 - Se sigue guardando el consentimiento `estured_fee_terms`, con versión y hash del texto.
 - «No pude realizar el pago» pasa a «No pude pagar: pausar el plazo». Soporte queda como enlace «Tengo otra consulta sobre el pago».
 - El fee de renovaciones conserva su casilla. Revisión legal pendiente.
+
+## DR91 — Aviso y validación rápida del fee (pedido del dueño, 2026-12-07)
+
+- Al informarse un pago del fee (reserva o renovación), todos los superadmin activos reciben un email. Lleva solo el enlace.
+- «Recibí $X: aprobar» más confirmación reemplaza la casilla «Verifiqué el pago» de DR8 (3) cuando el monto es exacto. Supuesto del agente.
+- La aprobación rápida usa el monto guardado. Exige comprobante cargado y ningún «No recibí el pago».
+- Esto afloja DR8: la aprobación múltiple no obliga a abrir cada comprobante.
+- Aprobación múltiple desde el dashboard: hasta 20 pagos. Cada uno pasa por la misma validación y auditoría.
+- El motivo se elige de una lista. Escribir es opcional, salvo «Otro». Supuesto del agente.
+- El comprobante del fee abre con un clic. El acceso se registra con un motivo fijo (`docs/09` §18.2). Supuesto del agente.
+- El aviso para activar push no se puede posponer en el panel admin.
+- El dashboard muestra primero los fees por resolver. El resto va en listas compactas.
+

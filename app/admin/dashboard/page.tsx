@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { PageHero } from "@/components/ui/PageHero";
-import { MetricCard } from "@/components/ui/MetricCard";
 import { PushPermissionCard } from "@/components/push/PushPermissionCard";
 import { PushSettings } from "@/components/push/PushSettings";
-import { Badge } from "@/components/ui/Badge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
-import { AdminBadge } from "@/components/admin/ui/AdminBadge";
+import { FeeApprovalTable } from "@/components/admin/FeeApprovalTable";
+import { loadFeeQueue } from "@/lib/payments/loadFeeQueue";
+import { loadUnconfirmedPaidFees } from "@/lib/payments/loadUnconfirmedPaidFees";
 import { cmd } from "@/components/admin/ui/tokens";
 import { getStaleAvailabilityByResidence } from "@/lib/residences/staleAvailability";
 import { loadRevocationRecords, summarizePendingRevocations } from "@/lib/revocations/loadRevocations";
@@ -52,6 +51,10 @@ export default async function AdminDashboardPage() {
   };
   let expiringVerifications: { residenceId: string; name: string; expiresAt: string }[] = [];
   let recentActivity: { id: string; action: string; created_at: string; actor_role: string }[] = [];
+
+  const [feeQueue, unconfirmed] = admin
+    ? await Promise.all([loadFeeQueue(admin), loadUnconfirmedPaidFees(admin)])
+    : [{ rows: [], failed: true }, { items: [], failed: true }];
 
   if (admin) {
     const startOfMonth = new Date();
@@ -135,7 +138,7 @@ export default async function AdminDashboardPage() {
     });
   }
 
-  // Pendientes: cada tarjeta lleva a su lista filtrada. Solo se muestran las que tienen algo por hacer.
+  // Pendientes: cada fila lleva a su lista filtrada. Solo se muestran las que tienen algo por hacer.
   const pendingItems: { label: string; value: number; href: string; note?: string }[] = [
     { label: "Verificaciones pendientes", value: stats.pendingValidations, href: "/admin/verifications" },
     {
@@ -164,14 +167,9 @@ export default async function AdminDashboardPage() {
     },
   ].filter((i) => i.value > 0);
 
-  const metrics: { label: string; value: string | number; href?: string; note?: string }[] = [
+  const metrics: { label: string; value: string | number; href?: string }[] = [
     { label: "Residencias activas", value: stats.activeResidences },
-    {
-      label: "Esperando a la residencia",
-      value: stats.waitingForResidence,
-      href: "/admin/verifications",
-      note: "Pedimos cambios y esperamos que las corrijan y reenvíen.",
-    },
+    { label: "Esperando a la residencia", value: stats.waitingForResidence, href: "/admin/verifications" },
     { label: "Usuarios registrados", value: stats.totalUsers },
     { label: "Leads en lista de espera", value: stats.waitlistLeads },
     { label: "Reservas confirmadas (mes)", value: stats.reservationsThisMonth },
@@ -184,99 +182,108 @@ export default async function AdminDashboardPage() {
   const activityGroups = groupConsecutiveActivity(recentActivity).slice(0, 8);
 
   return (
-    <div className="p-4 sm:p-8">
-      <PageHero
-        tone="admin"
-        eyebrow="Admin"
-        eyebrowIcon="admin_panel_settings"
-        title="Dashboard operativo"
-        subtitle="Estado general de EstuRed al abrir esta página."
-        glyph="admin_panel_settings"
-        className="mb-6"
-        status={
-          stats.pendingValidations > 0 ? (
-            <Badge tone="amber">{pluralize(stats.pendingValidations, "verificación pendiente", "verificaciones pendientes")}</Badge>
-          ) : undefined
-        }
-        cta={stats.pendingValidations > 0 ? { label: "Revisar verificaciones", href: "/admin/verifications" } : undefined}
-      />
+    <div className="mx-auto max-w-5xl p-4 sm:p-6">
+      <h1 className="mb-4 text-xl font-bold" style={{ color: cmd.onSurface }}>
+        Dashboard
+      </h1>
 
-      <div className="mb-6">
+      <div className="mb-4 empty:hidden">
         <PushPermissionCard audience="admin" />
       </div>
 
-      <section aria-labelledby="dash-pendientes">
-        <h2 id="dash-pendientes" className="mb-3 text-sm font-bold" style={{ color: cmd.onSurface }}>
-          Requiere acción
-        </h2>
-        {pendingItems.length === 0 ? (
-          <p className="text-sm" style={{ color: cmd.outline }}>
-            No hay nada pendiente por revisar.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-            {pendingItems.map((m) => (
-              <MetricCard
-                key={m.label}
-                tone="admin"
-                icon="priority_high"
-                label={m.label}
-                value={m.value}
-                className="border-l-4 border-l-orange"
-                hint={
-                  <>
-                    {m.note}
-                    <span className="mt-1 block">
-                      <AdminBadge tone="amber">Requiere acción</AdminBadge>
-                    </span>
-                    <Link href={m.href} className="mt-1 inline-flex min-h-11 items-center font-bold text-(--tone-700) hover:underline">
-                      Ver detalle →
-                    </Link>
-                  </>
-                }
-              />
-            ))}
-          </div>
-        )}
-      </section>
+      {(unconfirmed.items.length > 0 || unconfirmed.failed) && (
+        <Link
+          href="/admin/payments?tab=paid"
+          className="mb-4 block rounded-card px-4 py-3 text-sm font-bold underline"
+          style={{ backgroundColor: cmd.roseBg, color: cmd.rose }}
+        >
+          {unconfirmed.failed
+            ? "No pudimos revisar los pagos con la reserva sin confirmar."
+            : `${pluralize(unconfirmed.items.length, "pago cobrado", "pagos cobrados")} con la reserva sin confirmar.`}
+        </Link>
+      )}
 
-      <section aria-labelledby="dash-metricas" className="mt-6">
-        <h2 id="dash-metricas" className="mb-3 text-sm font-bold" style={{ color: cmd.onSurface }}>
-          Métricas generales
-        </h2>
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-          {metrics.map((m) => (
-            <MetricCard
-              key={m.label}
-              tone="admin"
-              icon="insights"
-              label={m.label}
-              value={m.value}
-              hint={
-                <>
-                  {m.note}
-                  {m.href && (
-                    <Link href={m.href} className="mt-1 inline-flex min-h-11 items-center font-bold text-(--tone-700) hover:underline">
-                      Ver detalle →
-                    </Link>
-                  )}
-                </>
-              }
-            />
-          ))}
+      <AdminCard className="overflow-hidden">
+        <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3" style={{ borderColor: cmd.border }}>
+          <h2 className="text-base font-bold" style={{ color: cmd.onSurface }}>
+            Fees por resolver <span className="tabular-nums" style={{ color: feeQueue.rows.length ? cmd.rose : cmd.outline }}>{feeQueue.rows.length}</span>
+          </h2>
+          <Link href="/admin/payments" className="inline-flex min-h-11 items-center text-xs font-bold underline xl:min-h-0" style={{ color: cmd.primary }}>
+            Ver pagos
+          </Link>
         </div>
-      </section>
-
-      <AdminCard className="mt-6 p-5">
-        <h2 className="text-sm font-bold" style={{ color: cmd.onSurface }}>
-          Verificaciones que vencen en {EXPIRY_WARNING_DAYS} días
-        </h2>
-        {expiringVerifications.length === 0 ? (
-          <p className="mt-3 text-sm" style={{ color: cmd.outline }}>
-            Ninguna verificación vence en los próximos {EXPIRY_WARNING_DAYS} días.
+        {feeQueue.failed ? (
+          <p role="alert" className="px-4 py-3 text-sm font-semibold" style={{ color: cmd.rose }}>
+            No pudimos leer los pagos. Recargá la página.
           </p>
         ) : (
-          <ul className="mt-3 divide-y" style={{ borderColor: cmd.border }}>
+          <FeeApprovalTable rows={feeQueue.rows} />
+        )}
+      </AdminCard>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <AdminCard className="px-4 py-3">
+          <h2 className="text-sm font-bold" style={{ color: cmd.onSurface }}>
+            Otros pendientes
+          </h2>
+          {pendingItems.length === 0 ? (
+            <p className="mt-2 text-sm" style={{ color: cmd.outline }}>
+              No hay nada más por revisar.
+            </p>
+          ) : (
+            <ul className="mt-1 divide-y" style={{ borderColor: cmd.border }}>
+              {pendingItems.map((m) => (
+                <li key={m.label}>
+                  <Link href={m.href} className="flex min-h-11 items-center justify-between gap-3 py-1.5 text-sm hover:underline">
+                    <span style={{ color: cmd.onSurface }}>
+                      {m.label}
+                      {m.note && (
+                        <span className="block text-xs" style={{ color: cmd.outline }}>
+                          {m.note}
+                        </span>
+                      )}
+                    </span>
+                    <span className="font-bold tabular-nums" style={{ color: cmd.amber }}>
+                      {m.value}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminCard>
+
+        <AdminCard className="px-4 py-3">
+          <h2 className="text-sm font-bold" style={{ color: cmd.onSurface }}>
+            Números
+          </h2>
+          <dl className="mt-1 divide-y" style={{ borderColor: cmd.border }}>
+            {metrics.map((m) => (
+              <div key={m.label} className="flex min-h-11 items-center justify-between gap-3 py-1.5 text-sm">
+                <dt style={{ color: cmd.onSurfaceVariant }}>
+                  {m.href ? (
+                    <Link href={m.href} className="underline">
+                      {m.label}
+                    </Link>
+                  ) : (
+                    m.label
+                  )}
+                </dt>
+                <dd className="font-bold tabular-nums" style={{ color: cmd.onSurface }}>
+                  {m.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </AdminCard>
+      </div>
+
+      {expiringVerifications.length > 0 && (
+        <AdminCard className="mt-4 px-4 py-3">
+          <h2 className="text-sm font-bold" style={{ color: cmd.onSurface }}>
+            Verificaciones que vencen en {EXPIRY_WARNING_DAYS} días
+          </h2>
+          <ul className="mt-1 divide-y" style={{ borderColor: cmd.border }}>
             {expiringVerifications.map((v) => (
               <li key={v.residenceId} className="flex items-center justify-between gap-3 py-1">
                 <Link href={`/admin/residences/${v.residenceId}`} className="inline-flex min-h-11 items-center text-sm font-semibold hover:underline" style={{ color: cmd.primary }}>
@@ -288,10 +295,10 @@ export default async function AdminDashboardPage() {
               </li>
             ))}
           </ul>
-        )}
-      </AdminCard>
+        </AdminCard>
+      )}
 
-      <AdminCard className="mt-6 p-5">
+      <AdminCard className="mt-4 px-4 py-3">
         <h2 className="text-sm font-bold" style={{ color: cmd.onSurface }}>
           Actividad reciente
         </h2>
@@ -302,7 +309,7 @@ export default async function AdminDashboardPage() {
         ) : (
           <ul className="mt-3 divide-y" style={{ borderColor: cmd.border }}>
             {activityGroups.map((a) => (
-              <li key={a.id} className="flex items-center justify-between gap-3 py-2.5">
+              <li key={a.id} className="flex items-center justify-between gap-3 py-2">
                 <p className="text-sm" style={{ color: cmd.onSurfaceVariant }}>
                   <span className="font-semibold" style={{ color: cmd.onSurface }}>
                     {auditActorLabel(a.actor_role)}
@@ -324,7 +331,7 @@ export default async function AdminDashboardPage() {
         )}
       </AdminCard>
 
-      <div className="mt-6 max-w-xl">
+      <div className="mt-4 max-w-xl">
         <PushSettings />
       </div>
     </div>

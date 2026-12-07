@@ -27,6 +27,8 @@ import { cmd } from "@/components/admin/ui/tokens";
 import { markFeePaidManually, type MarkFeePaidState } from "@/app/admin/payments/actions";
 import { DisputeFeeForm, IssueResponseForm, MarkUnpaidForm, ReopenAfterDisputeForm } from "@/app/admin/payments/FeeReviewActions";
 import { Input, Select, Textarea } from "@/components/ui/Input";
+import { QuickApproveButton } from "@/app/admin/payments/QuickApproveButton";
+import { FEE_RECEIPT_REASON } from "@/lib/payments/feeAdminLimits";
 
 interface FeePayment {
   id: string;
@@ -67,6 +69,14 @@ export type FeeReview = {
 export type FeePayer = { name: string | null; role: "student" | "family" | "unknown" };
 
 const initialState: MarkFeePaidState = { status: "idle" };
+
+/** DR91: motivos de un toque (todos cumplen el mínimo de 10 caracteres del servidor). */
+const REASON_PRESETS = [
+  "Pago verificado en la cuenta de cobro",
+  "Comisión del banco o de la billetera",
+  "Diferencia por tipo de cambio",
+  "Excepción acordada con Soporte",
+] as const;
 
 const payerRoleLabel: Record<FeePayer["role"], string> = {
   student: "Estudiante",
@@ -115,7 +125,10 @@ export function PaymentDetail({
   const isReported = feePayment.status === "pending_manual_payment";
   const disputed = isReported && review.dispute !== null;
   const issueOpen = feePayment.status === "pending_payment_method" && review.issue !== null;
-  const stageBadge = disputed
+  const paid = feePayment.status === "paid";
+  const stageBadge = paid
+    ? { label: "Pagado", tone: "emerald" as const }
+    : disputed
     ? { label: "No recibido", tone: "rose" as const }
     : issueOpen
       ? { label: "No pudo pagar", tone: "rose" as const }
@@ -200,7 +213,7 @@ export function PaymentDetail({
 
         {proofFileId ? (
           <div className="mt-4">
-            <DocumentAccessButton fileId={proofFileId} label="Ver comprobante subido →" />
+            <DocumentAccessButton fileId={proofFileId} label="Ver comprobante ↗" quickReason={FEE_RECEIPT_REASON} />
           </div>
         ) : (
           <p className="mt-4 text-sm" style={{ color: cmd.outline }}>
@@ -222,23 +235,32 @@ export function PaymentDetail({
         <MarkUnpaidForm feePaymentId={feePayment.id} canMarkUnpaid={review.dispute.canMarkUnpaid} />
       )}
 
-      <ValidationCard
-        feePaymentId={feePayment.id}
-        hasReceipt={hasReceipt}
-        receiptFileId={proofFileId}
-        receiptNotInReview={receiptNotInReview}
-        isSuperadmin={isSuperadmin}
-        // DR64 (d): el plazo solo bloquea en `pending_payment_method`; un pago ya informado no vence. Con un aviso abierto la salida es «Reabrir el pago» (arriba).
-        expired={Boolean(countdown?.expired) && feePayment.status === "pending_payment_method" && !issueOpen}
-        // Con medio elegido, el pago se valida en la moneda que eligió el pagador (el servidor lo exige).
-        initialCurrency={review.currency === "USD" ? "USD" : "ARS"}
-        expected={{
-          feeAmountArs: calc.feeArs,
-          feeAmountUsd: feePayment.fee_amount_usd === null ? null : Number(feePayment.fee_amount_usd),
-          feeBaseUsd: Number(feePayment.fee_base_usd),
-          feeBaseArs: Number(feePayment.fee_base_ars),
-        }}
-      />
+      {paid ? (
+        <AdminCard className="p-4 md:p-6">
+          <p role="status" className="text-sm font-medium" style={{ color: cmd.emerald }}>
+            Pago aprobado.
+          </p>
+        </AdminCard>
+      ) : (
+        <ValidationCard
+          feePaymentId={feePayment.id}
+          hasReceipt={hasReceipt}
+          receiptFileId={proofFileId}
+          receiptNotInReview={receiptNotInReview}
+          isSuperadmin={isSuperadmin}
+          canQuickApprove={hasReceipt && !disputed}
+          // DR64 (d): el plazo solo bloquea en `pending_payment_method`; un pago ya informado no vence. Con un aviso abierto la salida es «Reabrir el pago» (arriba).
+          expired={Boolean(countdown?.expired) && feePayment.status === "pending_payment_method" && !issueOpen}
+          // Con medio elegido, el pago se valida en la moneda que eligió el pagador (el servidor lo exige).
+          initialCurrency={review.currency === "USD" ? "USD" : "ARS"}
+          expected={{
+            feeAmountArs: calc.feeArs,
+            feeAmountUsd: feePayment.fee_amount_usd === null ? null : Number(feePayment.fee_amount_usd),
+            feeBaseUsd: Number(feePayment.fee_base_usd),
+            feeBaseArs: Number(feePayment.fee_base_ars),
+          }}
+        />
+      )}
       {hasReceipt && proofFileId && !disputed && <DisputeFeeForm feePaymentId={feePayment.id} receiptFileId={proofFileId} />}
     </div>
   );
@@ -255,8 +277,11 @@ function ValidationCard({
   expired,
   initialCurrency,
   expected,
+  canQuickApprove,
 }: {
   feePaymentId: string;
+  /** DR91: comprobante en revisión y sin disputa: un botón aprueba por el monto exacto. */
+  canQuickApprove: boolean;
   initialCurrency: "ARS" | "USD";
   hasReceipt: boolean;
   /** `manual_payment_file_id` que se está viendo: se reenvía oculto para que el servidor confirme que no cambió. */
@@ -270,10 +295,16 @@ function ValidationCard({
   // (React 19 resetea los campos no controlados después de cada acción).
   const [overrideOpen, setOverrideOpen] = useState(false);
   const [step, setStep] = useState<"edit" | "confirm">("edit");
-  const [amount, setAmount] = useState("");
+  const [otherOpen, setOtherOpen] = useState(false);
+  // El monto arranca en el esperado: lo común es que coincida y no haya que escribir.
+  const [amount, setAmount] = useState(() => {
+    const initial = expectedAmountFor(initialCurrency, expected);
+    return initial === null ? "" : String(Math.round(initial * 100) / 100).replace(".", ",");
+  });
   const [currency, setCurrency] = useState<string>(initialCurrency);
   const [reference, setReference] = useState("");
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState<string>(REASON_PRESETS[0]);
+  const [customReason, setCustomReason] = useState(false);
   const [verified, setVerified] = useState(false);
   const [ackNoReceipt, setAckNoReceipt] = useState(false);
   const [acceptDiff, setAcceptDiff] = useState(false);
@@ -370,6 +401,22 @@ function ValidationCard({
     setLocalError(null);
     setStep("confirm");
   };
+
+  const quickAmount = expectedAmountFor(initialCurrency, expected);
+  if (canQuickApprove && !otherOpen && receiptFileId && quickAmount !== null) {
+    return (
+      <AdminCard className="p-4 md:p-6">
+        <QuickApproveButton
+          feePaymentId={feePaymentId}
+          receiptFileId={receiptFileId}
+          amountLabel={initialCurrency === "USD" ? formatUsd(quickAmount) : formatArs(quickAmount)}
+        />
+        <button type="button" onClick={() => setOtherOpen(true)} className="mt-3 min-h-11 text-sm font-bold underline xl:min-h-0" style={{ color: cmd.outline }}>
+          El monto no coincide
+        </button>
+      </AdminCard>
+    );
+  }
 
   return (
     <form action={formAction}>
@@ -471,22 +518,38 @@ function ValidationCard({
                 className="mt-4"
               />
 
-              <Textarea
-                label="Motivo (obligatorio)"
-                hint={`Notas de la validación. Al menos ${reasonMin} caracteres.`}
-                id="reason"
-                name="reason"
-                rows={3}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                maxLength={1000}
-                placeholder={
-                  withoutReceipt
-                    ? "Ej: el pagador mostró el movimiento en el home banking por soporte; no pudo subir el archivo"
-                    : "Ej: el comprobante de transferencia coincide con el monto y la referencia"
-                }
+              <Select
+                label="Motivo"
+                value={customReason ? "otro" : reason}
+                onChange={(e) => {
+                  const other = e.target.value === "otro";
+                  setCustomReason(other);
+                  setReason(other ? "" : e.target.value);
+                }}
                 className="mt-4"
-              />
+              >
+                {REASON_PRESETS.map((preset) => (
+                  <option key={preset} value={preset}>
+                    {preset}
+                  </option>
+                ))}
+                <option value="otro">Otro (escribir)</option>
+              </Select>
+              {customReason ? (
+                <Textarea
+                  label="Escribí el motivo"
+                  hint={`Al menos ${reasonMin} caracteres.`}
+                  id="reason"
+                  name="reason"
+                  rows={2}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  maxLength={1000}
+                  className="mt-3"
+                />
+              ) : (
+                <input type="hidden" name="reason" value={reason} />
+              )}
 
               {localError && (
                 <p role="alert" className="mt-3 text-sm font-medium" style={{ color: cmd.rose }}>

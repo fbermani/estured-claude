@@ -250,9 +250,9 @@ export default async function AdminPaymentsPage({
           </AdminCard>
         )}
         {detail ? (
-          <PaymentDetail {...detail} />
+          <PaymentDetail key={detail.feePayment.id} {...detail} />
         ) : renewalDetail ? (
-          <RenewalPaymentDetail {...renewalDetail} />
+          <RenewalPaymentDetail key={renewalDetail.feePayment.id} {...renewalDetail} />
         ) : (
           <AdminCard className="p-8 text-center">
             <p className="text-sm" style={{ color: cmd.outline }}>

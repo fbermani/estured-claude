@@ -1,5 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { vi } from "vitest";
+
+// Sin mails reales a los superadmin desde los tests.
+vi.mock("@/lib/payments/notifyFeeToValidate", () => ({ emailSuperadminsFeeToValidate: async () => {} }));
 
 /**
  * Vitest no carga .env.local como Next.js. Los tests de integración

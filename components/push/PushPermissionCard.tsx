@@ -42,7 +42,8 @@ export function PushPermissionCard({ audience }: { audience: "student" | "reside
     if (platform === null) return;
     let cancelled = false;
     (async () => {
-      if (isSnoozed()) return setMode("hidden");
+      // DR91: el admin no puede silenciar la tarjeta; sin push se pierde el aviso de un fee por validar.
+      if (audience !== "admin" && isSnoozed()) return setMode("hidden");
       const iosWithoutApp = platform === "ios" && !installed;
       if (!iosWithoutApp) {
         if (!pushSupported() || Notification.permission === "denied") return setMode("hidden");
@@ -61,7 +62,7 @@ export function PushPermissionCard({ audience }: { audience: "student" | "reside
     return () => {
       cancelled = true;
     };
-  }, [platform, installed]);
+  }, [platform, installed, audience]);
 
   const snooze = useCallback(() => {
     try {

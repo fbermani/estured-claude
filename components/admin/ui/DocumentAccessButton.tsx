@@ -11,11 +11,56 @@ import { Textarea } from "@/components/ui/Input";
  * generaban server-side sin ningún gate. Reutilizado en
  * payments/verifications/support-cases/profile-edits/documents.
  */
-export function DocumentAccessButton({ fileId, label = "Ver documento" }: { fileId: string; label?: string }) {
+export function DocumentAccessButton({
+  fileId,
+  label = "Ver documento",
+  quickReason,
+}: {
+  fileId: string;
+  label?: string;
+  /** DR91: un toque abre el documento y registra este motivo (solo comprobantes del fee). El acceso queda auditado igual. */
+  quickReason?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  async function openNow(reasonText: string) {
+    // La pestaña se abre en el mismo toque: después de un `await` el navegador la bloquea.
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
+    setPending(true);
+    setError(null);
+    const result = await requestDocumentAccess(fileId, reasonText);
+    setPending(false);
+    if (!result.ok) {
+      tab?.close();
+      setError(result.error);
+    } else if (tab) tab.location.href = result.url;
+    else window.location.assign(result.url);
+  }
+
+  if (quickReason) {
+    return (
+      <span className="inline-flex flex-col items-start">
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => openNow(quickReason)}
+          className="inline-flex min-h-11 items-center text-xs font-bold underline disabled:opacity-50 xl:min-h-0"
+          style={{ color: cmd.primary }}
+        >
+          {pending ? "Abriendo…" : label}
+        </button>
+        {error && (
+          <span role="alert" className="text-xs font-medium" style={{ color: cmd.rose }}>
+            {error}
+          </span>
+        )}
+      </span>
+    );
+  }
 
   if (!open) {
     return (

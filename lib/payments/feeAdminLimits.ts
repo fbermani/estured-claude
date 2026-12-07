@@ -26,3 +26,6 @@ export function validateResolveReason(raw: unknown): { ok: true; value: string }
 
 /** DR80 (g): «Dar por no pagado» solo con «No recibí el pago» registrado hace 48 horas o más. */
 export const MARK_UNPAID_AFTER_MS = 48 * 60 * 60 * 1000;
+
+/** DR91: motivo que queda en `document_access_log` al abrir un comprobante del fee con un toque. */
+export const FEE_RECEIPT_REASON = "Validación del pago del fee";

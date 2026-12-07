@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PROOF_UPLOAD_LIMIT_MESSAGE, proofUploadAllowed } from "@/lib/security/uploadLimits";
 import { createAuditLog } from "@/lib/audit";
 import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
+import { emailSuperadminsFeeToValidate } from "@/lib/payments/notifyFeeToValidate";
 import { normalizeBillingTaxId } from "@/lib/family/familyProfile";
 import { extensionForMime, resolveDocumentType, toTypedBlob } from "@/lib/files/sniffFile";
 import { safeFilename } from "@/lib/files/safeFilename";
@@ -196,5 +197,6 @@ export async function registerManualFeePaymentCore(
     entityType: "estured_fee_payments",
     entityId: fee.id,
   });
+  await emailSuperadminsFeeToValidate(admin, fee.id);
   return { ok: true };
 }

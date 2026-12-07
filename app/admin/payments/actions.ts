@@ -9,6 +9,7 @@ import { disputeFeePaymentCore, resolveFeePaymentIssueCore } from "@/lib/payment
 import { markFeeUnpaidCore } from "@/lib/payments/markFeeUnpaid";
 import { reopenEsturedFeeWindow } from "@/lib/reservations/reopenEsturedFeeWindow";
 import { adminActorRole, getAdminSession } from "@/lib/auth/requireAdmin";
+import { quickApproveFees, type QuickApproveItem, type QuickApproveResult } from "@/lib/payments/quickApproveFees";
 import { registerFiscalInvoice } from "@/lib/payments/registerFiscalInvoice";
 
 export type MarkFeePaidState = { status: "idle" | "error" | "saved"; message?: string };
@@ -213,4 +214,22 @@ export async function registerFiscalInvoiceAction(
   revalidatePath("/admin/payments");
   if (!result.ok) return { status: "error", message: result.error };
   return { status: "saved" };
+}
+
+/**
+ * DR91 — «Aprobar» uno o varios fees por el monto exacto, desde el dashboard o el detalle. Capa fina: sesión admin/superadmin, forma de la
+ * entrada y delegación a `quickApproveFees`. El cliente solo manda qué fee y qué comprobante vio; nunca montos ni estados.
+ */
+export async function approveFeesAction(items: QuickApproveItem[]): Promise<{ error?: string; results: QuickApproveResult[] }> {
+  const sessionUser = await getAdminSession();
+  if (!sessionUser) return { error: "No tenés permiso para esta acción.", results: [] };
+  const admin = getSupabaseAdmin();
+  if (!admin) return { error: "No disponible en este momento.", results: [] };
+  const clean = (Array.isArray(items) ? items : []).filter((i) => typeof i?.feePaymentId === "string" && typeof i?.receiptFileId === "string");
+  if (clean.length === 0) return { error: "Elegí al menos un pago.", results: [] };
+
+  const results = await quickApproveFees(admin, { items: clean, actorUserId: sessionUser.id, actorRole: adminActorRole(sessionUser) });
+  revalidatePath("/admin/payments");
+  revalidatePath("/admin/dashboard");
+  return { results };
 }
