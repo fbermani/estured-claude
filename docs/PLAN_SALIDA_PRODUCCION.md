@@ -96,6 +96,12 @@ Estado del código (2026-11-13): rama `hardening/pre-produccion-2026-11`, migrac
 - [ ] Cuenta profesional, bio, destacadas y la tanda base de 12 piezas publicada (`marketing/instagram/ESTRATEGIA_INSTAGRAM.md` §2–§4). Meta Ads arranca **después** de las 12 piezas.
   - Aprobado 2026-11-25: 12 piezas (3 fijadas) y 29 historias de destacadas. Producción: una pieza por chat (`marketing/instagram/PRODUCCION.md`). Publicar cuando el link de la bio abra el popup en producción.
   - Pendiente de medición: `/guias` no captura UTM ni carga el pixel (solo `app/(preapertura)/layout.tsx`). Resolver antes de medir links a guías.
+- **Meta Ads, prueba 1 (2026-12-06):** campaña, conjunto `Argentina` y 3 anuncios en borrador. Nada publicado. IDs y detalle: `marketing/instagram/META_ADS_TEST1.md`. «Publicar» activa al instante, sin fecha de fin. Antes, en orden:
+  - [ ] **[Vos]** Medio de pago en «EstuRed Ads» y límite de gasto de la cuenta: USD 80.
+  - [ ] **[Vos]** Aceptar los [términos de audiencias personalizadas](https://www.facebook.com/customaudiences/app/tos/?act=2979456012432831). Después **[Yo]** crear la exclusión de registrados (evento del pixel; sin subir listas).
+  - [ ] WhatsApp en el registro, andando en producción (decidido 2026-12-04).
+  - [ ] **[Yo]** El día antes: borrar cuentas de prueba y reiniciar el número de registro (Etapa 2).
+  - [ ] **[Vos]** Fecha de fin a 7 días, revisar borradores y publicar.
 - [ ] Regla vigente: ningún post nombra residencias ni muestra precios.
 - [ ] Enlace de la bio: `estured.com`, sin UTM (decisión del dueño, 2026-11-26; las altas por la bio no se miden).
 - [ ] Rutina de interacción diaria (§5.2). Es la actividad que no se negocia: primero Instagram, después la app.

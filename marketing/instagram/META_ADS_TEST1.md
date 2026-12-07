@@ -1,13 +1,34 @@
 # Meta Ads: prueba 1 (borrador, 2026-12-06)
 
-Nada creado en Meta todavía. Pendiente: confirmar un conjunto o dos.
+Campaña, conjunto y anuncios están en borrador en Meta (2026-12-06). Nada publicado.
+Un solo conjunto: `Argentina`.
+
+| Objeto | ID |
+|---|---|
+| Cuenta «EstuRed Ads» | 2979456012432831 |
+| Campaña | 120252275304440345 |
+| Conjunto | 120252275317450345 |
+| `a-video` | 120252275330530345 |
+| `b-verificacion` | 120252275330250345 |
+| `c-familias` | 120252275330380345 |
+
+## Antes de publicar
+
+«Publicar» activa los anuncios al instante, sin fecha de fin.
+
+1. Cargar el medio de pago en «EstuRed Ads».
+2. Fijar el límite de gasto de la cuenta: USD 80.
+3. [Aceptar los términos de audiencias](https://www.facebook.com/customaudiences/app/tos/?act=2979456012432831).
+4. Crear la audiencia de exclusión y sumarla al conjunto (Claude).
+5. Fijar la fecha de fin del conjunto: 7 días.
+6. Revisar los borradores, incluidas historias y reels.
 
 ## Estructura
 
 | Nivel | Valor |
 |---|---|
 | Campaña | `META_Registros_Preapertura_2026-12` · Clientes potenciales · en borrador |
-| Conjunto | `Argentina` · 18+ · USD 10/día · evento `CompleteRegistration` · excluye registrados |
+| Conjunto | `Argentina` · 18+ · USD 10/día · evento `CompleteRegistration` · exclusión pendiente |
 | Anuncios | A, B y C |
 | Botón | «Registrarte» |
 | Destino | `https://estured.com/preregistro?utm_source=meta&utm_medium=paid&utm_campaign=test1&utm_content=<anuncio>` |
@@ -41,13 +62,13 @@ Piezas archivadas en `publicar/19` a `21` (OK definitivo, 2026-12-06), con texto
 Opcional, para dueños: sumar al texto «¿Tenés una residencia? estured.com/fundadoras». `/preregistro` no enlaza a Fundadoras.
 
 Los carruseles ya no dicen «Link en la bio»: entran todas las placas, con numeración 1/6…6/6 y 1/8…8/8.
-En Meta: apagar «mostrar primero las tarjetas con mejor rendimiento». Confirmar que el carrusel acepta 4:5.
+En Meta: orden fijo de tarjetas y sin tarjeta final. Los feeds de Facebook e Instagram muestran 4:5 sin recorte.
 
 B y C apuntan a familias; A, a estudiantes.
 
 Con un solo conjunto, Meta no reparte parejo. Puede concentrar el gasto en un anuncio.
 
-La fecha de fin se fija al activar, 7 días después.
+La fecha de fin se fija antes de publicar, a 7 días.
 
 ## Hipótesis
 
