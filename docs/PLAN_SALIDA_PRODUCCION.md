@@ -99,7 +99,8 @@ Estado del código (2026-11-13): rama `hardening/pre-produccion-2026-11`, migrac
 - **Meta Ads, prueba 1 (2026-12-06):** campaña, conjunto `Argentina` y 3 anuncios en borrador. Nada publicado. IDs y detalle: `marketing/instagram/META_ADS_TEST1.md`. «Publicar» activa al instante, sin fecha de fin. Antes, en orden:
   - [ ] **[Vos]** Medio de pago en «EstuRed Ads» y límite de gasto de la cuenta: USD 80.
   - [x] (2026-12-07) Términos de audiencias aceptados. Exclusión de registrados creada y aplicada al conjunto.
-  - [ ] Restaurar `c-familias`: el borrador apunta a `www.estured.com`, sin UTM.
+  - [x] (2026-12-07) `c-familias` restaurado: destino con UTM y botón «Registrarte».
+  - [ ] **[Vos]** Confirmar que `a-video` muestra el botón «Registrarte».
   - [ ] WhatsApp en el registro, andando en producción (decidido 2026-12-04).
   - [ ] **[Yo]** El día antes: borrar cuentas de prueba y reiniciar el número de registro (Etapa 2).
   - [ ] Tope de gasto, alertas y WAF (sección «Costos y abuso»), y probar un aviso real de `/instalar`.
