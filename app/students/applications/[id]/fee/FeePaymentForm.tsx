@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -30,7 +30,6 @@ export function FeePaymentForm({
 }) {
   const action = registerManualFeePayment.bind(null, applicationId);
   const [state, formAction, isPending] = useActionState(action, initialState);
-  const [confirmed, setConfirmed] = useState(false);
 
   if (state.status === "saved") {
     return (
@@ -86,20 +85,10 @@ export function FeePaymentForm({
           </p>
         )}
 
-        <label className="flex items-start gap-3 text-sm text-ink">
-          <input
-            type="checkbox"
-            name="acknowledge_no_refund"
-            checked={confirmed}
-            onChange={(e) => setConfirmed(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-forest"
-          />
-          {FEE_ACKNOWLEDGEMENT_LABEL}
-        </label>
-
-        <Button type="submit" disabled={!confirmed || isPending}>
+        <Button type="submit" disabled={isPending}>
           {isPending ? "Enviando…" : "Ya pagué"}
         </Button>
+        <p className="text-xs text-ink-faint">{FEE_ACKNOWLEDGEMENT_LABEL}</p>
       </form>
     </Card>
   );

@@ -17,8 +17,8 @@ export const LEGAL_DOCUMENTS = {
     effectiveForExisting: "2026-12-18",
     effectiveForExistingLabel: "18 de diciembre de 2026",
   },
-  /** Casilla del fee (`lib/legal/clauses.ts`). */
-  estured_fee_terms: { version: "2026-11-22", updatedLabel: "22 de noviembre de 2026", title: "Política del fee" },
+  /** Nota bajo «Ya pagué» (`lib/legal/clauses.ts`). */
+  estured_fee_terms: { version: "2026-12-06", updatedLabel: "6 de diciembre de 2026", title: "Política del fee" },
   /** Casilla de responsabilidad de la residencia (`lib/legal/clauses.ts`). */
   residence_responsibility: { version: "2026-11-22", updatedLabel: "22 de noviembre de 2026", title: "Responsabilidad de la residencia" },
   /** Consentimiento del familiar de un menor (`lib/legal/clauses.ts`, DR65 (e)). */

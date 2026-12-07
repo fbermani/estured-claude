@@ -2372,3 +2372,10 @@ Decisión del dueño. Modifica `docs/00` §13.1 y `docs/03` §8.1: la residencia
 
 **Migración:** `0122_rate_currency.sql` (`rate_currency`, `rate_next_adjustment_on`).
 **Estado:** en implementación (2026-12-06).
+
+## DR90 — Pantalla de pago del fee: sin casilla (decisión del dueño, 2026-12-06)
+
+- La política del fee se muestra una sola vez, bajo «Ya pagué». Tocar el botón equivale a aceptar.
+- Se sigue guardando el consentimiento `estured_fee_terms`, con versión y hash del texto.
+- «No pude realizar el pago» pasa a «No pude pagar: pausar el plazo». Soporte queda como enlace «Tengo otra consulta sobre el pago».
+- El fee de renovaciones conserva su casilla. Revisión legal pendiente.

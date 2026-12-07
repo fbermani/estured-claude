@@ -3,9 +3,9 @@
  * `lib/legal/consentVersion.ts` (servidor) para versionarlo con hash. Si cambiás un texto, actualizá su versión en `versions.ts`.
  */
 
-/** Casilla del fee al informar «Ya pagué» (se guarda como consentimiento `estured_fee_terms`). */
+/** Nota fija bajo «Ya pagué», sin casilla (2026-12-06): tocar el botón equivale a aceptar. Se guarda como consentimiento `estured_fee_terms`. */
 export const FEE_ACKNOWLEDGEMENT_LABEL =
-  "Leí la política del fee: tengo 10 días corridos para arrepentirme desde «Botón de arrepentimiento» y, fuera de ese derecho, el fee no se reembolsa automáticamente ante una cancelación.";
+  "Al tocar «Ya pagué» aceptás la política del fee: tenés 10 días corridos para arrepentirte desde «Botón de arrepentimiento» y EstuRed te reintegra el fee completo. Fuera de ese derecho, el fee no se reembolsa automáticamente ante una cancelación.";
 
 /** Casilla de responsabilidad al dar de alta una residencia (`residence_responsibility`). */
 export const RESIDENCE_RESPONSIBILITY_LABEL =

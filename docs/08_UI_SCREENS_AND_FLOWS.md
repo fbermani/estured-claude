@@ -700,7 +700,8 @@ Ruta base: `/students`
 - **Medios:** lista de los medios habilitados por el admin. Ninguno viene preseleccionado. Con un solo medio, viene preseleccionado. Se confirma con «Usar este medio» (supuesto de B1). Sin ningún medio habilitado, se usa `payment_settings` como respaldo.
 - **Datos de cobro:** al elegir un medio aparecen sus datos con botón «Copiar», el monto exacto en la moneda del medio (ARS, o USD con la cotización del `snapshot_final`) y el n.º de reserva como referencia. El pagador puede cambiar de medio hasta «Ya pagué».
 - **«Ya pagué»:** botón principal. Abre el formulario con el comprobante **obligatorio** (DR8) y los datos de facturación. Al enviar, la tarjeta pasa a «Pago informado. EstuRed lo está validando» y no hay cuenta regresiva.
-- **«No pude realizar el pago»:** botón secundario, con motivo opcional. Pasa la tarjeta a «Avisamos a EstuRed. Te vamos a responder» y frena la cuenta regresiva. Convive con el enlace «Tengo un problema con el pago» (Soporte).
+- **«No pude pagar: pausar el plazo»** (antes «No pude realizar el pago»): botón secundario, con motivo opcional. Pasa la tarjeta a «Avisamos a EstuRed. Te vamos a responder» y frena la cuenta regresiva. En la misma fila, el enlace «Tengo otra consulta sobre el pago» (Soporte).
+- **Política del fee (decisión del dueño, 2026-12-06):** sin casilla. El texto va una sola vez, bajo «Ya pagué»; tocar el botón equivale a aceptar y se guarda el consentimiento `estured_fee_terms`.
 - **«No recibí el pago» del admin:** el pagador ve «EstuRed no encontró tu pago. Soporte te va a escribir» con enlace a Soporte. No se muestra el motivo.
 - **Aviso fijo:** «Pagá solo a los datos de esta pantalla. EstuRed no responde por pagos hechos a otros datos.»
 - Solo el pagador designado ve los datos de cobro; el resto de las reglas de arriba no cambian.

@@ -6,7 +6,7 @@
  * Textos legales tocados por DR6 (para el asesor):
  *   1. app/(public)/terms/page.tsx — §17 "Reembolso del fee y derecho de revocación" (usa REVOCATION_TERMS_*).
  *   2. app/students/revocation/page.tsx y RevocationForm.tsx — intro, consecuencias, checkbox, estados en revisión / reintegrada / denegada.
- *   3. app/students/applications/[id]/fee/page.tsx — nota al pie del fee (FEE_PAGE_REVOCATION_NOTE) y su checkbox de "no reembolso" (sin cambios, a revisar).
+ *   3. app/students/applications/[id]/fee/page.tsx — nota al pie del fee (FEE_PAGE_REVOCATION_NOTE) y la nota bajo «Ya pagué» (`lib/legal/clauses.ts`).
  *   4. Avisos in-app de resolución (refundedNotification / deniedNotification) y el aviso al estudiante cuando revoca un familiar (revokeEsturedFee, "Se revocó el fee de tu reserva").
  *   5. lib/applications/visibleStatus.ts — helper "Reserva revocada por vos" (sin cambios, a revisar).
  *   5bis. (Ciclo 69, DR6 (i)) REVOCATION_ADULT_STUDENT_ONLY_ERROR y revocationAdultStudentOnlyNote: familiar pagador de un estudiante mayor de edad.

@@ -249,12 +249,11 @@ function withStorage() {
   return { uploaded, removed };
 }
 const pdf = () => new File([new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a])], "comprobante.pdf", { type: "application/pdf" });
-function registerForm(over: { file?: File | null; ack?: boolean } = {}) {
+function registerForm(over: { file?: File | null } = {}) {
   const fd = new FormData();
   if (over.file !== null) fd.set("file", over.file ?? pdf());
   fd.set("payer_billing_name", "Juan Pérez");
   fd.set("payer_iva_condition", "consumidor_final");
-  if (over.ack !== false) fd.set("acknowledge_no_refund", "on");
   return fd;
 }
 

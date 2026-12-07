@@ -196,6 +196,19 @@ export default async function FeePaymentPage({
     </Link>
   );
 
+  // Con plazo para pagar: una acción (pausa el plazo) y la consulta a Soporte como enlace, en la misma fila.
+  const payHelp = (
+    <div className="mt-4 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
+      <FeeIssueForm applicationId={id} />
+      <Link href={supportHref} className="text-sm font-semibold text-forest-700 underline">
+        Tengo otra consulta sobre el pago
+      </Link>
+    </div>
+  );
+  // La nota de arrepentimiento ya está bajo «Ya pagué»: no se repite al pie.
+  const formShown =
+    !payerMismatch && isPayable && !isReported && !issueOpen && feePayment.status !== "paid" && view?.stage === "to_pay";
+
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
       <h1 className="text-2xl font-bold text-ink">Fee EstuRed — {residence?.name}</h1>
@@ -306,21 +319,17 @@ export default async function FeePaymentPage({
         <FeeCountdown expiresAt={feePayment.expires_at} nowIso={new Date().toISOString()} supportHref={supportHref}>
           {payBlock}
           {view?.stage === "to_pay" && <FeePaymentForm applicationId={id} defaults={billingDefaults} />}
-          <FeeIssueForm applicationId={id} />
-          {supportLink}
+          {payHelp}
         </FeeCountdown>
       ) : (
         <>
           {payBlock}
           {view?.stage === "to_pay" && <FeePaymentForm applicationId={id} defaults={billingDefaults} />}
-          <FeeIssueForm applicationId={id} />
-          {supportLink}
+          {payHelp}
         </>
       )}
 
-      <p className="mt-4 text-xs text-ink-faint">
-        {FEE_PAGE_REVOCATION_NOTE}
-      </p>
+      {!formShown && <p className="mt-4 text-xs text-ink-faint">{FEE_PAGE_REVOCATION_NOTE}</p>}
     </div>
   );
 }

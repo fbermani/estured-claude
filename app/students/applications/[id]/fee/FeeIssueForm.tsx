@@ -15,14 +15,14 @@ export function FeeIssueForm({ applicationId }: { applicationId: string }) {
 
   if (!open) {
     return (
-      <Button type="button" variant="outline" size="sm" className="mt-4 w-full sm:w-auto" onClick={() => setOpen(true)}>
-        No pude realizar el pago
+      <Button type="button" variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => setOpen(true)}>
+        No pude pagar: pausar el plazo
       </Button>
     );
   }
 
   return (
-    <form action={formAction} className="mt-4 space-y-3 rounded-field border border-line-2 bg-sand-50 p-4">
+    <form action={formAction} className="w-full space-y-3 rounded-field border border-line-2 bg-sand-50 p-4">
       <Textarea
         label="¿Qué pasó? (opcional)"
         name="reason"

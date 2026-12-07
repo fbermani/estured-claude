@@ -94,9 +94,6 @@ export async function registerManualFeePaymentCore(
   }
   const ivaCondition = String(params.formData.get("payer_iva_condition") ?? "consumidor_final");
   if (!IVA_CONDITIONS.has(ivaCondition)) return { ok: false, error: "Condición de IVA inválida." };
-  if (params.formData.get("acknowledge_no_refund") !== "on") {
-    return { ok: false, error: "Tenés que confirmar que leíste la política del fee." };
-  }
 
   const ext = extensionForMime(realType);
   const path = `${params.applicationId}/fee-proof-${crypto.randomUUID()}.${ext}`;
@@ -170,8 +167,8 @@ export async function registerManualFeePaymentCore(
     };
   }
 
-  // LEG-012: la casilla del fee queda como consentimiento con versión y hash del texto. Si no se puede guardar, el pago ya quedó
-  // registrado: se loguea y se avisa al admin (la casilla se validó arriba).
+  // LEG-012: tocar «Ya pagué» queda como consentimiento, con versión y hash de la nota que está bajo el botón. Si no se puede
+  // guardar, el pago ya quedó registrado: se loguea.
   const { error: consentError } = await admin.from("consents").insert({
     user_id: params.actorUserId,
     consent_type: "estured_fee_terms",
