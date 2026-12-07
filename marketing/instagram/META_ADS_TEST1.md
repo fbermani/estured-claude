@@ -16,17 +16,15 @@ Un solo conjunto: `Argentina`.
 
 «Publicar» activa los anuncios al instante, sin fecha de fin.
 
-1. Cargar el medio de pago en «EstuRed Ads».
-2. Fijar el límite de gasto de la cuenta: USD 80.
-3. Fijar la fecha de fin del conjunto: 7 días.
-4. Revisar los borradores, incluidas historias y reels.
-5. Confirmar que `a-video` muestra el botón «Registrarte».
+1. Fijar la fecha de fin del conjunto: 7 días.
+2. Revisar los borradores, incluidas historias y reels.
+3. Confirmar que `a-video` muestra el botón «Registrarte».
 
 Exclusión aplicada al conjunto (2026-12-07): audiencia `120252276950030345`, registro en el pixel, 180 días.
 `c-familias` restaurado y validado (2026-12-07). Si editás un borrador en el Administrador, revisá destino y botón.
 
-Faltan además estos controles del runbook (`docs/PLAN_SALIDA_PRODUCCION.md`, Etapa 2):
-WhatsApp en el registro, limpieza de cuentas de prueba, tope de gasto, alertas, WAF y avisos de `/instalar`.
+Medio de pago, tope de gasto, WhatsApp, cuentas de prueba y WAF: listos (2026-12-07).
+Detalle en `docs/PLAN_SALIDA_PRODUCCION.md`, Etapa 2.
 
 ## Estructura
 

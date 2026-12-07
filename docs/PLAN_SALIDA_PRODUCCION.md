@@ -97,13 +97,14 @@ Estado del código (2026-11-13): rama `hardening/pre-produccion-2026-11`, migrac
   - Aprobado 2026-11-25: 12 piezas (3 fijadas) y 29 historias de destacadas. Producción: una pieza por chat (`marketing/instagram/PRODUCCION.md`). Publicar cuando el link de la bio abra el popup en producción.
   - Pendiente de medición: `/guias` no captura UTM ni carga el pixel (solo `app/(preapertura)/layout.tsx`). Resolver antes de medir links a guías.
 - **Meta Ads, prueba 1 (2026-12-06):** campaña, conjunto `Argentina` y 3 anuncios en borrador. Nada publicado. IDs y detalle: `marketing/instagram/META_ADS_TEST1.md`. «Publicar» activa al instante, sin fecha de fin. Antes, en orden:
-  - [ ] **[Vos]** Medio de pago en «EstuRed Ads» y límite de gasto de la cuenta: USD 80.
+  - [x] (2026-12-07) Medio de pago en «EstuRed Ads» (visto por API) y tope de gasto (avisado por el dueño).
   - [x] (2026-12-07) Términos de audiencias aceptados. Exclusión de registrados creada y aplicada al conjunto.
   - [x] (2026-12-07) `c-familias` restaurado: destino con UTM y botón «Registrarte».
   - [ ] **[Vos]** Confirmar que `a-video` muestra el botón «Registrarte».
-  - [ ] WhatsApp en el registro, andando en producción (decidido 2026-12-04).
-  - [ ] **[Yo]** El día antes: borrar cuentas de prueba y reiniciar el número de registro (Etapa 2).
-  - [ ] Tope de gasto, alertas y WAF (sección «Costos y abuso»), y probar un aviso real de `/instalar`.
+  - [x] (2026-12-07) WhatsApp en el registro, en producción (avisado por el dueño).
+  - [x] (2026-12-07) Cuentas de prueba borradas (avisado por el dueño). [ ] **[Yo]** Comprobar que el número de registro quedó reiniciado.
+  - [x] (2026-12-07) WAF activo: límite de 100 pedidos por minuto por IP (visto por API).
+  - Sin bloquear la pauta (dueño, 2026-12-07): probar un aviso real de `/instalar`. Alertas de errores, pendientes.
   - [ ] **[Yo, con tu OK]** Fecha de fin a 7 días. **[Vos]** Revisar borradores y publicar.
 - [ ] Regla vigente: ningún post nombra residencias ni muestra precios.
 - [ ] Enlace de la bio: `estured.com`, sin UTM (decisión del dueño, 2026-11-26; las altas por la bio no se miden).
