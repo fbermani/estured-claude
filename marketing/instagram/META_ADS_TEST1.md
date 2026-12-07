@@ -1,6 +1,6 @@
-# Meta Ads: prueba 1 (borrador, 2026-12-06)
+# Meta Ads: prueba 1 (publicada, 2026-12-07)
 
-Campaña, conjunto y anuncios están en borrador en Meta (2026-12-06). Nada publicado.
+Campaña, conjunto y anuncios publicados el 2026-12-07. Los 3 anuncios, en revisión de Meta.
 Un solo conjunto: `Argentina`.
 
 | Objeto | ID |
@@ -12,27 +12,19 @@ Un solo conjunto: `Argentina`.
 | `b-verificacion` | 120252275330250345 |
 | `c-familias` | 120252275330380345 |
 
-## Antes de publicar
+## Estado
 
-«Publicar» activa los anuncios al instante.
-
-1. Revisar los borradores, incluidas historias y reels.
-2. Confirmar que `a-video` muestra el botón «Registrarte».
-
-Fecha de fin del conjunto: 13/12/2026, 23:59 (Argentina). Puesta el 2026-12-07.
-Si publicás otro día, mové la fecha.
-
-Exclusión aplicada al conjunto (2026-12-07): audiencia `120252276950030345`, registro en el pixel, 180 días.
-`c-familias` restaurado y validado (2026-12-07). Si editás un borrador en el Administrador, revisá destino y botón.
-
-Medio de pago, tope de gasto, WhatsApp, cuentas de prueba y WAF: listos (2026-12-07).
+Fin del conjunto: 13/12/2026, 23:59 (Argentina).
+Meta exigió verificar un teléfono en la cuenta antes de publicar anuncios.
+Exclusión aplicada: audiencia `120252276950030345`, registro en el pixel, 180 días.
+Sin mejoras automáticas de Meta ni sugerencias del Administrador.
 Detalle en `docs/PLAN_SALIDA_PRODUCCION.md`, Etapa 2.
 
 ## Estructura
 
 | Nivel | Valor |
 |---|---|
-| Campaña | `META_Registros_Preapertura_2026-12` · Clientes potenciales · en borrador |
+| Campaña | `META_Registros_Preapertura_2026-12` · Clientes potenciales |
 | Conjunto | `Argentina` · 18+ · USD 10/día · evento `CompleteRegistration` · excluye registrados |
 | Anuncios | A, B y C |
 | Botón | «Registrarte» |
