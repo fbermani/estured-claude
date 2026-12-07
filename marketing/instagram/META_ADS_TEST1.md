@@ -23,6 +23,9 @@ Un solo conjunto: `Argentina`.
 5. Fijar la fecha de fin del conjunto: 7 días.
 6. Revisar los borradores, incluidas historias y reels.
 
+Faltan además estos controles del runbook (`docs/PLAN_SALIDA_PRODUCCION.md`, Etapa 2):
+WhatsApp en el registro, limpieza de cuentas de prueba, tope de gasto, alertas, WAF y avisos de `/instalar`.
+
 ## Estructura
 
 | Nivel | Valor |

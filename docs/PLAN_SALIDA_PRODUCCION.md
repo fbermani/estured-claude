@@ -101,7 +101,8 @@ Estado del código (2026-11-13): rama `hardening/pre-produccion-2026-11`, migrac
   - [ ] **[Vos]** Aceptar los [términos de audiencias personalizadas](https://www.facebook.com/customaudiences/app/tos/?act=2979456012432831). Después **[Yo]** crear la exclusión de registrados (evento del pixel; sin subir listas).
   - [ ] WhatsApp en el registro, andando en producción (decidido 2026-12-04).
   - [ ] **[Yo]** El día antes: borrar cuentas de prueba y reiniciar el número de registro (Etapa 2).
-  - [ ] **[Vos]** Fecha de fin a 7 días, revisar borradores y publicar.
+  - [ ] Tope de gasto, alertas y WAF (sección «Costos y abuso»), y probar un aviso real de `/instalar`.
+  - [ ] **[Yo, con tu OK]** Fecha de fin a 7 días. **[Vos]** Revisar borradores y publicar.
 - [ ] Regla vigente: ningún post nombra residencias ni muestra precios.
 - [ ] Enlace de la bio: `estured.com`, sin UTM (decisión del dueño, 2026-11-26; las altas por la bio no se miden).
 - [ ] Rutina de interacción diaria (§5.2). Es la actividad que no se negocia: primero Instagram, después la app.
