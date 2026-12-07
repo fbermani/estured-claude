@@ -105,7 +105,8 @@ Estado del código (2026-11-13): rama `hardening/pre-produccion-2026-11`, migrac
   - [x] (2026-12-07) Cuentas de prueba borradas (avisado por el dueño). [ ] **[Yo]** Comprobar que el número de registro quedó reiniciado.
   - [x] (2026-12-07) WAF activo: límite de 100 pedidos por minuto por IP (visto por API).
   - Sin bloquear la pauta (dueño, 2026-12-07): probar un aviso real de `/instalar`. Alertas de errores, pendientes.
-  - [ ] **[Yo, con tu OK]** Fecha de fin a 7 días. **[Vos]** Revisar borradores y publicar.
+  - [x] **[Yo]** Fecha de fin: 13/12/2026, 23:59 (2026-12-07). Si publicás otro día, mové la fecha.
+  - [ ] **[Vos]** Revisar borradores y publicar.
 - [ ] Regla vigente: ningún post nombra residencias ni muestra precios.
 - [ ] Enlace de la bio: `estured.com`, sin UTM (decisión del dueño, 2026-11-26; las altas por la bio no se miden).
 - [ ] Rutina de interacción diaria (§5.2). Es la actividad que no se negocia: primero Instagram, después la app.

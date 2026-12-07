@@ -14,11 +14,13 @@ Un solo conjunto: `Argentina`.
 
 ## Antes de publicar
 
-«Publicar» activa los anuncios al instante, sin fecha de fin.
+«Publicar» activa los anuncios al instante.
 
-1. Fijar la fecha de fin del conjunto: 7 días.
-2. Revisar los borradores, incluidas historias y reels.
-3. Confirmar que `a-video` muestra el botón «Registrarte».
+1. Revisar los borradores, incluidas historias y reels.
+2. Confirmar que `a-video` muestra el botón «Registrarte».
+
+Fecha de fin del conjunto: 13/12/2026, 23:59 (Argentina). Puesta el 2026-12-07.
+Si publicás otro día, mové la fecha.
 
 Exclusión aplicada al conjunto (2026-12-07): audiencia `120252276950030345`, registro en el pixel, 180 días.
 `c-familias` restaurado y validado (2026-12-07). Si editás un borrador en el Administrador, revisá destino y botón.
@@ -71,7 +73,7 @@ B y C apuntan a familias; A, a estudiantes.
 
 Con un solo conjunto, Meta no reparte parejo. Puede concentrar el gasto en un anuncio.
 
-La fecha de fin se fija antes de publicar, a 7 días.
+El conjunto termina el 13/12/2026.
 
 ## Hipótesis
 
