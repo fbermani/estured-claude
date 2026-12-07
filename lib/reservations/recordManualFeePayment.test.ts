@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { deleteResidenceCascade } from "@/lib/testing/deleteResidenceCascade";
 import { recordManualFeePayment } from "@/lib/reservations/recordManualFeePayment";
+import { quickApproveFees } from "@/lib/payments/quickApproveFees";
+import { loadFeeQueue } from "@/lib/payments/loadFeeQueue";
 
 /**
  * Extraída del server action `markFeePaidManually` (Ciclo 19, GAPS.md —
@@ -275,6 +277,38 @@ describe.skipIf(!hasCreds)("recordManualFeePayment (integración)", () => {
     if (!result.ok) expect(result.error).toMatch(/plazo/i);
 
     await admin.from("estured_fee_payments").update({ expires_at: original }).eq("id", feePaymentId);
+  });
+
+  it("DR91: un fee informado aparece en la cola y se aprueba en un paso por el monto exacto", async () => {
+    const { data: file, error: fileError } = await admin
+      .from("files")
+      .insert({ owner_user_id: studentUserId, related_entity_type: "estured_fee_payments", related_entity_id: feePaymentId, bucket: "payment-proofs", storage_path: `test/dr91-${Date.now()}.pdf`, filename: "dr91.pdf", mime_type: "application/pdf", size_bytes: 10, visibility: "context_shared", document_type: "other", status: "uploaded", uploaded_by_user_id: studentUserId })
+      .select("id")
+      .single();
+    expect(fileError).toBeNull();
+    await admin
+      .from("estured_fee_payments")
+      .update({ status: "pending_manual_payment", manual_payment_file_id: file!.id, student_reported_paid_at: new Date().toISOString() })
+      .eq("id", feePaymentId);
+    try {
+      const queue = await loadFeeQueue(admin);
+      expect(queue.failed).toBe(false);
+      expect(queue.rows.find((r) => r.id === feePaymentId)).toMatchObject({ approvable: true, amount: 140500, currency: "ARS" });
+
+      const [result] = await quickApproveFees(admin, { items: [{ feePaymentId, receiptFileId: file!.id }], actorUserId: ownerId, actorRole: "admin" });
+      expect(result).toEqual({ feePaymentId, ok: true });
+      const { data: reservation } = await admin.from("reservations").select("status").eq("id", reservationId).single();
+      expect(reservation!.status).toBe("confirmed");
+    } finally {
+      // Se deja el fixture como estaba para los tests siguientes.
+      await admin.from("reservations").update({ status: "pending_estured_fee", booking_receipt_id: null, confirmed_at: null }).eq("id", reservationId);
+      await admin.from("booking_receipts").delete().eq("reservation_id", reservationId);
+      await admin
+        .from("estured_fee_payments")
+        .update({ status: "pending_payment_method", manual_payment_file_id: null, student_reported_paid_at: null, paid_at: null })
+        .eq("id", feePaymentId);
+      await admin.from("files").delete().eq("id", file!.id);
+    }
   });
 
   it("marca el pago como pagado y confirma la reserva (override sin comprobante)", async () => {
