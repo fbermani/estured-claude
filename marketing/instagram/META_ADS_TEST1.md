@@ -18,10 +18,11 @@ Un solo conjunto: `Argentina`.
 
 1. Cargar el medio de pago en «EstuRed Ads».
 2. Fijar el límite de gasto de la cuenta: USD 80.
-3. [Aceptar los términos de audiencias](https://www.facebook.com/customaudiences/app/tos/?act=2979456012432831).
-4. Crear la audiencia de exclusión y sumarla al conjunto (Claude).
-5. Fijar la fecha de fin del conjunto: 7 días.
-6. Revisar los borradores, incluidas historias y reels.
+3. Restaurar `c-familias`: el borrador perdió destino, UTM y botón (visto el 2026-12-07).
+4. Fijar la fecha de fin del conjunto: 7 días.
+5. Revisar los borradores, incluidas historias y reels.
+
+Exclusión aplicada al conjunto (2026-12-07): audiencia `120252276950030345`, registro en el pixel, 180 días.
 
 Faltan además estos controles del runbook (`docs/PLAN_SALIDA_PRODUCCION.md`, Etapa 2):
 WhatsApp en el registro, limpieza de cuentas de prueba, tope de gasto, alertas, WAF y avisos de `/instalar`.
@@ -31,7 +32,7 @@ WhatsApp en el registro, limpieza de cuentas de prueba, tope de gasto, alertas, 
 | Nivel | Valor |
 |---|---|
 | Campaña | `META_Registros_Preapertura_2026-12` · Clientes potenciales · en borrador |
-| Conjunto | `Argentina` · 18+ · USD 10/día · evento `CompleteRegistration` · exclusión pendiente |
+| Conjunto | `Argentina` · 18+ · USD 10/día · evento `CompleteRegistration` · excluye registrados |
 | Anuncios | A, B y C |
 | Botón | «Registrarte» |
 | Destino | `https://estured.com/preregistro?utm_source=meta&utm_medium=paid&utm_campaign=test1&utm_content=<anuncio>` |
