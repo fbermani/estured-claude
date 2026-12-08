@@ -26,7 +26,7 @@ function getClient(): Resend | null {
 
 /**
  * Proveedor de email (docs/00 §29, Resend — Ciclo 34unodevicies-quater).
- * Devuelve `true` si el proveedor aceptó el envío y `false` si no salió (sin API key o error del proveedor): los call sites que no lo
+ * Devuelve `true` si el proveedor aceptó el envío y `false` si no lo confirmó (sin API key o error del proveedor): los call sites que no lo
  * necesitan lo ignoran (compatibilidad hacia atrás); el equipo de la residencia lo usa para avisarle al dueño (DR10).
  * Nunca lanza, mismo criterio que `createNotification`/`createAuditLog`:
  * un email que falla no debe poder tumbar la acción de negocio que lo
@@ -56,7 +56,7 @@ export function withInstagram(html: string): string {
   return html.includes("</body>") ? html.replace("</body>", () => `${block}</body>`) : `${html}${block}`;
 }
 
-export async function sendEmail(entry: {
+type EmailEntry = {
   to: string;
   subject: string;
   html: string;
@@ -64,33 +64,52 @@ export async function sendEmail(entry: {
   fromName?: string;
   /** Dirección a la que llegan las respuestas (p. ej. el contacto de la residencia). */
   replyTo?: string;
-}): Promise<boolean> {
+};
+
+/** Resultado de la entrega al proveedor, no de la entrega final al buzón. */
+export type EmailSendResult = "accepted" | "rejected" | "uncertain";
+
+export async function sendEmailResult(entry: EmailEntry): Promise<EmailSendResult> {
   const to = sanitizeAddress(entry.to);
   if (!to) {
     console.error("[email] destinatario inválido — email no enviado");
-    return false;
+    return "rejected";
   }
   const replyTo = entry.replyTo ? sanitizeAddress(entry.replyTo) : null;
   const resend = getClient();
   if (!resend) {
     console.error("[email] RESEND_API_KEY no configurada — email no enviado");
-    return false;
+    return "rejected";
   }
-  const { error } = await resend.emails.send({
-    from: `${entry.fromName ? entry.fromName.replace(/[<>"\r\n]/g, " ") : "EstuRed"} <${fromEmail()}>`,
-    ...(replyTo ? { replyTo } : {}),
-    to,
-    subject: entry.subject,
-    html: withInstagram(entry.html),
-  });
+  let error: { name: string; message: string; statusCode: number | null } | null;
+  try {
+    ({ error } = await resend.emails.send({
+      from: `${entry.fromName ? entry.fromName.replace(/[<>"\r\n]/g, " ") : "EstuRed"} <${fromEmail()}>`,
+      ...(replyTo ? { replyTo } : {}),
+      to,
+      subject: entry.subject,
+      html: withInstagram(entry.html),
+    }));
+  } catch {
+    // Una excepción de transporte no confirma si el proveedor aceptó el pedido.
+    bumpCounter("email", "failed");
+    recordOpsEvent({ kind: "failure", flow: "mail", code: "envio_incierto", email: to });
+    return "uncertain";
+  }
   if (error) {
     console.error("[email] envío falló:", error.name, error.message);
     // DR83: salud del sistema (mails del día contra el cupo de Resend) y detalle para diagnosticar.
     bumpCounter("email", "failed");
     // Sin el asunto: algunos llevan el nombre de pila (p. ej. «Ana te invitó a EstuRed»).
     recordOpsEvent({ kind: "failure", flow: "mail", code: error.name || "error", email: to, message: error.message });
-    return false;
+    // El SDK de Resend devuelve statusCode null ante errores de red; 5xx y 408/409 tampoco prueban que no haya aceptado el pedido.
+    return error.statusCode == null || error.statusCode >= 500 || error.statusCode === 408 || error.statusCode === 409 ? "uncertain" : "rejected";
   }
   bumpCounter("email", "sent");
-  return true;
+  return "accepted";
+}
+
+/** Compatibilidad para flujos que solo necesitan saber si el proveedor confirmó el envío. */
+export async function sendEmail(entry: EmailEntry): Promise<boolean> {
+  return (await sendEmailResult(entry)) === "accepted";
 }

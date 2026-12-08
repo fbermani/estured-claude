@@ -26,6 +26,10 @@ vi.mock("@/lib/email/sendEmail", () => ({
     sent.push(entry);
     return mailOk;
   },
+  sendEmailResult: async (entry: { to: string; subject: string; html: string }) => {
+    sent.push(entry);
+    return mailOk ? "accepted" : "rejected";
+  },
 }));
 
 import { getSupabaseAdmin } from "@/lib/supabase/admin";

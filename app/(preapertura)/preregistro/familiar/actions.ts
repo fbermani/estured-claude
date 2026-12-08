@@ -5,7 +5,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { readAttribution } from "@/lib/attribution/server";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { validatePassword } from "@/lib/auth/password";
-import { isEmailProviderConfigured, sendEmail } from "@/lib/email/sendEmail";
+import { isEmailProviderConfigured, sendEmail, sendEmailResult } from "@/lib/email/sendEmail";
 import { SITE_URL } from "@/lib/siteUrl";
 import { devAutoAccountsEnabled, devCredentials } from "@/lib/preapertura/devAccounts";
 import { isPreaperturaOn } from "@/lib/preapertura/flag";
@@ -26,6 +26,8 @@ import { readPhoneChoice } from "@/lib/whatsapp/phone";
 
 const UNAVAILABLE = "La preapertura todavía no está disponible. Probá de nuevo más tarde.";
 const MAIL_UNAVAILABLE = "No pudimos enviar la invitación, probá más tarde. Lo que escribiste sigue acá.";
+const INVITE_UNCONFIRMED = `No pudimos confirmar la invitación. Escribinos a ${CONTACT_EMAIL} para que revisemos tu registro antes de volver a intentarlo.`;
+const ACCOUNT_UNCONFIRMED = `No pudimos confirmar tu registro. Escribinos a ${CONTACT_EMAIL} para revisarlo antes de volver a intentarlo.`;
 const GENERIC = "No pudimos crear tu cuenta. Probá de nuevo en un rato. Lo que escribiste sigue acá.";
 
 function fail(message: string, values: FamilyState["values"], field?: string, code?: FamilyState["code"]): FamilyState {
@@ -52,8 +54,8 @@ async function sendFamilyWelcome(email: string, studentEmail: string): Promise<v
  * (`family_links`, pendiente de aprobación) se crea cuando el estudiante canjea la invitación.
  *
  * SEGURIDAD: el token de la invitación NUNCA vuelve al familiar (ni en pantalla ni en la respuesta): sale solo por mail al email del
- * invitado, y el invitado no puede cambiar ese mail al canjear. Sin proveedor de mail (o si el envío falla) NO se emite la invitación:
- * se deshace el alta y se muestra un error claro. Única excepción: con `NODE_ENV === "development"` se devuelve el link para poder
+ * invitado, y el invitado no puede cambiar ese mail al canjear. Sin proveedor de mail no se crea el alta; ante un rechazo confirmado
+ * se intenta deshacer. Si el envío o la eliminación son inciertos se conserva el registro y se deriva a Soporte. En desarrollo se devuelve el link para
  * probar sin mail. El familiar declara que es mayor de 18 años (casillero obligatorio, validado acá).
  */
 export async function registerFamilyInvite(_prev: FamilyState, formData: FormData): Promise<FamilyState> {
@@ -124,28 +126,49 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
     attribution: await readAttribution(),
   });
   if (!result.ok) {
-    trackFailure("familiar", result.reason === "email_exists" ? "email_existente" : `cuenta_${result.reason}`, { detailed: true, email, route: "/preregistro/familiar" });
+    trackFailure("familiar", result.reason === "email_exists" ? "email_existente" : `cuenta_${result.reason}`, {
+      detailed: true, email, userId: result.reason === "cleanup_uncertain" ? undefined : result.userId, route: "/preregistro/familiar",
+      ...(result.reason === "cleanup_uncertain" ? { detail: { auth_user_id: result.userId ?? null } } : {}),
+    });
     if (result.reason === "email_exists") return fail("Ya hay una cuenta con ese email.", values, "email", "email_exists");
+    if (result.reason === "cleanup_uncertain") return fail(ACCOUNT_UNCONFIRMED, values, undefined, "invite_unconfirmed");
     return fail(result.reason === "unavailable" ? UNAVAILABLE : GENERIC, values);
   }
 
   const invitePath = `/preregistro?invitacion=${encodeURIComponent(result.inviteToken)}`;
   // La invitación sale por mail con el sitio configurado (nunca con el Host del pedido: evita que alguien arme mails con otro dominio).
   // La cuenta de prueba autogenerada no manda mail (el destinatario es un `.test` inexistente): se usa el link de desarrollo.
-  const emailSent = devAuto ? false : await sendEmail({
-    to: studentEmail,
-    ...buildFamilyInviteEmail({ inviteUrl: `${SITE_URL}${invitePath}` }),
-  });
+  let mailResult: "accepted" | "rejected" | "uncertain" = "rejected";
+  try {
+    mailResult = devAuto ? "rejected" : await sendEmailResult({
+      to: studentEmail,
+      ...buildFamilyInviteEmail({ inviteUrl: `${SITE_URL}${invitePath}` }),
+    });
+  } catch {
+    mailResult = "uncertain";
+  }
+  if (mailResult === "uncertain" && !isDev) {
+    // Un corte de red puede ocurrir después de que el proveedor acepte el mail: no borramos una invitación que podría haber llegado.
+    trackFailure("familiar", "invitacion_envio_incierto", { detailed: true, email, userId: result.userId, route: "/preregistro/familiar" });
+    return fail(INVITE_UNCONFIRMED, values, undefined, "invite_unconfirmed");
+  }
+  const emailSent = mailResult === "accepted";
   if (!emailSent && !isDev) {
     // El mail no salió: sin entrega no hay invitación. Se deshace el alta (cascada) para que el familiar pueda reintentar con el mismo email.
-    await admin.auth.admin.deleteUser(result.userId).catch(() => {});
-    trackFailure("familiar", "invitacion_no_enviada_alta_deshecha", {
+    let removed = false;
+    try {
+      const { error } = await admin.auth.admin.deleteUser(result.userId);
+      removed = !error;
+    } catch {
+      // Si no se puede confirmar la eliminación, el equipo debe revisar la cuenta antes de reintentar.
+    }
+    trackFailure("familiar", removed ? "invitacion_no_enviada_alta_deshecha" : "invitacion_no_enviada_rollback_fallido", {
       detailed: true,
       email,
       route: "/preregistro/familiar",
-      detail: { emailHijo: studentEmail.replace(/^(.).*@/, "$1***@") },
+      detail: { emailHijo: studentEmail.replace(/^(.).*@/, "$1***@"), ...(removed ? {} : { auth_user_id: result.userId }) },
     });
-    return fail(MAIL_UNAVAILABLE, values);
+    return removed ? fail(MAIL_UNAVAILABLE, values) : fail(INVITE_UNCONFIRMED, values, undefined, "invite_unconfirmed");
   }
 
   // DR83 (e): aviso al admin solo con la invitación enviada (si el mail falló, la cuenta ya se deshizo arriba). Texto sin datos personales.
@@ -167,14 +190,20 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
     await afterContactSaved(admin, result.userId);
   }
 
-  const supabase = await getSupabaseServer();
-  if (supabase) await supabase.auth.signInWithPassword({ email, password });
+  let signedIn = false;
+  try {
+    const supabase = await getSupabaseServer();
+    signedIn = Boolean(supabase && !(await supabase.auth.signInWithPassword({ email, password })).error);
+  } catch {
+    // El alta y el envío ya ocurrieron; el familiar puede iniciar sesión manualmente.
+  }
+  if (!signedIn) trackFailure("familiar", "inicio_sesion", { detailed: true, email, userId: result.userId, route: "/preregistro/familiar" });
 
   return {
     status: "success",
     inviteeEmail: studentEmail,
     emailSent,
-    redirectTo: "/preregistro/listo",
+    redirectTo: signedIn ? "/preregistro/listo" : "/login",
     // Solo desarrollo: el link para probar sin mail. En producción el token no sale del servidor ni del mail al invitado.
     ...(isDev ? { invitePath } : {}),
     ...(devAuto ? { devEmail: email } : {}),

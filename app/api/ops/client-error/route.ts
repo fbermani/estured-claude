@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { recordOpsEventNow, seenRecently, underDailyCap } from "@/lib/ops/record";
+import { bumpCounter, recordOpsEventNow, seenRecently, underDailyCap } from "@/lib/ops/record";
 import { isBotUserAgent, pathOnly, scrubText } from "@/lib/ops/sanitize";
 import { clientKeyFromHeaders, createRateLimiter } from "@/lib/receipts/verifyRateLimit";
 
@@ -28,6 +28,12 @@ export async function POST(request: Request) {
   }
   const message = scrubText(body.message, 500);
   if (!message) return NO_CONTENT();
+  // Fallo específico del navegador interno de Instagram/Facebook observado en producción; no confundirlo con `Script error.`.
+  const metaSource = typeof body.source === "string" && body.source.startsWith("iabjs://navigation_performance_logger_android:");
+  if (message === "Error invoking postMessage: Java object is gone" && metaSource) {
+    if (await underDailyCap("meta_iab_postmessage", 300)) bumpCounter("ignored", "meta_iab_postmessage");
+    return NO_CONTENT();
+  }
   const code = typeof body.name === "string" && /^[A-Za-z]{1,40}$/.test(body.name) ? body.name : "Error";
   if (seenRecently(`client:${code}:${message.slice(0, 120)}`)) return NO_CONTENT();
   if (!(await underDailyCap("client_error", 300))) return NO_CONTENT();

@@ -66,6 +66,8 @@ const nextConfig: NextConfig = {
     "/guias": ["./content/guias/**/*"],
     "/guias/[slug]": ["./content/guias/**/*"],
     "/sitemap.xml": ["./content/guias/**/*"],
+    // La imagen de marca también usa estas fuentes y el logo desde el disco en producción.
+    "/opengraph-image": ["./app/**/_og/*.ttf", "./public/brand/estured-mark.svg"],
     // Tipografías, sello y marca de la imagen de vista previa de la ficha: se leen del disco en cada pedido.
     // Las claves son globs (`*` cubre `[slug]`; los corchetes y paréntesis literales no coinciden).
     "/residencias/*/opengraph-image*": ["./app/**/_og/*.{ttf,png,svg}"],

@@ -27,7 +27,7 @@ export type ProfileState = Base & {
 
 export type FamilyState = Base & {
   status: "idle" | "error" | "success";
-  code?: "email_exists" | "network";
+  code?: "email_exists" | "network" | "invite_unconfirmed";
   values?: { email?: string; student_email?: string };
   /** Solo en `success`: el link de la invitación (ruta relativa; se muestra una vez) y si el mail salió. */
   invitePath?: string;
