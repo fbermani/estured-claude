@@ -98,14 +98,10 @@ export async function underDailyCap(kind: string, cap: number): Promise<boolean>
   const admin = getSupabaseAdmin();
   if (!admin) return false;
   try {
-    const { data } = await admin.from("ops_daily_counters").select("count").eq("day", dayInBuenosAires()).eq("metric", "events").eq("key", kind).maybeSingle();
-    const used = (data as { count: number } | null)?.count ?? 0;
-    if (used >= cap) {
-      await increment("capped", kind);
-      return false;
-    }
-    await increment("events", kind);
-    return true;
+    const { data, error } = await admin.rpc("ops_consume_event_quota", {
+      p_day: dayInBuenosAires(), p_kind: kind, p_cap: cap,
+    });
+    return !error && data === true;
   } catch {
     return false;
   }
@@ -172,7 +168,10 @@ export function captureConsoleError(args: unknown[]): void {
       .join(" ");
     if (seenRecently(message.slice(0, 200))) return;
     const stack = args.find((a): a is Error => a instanceof Error)?.stack;
-    recordOpsEvent({ kind: "server_error", flow: tag.toLowerCase(), code: "console_error", message, detail: stack ? { stack: stack.slice(0, 1500) } : null });
+    runLater(async () => {
+      if (!(await underDailyCap("server_error", 500))) return;
+      await insertEvent({ kind: "server_error", flow: tag.toLowerCase(), code: "console_error", message, detail: stack ? { stack: stack.slice(0, 1500) } : null });
+    });
   } catch {
     // mejor esfuerzo
   } finally {

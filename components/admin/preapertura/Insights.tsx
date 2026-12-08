@@ -77,6 +77,7 @@ export function EventsView({
   days7: Set<string>;
 }) {
   const failures = failureTally(counters, days7);
+  const ignoredMeta = sumCounter(counters, "ignored", { key: "meta_iab_postmessage", days: days7 });
   const submits = (flow: string) => sumCounter(counters, "submit", { key: flow, days: days7 });
   const pages = Math.max(1, Math.ceil(total / EVENTS_PAGE));
   const qs = (over: Record<string, string | null>) => {
@@ -113,6 +114,11 @@ export function EventsView({
       </Section>
 
       <Section title="Eventos con detalle">
+        {ignoredMeta > 0 && (
+          <p className="text-xs" style={{ color: cmd.outline }}>
+            Errores conocidos del navegador interno de Instagram/Facebook, contados aparte en 7 días: {fmtNumber(ignoredMeta)} (hasta 300 por día).
+          </p>
+        )}
         <nav aria-label="Filtrar eventos" className="flex flex-wrap gap-2">
           {chip("Sin resolver", qs({ todos: null, pagina: null }), open)}
           {chip("Todos", qs({ todos: "1", pagina: null }), !open)}
