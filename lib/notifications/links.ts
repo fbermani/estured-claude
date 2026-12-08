@@ -34,6 +34,7 @@ const ADMIN_LIST: Record<string, string> = {
   reservations: "/admin/reservations",
   residences: "/admin/residences",
   support_cases: "/admin/support-cases",
+  whatsapp_conversations: "/admin/whatsapp",
   renewal_offers: "/admin/renewals",
   renewal_requests: "/admin/renewals",
   booking_receipts: "/admin/receipts",

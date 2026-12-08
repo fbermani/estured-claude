@@ -511,6 +511,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - **Para producción, en este orden:**
     - **2026-12-06:** el código ya está en `main`. En Vercel Production **no hay ninguna variable `WHATSAPP_*`**: no envía ni recibe nada. Faltan `WHATSAPP_ENABLED`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (número real), `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` y las dos plantillas.
     - [x] **[Vos]** Migración 0120: [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0120_whatsapp.sql`. **Antes** de publicar en `main`. **Hecho 2026-12-06 [Yo]** (SQL Editor prod, verificado).
+    - [ ] **[Vos]** Migración 0124 (bandeja de WhatsApp, `/admin/whatsapp`): [SQL Editor dev](https://supabase.com/dashboard/project/gyfbtsuibmecefwovdgh/sql/new) y [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0124_whatsapp_inbox.sql`. **Antes** de publicar en `main`; sin la migración el webhook falla al guardar mensajes entrantes.
     - [ ] **[Vos]** Activar la SIM (sin WhatsApp ni WhatsApp Business en el celular). **[Yo, con tu OK]** registrar el número con nombre «EstuRed»; el código lo ingresás vos.
     - [ ] **[Vos]** Medio de pago de la cuenta de WhatsApp, 2FA del portfolio y publicar la app si Meta lo pide.
     - [ ] **[Yo, con tu OK]** Usuario del sistema y plantillas de utilidad en `es_AR` (sin variables, desde 2026-12-06). Esperar «Aprobada».

@@ -9,6 +9,8 @@ vi.mock("@/lib/whatsapp/client", () => ({ sendWhatsApp: send }));
 vi.mock("@/lib/whatsapp/contacts", () => ({ optOut }));
 vi.mock("@/lib/security/rateLimit", () => ({ consumeRateLimit: limit, hashRateLimitKey: (key: string) => `hash:${key}` }));
 vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({ notifyAdminsSafe: vi.fn() }));
+const recordIncoming = vi.fn(async () => "c1");
+vi.mock("@/lib/whatsapp/inbox", () => ({ recordIncoming }));
 
 const { handleWebhook, OPT_OUT_REPLY } = await import("./webhook");
 

@@ -5,13 +5,14 @@ import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 import { consumeRateLimit, hashRateLimitKey } from "@/lib/security/rateLimit";
 import { sendWhatsApp } from "@/lib/whatsapp/client";
 import { optOut } from "@/lib/whatsapp/contacts";
+import { recordIncoming } from "@/lib/whatsapp/inbox";
 import { isOptOutText, isReportedStatus, statusesBefore } from "@/lib/whatsapp/status";
 
-export const AUTO_REPLY = `Hola. Este número solo envía avisos de EstuRed. Escribinos a ${CONTACT_EMAIL}. Para no recibir más, respondé BAJA.`;
+export const AUTO_REPLY = `Hola. Recibimos tu mensaje y te respondemos por acá. También podés escribirnos a ${CONTACT_EMAIL}. Para no recibir más avisos, respondé BAJA.`;
 export const OPT_OUT_REPLY = "Listo. No te vamos a escribir más por WhatsApp. Podés volver a sumarte desde tu cuenta de EstuRed.";
 
 type Status = { id?: string; status?: string; errors?: { code?: number }[] };
-type Incoming = { id?: string; from?: string; from_user_id?: string; text?: { body?: string }; button?: { text?: string } };
+type Incoming = { id?: string; from?: string; from_user_id?: string; timestamp?: string; type?: string; text?: { body?: string }; button?: { text?: string } };
 export type WebhookPayload = { entry?: { changes?: { field?: string; value?: { statuses?: Status[]; messages?: Incoming[] } }[] }[] };
 
 async function applyStatus(admin: SupabaseClient, item: Status): Promise<void> {
@@ -61,24 +62,40 @@ async function applyIncoming(admin: SupabaseClient, message: Incoming): Promise<
   // y un fallo no debe darla por atendida.
   const once = async () => (await consumeRateLimit({ bucket: "wa_incoming_id", key: message.id!, windowSeconds: 7 * 86_400, max: 1 }, admin)).ok;
 
-  if (isOptOutText(message.text?.body ?? message.button?.text ?? "")) {
+  const text = message.text?.body ?? message.button?.text ?? "";
+  const stamp = Number(message.timestamp);
+  const record = () =>
+    recordIncoming(admin, {
+      peer: message.from ?? `u:${message.from_user_id}`,
+      phone: to,
+      userId: users[0] ?? null,
+      wamid: message.id!,
+      body: text.trim() || `[Mensaje de tipo «${message.type ?? "desconocido"}», visible solo en WhatsApp]`,
+      at: Number.isFinite(stamp) && stamp > 0 ? new Date(stamp * 1000) : new Date(),
+    });
+
+  if (isOptOutText(text)) {
     if (!(await optOut(admin, users, "whatsapp"))) throw new Error("whatsapp_opt_out");
+    // Guardar la conversación es un extra de la baja: un fallo acá no debe impedir ni repetir la baja.
+    await record().catch(() => console.error("[whatsapp] no se guardó el mensaje de baja"));
     if (!(await once())) return;
     if (to && users.length > 0) await sendWhatsApp(to, { type: "text", text: { body: OPT_OUT_REPLY } });
     return;
   }
+  const conversationId = await record();
   if (!(await once())) return;
-  if (!(await consumeRateLimit({ bucket: "wa_auto_reply", key: sender, windowSeconds: 86_400, max: 1 }, admin)).ok) return;
-  if (to) await sendWhatsApp(to, { type: "text", text: { body: AUTO_REPLY } });
-  if (users[0]) {
+  // Un aviso por conversación y por hora: una persona que escribe varias líneas no llena la campana.
+  if ((await consumeRateLimit({ bucket: "wa_admin_notify", key: sender, windowSeconds: 3_600, max: 1 }, admin)).ok) {
     await notifyAdminsSafe(admin, {
-      title: "Llegó una respuesta por WhatsApp",
-      body: `Una persona registrada contestó. Recibió la respuesta automática con ${CONTACT_EMAIL}.`,
-      entityType: "whatsapp_contacts",
-      entityId: users[0],
-      category: "admin_signups",
+      title: "Te escribieron por WhatsApp",
+      body: users[0] ? "Una persona registrada escribió. Respondé desde la bandeja de WhatsApp." : "Una persona escribió. Respondé desde la bandeja de WhatsApp.",
+      entityType: "whatsapp_conversations",
+      entityId: conversationId,
+      category: "admin_requests",
     });
   }
+  if (!(await consumeRateLimit({ bucket: "wa_auto_reply", key: sender, windowSeconds: 86_400, max: 1 }, admin)).ok) return;
+  if (to) await sendWhatsApp(to, { type: "text", text: { body: AUTO_REPLY } });
 }
 
 export async function handleWebhook(admin: SupabaseClient, payload: WebhookPayload): Promise<void> {

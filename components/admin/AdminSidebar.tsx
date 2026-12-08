@@ -175,6 +175,7 @@ const NAV_GROUPS = [
     title: "Soporte",
     items: [
     { href: "/admin/support-cases", label: "Soporte", Icon: SupportCasesIcon },
+    { href: "/admin/whatsapp", label: "WhatsApp", Icon: SupportCasesIcon },
     ],
   },
 ] as const;
