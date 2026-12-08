@@ -511,7 +511,9 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
   - **Para producción, en este orden:**
     - **2026-12-06:** el código ya está en `main`. En Vercel Production **no hay ninguna variable `WHATSAPP_*`**: no envía ni recibe nada. Faltan `WHATSAPP_ENABLED`, `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` (número real), `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` y las dos plantillas.
     - [x] **[Vos]** Migración 0120: [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0120_whatsapp.sql`. **Antes** de publicar en `main`. **Hecho 2026-12-06 [Yo]** (SQL Editor prod, verificado).
-    - [ ] **[Vos]** Migración 0124 (bandeja de WhatsApp, `/admin/whatsapp`): [SQL Editor dev](https://supabase.com/dashboard/project/gyfbtsuibmecefwovdgh/sql/new) y [SQL Editor prod](https://supabase.com/dashboard/project/hioscbefryufsbypsmtx/sql/new), pegar `db/migrations/0124_whatsapp_inbox.sql`. **Antes** de publicar en `main`; sin la migración el webhook falla al guardar mensajes entrantes.
+    - [x] **[Yo]** Migración 0124 (bandeja de WhatsApp, `/admin/whatsapp`): aplicada el 2026-12-08 en dev y prod antes de publicar. En ambos ambientes se verificaron las dos tablas con RLS y sin permisos para `anon` ni `authenticated`.
+    - [x] **[Yo]** Publicación del 2026-12-08: `staging` pasó a `main` en `97493ce`. Vercel quedó `READY` en `estured.com`; `/` respondió 200 y el webhook respondió 403 sin token. Typecheck, lint, build y 367 tests pasaron; lint informó 37 advertencias.
+    - [x] **[Vos]** Después del despliegue, registraste una cuenta de prueba, recibiste el WhatsApp y respondiste. Confirmaste que funciona.
     - [ ] **[Vos]** Activar la SIM (sin WhatsApp ni WhatsApp Business en el celular). **[Yo, con tu OK]** registrar el número con nombre «EstuRed»; el código lo ingresás vos.
     - [ ] **[Vos]** Medio de pago de la cuenta de WhatsApp, 2FA del portfolio y publicar la app si Meta lo pide.
     - [ ] **[Yo, con tu OK]** Usuario del sistema y plantillas de utilidad en `es_AR` (sin variables, desde 2026-12-06). Esperar «Aprobada».

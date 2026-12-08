@@ -1,6 +1,6 @@
 # MEMORY.md — Memoria viva de EstuRed
 
-**Última actualización:** 2026-12-06 (publicado `4eb0d76` en `main`: DR80–DR89; migraciones 0114–0122 aplicadas en prod y verificadas; WhatsApp sin variables en Production). El histórico íntegro vive en `docs/archive/` (índice en §7).
+**Última actualización:** 2026-12-08 (publicado `97493ce` en `main`; DR90, DR91 y bandeja de WhatsApp). El histórico íntegro vive en `docs/archive/` (índice en §7).
 
 > Bitácora ejecutiva CORTA (se lee al inicio de cada sesión). NO reemplaza `/docs` (`00`–`22` = fuente de verdad de producto; decisiones del dueño en `docs/00` §31). El detalle de cada ciclo vive en el histórico: consultarlo a demanda con el índice de §7 (`Read` con `offset`/`limit`, no entero). Al cerrar un ciclo: agregar 2–4 líneas acá (no párrafos) y el detalle largo, si hace falta, a `docs/NEXT_STEPS.md` o al histórico.
 
@@ -19,6 +19,9 @@ Demo: selector "Simular usuario" (solo con `DEMO_LOGIN_ENABLED=true` en `.env.lo
 
 ## 2. Estado reciente (2026-11-17 a 2026-11-19)
 
+- **Producción (2026-12-08):** `main` publicado en `97493ce`; migraciones 0121, 0122 y 0124 presentes en dev y prod. La 0124 se aplicó y verificó en ambos ambientes.
+- **Validación:** typecheck, lint y build pasaron; lint informó 37 advertencias. Pasaron 367 tests. Vercel `READY`; `/` respondió 200 y el webhook, 403 sin token.
+- **Prueba real:** el dueño confirmó que se registró, recibió el WhatsApp y respondió. Se borraron tres cuentas de prueba autorizadas; se conservó el superadmin.
 
 - **Tarifa en pesos o dólares, DR89 (2026-12-06), en `staging` sin commit:** `residences.rate_currency` y `rate_next_adjustment_on` (migración 0122, aplicada en dev; **prod pendiente antes de `main`**). Toggle «Ver en USD / Ver en pesos», `RateInfoPill` («Ajusta por IPC» / «Ajuste vencido»), bloque «Cómo ajusta esta residencia», selector en configuración. Demos en pesos: `casa-almagro-estudiantes-demo`, `casa-san-telmo-demo` (vencido).
 - Pendiente DR89: `FichaSummary`, `ResidencePlate`, `CostBreakdown`, `ResidenceCard` y pins muestran USD derivado con «≈ ARS» (puede diferir del nativo); renovaciones y cambios de estadía siguen en USD.
