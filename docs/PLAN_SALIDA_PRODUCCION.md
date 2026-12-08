@@ -176,7 +176,7 @@ Se ejecuta con las secciones A a G de este runbook, con este alcance recortado:
 ## A. Decisiones previas (contestar antes de empezar)
 
 - [x] **A1. Lanzamiento en modo preapertura — decidido 2026-11-13: `PREAPERTURA=on` en producción.** Con `PREAPERTURA=on` en producción el sitio abierto queda cerrado (`/` y `/for-students` muestran el popup de preapertura; `/search`, `/register`, `/waitlist` y `/students/*` redirigen). Login, `/admin`, `/for-residences`, `/guias`, `/fundadoras` y `/register/residence` siguen. **Recomendado: salir así** y abrir el sitio completo después (ver sección G). Si se quiere abrir todo ya, dejar la variable vacía, pero entonces hay que cerrar antes los requisitos de la sección G (verificación de email, etc.).
-- [x] **A2. Planes — decidido 2026-11-14: empezar en Free (Supabase y Vercel Hobby).** Consecuencias aceptadas, a revisar **antes de abrir el sitio completo o cobrar fees** (pasar a Supabase Pro y Vercel Pro):
+- [x] **A2. Planes — decidido 2026-11-14: empezar en Free (Supabase y Vercel Hobby).** Consecuencias aceptadas, a revisar **antes de abrir el sitio completo o cobrar fees** (pasar a Supabase Pro y Vercel Pro): **Actualización 2026-12-07: Vercel ya está en Pro (ver C8).**
   - Supabase Free **no tiene backups propios**: hasta pasar a Pro, hacer un `pg_dump` manual periódico (Dashboard → Connect → connection string; guardar fuera del repo) y antes de cada migración grande.
   - Supabase Free **pausa el proyecto tras ~7 días sin actividad**: el cron horario de la 0013 genera tráfico a la base, pero hay que confirmar tras la primera semana que no se pausó (si pasa, *Restore* desde el dashboard y subir a Pro).
   - **"Leaked password protection" no existe en Free**: la única defensa es el mínimo de contraseña de la app (queda pendiente en la sección I).
@@ -523,7 +523,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
       - [x] (2026-12-06) **[Vos]** Token, app secret y verify token en Production. **[Yo]** Redeploy (`dpl_3jAJTeAJZzDhPCgff1mmVuW4Haot`).
       - [x] (2026-12-07) **[Vos]** Webhook verificado y guardado: `https://estured.com/api/whatsapp/webhook`, `messages` suscripto. `staging` ya no recibe eventos de Meta.
       - [x] **[Yo]** (2026-12-08, con OK del dueño) Plantillas aprobadas. `WHATSAPP_ENABLED=on` en Production y redeploy (`dpl_9tUJmsUpWW8ZzYDfvrEDSuLtcAMi`, `main` ab71774).
-      - [ ] **[Vos]** Envío de prueba: sumar tu número en estured.com y responder cualquier cosa. **[Yo]** revisar logs (confirma token y firma).
+      - [x] (2026-12-08) Envío de prueba en producción. 1.º intento (11:16 UTC): `failed`, error 131042 (pago de la cuenta de WhatsApp; tarjeta virtual de Airtm con 4 transacciones en «procesando»). Se cambió la tarjeta, se dejó como predeterminada y se pagó el saldo pendiente. **[Yo]** borré la cuenta de prueba (auth.users, cascada). Un alta ajena (11:54 UTC) recibió `alta_estudiante` en estado `delivered`: confirma token, firma del webhook y plantilla. El 2.º intento del dueño no envió nada: el límite de 1 aviso por número cada 24 h (`wa_welcome_phone`) quedó consumido por el 1.º envío, que Meta aceptó y recién después marcó `failed`. Se borró esa fila de `rate_limit_hits`. **[Vos]** (2026-12-08) Prueba repetida con alta nueva: llegó la bienvenida, la respuesta automática a un mensaje libre indica escribir por mail y «BAJA» fue aceptada. WhatsApp en producción: verificado. **[Yo]** (2026-12-08) Hecho en `lib/whatsapp/webhook.ts`: al informar `failed` una bienvenida, el webhook libera el límite por número (con test). Sin commit ni deploy todavía: falta publicar en `main`.
     - [ ] **[Vos]** Token permanente del usuario del sistema. Variables en **Production**: las de arriba con el ID del número real y los nombres de las plantillas.
     - [ ] **[Yo, con tu OK]** Webhook de la cuenta real a `https://estured.com/api/whatsapp/webhook`. La app tiene un solo webhook: usar el reemplazo por cuenta (WABA) para no pisar `staging`. Además, suscribir la app a la cuenta de WhatsApp real: sin eso no llegan «entregado» ni las respuestas. Completar antes los datos del negocio en Meta.
     - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Antes, **[Yo]** comparar el número del panel con una consulta en prod (cada lectura trae como máximo 1000 filas). Después **[Vos]** dispararlo desde el panel.
@@ -574,7 +574,7 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
 - [ ] **S4** (login no atómico): aceptado; revisar si aparece abuso.
 - [ ] **Aviso «Ya hay una cuenta con ese email»** en `/preregistro` (revela qué emails existen; aceptado por el alta con autologin).
 - [ ] **Google SSO (DR26):** fuera del MVP; si se decide, el switch de altas de D3 tiene que volver a encenderse y cerrar el alta por email de otra forma.
-- [ ] **Pasar a Supabase Pro y Vercel Pro (A2)** antes de abrir/cobrar. **Monitoreo y backups:** alertas de errores (Vercel logs/Sentry), revisión de `cron.job_run_details`, backups de Supabase (según plan).
+- [ ] **Pasar a Supabase Pro (A2; Vercel Pro ya activo desde el 2026-12-07)** antes de abrir/cobrar. **Monitoreo y backups:** alertas de errores (Vercel logs/Sentry), revisión de `cron.job_run_details`, backups de Supabase (según plan).
 - [ ] **WAF de Vercel** como segunda capa opcional sobre las rutas públicas.
 
 ## Migraciones 0093 y 0094 (2026-11-17)
@@ -710,6 +710,8 @@ Sin hallazgos altos. Dos medios y cuatro bajos. Propuestas pendientes de aprobac
   - Foto borrada a pedido de una residencia: borrar su caché con `vercel cache dangerously-delete --srcimg <url>` (`invalidate` sirve la vieja una vez más).
   - [x] **Publicado en `main` (2026-11-29, `0b152de`):** deploy `dpl_GBtj4aHjrYLp31K4X6ZEb3dcdf2X` listo y asignado a `estured.com`. Sin migración ni variables.
   - [ ] Medir en producción con la primera foto real subida: su URL `/_next/image` debe responder `max-age=2678400`. El sitemap no lista fichas hoy. Las imágenes de `/landing` no sirven de prueba: responden `max-age=0` en ambos entornos.
+
+- [x] **C8 (2026-12-07): Vercel Pro activo.** Motivo: CPU de Hobby al 90 % y Functions Storage al 100 %. Verificado en el panel: 20 USD por mes; aviso de gasto en 20 USD (`estured-claude`) y 200 USD (equipo); ninguno pausa producción. Observability Plus quedó activo (1,20 USD por millón de eventos). Falta Supabase Pro (A2).
 
 ## Seguridad externa — Capa Cero (2026-11-20; informe `docs/audits/CAPA_CERO_DIAGNOSTICO_2026-11-20.md`)
 - [x] Diagnóstico inicial gratuito hecho sobre staging. Único hallazgo: E-01, CSP en `Report-Only` con `unsafe-inline` (ya conocido, M5). Next.js 15.5.29 confirmada con los parches vigentes.

@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CONTACT_EMAIL } from "@/lib/constants/contact";
 import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
-import { consumeRateLimit } from "@/lib/security/rateLimit";
+import { consumeRateLimit, hashRateLimitKey } from "@/lib/security/rateLimit";
 import { sendWhatsApp } from "@/lib/whatsapp/client";
 import { optOut } from "@/lib/whatsapp/contacts";
 import { isOptOutText, isReportedStatus, statusesBefore } from "@/lib/whatsapp/status";
@@ -21,6 +21,20 @@ async function applyStatus(admin: SupabaseClient, item: Status): Promise<void> {
   if (insertError) throw new Error("whatsapp_status_insert");
   const { error } = await admin.from("whatsapp_messages").update(row).eq("wamid", item.id).in("status", statusesBefore(item.status));
   if (error) throw new Error("whatsapp_status_update");
+  if (item.status === "failed") await releaseWelcomeLimit(admin, item.id);
+}
+
+/** Meta acepta el envío y recién después lo marca fallido: el aviso de bienvenida no llegó, así que el número queda libre para reintentar. */
+async function releaseWelcomeLimit(admin: SupabaseClient, wamid: string): Promise<void> {
+  try {
+    const { data: message } = await admin.from("whatsapp_messages").select("user_id, kind").eq("wamid", wamid).maybeSingle();
+    if (!message?.user_id || message.kind !== "welcome") return;
+    const { data: contact } = await admin.from("whatsapp_contacts").select("phone_e164").eq("user_id", message.user_id).maybeSingle();
+    if (!contact?.phone_e164) return;
+    await admin.from("rate_limit_hits").delete().eq("bucket", "wa_welcome_phone").eq("key_hash", hashRateLimitKey(contact.phone_e164));
+  } catch {
+    // Liberar el límite es un extra: un fallo acá no debe hacer reintentar el webhook.
+  }
 }
 
 /** Cuentas que usan el número que escribió. Meta puede omitir el número y mandar solo el identificador de usuario. */

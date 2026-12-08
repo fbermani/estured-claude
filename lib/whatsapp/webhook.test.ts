@@ -7,7 +7,7 @@ const limit = vi.fn(async () => ({ ok: true }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/whatsapp/client", () => ({ sendWhatsApp: send }));
 vi.mock("@/lib/whatsapp/contacts", () => ({ optOut }));
-vi.mock("@/lib/security/rateLimit", () => ({ consumeRateLimit: limit }));
+vi.mock("@/lib/security/rateLimit", () => ({ consumeRateLimit: limit, hashRateLimitKey: (key: string) => `hash:${key}` }));
 vi.mock("@/lib/notifications/notifyAdminsSafe", () => ({ notifyAdminsSafe: vi.fn() }));
 
 const { handleWebhook, OPT_OUT_REPLY } = await import("./webhook");
@@ -34,5 +34,45 @@ describe("webhook: baja", () => {
     limit.mockResolvedValueOnce({ ok: false });
     await handleWebhook(admin, incoming("hola"));
     expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe("webhook: fallo del aviso de bienvenida", () => {
+  const failed = (id: string) => ({ entry: [{ changes: [{ field: "messages", value: { statuses: [{ id, status: "failed", errors: [{ code: 131042 }] }] } }] }] });
+  function fakeAdmin(message: { user_id: string | null; kind: string | null } | null) {
+    const deleted: Record<string, string>[] = [];
+    const client = {
+      from: (table: string) => {
+        if (table === "rate_limit_hits") {
+          const filters: Record<string, string> = {};
+          const chain = {
+            eq: (col: string, value: string) => {
+              filters[col] = value;
+              if (Object.keys(filters).length === 2) deleted.push({ ...filters });
+              return chain;
+            },
+            then: (resolve: (v: { error: null }) => void) => resolve({ error: null }),
+          };
+          return { delete: () => chain };
+        }
+        const data = table === "whatsapp_messages" ? message : { phone_e164: "+5491112345678" };
+        return {
+          upsert: async () => ({ error: null }),
+          update: () => ({ eq: () => ({ in: async () => ({ error: null }) }) }),
+          select: () => ({ eq: () => ({ maybeSingle: async () => ({ data, error: null }) }) }),
+        };
+      },
+    } as unknown as SupabaseClient;
+    return { client, deleted };
+  }
+  it("libera el límite por número cuando Meta marca failed", async () => {
+    const { client, deleted } = fakeAdmin({ user_id: "u1", kind: "welcome" });
+    await handleWebhook(client, failed("wamid.a"));
+    expect(deleted).toEqual([{ bucket: "wa_welcome_phone", key_hash: "hash:+5491112345678" }]);
+  });
+  it("no libera nada si el mensaje no es una bienvenida", async () => {
+    const { client, deleted } = fakeAdmin({ user_id: "u1", kind: "other" });
+    await handleWebhook(client, failed("wamid.b"));
+    expect(deleted).toEqual([]);
   });
 });
