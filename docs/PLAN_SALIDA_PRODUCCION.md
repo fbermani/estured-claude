@@ -522,7 +522,8 @@ Vercel → Settings → Environment Variables, entorno **Production** (y Preview
       - [x] **[Vos]** (2026-12-06) App publicada.
       - [x] (2026-12-06) **[Vos]** Token, app secret y verify token en Production. **[Yo]** Redeploy (`dpl_3jAJTeAJZzDhPCgff1mmVuW4Haot`).
       - [x] (2026-12-07) **[Vos]** Webhook verificado y guardado: `https://estured.com/api/whatsapp/webhook`, `messages` suscripto. `staging` ya no recibe eventos de Meta.
-      - [ ] **[Yo]** Con ambas plantillas aprobadas: `WHATSAPP_ENABLED=on`, redeploy y envío de prueba (confirma la firma con el app secret).
+      - [x] **[Yo]** (2026-12-08, con OK del dueño) Plantillas aprobadas. `WHATSAPP_ENABLED=on` en Production y redeploy (`dpl_9tUJmsUpWW8ZzYDfvrEDSuLtcAMi`, `main` ab71774).
+      - [ ] **[Vos]** Envío de prueba: sumar tu número en estured.com y responder cualquier cosa. **[Yo]** revisar logs (confirma token y firma).
     - [ ] **[Vos]** Token permanente del usuario del sistema. Variables en **Production**: las de arriba con el ID del número real y los nombres de las plantillas.
     - [ ] **[Yo, con tu OK]** Webhook de la cuenta real a `https://estured.com/api/whatsapp/webhook`. La app tiene un solo webhook: usar el reemplazo por cuenta (WABA) para no pisar `staging`. Además, suscribir la app a la cuenta de WhatsApp real: sin eso no llegan «entregado» ni las respuestas. Completar antes los datos del negocio en Meta.
     - [ ] **[Vos]** Aprobar el texto del mail «Sumá tu WhatsApp» (se ve en el panel). **[Vos]** push a `main`. Antes, **[Yo]** comparar el número del panel con una consulta en prod (cada lectura trae como máximo 1000 filas). Después **[Vos]** dispararlo desde el panel.
