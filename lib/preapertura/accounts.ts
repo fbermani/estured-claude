@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
-import { createInvitation, redeemInvitation, type ResolvedInvitation } from "@/lib/preapertura/invitations";
+import { createInvitation, redeemInvitationResult, type ResolvedInvitation } from "@/lib/preapertura/invitations";
 import { isMissingSchemaError } from "@/lib/stayChange/schema";
 import { isMissingAttributionColumn, type Attribution } from "@/lib/attribution/attribution";
 import { PREAPERTURA_LEGAL } from "@/lib/legal/versions";
@@ -27,8 +27,8 @@ export function clientIpOf(headers: { get(name: string): string | null }): strin
   return isIP(candidate) ? candidate : null;
 }
 
-export type AccountFailure = "email_exists" | "unavailable" | "failed";
-export type AccountResult<T = object> = ({ ok: true; userId: string } & T) | { ok: false; reason: AccountFailure };
+export type AccountFailure = "email_exists" | "unavailable" | "failed" | "invitation_uncertain" | "cleanup_uncertain";
+export type AccountResult<T = object> = ({ ok: true; userId: string } & T) | { ok: false; reason: AccountFailure; userId?: string };
 
 type Meta = { ip: string | null; userAgent: string | null; attribution?: Attribution | null };
 
@@ -40,6 +40,18 @@ async function createAuthUser(admin: SupabaseClient, email: string, password: st
     return { failure: "failed" };
   }
   return { userId: data.user.id };
+}
+
+/** Confirma que Auth aceptó eliminar el usuario; no expone datos personales en logs. */
+async function rollbackAuthUser(admin: SupabaseClient, userId: string): Promise<boolean> {
+  try {
+    const { error } = await admin.auth.admin.deleteUser(userId);
+    if (!error) return true;
+    console.error("[preapertura] account rollback failed:", error.code ?? "sin código");
+  } catch {
+    console.error("[preapertura] account rollback response unavailable");
+  }
+  return false;
 }
 
 /** Si el error de una inserción es «falta la migración 0080» el flujo avisa que todavía no está disponible. */
@@ -120,8 +132,6 @@ export async function createStudentAccount(
     }
 
     if (input.invitation) {
-      // Canje atómico: si otro lo usó en el mismo instante, esta cuenta no se queda.
-      if (!(await redeemInvitation(admin, input.invitation.id, userId))) throw new Error("invitation_not_redeemed");
       // Cuentas conectadas (DR43.2): el vínculo queda PENDIENTE de aprobación del estudiante, igual que el registro familiar de siempre.
       // El familiar no da consentimientos por el estudiante y no aprueba nada por él.
       const { data: member, error: memberError } = await admin
@@ -137,8 +147,21 @@ export async function createStudentAccount(
         requested_by_user_id: input.invitation.inviterUserId,
       });
       if (linkError) throw linkError;
+
+      // Si falla el vínculo, el link sigue disponible. El canje condicional mantiene un solo ganador.
+      const redemption = await redeemInvitationResult(admin, input.invitation.id, userId);
+      if (redemption === "used") throw new Error("invitation_not_redeemed");
+      // No borrar una cuenta cuando la base podría haber confirmado el canje y perdido la respuesta.
+      if (redemption === "uncertain") return { ok: false, reason: "invitation_uncertain", userId };
     }
 
+  } catch (error) {
+    console.error("[preapertura] student rollback:", (error as { code?: string } | null)?.code ?? "sin código");
+    const removed = await rollbackAuthUser(admin, userId);
+    return removed ? { ok: false, reason: failure } : { ok: false, reason: "cleanup_uncertain", userId };
+  }
+  // Si falla la auditoría después del canje, la cuenta completa no debe deshacerse y dejar el link usado.
+  try {
     await createAuditLog(admin, {
       actorUserId: userId,
       actorRole: "student",
@@ -149,10 +172,8 @@ export async function createStudentAccount(
       ipAddress: input.ip,
       userAgent: input.userAgent,
     });
-  } catch (error) {
-    console.error("[preapertura] student rollback:", (error as { code?: string } | null)?.code ?? "sin código");
-    await admin.auth.admin.deleteUser(userId).catch(() => {});
-    return { ok: false, reason: failure };
+  } catch {
+    console.error("[preapertura] student audit failed");
   }
   // Aviso a admin (texto neutro, sin datos personales). Nunca lanza. No se duplica con `registerStudent`: ese flujo no llama a esta función.
   await notifyAdminsSafe(admin, {
@@ -216,7 +237,7 @@ export async function createFamilyAccount(
     return { ok: true, userId, inviteToken: invitation.token };
   } catch (error) {
     console.error("[preapertura] family rollback:", (error as { code?: string } | null)?.code ?? "sin código");
-    await admin.auth.admin.deleteUser(userId).catch(() => {});
-    return { ok: false, reason: failure };
+    const removed = await rollbackAuthUser(admin, userId);
+    return removed ? { ok: false, reason: failure } : { ok: false, reason: "cleanup_uncertain", userId };
   }
 }

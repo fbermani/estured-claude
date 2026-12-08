@@ -72,17 +72,27 @@ export async function resolveInvitation(admin: SupabaseClient, token: unknown, n
   return { ok: true, invitation: { id: row.id, inviterUserId: row.inviter_user_id, email: row.invitee_email } };
 }
 
-/** Marca la invitación como canjeada SOLO si sigue libre (un update condicional: dos canjes simultáneos no pasan los dos). */
-export async function redeemInvitation(admin: SupabaseClient, invitationId: string, userId: string, now: Date = new Date()): Promise<boolean> {
-  const { data, error } = await admin
-    .from("preapertura_invitaciones")
-    .update({ redeemed_at: now.toISOString(), redeemed_by_user_id: userId })
-    .eq("id", invitationId)
-    .is("redeemed_at", null)
-    .select("id");
-  if (error) {
-    console.error("[preapertura] invitation redeem failed:", error.code);
-    return false;
+/** El update condicional admite un solo canje. Un error de red no confirma si la base llegó a aplicarlo. */
+export async function redeemInvitationResult(admin: SupabaseClient, invitationId: string, userId: string, now: Date = new Date()): Promise<"redeemed" | "used" | "uncertain"> {
+  try {
+    const { data, error } = await admin
+      .from("preapertura_invitaciones")
+      .update({ redeemed_at: now.toISOString(), redeemed_by_user_id: userId })
+      .eq("id", invitationId)
+      .is("redeemed_at", null)
+      .select("id");
+    if (error) {
+      console.error("[preapertura] invitation redeem failed:", error.code);
+      return "uncertain";
+    }
+    return (data ?? []).length === 1 ? "redeemed" : "used";
+  } catch {
+    console.error("[preapertura] invitation redeem response unavailable");
+    return "uncertain";
   }
-  return (data ?? []).length === 1;
+}
+
+/** Compatibilidad para los consumidores que solo precisan saber si el canje fue confirmado. */
+export async function redeemInvitation(admin: SupabaseClient, invitationId: string, userId: string, now: Date = new Date()): Promise<boolean> {
+  return (await redeemInvitationResult(admin, invitationId, userId, now)) === "redeemed";
 }

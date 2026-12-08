@@ -126,7 +126,11 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
         <RoleTabs current="family" />
       </div>
 
-      {failed && state.code === "email_exists" ? (
+      {failed && state.code === "invite_unconfirmed" ? (
+        <FormAlert title="Necesitamos revisar tu registro." alertRef={alertRef} className="mt-4">
+          {state.message}
+        </FormAlert>
+      ) : failed && state.code === "email_exists" ? (
         <FormAlert title="Ya hay una cuenta con ese email." alertRef={alertRef} className="mt-4">
           <Link href="/login" className="font-bold underline underline-offset-2">
             Ingresá

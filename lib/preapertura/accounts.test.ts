@@ -97,4 +97,56 @@ describe("alta de cuentas de preapertura (requiere 0080)", () => {
     const again = await createFamilyAccount(admin, { email, password: PASSWORD, inviteeEmail: emailOf("hijo3"), ...META });
     expect(again).toEqual({ ok: false, reason: "email_exists" });
   });
+
+  it("si falla el vínculo, se limpia el alta y la invitación puede usarse en un nuevo intento", async (ctx) => {
+    if (!admin || !ready) return ctx.skip();
+    const kidEmail = emailOf("retry-child");
+    const family = await createFamilyAccount(admin, { email: emailOf("retry-family"), password: PASSWORD, inviteeEmail: kidEmail, ...META });
+    expect(family.ok).toBe(true);
+    if (!family.ok) return;
+    created.push(family.userId);
+    const resolved = await resolveInvitation(admin, family.inviteToken);
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok) return;
+    const real = admin;
+    const failLink = new Proxy(real, {
+      get(target, property) {
+        if (property === "from") return (table: string) => table === "family_links"
+          ? { insert: async () => ({ error: { code: "test_link_failed" } }) }
+          : target.from(table);
+        return Reflect.get(target, property, target);
+      },
+    }) as SupabaseClient;
+    const student = { email: kidEmail, password: PASSWORD, birthDate: "2010-05-02", age: 16, isMinor: true, invitation: resolved.invitation, ...META };
+    const failed = await createStudentAccount(failLink, student);
+    if (!failed.ok && failed.userId) created.push(failed.userId);
+    expect(failed).toEqual({ ok: false, reason: "failed" });
+    expect((await resolveInvitation(real, family.inviteToken)).ok).toBe(true);
+    const remaining = await real.from("users").select("id").eq("email", kidEmail).maybeSingle();
+    expect(remaining.error).toBeNull();
+    expect(remaining.data).toBeNull();
+    const retried = await createStudentAccount(real, student);
+    expect(retried.ok).toBe(true);
+    if (retried.ok) created.push(retried.userId);
+  });
+
+  it("dos canjes simultáneos de una invitación admiten un solo ganador", async (ctx) => {
+    if (!admin || !ready) return ctx.skip();
+    const family = await createFamilyAccount(admin, { email: emailOf("race-family"), password: PASSWORD, inviteeEmail: emailOf("race-target"), ...META });
+    expect(family.ok).toBe(true);
+    if (!family.ok) return;
+    created.push(family.userId);
+    const student = await createStudentAccount(admin, { email: emailOf("race-student"), password: PASSWORD, birthDate: "2000-01-01", age: 26, isMinor: false, invitation: null, ...META });
+    expect(student.ok).toBe(true);
+    if (!student.ok) return;
+    created.push(student.userId);
+    const resolved = await resolveInvitation(admin, family.inviteToken);
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok) return;
+    const results = await Promise.all([
+      redeemInvitation(admin, resolved.invitation.id, student.userId),
+      redeemInvitation(admin, resolved.invitation.id, student.userId),
+    ]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+  });
 });

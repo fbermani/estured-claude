@@ -161,11 +161,16 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
     trackFailure("estudiante", result.reason === "email_exists" ? "email_existente" : `cuenta_${result.reason}`, {
       detailed: true,
       email,
+      // El borrado pudo completarse aunque no llegue su respuesta; usar la FK en ese caso impediría guardar el evento.
+      userId: result.reason === "cleanup_uncertain" ? undefined : result.userId,
       route: "/preregistro",
-      detail: { conInvitacion: Boolean(invitation), menorInvitado: birth.isMinor },
+      detail: { conInvitacion: Boolean(invitation), menorInvitado: birth.isMinor, ...(result.reason === "cleanup_uncertain" ? { auth_user_id: result.userId ?? null } : {}) },
     });
     if (result.reason === "email_exists") {
       return stepError("Ya hay una cuenta con ese email.", values, invitation ? undefined : "email", "email_exists");
+    }
+    if (result.reason === "invitation_uncertain" || result.reason === "cleanup_uncertain") {
+      return stepError(`No pudimos confirmar tu registro. Escribinos a ${CONTACT_EMAIL} para revisarlo antes de volver a intentarlo.`, values);
     }
     return stepError(result.reason === "unavailable" ? UNAVAILABLE : GENERIC, values);
   }
@@ -179,14 +184,17 @@ export async function registerStudentStep1(_prev: Step1State, formData: FormData
   if (!devAuto) await sendStudentWelcome(admin, result.userId, email, birth.isMinor);
 
   // Sesión iniciada: el cliente sigue a «Registro listo» (DR67). Si el inicio de sesión fallara, la cuenta ya existe: se va a ingresar.
-  const supabase = await getSupabaseServer();
-  const signedIn = supabase ? await supabase.auth.signInWithPassword({ email, password }) : null;
-  if (!signedIn || signedIn.error) {
-    trackFailure("estudiante", "inicio_sesion", { detailed: true, email, userId: result.userId, route: "/preregistro", message: signedIn?.error?.message ?? "sin cliente" });
+  let signedIn = false;
+  try {
+    const supabase = await getSupabaseServer();
+    signedIn = Boolean(supabase && !(await supabase.auth.signInWithPassword({ email, password })).error);
+  } catch {
+    // La cuenta ya existe: si la sesión falla, se puede ingresar manualmente.
   }
+  if (!signedIn) trackFailure("estudiante", "inicio_sesion", { detailed: true, email, userId: result.userId, route: "/preregistro" });
   return {
     status: "success",
-    redirectTo: signedIn && !signedIn.error ? "/preregistro/listo" : "/login",
+    redirectTo: signedIn ? "/preregistro/listo" : "/login",
     ...(devAuto ? { devEmail: email } : {}),
   };
 }
