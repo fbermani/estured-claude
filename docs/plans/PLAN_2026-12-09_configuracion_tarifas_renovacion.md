@@ -16,6 +16,9 @@ Nunca a `main`. Migraciones: se aplican en dev; para prod se dan los links.
 | P6 | Todo lo del módulo «Tarifas» se aplica al instante, sin aprobación del admin, y se audita. |
 | P7 | Logos de medios de pago: se descargan los oficiales. |
 | P8 | Módulo «Tarifas»: el dueño siempre; el staff con `profile.edit`. Sin referencia visual: se diseña sobre el sistema actual. |
+| P9 | Renovación: NO hay pago a la residencia por la plataforma. El estudiante ya vive ahí y le paga en persona, por fuera. Por la plataforma solo se paga el fee de EstuRed: oferta aceptada → fee → el admin confirma → se extiende la estadía y se emite el comprobante. Renta y matrícula se muestran solo como estimación informativa. |
+| P10 | La ficha llama a la matrícula «matrícula anual»: se paga al ingresar y al renovar por un año más. |
+| P11 | Tarifas: con «1 mes de renta», la matrícula usa el precio de la variante elegida. Un mínimo por mes de ingreso solo puede ser igual o menor al general. Si la negociación cambia la fecha de ingreso, matrícula y mínimo se recalculan con el nuevo mes. Aprobadas las propuestas de SPEC §8: base de matrícula en Configuración, promociones por tipo, camas por variante en fase 2, el descuento vigente pasa a los meses hasta su fecha de fin. |
 
 Contradicciones con docs que hay que registrar antes del código (docs/13 §5):
 - DR89 fija el índice en IPC → nuevo DR suma ICL.
