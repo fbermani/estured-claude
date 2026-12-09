@@ -5,6 +5,8 @@ import { notifyStudentRenewalOfferSent } from "@/lib/notifications/notifyStudent
 import { assertResidencePermission } from "@/lib/residences/access";
 import { calculateFeeEstimate } from "@/lib/applications/fee";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
+import { loadRenewalQuotes } from "@/lib/renewals/loadRenewalQuotes";
+import { renewalEnrollmentUsd } from "@/lib/renewals/renewalEnrollment";
 
 export type CreateRenewalOfferResult = { ok: true; renewalOfferId: string } | { ok: false; error: string };
 
@@ -26,11 +28,14 @@ const sameUsd = (a: number, b: number) => Math.round(a * 100) === Math.round(b *
  * tarifa mensual, matrícula y depósito). El precio tiene que ser igual; la matrícula o el depósito, si la oferta trae un monto, también
  * (no cobrar matrícula ni depósito en la renovación no es "fijar" nada, así que `null`/0 no cuentan como cambio). Si no se pueden leer las
  * condiciones vigentes se asume que cambian (falla cerrado: solo pasa el dueño).
+ * DR93 (b): la matrícula que corresponde por año de estadía (`suggestedEnrollmentUsd`, al 100 %) tampoco cuenta como cambio: es la
+ * condición vigente de la residencia para la renovación, no una decisión de precio.
  */
 async function offerChangesCurrentConditions(
   admin: SupabaseClient,
   snapshotId: string | null,
   offered: { monthlyPriceUsd: number; enrollmentOrRenewalFeeUsd: number | null; depositUsd: number | null },
+  suggestedEnrollmentUsd: number | null = null,
 ): Promise<boolean> {
   if (!snapshotId) return true;
   const { data: snapshot, error } = await admin
@@ -42,7 +47,10 @@ async function offerChangesCurrentConditions(
   if (!sameUsd(offered.monthlyPriceUsd, Number(snapshot.monthly_price_usd))) return true;
   const sameOrNone = (offeredUsd: number | null, currentUsd: unknown) =>
     !offeredUsd || (currentUsd != null && sameUsd(offeredUsd, Number(currentUsd)));
-  return !sameOrNone(offered.enrollmentOrRenewalFeeUsd, snapshot.enrollment_fee_usd) || !sameOrNone(offered.depositUsd, snapshot.deposit_usd);
+  const enrollmentOk =
+    sameOrNone(offered.enrollmentOrRenewalFeeUsd, snapshot.enrollment_fee_usd) ||
+    (offered.enrollmentOrRenewalFeeUsd != null && suggestedEnrollmentUsd != null && suggestedEnrollmentUsd > 0 && sameUsd(offered.enrollmentOrRenewalFeeUsd, suggestedEnrollmentUsd));
+  return !enrollmentOk || !sameOrNone(offered.depositUsd, snapshot.deposit_usd);
 }
 
 const ADJUSTMENT_POLICIES = new Set(["monthly", "quarterly", "semiannual", "annual", "none"]);
@@ -107,11 +115,28 @@ export async function createRenewalOffer(
   // hacer el dueño. DR87 (supuesto reversible): antes lo habilitaba `applications.send_adjustment`, que ya no existe; el staff queda sin esa vía.
   const mayChangeConditions = access.membership.role === "owner";
   if (!mayChangeConditions) {
-    const changes = await offerChangesCurrentConditions(admin, (reservation.snapshot_id as string | null) ?? null, {
-      monthlyPriceUsd: params.monthlyPriceUsd,
-      enrollmentOrRenewalFeeUsd: params.enrollmentOrRenewalFeeUsd,
-      depositUsd: params.depositUsd,
-    });
+    // DR93 (b): misma fuente que la sugerencia del formulario (`loadRenewalQuotes`). Si falla, se compara solo contra el snapshot.
+    let suggestedEnrollmentUsd: number | null = null;
+    if (params.enrollmentOrRenewalFeeUsd && params.enrollmentOrRenewalFeeUsd > 0) {
+      const quote = (await loadRenewalQuotes(admin, { reservationIds: [reservation.id] })).get(reservation.id);
+      if (quote) {
+        suggestedEnrollmentUsd = renewalEnrollmentUsd({
+          previousMonths: quote.previousMonths,
+          renewalMonths: params.durationMonths,
+          enrollmentUsd: quote.enrollmentUsd,
+        });
+      }
+    }
+    const changes = await offerChangesCurrentConditions(
+      admin,
+      (reservation.snapshot_id as string | null) ?? null,
+      {
+        monthlyPriceUsd: params.monthlyPriceUsd,
+        enrollmentOrRenewalFeeUsd: params.enrollmentOrRenewalFeeUsd,
+        depositUsd: params.depositUsd,
+      },
+      suggestedEnrollmentUsd,
+    );
     if (changes) return { ok: false, error: RENEWAL_CONDITIONS_PERMISSION_MESSAGE };
   }
 

@@ -16,6 +16,7 @@ import { CreateOfferForm } from "@/app/residence/[residence_id]/renewals/[id]/Cr
 import { SendOfferButton } from "@/app/residence/[residence_id]/renewals/[id]/SendOfferButton";
 import { MarkResidencePaymentReceivedForm } from "@/app/residence/[residence_id]/renewals/[id]/MarkResidencePaymentReceivedForm";
 import { RESIDENCE_OFFER_STATUS_COPY } from "@/lib/renewals/statusCopy";
+import { loadRenewalQuotes } from "@/lib/renewals/loadRenewalQuotes";
 
 export const metadata: Metadata = { title: "Detalle de renovación" };
 export const dynamic = "force-dynamic";
@@ -71,6 +72,22 @@ export default async function ResidenceRenewalDetailPage({
     .eq("reservation_id", reservationId)
     .order("created_at", { ascending: false });
   if (offersError) console.error("[residence/renewals] renewal_offers query failed:", offersError);
+
+  // DR93 (d): «Ya pagué» del estudiante en las renovaciones que esperan el pago (sin datos de cobro: el staff no los ve).
+  const pendingOfferIds = (offers ?? []).filter((o) => o.status === "residence_payment_pending").map((o) => o.id);
+  const reportedAtByOffer = new Map<string, string>();
+  if (pendingOfferIds.length > 0) {
+    const { data: payments, error: paymentsError } = await admin
+      .from("external_residence_payments")
+      .select("renewal_offer_id, status, student_reported_paid_at")
+      .in("renewal_offer_id", pendingOfferIds);
+    if (paymentsError) console.error("[residence/renewals] payments query failed:", paymentsError.code, paymentsError.message);
+    for (const p of (payments ?? []) as { renewal_offer_id: string; status: string; student_reported_paid_at: string | null }[]) {
+      if (p.status === "student_reported_paid" && p.student_reported_paid_at) reportedAtByOffer.set(p.renewal_offer_id, p.student_reported_paid_at);
+    }
+  }
+  // DR93 (b): matrícula sugerida (una por año de estadía, al 100 %). Misma fuente que valida `createRenewalOffer`.
+  const quote = (await loadRenewalQuotes(admin, { reservationIds: [reservationId] })).get(reservationId) ?? null;
 
   const student = reservation.student_profiles as unknown as { first_name: string; last_initial: string } | null;
   const roomType = reservation.room_types as unknown as { name: string } | null;
@@ -133,6 +150,11 @@ export default async function ResidenceRenewalDetailPage({
                     <SendOfferButton offerId={o.id} residenceId={residenceId} reservationId={reservationId} />
                   </PermissionGate>
                 )}
+                {o.status === "residence_payment_pending" && reportedAtByOffer.has(o.id) && (
+                  <p className="mt-4 rounded-field bg-warning-bg px-4 py-3 text-sm text-warning-fg">
+                    El estudiante avisó que pagó el {formatDateTime(reportedAtByOffer.get(o.id) as string)}. Revisá si lo recibiste y confirmalo.
+                  </p>
+                )}
                 {o.status === "residence_payment_pending" && (
                   <PermissionGate allowed={canManage} className="mt-4">
                     <MarkResidencePaymentReceivedForm
@@ -167,6 +189,8 @@ export default async function ResidenceRenewalDetailPage({
             renewalRequestId={request?.status === "created_by_student" || request?.status === "notified_to_residence" ? request.id : null}
             currentMonthlyPriceUsd={Number(snapshot.monthly_price_usd)}
             currentDurationMonths={reservation.initial_duration_months}
+            enrollmentPerYearUsd={quote?.enrollmentUsd ?? null}
+            previousMonths={quote?.previousMonths ?? null}
           />
         </PermissionGate>
       )}

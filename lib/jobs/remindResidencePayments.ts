@@ -28,6 +28,7 @@ import { openResidencePaymentSupportCase } from "@/lib/applications/residencePay
  * residencia), así el segundo evento vuelve a tener sus avisos.
  */
 
+// DR93 (d): las filas de renovaciones (`application_request_id` nulo, 0017) tienen su propio circuito; este job es solo de la reserva inicial.
 const HOUR_MS = 3_600_000;
 const RESIDENCE_REMINDER_HOURS = 24;
 const ADMIN_ALERT_HOURS = 72;
@@ -118,10 +119,11 @@ async function loadApps(admin: SupabaseClient, ids: string[]): Promise<Map<strin
 
 async function runResidenceAndAdmin(admin: SupabaseClient, now: Date, result: RemindResiduePaymentsResult): Promise<void> {
   // Mismos filtros que los índices parciales de 0102: aviso abierto, sin la alerta de 72 h enviada.
-  const reported = await admin.from("external_residence_payments").select(PAYMENT_COLUMNS).eq("status", "student_reported_paid").is("admin_alert_sent_at", null);
+  const reported = await admin.from("external_residence_payments").select(PAYMENT_COLUMNS).not("application_request_id", "is", null).eq("status", "student_reported_paid").is("admin_alert_sent_at", null);
   const issues = await admin
     .from("external_residence_payments")
     .select(PAYMENT_COLUMNS)
+    .not("application_request_id", "is", null)
     .eq("status", "pending")
     .is("student_payment_issue_resolved_at", null)
     .is("admin_alert_sent_at", null);
@@ -171,10 +173,11 @@ async function runResidenceAndAdmin(admin: SupabaseClient, now: Date, result: Re
  * Un pago en `disputed` queda fuera (ya lo atiende Soporte). No cambia ningún estado ni plazo.
  */
 async function runSuperadminEscalation(admin: SupabaseClient, now: Date, result: RemindResiduePaymentsResult): Promise<void> {
-  const reported = await admin.from("external_residence_payments").select(PAYMENT_COLUMNS).eq("status", "student_reported_paid").is("admin_escalated_at", null);
+  const reported = await admin.from("external_residence_payments").select(PAYMENT_COLUMNS).not("application_request_id", "is", null).eq("status", "student_reported_paid").is("admin_escalated_at", null);
   const issues = await admin
     .from("external_residence_payments")
     .select(PAYMENT_COLUMNS)
+    .not("application_request_id", "is", null)
     .eq("status", "pending")
     .is("student_payment_issue_resolved_at", null)
     .is("admin_escalated_at", null);

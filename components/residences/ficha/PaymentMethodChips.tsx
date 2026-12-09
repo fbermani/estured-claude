@@ -14,11 +14,17 @@ const GENERIC_ICON: Record<string, string> = {
  * Medios de pago que ofrece la residencia para la reserva, con logo y nombre. Recibe solo claves y nombres (DR65 (c)): nunca datos
  * de cuenta. Sin medios no dibuja nada.
  */
-export function PaymentMethodChips({ methods }: { methods: readonly OfferedPaymentMethod[] }) {
+export function PaymentMethodChips({
+  methods,
+  title = "Medios de pago de la reserva",
+}: {
+  methods: readonly OfferedPaymentMethod[];
+  title?: string;
+}) {
   if (methods.length === 0) return null;
   return (
     <div className="mt-6 border-t border-line pt-5">
-      <p className="text-sm font-bold text-ink">Medios de pago de la reserva</p>
+      <p className="text-sm font-bold text-ink">{title}</p>
       <ul role="list" className="mt-3 flex list-none flex-wrap gap-2 p-0">
         {methods.map((m) => (
           <li key={m.key} className="flex min-w-0 items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-ink">

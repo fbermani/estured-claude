@@ -12,6 +12,8 @@ import { ExpandableCard } from "@/components/ui/ExpandableCard";
 import { FamilyLinkActions } from "@/app/students/FamilyLinkActions";
 import { FamilyLinkCard } from "@/app/students/profile/FamilyLinkCard";
 import { StartRenewalModal } from "@/app/students/renewals/StartRenewalModal";
+import { loadRenewalQuotes } from "@/lib/renewals/loadRenewalQuotes";
+import type { RenewalQuote } from "@/lib/renewals/renewalQuote";
 import { ModuleCard } from "@/components/ui/ModuleCard";
 import { SpaceList, type SpaceItem } from "@/components/students/SpaceList";
 import { PageHero } from "@/components/ui/PageHero";
@@ -407,6 +409,7 @@ export default async function StudentDashboardPage() {
   let reservation: ReservationRow | null = null;
   let contract: StudentContract | null = null;
   let renewalStatus: { label: string; tone: "amber" | "sage" | "neutral" | "danger" } | null = null;
+  let renewalQuote: RenewalQuote | null = null;
   let completenessPercent = 100;
   let completenessMissing: string[] = [];
   let docsUploadedCount = 0;
@@ -579,6 +582,13 @@ export default async function StudentDashboardPage() {
       }
 
       const admin2 = getSupabaseAdmin();
+      // DR93 (c): cotización del modal «Iniciar renovación» (solo si el botón se muestra).
+      if (admin2 && !renewalStatus) {
+        renewalQuote =
+          (await loadRenewalQuotes(admin2, { reservationIds: [reservation.id], currentRateUsd: new Map([[reservation.id, contract?.currentRateUsd ?? null]]) })).get(
+            reservation.id,
+          ) ?? null;
+      }
       if (admin2 && reservation.residences) {
         const { data: photoRows } = await admin2
           .from("files")
@@ -1065,6 +1075,7 @@ export default async function StudentDashboardPage() {
                     currentEndDateLabel={contractEndLabel}
                     monthlyPriceUsd={contract?.currentRateUsd ?? reservation.application_snapshots?.monthly_price_usd ?? null}
                     minimumStayMonths={reservation.residences?.minimum_stay_months ?? null}
+                    quote={renewalQuote}
                     triggerLabel="Iniciar renovación"
                     triggerVariant="outline"
                   />

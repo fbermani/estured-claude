@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { createRenewalRequest } from "@/lib/renewals/createRenewalRequest";
 import { respondRenewalOffer } from "@/lib/renewals/respondRenewalOffer";
 import { registerRenewalManualFeePayment } from "@/lib/renewals/registerRenewalManualFeePayment";
+import { reportRenewalResidencePaymentPaid } from "@/lib/renewals/reportRenewalResidencePaymentPaid";
 
 export type RenewalFormState = { status: "idle" | "error" | "saved"; message?: string };
 
@@ -78,6 +79,20 @@ export async function registerRenewalFeePaymentAction(
     paymentChannel: String(formData.get("payment_channel") ?? "").trim() || null,
     acknowledgeNoRefund: formData.get("acknowledge_no_refund") === "on",
   });
+  if (!result.ok) return { status: "error", message: result.error };
+
+  revalidatePath(`/students/renewals/${renewalOfferId}`);
+  return { status: "saved" };
+}
+
+/** DR93 (d): «Ya pagué» de la renovación. La validación (dueño de la oferta, estados) vive en el servidor. */
+export async function reportRenewalPaymentPaidAction(renewalOfferId: string, _prev: RenewalFormState): Promise<RenewalFormState> {
+  const sessionUser = await getSessionUser();
+  if (!sessionUser) return { status: "error", message: "Tu sesión expiró." };
+  const admin = getSupabaseAdmin();
+  if (!admin) return { status: "error", message: "No disponible en este momento." };
+
+  const result = await reportRenewalResidencePaymentPaid(admin, { actorUserId: sessionUser.id, renewalOfferId });
   if (!result.ok) return { status: "error", message: result.error };
 
   revalidatePath(`/students/renewals/${renewalOfferId}`);

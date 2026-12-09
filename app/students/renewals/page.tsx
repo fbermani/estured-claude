@@ -9,6 +9,9 @@ import { StartRenewalModal } from "@/app/students/renewals/StartRenewalModal";
 import { formatDateOnly } from "@/lib/students/contractEnd";
 import { loadStudentContracts, type StudentContract } from "@/lib/students/loadStudentContracts";
 import { StayRateNote } from "@/components/students/StayRateNote";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { loadRenewalQuotes } from "@/lib/renewals/loadRenewalQuotes";
+import type { RenewalQuote } from "@/lib/renewals/renewalQuote";
 
 export const metadata: Metadata = { title: "Renovaciones" };
 export const dynamic = "force-dynamic";
@@ -45,6 +48,7 @@ export default async function StudentRenewalsPage() {
   const requestsByReservation = new Map<string, { id: string; status: string }>();
   const offersByReservation = new Map<string, { id: string; status: string }[]>();
   let contracts = new Map<string, StudentContract>();
+  let quotes = new Map<string, RenewalQuote>();
 
   if (supabase && sessionUser) {
     const { data } = await supabase
@@ -67,6 +71,14 @@ export default async function StudentRenewalsPage() {
     );
 
     const ids = reservations.map((r) => r.id);
+    // DR93 (c): cotización del modal. Solo ids de reservas ya leídas con RLS del estudiante.
+    const admin = getSupabaseAdmin();
+    if (admin && ids.length > 0) {
+      quotes = await loadRenewalQuotes(admin, {
+        reservationIds: ids,
+        currentRateUsd: new Map(reservations.map((r) => [r.id, contracts.get(r.id)?.currentRateUsd ?? null])),
+      });
+    }
     if (ids.length > 0) {
       const { data: requests, error: requestsError } = await supabase
         .from("renewal_requests")
@@ -192,6 +204,7 @@ export default async function StudentRenewalsPage() {
                       currentEndDateLabel={contractEndLabel}
                       monthlyPriceUsd={contract?.currentRateUsd ?? r.application_snapshots?.monthly_price_usd ?? null}
                       minimumStayMonths={r.residences?.minimum_stay_months ?? null}
+                      quote={quotes.get(r.id) ?? null}
                       triggerLabel="Iniciar renovación"
                     />
                   )}

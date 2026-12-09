@@ -2,6 +2,14 @@
 
 # EstuRed — Próximos pasos
 
+## Renovación, DR93 (plan 2026-12-09, etapa 4) — 2026-12-09
+
+- [x] DR93 en `docs/00`; modal «Iniciar renovación» (moneda, medios, total, matrícula por año, fee); medio de la reserva inicial congelado al aceptar; «Ya pagué»; datos del fee EstuRed en la oferta. Sin migración. Sin commit.
+- [ ] Verificar en `staging` con un estudiante demo con reserva confirmada (modal, aceptar oferta, «Ya pagué», fee).
+- [ ] Seed demo del circuito (oferta en `residence_payment_pending` con medio congelado y con «Ya pagué»).
+- [ ] **[Dueño]** Definir el monto a pagar a la residencia en la renovación (primer mes, período completo u otro).
+- [ ] Oferta de renovación en pesos para residencias en ARS; alinear el texto «única vez» de la matrícula en la ficha con DR93 (b).
+
 ## Tarifa en pesos o dólares, DR89 — 2026-12-06
 
 - [x] Docs (`00`, `03`, `06`, `08`, `09`) y código en `staging`; migración 0122 aplicada en dev (demos en pesos: `casa-almagro-estudiantes-demo` al día, `casa-san-telmo-demo` con ajuste vencido). Sin commit.

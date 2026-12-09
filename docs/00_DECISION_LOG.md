@@ -2407,3 +2407,27 @@ Modifica DR89 en el punto «Índice fijo: IPC». Protocolo `docs/13` §5: doc pr
 - El aviso para activar push no se puede posponer en el panel admin.
 - El dashboard muestra primero los fees por resolver. El resto va en listas compactas.
 
+
+## DR93 — Renovación: matrícula por año, medios de pago y «Ya pagué» (decisión del dueño, 2026-12-09)
+
+Plan 2026-12-09, etapa 4 (P1, P2). Modifica DR89 en «Renovaciones … se mantienen en USD» y completa `docs/04` §12.4. Protocolo `docs/13` §5.
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR93 (a) | Se mantiene la oferta: la residencia responde con la tarifa vigente o ajustada y el estudiante la acepta (P1). Sin estados nuevos. | decisión del dueño |
+| DR93 (b) | Matrícula en renovación: una por año de estadía. Corresponde cuando la renovación entra en un año nuevo (mes 13, 25…). Siempre al 100 % y solo si la residencia cobra matrícula (P2). | decisión del dueño |
+| DR93 (c) | El modal «Iniciar renovación» muestra la tarifa en la moneda de la residencia (en pesos con «≈ USD», DR89), los medios de pago (solo nombre y logo), el total estimado (renta × meses + matrícula si corresponde) y el fee EstuRed con la fórmula de siempre. | decisión del dueño |
+| DR93 (d) | Al aceptar la oferta se usa el mismo medio de pago de la reserva inicial. El estudiante ve sus datos, informa el pago («Ya pagué»), la residencia confirma y sigue el fee EstuRed como hoy. | decisión del dueño |
+
+**Supuestos reversibles (para revisión del dueño):**
+
+- **Meses acumulados.** Duración inicial de la reserva + duración de las renovaciones confirmadas. Se asume estadía continua; no se calcula por fechas.
+- **Renovación que cruza dos años.** Una renovación de 24 meses que entra en dos años nuevos suma dos matrículas.
+- **Frecuencia «única vez».** P2 vale aunque la residencia haya marcado la matrícula como «única vez» (`enrollment_fee_frequency = 'once'`). Queda pendiente alinear el texto de la ficha («única vez»).
+- **Monto.** La matrícula de renovación es la de lista de hoy (1 mes de tarifa o el valor fijo), sin el descuento de la reserva inicial.
+- **Monto a pagar a la residencia.** No se fija un monto esperado: la pantalla muestra la tarifa y la matrícula de la oferta. Pendiente definir si se paga el primer mes, el período completo u otro monto.
+- **Medio de pago.** Si el medio de la reserva inicial ya no tiene datos aprobados, o la reserva se coordinó por contacto directo, la residencia se comunica con el estudiante para coordinar el pago (como el contacto directo de DR63).
+- **Oferta en USD.** La oferta se sigue cargando y guardando en USD. Mostrarla en pesos para residencias en ARS queda pendiente.
+
+**Migración:** ninguna (reusa `external_residence_payments`: `chosen_method`, `instructions_snapshot`, `student_reported_paid_at`).
+**Estado:** en implementación (2026-12-09).

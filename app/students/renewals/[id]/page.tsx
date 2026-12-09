@@ -10,6 +10,10 @@ import { formatUsd, formatArs, roundArs } from "@/lib/mock/exchange";
 import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
 import { RespondOfferForm } from "@/app/students/renewals/[id]/RespondOfferForm";
 import { RenewalFeePaymentForm } from "@/app/students/renewals/[id]/RenewalFeePaymentForm";
+import { RenewalResidencePaymentCard } from "@/app/students/renewals/[id]/RenewalResidencePaymentCard";
+import { RenewalFeeMethods } from "@/app/students/renewals/[id]/RenewalFeeMethods";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { loadRenewalPaymentView } from "@/lib/renewals/loadRenewalPaymentView";
 
 export const metadata: Metadata = { title: "Detalle de renovación" };
 export const dynamic = "force-dynamic";
@@ -69,6 +73,9 @@ export default async function StudentRenewalOfferDetailPage({
   const badge = STATUS_COPY[offer.status] ?? { label: offer.status, tone: "neutral" as const };
   const canRespond = offer.status === "sent" || offer.status === "viewed";
   const withinDeadline = new Date(offer.acceptance_deadline_at) > new Date();
+  // DR93 (d): datos de cobro (residencia o EstuRed) solo con service role y tras comprobar en la base que es el estudiante de la oferta.
+  const admin = offer.status === "residence_payment_pending" || offer.status === "estured_fee_pending" ? getSupabaseAdmin() : null;
+  const paymentView = admin ? await loadRenewalPaymentView(admin, { userId: sessionUser.id, renewalOfferId: offer.id }) : null;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
@@ -138,10 +145,11 @@ export default async function StudentRenewalOfferDetailPage({
         )}
 
         {offer.status === "residence_payment_pending" && (
-          <p className="mt-4 rounded-field bg-sand-100 px-4 py-3 text-sm text-ink-faint">
-            Pagale directamente a la residencia el monto acordado. Cuando la residencia confirme que lo
-            recibió, vas a poder pagar el fee EstuRed acá mismo.
-          </p>
+          <RenewalResidencePaymentCard offerId={offer.id} view={paymentView?.residence ?? null} />
+        )}
+
+        {offer.status === "estured_fee_pending" && paymentView?.feeMethods && (
+          <RenewalFeeMethods methods={paymentView.feeMethods} amountArs={offer.estimated_estured_fee_ars != null ? Number(offer.estimated_estured_fee_ars) : null} />
         )}
 
         {offer.status === "estured_fee_pending" && feePayment?.status === "pending_payment_method" && (

@@ -14,6 +14,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { LinkRequestSection, type MyLinkRequest } from "@/components/students/LinkRequestSection";
 import { ActivateResidentStayButton } from "@/app/students/residency/ResidencyActions";
 import { StartRenewalModal } from "@/app/students/renewals/StartRenewalModal";
+import { loadRenewalQuotes } from "@/lib/renewals/loadRenewalQuotes";
 import { AmenityGrid } from "@/components/residences/AmenityGrid";
 import { RulesHighlight } from "@/components/residences/RulesHighlight";
 import { CommunityBrowser } from "@/components/residences/CommunityBrowser";
@@ -501,6 +502,11 @@ export default async function StudentResidencyPage({ searchParams }: { searchPar
   const remaining = contract?.daysRemaining ?? 0;
   const contractEndLabel = contract ? formatDateOnly(contract.endDate) : "—";
   const monthlyRate = contract?.currentRateUsd ?? reservation.application_snapshots?.monthly_price_usd ?? null;
+  // DR93 (c): cotización del modal «Iniciar renovación» (solo si el botón se muestra).
+  const renewalQuote =
+    admin && !renewalStatus
+      ? ((await loadRenewalQuotes(admin, { reservationIds: [reservation.id], currentRateUsd: new Map([[reservation.id, contract?.currentRateUsd ?? null]]) })).get(reservation.id) ?? null)
+      : null;
 
   return (
     <div className="tone-student mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
@@ -672,6 +678,7 @@ export default async function StudentResidencyPage({ searchParams }: { searchPar
                 currentEndDateLabel={contractEndLabel}
                 monthlyPriceUsd={monthlyRate}
                 minimumStayMonths={residence?.minimum_stay_months ?? null}
+                quote={renewalQuote}
                 triggerVariant="outline"
                 triggerClassName="shrink-0"
               />

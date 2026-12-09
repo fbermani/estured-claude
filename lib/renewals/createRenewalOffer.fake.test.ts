@@ -207,3 +207,39 @@ describe("createRenewalOffer: cambiar precio, matrícula o depósito es solo del
     expect(await createRenewalOffer(f.client, asStaff)).toEqual({ ok: false, error: RENEWAL_CONDITIONS_PERMISSION_MESSAGE });
   });
 });
+
+describe("createRenewalOffer: la matrícula por año de estadía (DR93 (b)) no es un cambio de condiciones", () => {
+  const withEnrollment = (initialMonths: number) => {
+    const w = world();
+    w.reservations[0] = { ...w.reservations[0], initial_duration_months: initialMonths, room_type_id: "rt-a" };
+    return createInMemorySupabase({
+      ...w,
+      residences: [{ id: RES_A, rate_currency: "USD", enrollment_fee_mode: "manual", enrollment_fee_usd: 250 }],
+      room_types: [{ id: "rt-a", monthly_price_usd: 300 }],
+    });
+  };
+  const asStaff = { ...base, actorUserId: "staff-a", renewalRequestId: null };
+
+  it("12 + 6: el staff puede ofrecer la matrícula al 100 % aunque la reserva inicial no la tuviera", async () => {
+    const f = withEnrollment(12);
+    const r = await createRenewalOffer(f.client, { ...asStaff, enrollmentOrRenewalFeeUsd: 250 });
+    expect(r.ok).toBe(true);
+    expect(f.tables.renewal_offers[0]).toMatchObject({ enrollment_or_renewal_fee_usd: 250 });
+  });
+
+  it("6 + 6: no corresponde matrícula, así que el staff no puede cobrarla", async () => {
+    const f = withEnrollment(6);
+    expect(await createRenewalOffer(f.client, { ...asStaff, enrollmentOrRenewalFeeUsd: 250 })).toEqual({
+      ok: false,
+      error: RENEWAL_CONDITIONS_PERMISSION_MESSAGE,
+    });
+  });
+
+  it("12 + 6 con otro monto de matrícula: sigue siendo solo del dueño", async () => {
+    const f = withEnrollment(12);
+    expect(await createRenewalOffer(f.client, { ...asStaff, enrollmentOrRenewalFeeUsd: 300 })).toEqual({
+      ok: false,
+      error: RENEWAL_CONDITIONS_PERMISSION_MESSAGE,
+    });
+  });
+});
