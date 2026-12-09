@@ -38,7 +38,7 @@ import { parseCustomAmenityDrafts } from "@/lib/residences/customAmenities";
 import { syncCustomAmenities } from "@/lib/residences/customAmenitiesDb";
 import { splitRules, validateTopRules } from "@/lib/residences/topRules";
 import { normalizeRuleItems, parseRuleItems, ruleItemsToSummary, sameRuleItems, type HouseRuleItem } from "@/lib/residences/ruleItems";
-import { validateAgeRange } from "@/lib/residences/age";
+import { validateAgeRange, acceptsMinorsWithAdultMinimum, MINORS_NEED_LOWER_MIN_MESSAGE } from "@/lib/residences/age";
 import { MAX_RESIDENCE_PHOTOS } from "@/lib/residences/photos";
 import { parseOwnFaqField } from "@/lib/residences/ownFaq";
 import {
@@ -354,6 +354,13 @@ export async function saveResidenceProfile(
     if (a.minResidentAge !== 18 || a.maxResidentAge !== null || a.acceptsMinors)
       return { status: "error", message: "Todavía no podemos guardar la edad de los residentes. Probá de nuevo en unos días." };
   }
+  // Acepta menores con mínima de adulto: ningún menor la vería. Solo se frena si la edad cambió en este guardado (lo ya guardado no bloquea).
+  if (
+    acceptsMinorsWithAdultMinimum(conditions.ageRange) &&
+    (conditions.ageRange.minResidentAge !== ((residenceRow?.min_resident_age as number | null) ?? 18) ||
+      conditions.ageRange.acceptsMinors !== (residenceRow?.accepts_minors === true))
+  )
+    return { status: "error", message: MINORS_NEED_LOWER_MIN_MESSAGE };
   if (!ADJUSTMENT_POLICIES.has(conditions.adjustmentPolicy as never))
     return { status: "error", message: "Política de ajuste inválida." };
   if (conditions.depositUsd != null && conditions.enrollmentFeeMode != null)

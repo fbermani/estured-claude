@@ -86,6 +86,15 @@ export function validateAgeRange(input: AgeRangeInput): AgeRangeResult {
   return { ok: true, value: { minResidentAge: min, maxResidentAge: maxParsed, acceptsMinors } };
 }
 
+/** Mensaje cuando la residencia acepta menores pero deja la mínima en 18 o más: ningún menor la vería en la búsqueda. */
+export const MINORS_NEED_LOWER_MIN_MESSAGE =
+  "Marcaste que aceptás menores de 18: poné una edad mínima menor a 18, o desmarcá la opción.";
+
+/** ¿Acepta menores con una mínima de adulto? Combinación contradictoria: el buscador excluye a todo menor por la mínima. */
+export function acceptsMinorsWithAdultMinimum(range: { minResidentAge: number; acceptsMinors: boolean }): boolean {
+  return range.acceptsMinors && range.minResidentAge >= ADULT_AGE;
+}
+
 /** Texto público del rango, p. ej. "Desde 18 años", "De 18 a 30 años". */
 export function describeAgeRange(rule: ResidenceAgeRule): string {
   const min = rule.minResidentAge ?? ADULT_AGE;

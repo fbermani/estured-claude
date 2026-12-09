@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { ageAtDate, ageRangeNotice, describeAgeRange, residenceAcceptsAge, validateAgeRange } from "@/lib/residences/age";
+import { acceptsMinorsWithAdultMinimum, ageAtDate, ageRangeNotice, describeAgeRange, residenceAcceptsAge, validateAgeRange } from "@/lib/residences/age";
 import { parseIngresoParam } from "@/lib/residences/studentAge";
 
 describe("ageAtDate", () => {
@@ -64,6 +64,10 @@ describe("validateAgeRange", () => {
     expect(validateAgeRange({ minAge: 18.5, maxAge: null, acceptsMinors: false }).ok).toBe(false);
     expect(validateAgeRange({ minAge: "abc", maxAge: null, acceptsMinors: false }).ok).toBe(false);
     expect(validateAgeRange({ minAge: 5, maxAge: null, acceptsMinors: true }).ok).toBe(false);
+    // Aceptar menores con mínima 18 deja afuera a los menores en la búsqueda: el guardado lo rechaza si cambió la edad.
+    expect(acceptsMinorsWithAdultMinimum({ minResidentAge: 18, acceptsMinors: true })).toBe(true);
+    expect(acceptsMinorsWithAdultMinimum({ minResidentAge: 16, acceptsMinors: true })).toBe(false);
+    expect(acceptsMinorsWithAdultMinimum({ minResidentAge: 18, acceptsMinors: false })).toBe(false);
   });
 });
 
