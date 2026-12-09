@@ -7,6 +7,11 @@ import {
   displayRate,
   formatAdjustmentMonth,
   parseRateCurrency,
+  parseRateAdjustmentIndex,
+  rateAdjustmentIndexLabel,
+  monthYearToIso,
+  adjustmentSummaryLine,
+  rateNoticeBullets,
 } from "./rateDisplay";
 
 describe("displayRate", () => {
@@ -72,5 +77,36 @@ describe("etiquetas", () => {
   it("parseRateCurrency", () => {
     expect(parseRateCurrency("ARS")).toBe("ARS");
     expect(parseRateCurrency("otra")).toBe("USD");
+  });
+});
+
+describe("DR92: índice de ajuste", () => {
+  it("whitelist: solo ipc/icl, el resto cae en IPC", () => {
+    expect(parseRateAdjustmentIndex("icl")).toBe("icl");
+    expect(parseRateAdjustmentIndex("ipc")).toBe("ipc");
+    expect(parseRateAdjustmentIndex("ICL")).toBe("ipc");
+    expect(parseRateAdjustmentIndex(null)).toBe("ipc");
+    expect(parseRateAdjustmentIndex("x'; drop")).toBe("ipc");
+  });
+  it("etiqueta", () => {
+    expect(rateAdjustmentIndexLabel("icl")).toBe("ICL");
+    expect(rateAdjustmentIndexLabel(undefined)).toBe("IPC");
+  });
+  it("monthYearToIso guarda el día 1 y valida", () => {
+    expect(monthYearToIso(3, 2027)).toBe("2027-03-01");
+    expect(monthYearToIso("12", "2026")).toBe("2026-12-01");
+    expect(monthYearToIso(13, 2027)).toBeNull();
+    expect(monthYearToIso(3, 1999)).toBeNull();
+  });
+  it("línea pública", () => {
+    expect(adjustmentSummaryLine({ policy: "quarterly", index: "icl", nextOn: "2027-03-01" })).toBe("Ajusta por ICL cada 3 meses · próximo ajuste: mar 2027");
+    expect(adjustmentSummaryLine({ policy: "semiannual" })).toBe("Ajusta por IPC cada 6 meses");
+    expect(adjustmentSummaryLine({ policy: "none" })).toBeNull();
+  });
+  it("aviso usa el índice y sigue nulo en USD", () => {
+    const n = rateNoticeBullets({ currency: "ARS", policy: "quarterly", nextOn: "2027-03-01", today: "2026-12-09", index: "icl" });
+    expect(n?.label).toBe("Ajusta por ICL");
+    expect(n?.bullets).toContain("Ajusta por ICL cada 3 meses.");
+    expect(rateNoticeBullets({ currency: "USD", policy: "quarterly", nextOn: null, today: "2026-12-09", index: "icl" })).toBeNull();
   });
 });

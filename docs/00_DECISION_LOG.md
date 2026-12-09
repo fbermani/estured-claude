@@ -2373,6 +2373,21 @@ Decisión del dueño. Modifica `docs/00` §13.1 y `docs/03` §8.1: la residencia
 **Migración:** `0122_rate_currency.sql` (`rate_currency`, `rate_next_adjustment_on`).
 **Estado:** en implementación (2026-12-06).
 
+## DR92 — Ajuste de tarifa en pesos: IPC o ICL (decisión del dueño, 2026-12-09)
+
+Modifica DR89 en el punto «Índice fijo: IPC». Protocolo `docs/13` §5: doc primero, código después.
+
+- La residencia con tarifa en pesos elige el índice de ajuste: IPC o ICL.
+- Indica también cada cuánto ajusta (`adjustment_policy`) y el mes del próximo ajuste (`rate_next_adjustment_on`, se guarda el día 1 del mes).
+- Los tres datos se cargan en la configuración, debajo de «¿En qué moneda publicás tu tarifa?». Solo con moneda ARS. Con USD no hay índice.
+- Los montos en pesos se redondean a múltiplos de 500 (DR89 (c)). Sin recálculo automático: la residencia carga el valor nuevo al ajustar.
+- Copy público: «Ajusta por IPC|ICL cada N meses · próximo ajuste: mes año».
+- Sin índice guardado se asume IPC (compatibilidad).
+- Cambios del índice se auditan en `tariff_change_logs` con valor anterior y nuevo.
+
+**Migración:** `0125_rate_adjustment_index.sql` (`rate_adjustment_index`).
+**Estado:** en implementación (2026-12-09).
+
 ## DR90 — Pantalla de pago del fee: sin casilla (decisión del dueño, 2026-12-06)
 
 - La política del fee se muestra una sola vez, bajo «Ya pagué». Tocar el botón equivale a aceptar.

@@ -133,16 +133,24 @@ async function loadCatalogResidencesUncached(
     longitude?: number | string | null;
     rate_currency?: string | null;
     rate_next_adjustment_on?: string | null;
+    rate_adjustment_index?: string | null;
     adjustment_policy?: string | null;
   };
   let residences: CatalogRow[] | null = null;
-  const withAge = await admin
+  const baseCols = "id, slug, name, public_area, description, min_resident_age, max_resident_age, accepts_minors, latitude, longitude, rate_currency, rate_next_adjustment_on, adjustment_policy";
+  let withAge = await admin
     .from("residences")
-    .select(
-      "id, slug, name, public_area, description, min_resident_age, max_resident_age, accepts_minors, latitude, longitude, rate_currency, rate_next_adjustment_on, adjustment_policy",
-    )
+    .select(`${baseCols}, rate_adjustment_index`)
     .eq("status", "verified_active")
     .order("created_at", { ascending: false });
+  if (withAge.error && isMissingColumnError(withAge.error)) {
+    // Sin la migración 0125 (DR92): se reintenta sin el índice de ajuste (se asume IPC).
+    withAge = (await admin
+      .from("residences")
+      .select(baseCols)
+      .eq("status", "verified_active")
+      .order("created_at", { ascending: false })) as typeof withAge;
+  }
   if (!withAge.error) {
     residences = withAge.data as CatalogRow[];
   } else if (!isMissingColumnError(withAge.error)) {
@@ -483,6 +491,7 @@ async function loadCatalogResidencesUncached(
               : {}),
             adjustmentPolicy: r.adjustment_policy ?? null,
             rateNextAdjustmentOn: r.rate_next_adjustment_on ?? null,
+            rateAdjustmentIndex: r.rate_adjustment_index ?? null,
           }
         : {}),
       ...(priceFromListUsd != null && cardPrice.promotionPercent != null

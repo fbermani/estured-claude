@@ -28,7 +28,7 @@ import {
   type RoomTypeEditInput,
 } from "@/lib/residences/profileEdits";
 import { logTariffChange } from "@/lib/residences/tariffLog";
-import { parseRateCurrency, type RateCurrency } from "@/lib/pricing/rateDisplay";
+import { monthYearToIso, parseRateAdjustmentIndex, rateAdjustmentIndexLabel, type RateAdjustmentIndex, parseRateCurrency, type RateCurrency } from "@/lib/pricing/rateDisplay";
 import { roundArs } from "@/lib/mock/exchange";
 import { amenityDetailsFromForm, normalizeAmenityLists, parseAmenityDetails, allowedAmenities } from "@/lib/residences/amenityDetails";
 import { SUBMITTABLE_RESIDENCE_STATUSES, VERIFICATION_STATUSES_RESET_ON_SUBMIT, isMissingColumnError, isResubmission } from "@/lib/residences/changesRequest";
@@ -107,6 +107,8 @@ interface ConditionsInput {
   /** DR89 (migración 0122): moneda en que la residencia anuncia su tarifa y fecha (opcional) del próximo ajuste por IPC. */
   rateCurrency: RateCurrency;
   rateNextAdjustmentOn: string | null;
+  /** DR92: índice de ajuste (solo con moneda ARS); `null` con USD. */
+  rateAdjustmentIndex: RateAdjustmentIndex | null;
   /** Pago inicial para reservar (D7/H08): se valida con `parseInitialPaymentInput`. */
   initialPayment: InitialPaymentConfig;
   enrollmentFeeMode: "one_month" | "manual" | null;
@@ -157,8 +159,9 @@ function parseConditions(raw: string): ConditionsInput | { error: string } | nul
       rateCurrency: parseRateCurrency(c.rateCurrency),
       rateNextAdjustmentOn:
         parseRateCurrency(c.rateCurrency) === "ARS" && /^\d{4}-\d{2}-\d{2}$/.test(String(c.rateNextAdjustmentOn ?? ""))
-          ? String(c.rateNextAdjustmentOn)
+          ? (monthYearToIso(String(c.rateNextAdjustmentOn).slice(5, 7), String(c.rateNextAdjustmentOn).slice(0, 4)) ?? null)
           : null,
+      rateAdjustmentIndex: parseRateCurrency(c.rateCurrency) === "ARS" ? parseRateAdjustmentIndex(c.rateAdjustmentIndex) : null,
       initialPayment: initialPayment.value,
       enrollmentFeeMode: mode,
       enrollmentFeeUsd:
@@ -500,6 +503,8 @@ export async function saveResidenceProfile(
         adjustment_policy: conditions.adjustmentPolicy,
         rate_currency: conditions.rateCurrency,
         rate_next_adjustment_on: conditions.rateNextAdjustmentOn,
+        // DR92: tolera la migración 0125 ausente (sin la columna, el índice no se guarda y se asume IPC).
+        ...("rate_adjustment_index" in (residenceRow ?? {}) ? { rate_adjustment_index: conditions.rateAdjustmentIndex } : {}),
         reservation_initial_payment_mode: conditions.initialPayment.mode,
         reservation_initial_payment_usd:
           conditions.initialPayment.mode === "custom_usd" ? conditions.initialPayment.customUsd : null,
@@ -618,6 +623,18 @@ export async function saveResidenceProfile(
         oldValue: residenceRow?.adjustment_policy ?? null,
         newValue: conditions.adjustmentPolicy,
       }),
+      // DR92: solo con la columna presente; antes y después se muestran como «IPC»/«ICL» (null = sin índice, tarifa en USD).
+      ...("rate_adjustment_index" in (residenceRow ?? {})
+        ? [
+            logTariffChange(admin, {
+              residenceId,
+              changedByUserId: sessionUser.id,
+              fieldName: "rate_adjustment_index",
+              oldValue: residenceRow?.rate_currency === "ARS" ? rateAdjustmentIndexLabel(residenceRow?.rate_adjustment_index) : null,
+              newValue: conditions.rateAdjustmentIndex ? rateAdjustmentIndexLabel(conditions.rateAdjustmentIndex) : null,
+            }),
+          ]
+        : []),
 
       logTariffChange(admin, {
         residenceId,

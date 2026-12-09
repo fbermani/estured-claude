@@ -223,7 +223,7 @@ export async function FichaView({
   const rateIsArs = rateCurrency === "ARS";
   const promotedArs = (rt: (typeof roomTypes)[number]) => applyPromotion(Number(rt.monthly_price_ars), rt.promotion?.discountPercent);
   const rateNotice = rateIsArs
-    ? rateNoticeBullets({ currency: "ARS", policy: residence.adjustment_policy, nextOn: residence.rate_next_adjustment_on, today: todayIso() })
+    ? rateNoticeBullets({ currency: "ARS", policy: residence.adjustment_policy, nextOn: residence.rate_next_adjustment_on, index: residence.rate_adjustment_index as string | null | undefined, today: todayIso() })
     : null;
   const fichaTypes: FichaRoomType[] = roomTypes.map((rt) => ({
     id: rt.id,

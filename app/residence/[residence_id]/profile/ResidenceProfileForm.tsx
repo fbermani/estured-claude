@@ -100,6 +100,8 @@ export interface ConditionsDraft {
   rateCurrency: "USD" | "ARS";
   /** DR89: fecha (YYYY-MM-DD, opcional) del próximo ajuste por IPC; solo con tarifa en pesos. */
   rateNextAdjustmentOn: string;
+  /** DR92: índice de ajuste de la tarifa en pesos. */
+  rateAdjustmentIndex: "ipc" | "icl";
   /** Pago inicial para reservar (D7/H08, migración 0041): primer mes, monto fijo en USD o solo la matrícula (DR18 t3). */
   initialPaymentMode: "one_month" | "custom_usd" | "enrollment_only" | "deposit_only";
   initialPaymentUsd: number | "";
@@ -703,6 +705,7 @@ export function ResidenceProfileForm({
               adjustmentPolicy: conditions.adjustmentPolicy,
               rateCurrency: conditions.rateCurrency,
               rateNextAdjustmentOn: conditions.rateNextAdjustmentOn,
+              rateAdjustmentIndex: conditions.rateAdjustmentIndex,
               initialPaymentMode: conditions.initialPaymentMode,
               initialPaymentUsd: conditions.initialPaymentMode === "custom_usd" ? conditions.initialPaymentUsd : null,
               enrollmentFeeMode: conditions.enrollmentEnabled ? conditions.enrollmentFeeMode : null,
@@ -979,9 +982,69 @@ export function ResidenceProfileForm({
               </div>
               <p className="mt-2 text-xs text-ink-soft">
                 {conditions.rateCurrency === "ARS"
-                  ? "Cargás tu tarifa en pesos y se paga en pesos. Los estudiantes ven el equivalente en dólares como referencia, y podés indicar cada cuánto ajustás por IPC."
+                  ? "Cargás tu tarifa en pesos, en múltiplos de $500, y se paga en pesos. Los estudiantes ven el equivalente en dólares como referencia."
                   : "Cargás tu tarifa en dólares. Los estudiantes ven el equivalente en pesos como referencia."}
               </p>
+              {conditions.rateCurrency === "ARS" && (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <Select
+                    label="Índice de ajuste"
+                    value={conditions.rateAdjustmentIndex}
+                    onChange={(e) => updateConditions({ rateAdjustmentIndex: e.target.value === "icl" ? "icl" : "ipc" })}
+                    hint="IPC (inflación) o ICL (Índice para Contratos de Locación)."
+                  >
+                    <option value="ipc">IPC</option>
+                    <option value="icl">ICL</option>
+                  </Select>
+                  <Select
+                    label="Ajustás cada"
+                    value={conditions.adjustmentPolicy}
+                    onChange={(e) => updateConditions({ adjustmentPolicy: e.target.value })}
+                  >
+                    {ADJUSTMENT_POLICY_OPTIONS.map((a) => (
+                      <option key={a.value} value={a.value}>
+                        {a.label}
+                      </option>
+                    ))}
+                  </Select>
+                  {conditions.adjustmentPolicy !== "none" && (
+                    <>
+                      <Select
+                        label="Mes del próximo ajuste (opcional)"
+                        value={conditions.rateNextAdjustmentOn ? String(Number(conditions.rateNextAdjustmentOn.slice(5, 7))) : ""}
+                        onChange={(e) => {
+                          const m = e.target.value;
+                          const y = conditions.rateNextAdjustmentOn ? conditions.rateNextAdjustmentOn.slice(0, 4) : String(new Date().getFullYear());
+                          updateConditions({ rateNextAdjustmentOn: m ? `${y}-${m.padStart(2, "0")}-01` : "" });
+                        }}
+                        hint="Si el mes pasa y no actualizaste la tarifa, tu ficha muestra «Ajuste vencido»."
+                      >
+                        <option value="">Sin definir</option>
+                        {["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"].map((n, i) => (
+                          <option key={n} value={i + 1}>
+                            {n}
+                          </option>
+                        ))}
+                      </Select>
+                      {conditions.rateNextAdjustmentOn && (
+                        <Select
+                          label="Año"
+                          value={conditions.rateNextAdjustmentOn.slice(0, 4)}
+                          onChange={(e) => updateConditions({ rateNextAdjustmentOn: `${e.target.value}-${conditions.rateNextAdjustmentOn.slice(5, 7)}-01` })}
+                        >
+                          {Array.from(new Set([new Date().getFullYear(), new Date().getFullYear() + 1, new Date().getFullYear() + 2, Number(conditions.rateNextAdjustmentOn.slice(0, 4))]))
+                            .sort((a, b) => a - b)
+                            .map((y) => (
+                              <option key={y} value={y}>
+                                {y}
+                              </option>
+                            ))}
+                        </Select>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
             </fieldset>
             <div className="mt-4 space-y-4">
               {roomTypes.map((rt, i) => (
@@ -1138,25 +1201,18 @@ export function ResidenceProfileForm({
                   </option>
                 ))}
               </Select>
-              <Select
-                label={conditions.rateCurrency === "ARS" ? "Ajuste por IPC cada" : "Ajuste cada"}
-                value={conditions.adjustmentPolicy}
-                onChange={(e) => updateConditions({ adjustmentPolicy: e.target.value })}
-              >
-                {ADJUSTMENT_POLICY_OPTIONS.map((a) => (
-                  <option key={a.value} value={a.value}>
-                    {a.label}
-                  </option>
-                ))}
-              </Select>
-              {conditions.rateCurrency === "ARS" && conditions.adjustmentPolicy !== "none" && (
-                <Input
-                  label="Próximo ajuste (opcional)"
-                  type="date"
-                  value={conditions.rateNextAdjustmentOn}
-                  onChange={(e) => updateConditions({ rateNextAdjustmentOn: e.target.value })}
-                  hint="Si la fecha pasa y no actualizaste la tarifa, tu ficha muestra «Ajuste vencido»."
-                />
+              {conditions.rateCurrency !== "ARS" && (
+                <Select
+                  label="Ajuste cada"
+                  value={conditions.adjustmentPolicy}
+                  onChange={(e) => updateConditions({ adjustmentPolicy: e.target.value })}
+                >
+                  {ADJUSTMENT_POLICY_OPTIONS.map((a) => (
+                    <option key={a.value} value={a.value}>
+                      {a.label}
+                    </option>
+                  ))}
+                </Select>
               )}
             </div>
 

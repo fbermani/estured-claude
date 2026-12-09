@@ -68,6 +68,8 @@ export interface Residence {
   /** DR89: ajuste por IPC (solo tarifas en pesos): periodicidad (`adjustment_policy`) y fecha ISO del próximo ajuste. */
   adjustmentPolicy?: string | null;
   rateNextAdjustmentOn?: string | null;
+  /** DR92: índice de ajuste (`ipc` | `icl`); ausente = IPC. */
+  rateAdjustmentIndex?: string | null;
   /** Promoción vigente en el tipo más barato (DR18 t4): tarifa de lista («antes») y %. Sin promoción no existen. */
   priceFromListUsd?: number;
   promotionPercent?: number;

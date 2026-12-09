@@ -49,6 +49,20 @@ export function displayRate(input: { currency: RateCurrency; amount: number; ars
   return { usd, ars: roundArs(usdToArs(usd, arsPerUsd)), currency, usdDerived: false, arsDerived: true };
 }
 
+/** DR92: índice por el que ajusta una tarifa en pesos. Sin valor guardado se asume IPC. */
+export type RateAdjustmentIndex = "ipc" | "icl";
+
+export const RATE_ADJUSTMENT_INDEXES: readonly RateAdjustmentIndex[] = ["ipc", "icl"];
+
+/** Whitelist: cualquier valor desconocido o vacío cae en IPC. */
+export function parseRateAdjustmentIndex(value: unknown): RateAdjustmentIndex {
+  return value === "icl" ? "icl" : "ipc";
+}
+
+export function rateAdjustmentIndexLabel(value: unknown): "IPC" | "ICL" {
+  return parseRateAdjustmentIndex(value) === "icl" ? "ICL" : "IPC";
+}
+
 export type AdjustmentState = "none" | "ok" | "soon" | "overdue";
 
 /** Días de anticipación para avisar «Ajusta pronto». */
@@ -102,17 +116,39 @@ export function rateNoticeBullets(input: {
   policy: string | null | undefined;
   nextOn: string | null | undefined;
   today: string;
+  index?: string | null;
 }): { label: string; tone: "info" | "warning"; bullets: string[] } | null {
   const state = adjustmentState(input);
   if (state === "none") return null;
   const every = adjustmentEveryLabel(input.policy);
+  const idx = rateAdjustmentIndexLabel(input.index);
   const next = formatAdjustmentMonth(input.nextOn);
   const bullets = ["La residencia anuncia su tarifa en pesos y se paga en pesos."];
-  if (every) bullets.push(`Ajusta por IPC ${every}.`);
+  if (every) bullets.push(`Ajusta por ${idx} ${every}.`);
   if (state === "overdue") {
     bullets.push(`El ajuste previsto${next ? ` para ${next}` : ""} ya pasó: confirmá con la residencia el valor vigente.`);
     return { label: "Ajuste vencido", tone: "warning", bullets };
   }
   if (next) bullets.push(`Próximo ajuste: ${next}.`);
-  return { label: "Ajusta por IPC", tone: "info", bullets };
+  return { label: `Ajusta por ${idx}`, tone: "info", bullets };
+}
+
+/** «mar 2027» → `2027-03-01` (se guarda el día 1 del mes); `null` si el mes o el año no son válidos. */
+export function monthYearToIso(month: number | string, year: number | string): string | null {
+  const m = Number(month);
+  const y = Number(year);
+  if (!Number.isInteger(m) || !Number.isInteger(y) || m < 1 || m > 12 || y < 2000 || y > 2100) return null;
+  return `${y}-${String(m).padStart(2, "0")}-01`;
+}
+
+/** Línea pública corta: «Ajusta por IPC cada 3 meses · próximo ajuste: mar 2027». `null` si no hay ajuste. */
+export function adjustmentSummaryLine(input: {
+  policy: string | null | undefined;
+  index?: string | null;
+  nextOn?: string | null;
+}): string | null {
+  const every = adjustmentEveryLabel(input.policy);
+  if (!every) return null;
+  const next = formatAdjustmentMonth(input.nextOn);
+  return `Ajusta por ${rateAdjustmentIndexLabel(input.index)} ${every}${next ? ` · próximo ajuste: ${next}` : ""}`;
 }

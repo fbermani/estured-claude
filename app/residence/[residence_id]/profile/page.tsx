@@ -225,6 +225,7 @@ export default async function ResidenceProfilePage({
           adjustmentPolicy: residence.adjustment_policy ?? "quarterly",
           rateCurrency: residence.rate_currency === "ARS" ? "ARS" : "USD",
           rateNextAdjustmentOn: residence.rate_next_adjustment_on ?? "",
+          rateAdjustmentIndex: residence.rate_adjustment_index === "icl" ? "icl" : "ipc",
           initialPaymentMode: initialPayment.mode,
           initialPaymentUsd: initialPayment.customUsd ?? "",
           enrollmentEnabled: residence.enrollment_fee_mode != null,

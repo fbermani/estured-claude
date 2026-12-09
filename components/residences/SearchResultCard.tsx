@@ -90,7 +90,7 @@ export function SearchResultCard({
   const fromArs = arsNative ? (residence.priceFromArs ?? usdToArsRounded(residence.priceFromUsd, arsPerUsd)) : usdToArsRounded(residence.priceFromUsd, arsPerUsd);
   const listArs = residence.priceFromListUsd != null ? (arsNative ? (residence.priceFromListArs ?? usdToArsRounded(residence.priceFromListUsd, arsPerUsd)) : usdToArsRounded(residence.priceFromListUsd, arsPerUsd)) : null;
   const rateNotice = arsNative
-    ? rateNoticeBullets({ currency: "ARS", policy: residence.adjustmentPolicy, nextOn: residence.rateNextAdjustmentOn, today: todayIso() })
+    ? rateNoticeBullets({ currency: "ARS", policy: residence.adjustmentPolicy, nextOn: residence.rateNextAdjustmentOn, index: residence.rateAdjustmentIndex, today: todayIso() })
     : null;
 
   // Edad de residentes (solo vista lista): «De 18 a 30 años» / «Desde 18 años».
