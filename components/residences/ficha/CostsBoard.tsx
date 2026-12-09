@@ -5,6 +5,7 @@ import { PaymentSteps } from "@/components/residences/ficha/PaymentSteps";
 import { SealOnView } from "@/components/residences/ficha/SealOnView";
 import { AmenityGrid } from "@/components/residences/AmenityGrid";
 import { getServiceIcon } from "@/lib/residences/amenityIcons";
+import type { OfferedPaymentMethod } from "@/lib/residences/offeredPaymentMethods";
 import type { PaidSeparately } from "@/lib/residences/fichaCosts";
 
 /** Escritorio: servicios a la vista en «Incluido en el precio»; el resto se resume en «y N más» con enlace a «Vivir acá», donde están todos. */
@@ -19,7 +20,7 @@ const MAX_INCLUDED = 8;
  * En móvil (< 768 px) «Vivir acá» muestra solo las áreas comunes: acá van TODOS los servicios, en dos columnas, con el detalle al tocar.
  * `paid`: lo arma `buildPaidSeparately`. Todo monto en USD trae su referencia en ARS con `ExchangeRateNote`.
  */
-export function CostsBoard({ included, paid, residenceName }: { included: string[]; paid: PaidSeparately; residenceName: string }) {
+export function CostsBoard({ included, paid, residenceName, paymentMethods = [] }: { included: string[]; paid: PaidSeparately; residenceName: string; paymentMethods?: readonly OfferedPaymentMethod[] }) {
   const shown = included.slice(0, MAX_INCLUDED);
   const hidden = included.length - shown.length;
   const detailed = included.map((name) => ({ name, ...getServiceIcon(name) }));
@@ -120,7 +121,7 @@ export function CostsBoard({ included, paid, residenceName }: { included: string
       </section>
 
       <section aria-labelledby="costs-steps" className="rounded-card border-[1.5px] border-line bg-paper p-5 shadow-card min-[700px]:col-span-2 min-[700px]:px-6">
-        <PaymentSteps headingId="costs-steps" />
+        <PaymentSteps headingId="costs-steps" methods={paymentMethods} />
       </section>
     </div>
   );

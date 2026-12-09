@@ -77,17 +77,20 @@ export function ProfileReadinessChecklist({
   }
 
   return (
-    <>
-      <h3 className="font-bold text-ink">Fortaleza del Perfil</h3>
+    <details open className="group">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest [&::-webkit-details-marker]:hidden">
+        <h3 className="font-bold text-ink">Fortaleza del Perfil</h3>
+        <span className="ml-auto text-sm font-bold tabular-nums text-forest-700">{percent}%</span>
+        <Icon name="expand_more" className="shrink-0 text-xl text-ink-soft motion-safe:transition-transform group-open:rotate-180" />
+      </summary>
       <div className="mt-2">{bar}</div>
-      <p className="mt-1 text-right text-sm font-bold tabular-nums text-forest-700">{percent}%</p>
-      <p role="status" className={`mt-2 rounded-field px-3 py-2 text-sm font-semibold ${ready ? "bg-forest-tint text-forest-700" : "bg-sand-100 text-ink"}`}>
+      <p role="status" className={`mt-3 rounded-field px-3 py-2 text-sm font-semibold ${ready ? "bg-forest-tint text-forest-700" : "bg-sand-100 text-ink"}`}>
         {headline}
       </p>
       <p className="mt-3 mb-2 text-xs font-semibold text-ink-soft">
         Requisitos para enviar: {done} de {required.length}
       </p>
       {list}
-    </>
+    </details>
   );
 }

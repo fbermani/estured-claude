@@ -39,6 +39,8 @@ export type ResidenceTeamEvent = "new_application" | "new_waitlist_entry" | "new
   // DR81 (e), (g), Ola 3: plazo de respuesta por vencer (S7) y propuesta de ajuste vencida (S18).
   | "application_response_expiring"
   | "application_offer_expired"
+  // Etapa 2b: el estudiante canceló su solicitud. Sin nombre ni motivo.
+  | "application_cancelled_by_student"
   // DR81 (i), (j), (k), Ola 4: fee en revisión (F-6), plazo del fee reabierto (F-9), fee pagado con la reserva sin confirmar (F-10),
   // reserva cancelada (F-14, sin decir por qué) y ofertas de renovación por vencer, aceptada o rechazada (R4, R5).
   | "reservation_fee_in_review"
@@ -104,6 +106,7 @@ export const PERMISSION_BY_EVENT: Partial<Record<ResidenceTeamEvent, ResidencePe
   application_contact_expiring: "applications.review_contact",
   application_response_expiring: "applications.review_contact",
   application_offer_expired: "applications.review_contact",
+  application_cancelled_by_student: "applications.review_contact",
   // DR81 Ola 4: el fee y la cancelación de una reserva los ve quien tiene `payments.residence` (igual que el fee confirmado o vencido).
   reservation_fee_in_review: "payments.residence",
   reservation_fee_reopened: "payments.residence",
@@ -144,6 +147,7 @@ export const CATEGORY_BY_EVENT: Record<ResidenceTeamEvent, NotificationCategory>
   application_contact_expiring: "deadlines",
   application_response_expiring: "deadlines",
   application_offer_expired: "deadlines",
+  application_cancelled_by_student: "requests_reservations",
   reservation_fee_in_review: "payments_fee",
   reservation_fee_reopened: "deadlines",
   reservation_fee_paid_unconfirmed: "payments_fee",
@@ -183,6 +187,7 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
   application_contact_expiring: "application_requests",
   application_response_expiring: "application_requests",
   application_offer_expired: "application_requests",
+  application_cancelled_by_student: "application_requests",
   reservation_fee_in_review: "application_requests",
   reservation_fee_reopened: "application_requests",
   reservation_fee_paid_unconfirmed: "application_requests",
@@ -206,6 +211,7 @@ function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: strin
     case "application_contact_expiring":
     case "application_response_expiring":
     case "application_offer_expired":
+    case "application_cancelled_by_student":
     case "reservation_fee_confirmed":
     case "reservation_fee_expired":
     case "reservation_fee_in_review":
@@ -365,6 +371,14 @@ export function buildResidenceTeamMessage(
         body: "Todavía podés responderla desde la solicitud antes de que se cierre por plazo. La solicitud está sujeta a confirmación de tu parte.",
         subject: "EstuRed: una solicitud vence en 24 horas",
         intro: `Una solicitud en ${residenceName} vence en 24 horas. Podés responderla desde la solicitud antes de que se cierre por plazo.`,
+        cta: "Ver la solicitud",
+      };
+    case "application_cancelled_by_student":
+      return {
+        title: `Una solicitud en ${residenceName} fue cancelada`,
+        body: "La persona canceló su solicitud. No hace falta que hagas nada.",
+        subject: "EstuRed: una solicitud fue cancelada",
+        intro: `Una solicitud en ${residenceName} fue cancelada por la persona que la envió. No hace falta que hagas nada.`,
         cta: "Ver la solicitud",
       };
     case "application_offer_expired":

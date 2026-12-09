@@ -52,6 +52,7 @@ import {
   type StayDocumentKey,
 } from "@/lib/residences/stayDocuments";
 import { CompleteFichaDialog } from "@/app/residence/[residence_id]/profile/CompleteFichaDialog";
+import { CollapsibleProfileCard, OpenCollapsedOnAnchor } from "@/app/residence/[residence_id]/profile/CollapsibleProfileCard";
 import { ProfilePreviewCard } from "@/app/residence/[residence_id]/profile/ProfilePreviewCard";
 import { buildCompletionPanel } from "@/lib/residences/completionPanel";
 import type { AvailabilityMode } from "@/types/domain";
@@ -64,7 +65,7 @@ import type { ReservationCollectionConfig } from "@/lib/residences/reservationCo
 import type { FaqProfileSummary } from "@/lib/faq/profileSummary";
 import type { OwnFaqItem } from "@/lib/residences/ownFaq";
 import { PhotoMetaManager, type PhotoMetaItem } from "@/app/residence/[residence_id]/profile/PhotoMetaManager";
-import { PromotionsManager, type PromotionItem } from "@/app/residence/[residence_id]/profile/PromotionsManager";
+import type { PromotionItem } from "@/app/residence/[residence_id]/profile/PromotionsManager";
 import {
   DEPOSIT_OPTIONS,
   ENROLLMENT_DISCOUNT_PRESETS,
@@ -250,14 +251,14 @@ const PROFILE_SECTIONS = [
   { id: "perfil-edad", label: "Edad" },
   { id: "perfil-servicios", label: "Servicios" },
   { id: "perfil-areas", label: "Áreas comunes" },
+  { id: "perfil-habitaciones", label: "Habitaciones" },
+  { id: "perfil-condiciones", label: "Condiciones" },
+  { id: "perfil-cobro", label: "Cobro" },
   { id: "perfil-reglas", label: "Reglas" },
   { id: "perfil-faq", label: "Preguntas" },
   { id: "perfil-universidades", label: "Universidades" },
   { id: "perfil-documentos", label: "Documentos" },
-  { id: "perfil-habitaciones", label: "Habitaciones" },
   { id: "perfil-fotos", label: "Fotos" },
-  { id: "perfil-condiciones", label: "Condiciones" },
-  { id: "perfil-cobro", label: "Cobro" },
 ];
 
 export function ResidenceProfileForm({
@@ -682,6 +683,7 @@ export function ResidenceProfileForm({
         rows={completion.rows}
       />
 
+      <OpenCollapsedOnAnchor />
       <form
         ref={formRef}
         action={(fd) => {
@@ -951,178 +953,11 @@ export function ResidenceProfileForm({
             {renderCustomItems("area")}
           </Card>
 
-          {/* Reglas y políticas */}
-          <Card id="perfil-reglas" className="p-6 max-lg:scroll-mt-14">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-ink">Reglas y Políticas</h2>
-              <Badge tone="amber">Datos sensibles</Badge>
-            </div>
-            <p className="mt-2 rounded-field bg-warning-bg px-3 py-2 text-xs text-warning-fg">
-              Atención: cualquier cambio en esta sección requiere validación del equipo de EstuRed
-              antes de ser público.
-            </p>
-            <div className="mt-4">
-              <p className="text-sm font-medium text-ink">Reglas principales</p>
-              <p className="mt-0.5 text-xs text-ink-soft">
-                Hasta {MAX_RULE_ITEMS} reglas, las más importantes. Se muestran en tu ficha pública con el dato grande a la izquierda; el detalle completo va en el
-                reglamento. Ejemplo: <strong>23 a 7</strong> · Silencio · Para música o videos, auriculares. Otro: <strong>Libre</strong> · Entrada y salida · Con tu
-                llave, sin horario de llegada.
-              </p>
-              {derivedFromText && !rulesDirty && (
-                <p className="mt-2 rounded-field bg-forest-tint px-3 py-2 text-xs text-ink">
-                  Armamos estas filas a partir del texto que tenías cargado. Revisalas y completalas: hasta que no cambies algo, tu ficha sigue mostrando lo de antes.
-                </p>
-              )}
-              <input type="hidden" name="rules_summary" value={initial.rulesSummary} />
-              <input type="hidden" name="rules_items_dirty" value={rulesDirty ? "1" : "0"} />
-              <input
-                type="hidden"
-                name="rules_items_json"
-                value={JSON.stringify(rulesRows.map((r) => ({ lead: r.lead, title: r.title, detail: r.detail })))}
-              />
-              <div className="mt-3">
-                <RulesItemsEditor
-                  rows={rulesRows}
-                  onChange={(next) => {
-                    setRulesRows(next);
-                    setRulesDirty(true);
-                  }}
-                />
-              </div>
-              {splitRulesLines(initial.rulesSummary).length > MAX_RULE_ITEMS && !rulesDirty && (
-                <p className="mt-2 text-xs text-warning-fg">
-                  Tenías más de {MAX_RULE_ITEMS} reglas cargadas: acá ves las primeras {MAX_RULE_ITEMS}. Si guardás cambios en esta lista, quedan solo esas.
-                </p>
-              )}
-            </div>
-            {!initial.hasOwnRegulation && (
-              <p className="mt-4 rounded-field bg-forest-tint px-4 py-3 text-sm text-ink">
-                Si no tenés reglamento, armalo con nuestro modelo.{" "}
-                <a href={`/residence/${residenceId}/regulation`} className="font-semibold text-forest-700 underline">
-                  Ir al reglamento
-                </a>
-                . Un reglamento completo y prolijo evita problemas a futuro y preguntas repetidas antes de reservar. Lo que escribas acá queda
-                como borrador en este dispositivo: podés ir, volver con «Volver a la configuración» y seguir.
-              </p>
-            )}
-            <div className="mt-4">
-              <label htmlFor="rules_file" className="text-sm font-medium text-ink">
-                Reglamento completo (PDF, hasta 5 MB, opcional)
-              </label>
-              <input
-                id="rules_file"
-                name="rules_file"
-                type="file"
-                accept="application/pdf"
-                onChange={(e) => setRulesPdfPicked((e.target.files?.length ?? 0) > 0)}
-                className="mt-1.5 block w-full text-sm text-ink-soft file:mr-3 file:rounded-full file:border-0 file:bg-forest-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-forest-700"
-              />
-              {initial.rulesFileName && (
-                <p className="mt-1 text-xs text-ink-faint">Actual: {initial.rulesFileName}</p>
-              )}
-              <p className="mt-1 text-xs text-ink-faint">
-                Este PDF es el reglamento de tu residencia: es el que se descarga desde la ficha y el que aceptan quienes envían una solicitud. Al subirlo
-                reemplaza al reglamento vigente, sin revisión de EstuRed.
-              </p>
-            </div>
-          </Card>
-
-          {/* Preguntas frecuentes: se eligen del catálogo en /faq; acá el estado real y, si existen, las preguntas propias anteriores */}
-          <ProfileFaqCard residenceId={residenceId} summary={initial.faqSummary} ownItems={faqItems} onChangeOwn={setFaqItems} />
-
-          {/* Universidades cercanas */}
-          <Card id="perfil-universidades" className="p-6 max-lg:scroll-mt-14">
-            <h2 className="text-lg font-bold text-ink">Proximidad a Universidades</h2>
-            <p className="mt-1 text-sm text-ink-soft">Elegí solo las sedes a no más de 15 cuadras (≈1,5 km) de tu residencia: es lo que buscan los estudiantes al filtrar por universidad.</p>
-            <UniversityPicker selected={nearUniversities} onToggle={(name) => toggle(nearUniversities, setNearUniversities, name)} />
-          </Card>
-
-          {/* DR38: documentos que se le piden al residente. Solo el dueño los edita; no es contenido público. */}
-          <Card id="perfil-documentos" className="p-6 max-lg:scroll-mt-14">
-            <h2 className="text-lg font-bold text-ink">Documentos que pedís a tus residentes</h2>
-            <p className="mt-1 text-sm text-ink-soft">
-              Elegí qué documentos tiene que presentar quien se aloja. A cada estudiante solo le pedimos los que todavía no tiene cargados en su perfil, y
-              vos ves en Residentes si lo entregó. Es privado: no se muestra en tu ficha.
-            </p>
-            <fieldset disabled={readOnly || !canSubmit} className="m-0 mt-4 min-w-0 border-0 p-0">
-              <input type="hidden" name="stay_documents_present" value="1" />
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {STAY_DOCUMENT_CATALOG.map((d) => (
-                  <label key={d.key} className="max-lg:min-h-11 flex items-center gap-2 text-sm text-ink">
-                    <input
-                      type="checkbox"
-                      name="stay_documents"
-                      value={d.key}
-                      checked={stayDocKeys.has(d.key)}
-                      onChange={() => toggle(stayDocKeys, setStayDocKeys, d.key)}
-                      className="h-4 w-4 max-lg:size-5! accent-forest"
-                    />
-                    {d.label}
-                  </label>
-                ))}
-              </div>
-
-              <p className="mt-5 text-sm font-semibold text-ink">Otro documento</p>
-              <p className="mt-0.5 text-xs text-ink-faint">
-                Si pedís algo más (por ejemplo, un seguro médico o una carta de aceptación). Hasta {MAX_OTHER_STAY_DOCUMENTS}.
-              </p>
-              {stayDocOther.length > 0 && (
-                <ul className="mt-2.5 flex flex-wrap gap-2">
-                  {stayDocOther.map((label) => (
-                    <li key={label} className="flex items-center gap-1 rounded-full border border-line bg-cream-2 py-1 pl-3 pr-1.5 text-sm text-ink">
-                      {label}
-                      <button
-                        type="button"
-                        onClick={() => setStayDocOther((prev) => prev.filter((l) => l !== label))}
-                        className="rounded-full p-1 text-ink-faint hover:text-danger-fg"
-                        aria-label={`Quitar ${label}`}
-                      >
-                        <Icon name="close" className="text-base" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {stayDocOther.length < MAX_OTHER_STAY_DOCUMENTS && (
-                <div className="mt-2.5 flex flex-wrap items-start gap-2">
-                  <div className="min-w-0 flex-1">
-                    <Input
-                      label="Documento"
-                      value={stayDocDraft}
-                      maxLength={MAX_OTHER_STAY_DOCUMENT_LENGTH}
-                      onChange={(e) => {
-                        setStayDocDraft(e.target.value);
-                        setStayDocDraftError(null);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          addStayDocOther();
-                        }
-                      }}
-                      hint={stayDocDraftError ? <span role="alert" className="font-medium text-danger-fg">{stayDocDraftError}</span> : undefined}
-                      placeholder="Ej: Seguro médico"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={addStayDocOther}
-                    disabled={!stayDocDraft.trim()}
-                    className="mt-7 shrink-0 rounded-full border-[1.5px] border-line px-4 py-2 text-sm font-bold text-ink-soft hover:border-forest hover:text-forest-700 disabled:opacity-50"
-                  >
-                    Agregar
-                  </button>
-                </div>
-              )}
-              {!canSubmit && !readOnly && (
-                <p className="mt-3 text-xs text-ink-faint">Esta lista la define el dueño de la residencia.</p>
-              )}
-            </fieldset>
-          </Card>
-
           {/* Tipos de habitación */}
-          <Card id="perfil-habitaciones" className="p-6 max-lg:scroll-mt-14">
-            <h2 className="text-lg font-bold text-ink">Tipos de Habitaciones</h2>
+          <CollapsibleProfileCard id="perfil-habitaciones" title="Tipos de Habitaciones" hint="Una sola tarifa por tipo. Tocá para editar.">
+            <p className="text-sm text-ink-soft">
+              Acá cargás una sola tarifa por tipo de habitación. Los cambios de tarifa y las variantes (por ejemplo, cama de arriba más barata) se van a manejar en «Tarifas».
+            </p>
             <fieldset className="mt-4 rounded-card border border-sand-200 p-4">
               <legend className="px-1 text-sm font-semibold text-ink">¿En qué moneda publicás tu tarifa?</legend>
               <div className="flex flex-wrap items-center gap-4">
@@ -1274,29 +1109,7 @@ export function ResidenceProfileForm({
             >
               + Agregar tipo de habitación
             </button>
-          </Card>
-
-          {/* Galería de fotos: va después de los tipos de habitación porque sus secciones salen de las áreas comunes y de esos tipos */}
-          <Card id="perfil-fotos" className="p-6 max-lg:scroll-mt-14">
-            <h2 className="text-lg font-bold text-ink">Galería de Fotos</h2>
-            {initial.status !== "verified_active" && <PhotosRequirementNotice count={photoCounts.approved} />}
-            <PhotoMetaManager
-              residenceId={residenceId}
-              initialItems={initial.photos}
-              roomTypes={initial.photoRoomTypes}
-              unsavedRoomTypeNames={roomTypes
-                .filter((rt) => !rt.id && !initial.photoRoomTypes.some((p) => p.name === rt.name))
-                .map((rt) => rt.name)}
-              commonAreas={COMMON_AREA_OPTIONS.filter((a) => commonAreas.has(a))}
-              customAreas={customItems.filter((i) => i.kind === "area" && i.status !== "rejected")}
-              schemaReady={initial.photoMetaReady}
-              sectionsReady={initial.photoSectionsReady}
-              coverReady={initial.photoCoverReady}
-              mainCoverReady={initial.photoMainCoverReady}
-              readOnly={readOnly}
-              onCountsChange={setPhotoCounts}
-            />
-          </Card>
+          </CollapsibleProfileCard>
 
           {/* Condiciones de Reserva — generales a todos los tipos (ref
               de configuración; migración 0025) */}
@@ -1677,20 +1490,10 @@ export function ResidenceProfileForm({
               )}
             </div>
 
-            {/* Promociones de tarifa (DR18 t3) */}
-            <div className="mt-4 rounded-card border border-sand-200 p-4">
-              <p className="font-semibold text-ink">Promociones sobre la renta</p>
-              <p className="text-xs text-ink-soft">
-                Un descuento por tiempo limitado, en cualquier momento del año, sin tocar tus tarifas. En tu ficha se ve «antes / ahora».
-              </p>
-              <PromotionsManager
-                residenceId={residenceId}
-                initialItems={initial.promotions}
-                roomTypes={initial.photoRoomTypes}
-                schemaReady={initial.moneyReady}
-                readOnly={readOnly}
-              />
-            </div>
+            {/* Las promociones sobre la renta pasan al módulo «Tarifas» (PromotionsManager sigue en el repo). */}
+            <p className="mt-4 rounded-card border border-sand-200 p-4 text-sm text-ink-soft">
+              Las promociones sobre la renta se van a manejar en «Tarifas», sin tocar las tarifas que cargás acá.
+            </p>
 
             <div className="mt-4 rounded-card border border-sand-200 p-4">
               <p className="font-semibold text-ink">Depósito y salida anticipada</p>
@@ -1734,6 +1537,195 @@ export function ResidenceProfileForm({
 
           {/* Cobro de la reserva (DR63): resumen; la edición vive en su pantalla y es solo del dueño. */}
           <ProfileCollectionCard residenceId={residenceId} summary={initial.collectionSummary} isOwner={canSubmit} />
+
+          {/* Reglas y políticas */}
+          <Card id="perfil-reglas" className="p-6 max-lg:scroll-mt-14">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold text-ink">Reglas y Políticas</h2>
+              <Badge tone="amber">Datos sensibles</Badge>
+            </div>
+            <p className="mt-2 rounded-field bg-warning-bg px-3 py-2 text-xs text-warning-fg">
+              Atención: cualquier cambio en esta sección requiere validación del equipo de EstuRed
+              antes de ser público.
+            </p>
+            <div className="mt-4">
+              <p className="text-sm font-medium text-ink">Reglas principales</p>
+              <p className="mt-0.5 text-xs text-ink-soft">
+                Hasta {MAX_RULE_ITEMS} reglas, las más importantes. Se muestran en tu ficha pública con el dato grande a la izquierda; el detalle completo va en el
+                reglamento. Ejemplo: <strong>23 a 7</strong> · Silencio · Para música o videos, auriculares. Otro: <strong>Libre</strong> · Entrada y salida · Con tu
+                llave, sin horario de llegada.
+              </p>
+              {derivedFromText && !rulesDirty && (
+                <p className="mt-2 rounded-field bg-forest-tint px-3 py-2 text-xs text-ink">
+                  Armamos estas filas a partir del texto que tenías cargado. Revisalas y completalas: hasta que no cambies algo, tu ficha sigue mostrando lo de antes.
+                </p>
+              )}
+              <input type="hidden" name="rules_summary" value={initial.rulesSummary} />
+              <input type="hidden" name="rules_items_dirty" value={rulesDirty ? "1" : "0"} />
+              <input
+                type="hidden"
+                name="rules_items_json"
+                value={JSON.stringify(rulesRows.map((r) => ({ lead: r.lead, title: r.title, detail: r.detail })))}
+              />
+              <div className="mt-3">
+                <RulesItemsEditor
+                  rows={rulesRows}
+                  onChange={(next) => {
+                    setRulesRows(next);
+                    setRulesDirty(true);
+                  }}
+                />
+              </div>
+              {splitRulesLines(initial.rulesSummary).length > MAX_RULE_ITEMS && !rulesDirty && (
+                <p className="mt-2 text-xs text-warning-fg">
+                  Tenías más de {MAX_RULE_ITEMS} reglas cargadas: acá ves las primeras {MAX_RULE_ITEMS}. Si guardás cambios en esta lista, quedan solo esas.
+                </p>
+              )}
+            </div>
+            {!initial.hasOwnRegulation && (
+              <p className="mt-4 rounded-field bg-forest-tint px-4 py-3 text-sm text-ink">
+                Si no tenés reglamento, armalo con nuestro modelo.{" "}
+                <a href={`/residence/${residenceId}/regulation`} className="font-semibold text-forest-700 underline">
+                  Ir al reglamento
+                </a>
+                . Un reglamento completo y prolijo evita problemas a futuro y preguntas repetidas antes de reservar. Lo que escribas acá queda
+                como borrador en este dispositivo: podés ir, volver con «Volver a la configuración» y seguir.
+              </p>
+            )}
+            <div className="mt-4">
+              <label htmlFor="rules_file" className="text-sm font-medium text-ink">
+                Reglamento completo (PDF, hasta 5 MB, opcional)
+              </label>
+              <input
+                id="rules_file"
+                name="rules_file"
+                type="file"
+                accept="application/pdf"
+                onChange={(e) => setRulesPdfPicked((e.target.files?.length ?? 0) > 0)}
+                className="mt-1.5 block w-full text-sm text-ink-soft file:mr-3 file:rounded-full file:border-0 file:bg-forest-tint file:px-4 file:py-2 file:text-sm file:font-semibold file:text-forest-700"
+              />
+              {initial.rulesFileName && (
+                <p className="mt-1 text-xs text-ink-faint">Actual: {initial.rulesFileName}</p>
+              )}
+              <p className="mt-1 text-xs text-ink-faint">
+                Este PDF es el reglamento de tu residencia: es el que se descarga desde la ficha y el que aceptan quienes envían una solicitud. Al subirlo
+                reemplaza al reglamento vigente, sin revisión de EstuRed.
+              </p>
+            </div>
+          </Card>
+
+          {/* Preguntas frecuentes: se eligen del catálogo en /faq; acá el estado real y, si existen, las preguntas propias anteriores */}
+          <ProfileFaqCard residenceId={residenceId} summary={initial.faqSummary} ownItems={faqItems} onChangeOwn={setFaqItems} />
+
+          {/* Universidades cercanas */}
+          <CollapsibleProfileCard id="perfil-universidades" title="Proximidad a Universidades" hint="Tocá para elegir las sedes cercanas.">
+            <p className="mt-1 text-sm text-ink-soft">Elegí solo las sedes a no más de 15 cuadras (≈1,5 km) de tu residencia: es lo que buscan los estudiantes al filtrar por universidad.</p>
+            <UniversityPicker selected={nearUniversities} onToggle={(name) => toggle(nearUniversities, setNearUniversities, name)} />
+          </CollapsibleProfileCard>
+
+          {/* DR38: documentos que se le piden al residente. Solo el dueño los edita; no es contenido público. */}
+          <Card id="perfil-documentos" className="p-6 max-lg:scroll-mt-14">
+            <h2 className="text-lg font-bold text-ink">Documentos que pedís a tus residentes</h2>
+            <p className="mt-1 text-sm text-ink-soft">
+              Elegí qué documentos tiene que presentar quien se aloja. A cada estudiante solo le pedimos los que todavía no tiene cargados en su perfil, y
+              vos ves en Residentes si lo entregó. Es privado: no se muestra en tu ficha.
+            </p>
+            <fieldset disabled={readOnly || !canSubmit} className="m-0 mt-4 min-w-0 border-0 p-0">
+              <input type="hidden" name="stay_documents_present" value="1" />
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {STAY_DOCUMENT_CATALOG.map((d) => (
+                  <label key={d.key} className="max-lg:min-h-11 flex items-center gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      name="stay_documents"
+                      value={d.key}
+                      checked={stayDocKeys.has(d.key)}
+                      onChange={() => toggle(stayDocKeys, setStayDocKeys, d.key)}
+                      className="h-4 w-4 max-lg:size-5! accent-forest"
+                    />
+                    {d.label}
+                  </label>
+                ))}
+              </div>
+
+              <p className="mt-5 text-sm font-semibold text-ink">Otro documento</p>
+              <p className="mt-0.5 text-xs text-ink-faint">
+                Si pedís algo más (por ejemplo, un seguro médico o una carta de aceptación). Hasta {MAX_OTHER_STAY_DOCUMENTS}.
+              </p>
+              {stayDocOther.length > 0 && (
+                <ul className="mt-2.5 flex flex-wrap gap-2">
+                  {stayDocOther.map((label) => (
+                    <li key={label} className="flex items-center gap-1 rounded-full border border-line bg-cream-2 py-1 pl-3 pr-1.5 text-sm text-ink">
+                      {label}
+                      <button
+                        type="button"
+                        onClick={() => setStayDocOther((prev) => prev.filter((l) => l !== label))}
+                        className="rounded-full p-1 text-ink-faint hover:text-danger-fg"
+                        aria-label={`Quitar ${label}`}
+                      >
+                        <Icon name="close" className="text-base" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {stayDocOther.length < MAX_OTHER_STAY_DOCUMENTS && (
+                <div className="mt-2.5 flex flex-wrap items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Input
+                      label="Documento"
+                      value={stayDocDraft}
+                      maxLength={MAX_OTHER_STAY_DOCUMENT_LENGTH}
+                      onChange={(e) => {
+                        setStayDocDraft(e.target.value);
+                        setStayDocDraftError(null);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addStayDocOther();
+                        }
+                      }}
+                      hint={stayDocDraftError ? <span role="alert" className="font-medium text-danger-fg">{stayDocDraftError}</span> : undefined}
+                      placeholder="Ej: Seguro médico"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={addStayDocOther}
+                    disabled={!stayDocDraft.trim()}
+                    className="mt-7 shrink-0 rounded-full border-[1.5px] border-line px-4 py-2 text-sm font-bold text-ink-soft hover:border-forest hover:text-forest-700 disabled:opacity-50"
+                  >
+                    Agregar
+                  </button>
+                </div>
+              )}
+              {!canSubmit && !readOnly && (
+                <p className="mt-3 text-xs text-ink-faint">Esta lista la define el dueño de la residencia.</p>
+              )}
+            </fieldset>
+          </Card>
+
+          {/* Galería de fotos: va después de los tipos de habitación porque sus secciones salen de las áreas comunes y de esos tipos */}
+          <CollapsibleProfileCard id="perfil-fotos" title="Galería de Fotos" hint="Tocá para ver y editar tus fotos.">
+            {initial.status !== "verified_active" && <PhotosRequirementNotice count={photoCounts.approved} />}
+            <PhotoMetaManager
+              residenceId={residenceId}
+              initialItems={initial.photos}
+              roomTypes={initial.photoRoomTypes}
+              unsavedRoomTypeNames={roomTypes
+                .filter((rt) => !rt.id && !initial.photoRoomTypes.some((p) => p.name === rt.name))
+                .map((rt) => rt.name)}
+              commonAreas={COMMON_AREA_OPTIONS.filter((a) => commonAreas.has(a))}
+              customAreas={customItems.filter((i) => i.kind === "area" && i.status !== "rejected")}
+              schemaReady={initial.photoMetaReady}
+              sectionsReady={initial.photoSectionsReady}
+              coverReady={initial.photoCoverReady}
+              mainCoverReady={initial.photoMainCoverReady}
+              readOnly={readOnly}
+              onCountsChange={setPhotoCounts}
+            />
+          </CollapsibleProfileCard>
 
           {!readOnly && (
             <>
@@ -1805,8 +1797,9 @@ export function ResidenceProfileForm({
         </fieldset>
 
         {/* Sidebar */}
-        <aside className="space-y-6">
-          <Card className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto p-5 max-lg:hidden">
+        <aside>
+          <div className="space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+          <Card className="p-5 max-lg:hidden">
             <ProfileReadinessChecklist readiness={readiness} percent={strength.percent} canSend={canSendNow} variant="card" />
           </Card>
 
@@ -1839,6 +1832,7 @@ export function ResidenceProfileForm({
               Contactar soporte
             </Button>
           </Card>
+          </div>
         </aside>
       </form>
     </div>

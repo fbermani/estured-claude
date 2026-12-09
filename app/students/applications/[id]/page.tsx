@@ -32,6 +32,10 @@ import { loadCurrentRegulation } from "@/lib/regulations/current";
 import { RegulationText } from "@/components/regulations/RegulationText";
 import { RegulationPdfLink } from "@/components/regulations/RegulationPdfLink";
 import { AcceptRegulationForm } from "@/app/students/applications/[id]/AcceptRegulationForm";
+import { CancelApplicationButton } from "@/app/students/applications/[id]/CancelApplicationButton";
+import { PaymentMethodsCard } from "@/app/students/applications/[id]/PaymentMethodsCard";
+import { readApplicationCollectionColumns } from "@/lib/applications/collectionChoiceDb";
+import { checkStudentCanCancel } from "@/lib/applications/studentCancellation";
 
 /** Estados en los que las condiciones ya fueron aceptadas (docs/04 §5.2). */
 const CONDITIONS_AGREED_STATUSES = new Set([
@@ -40,6 +44,8 @@ const CONDITIONS_AGREED_STATUSES = new Set([
   "residence_payment_reported",
   "converted_to_reservation",
 ]);
+
+const terminalPreview = (info: { isClosed: boolean; key: string }) => isTerminalVisibleStatus(info);
 
 export const metadata: Metadata = { title: "Detalle de solicitud" };
 export const dynamic = "force-dynamic";
@@ -202,6 +208,30 @@ export default async function StudentApplicationDetailPage({
     }
   }
 
+  // Etapa 2b: medios de pago que ofrece la residencia (solo nombres) y el que eligió el estudiante. Lecturas degradables.
+  let offeredMethodKeys: string[] = [];
+  let preferredMethod: string | null = null;
+  if (!terminalPreview(info)) {
+    const methodsAdmin = getSupabaseAdmin();
+    if (methodsAdmin) {
+      const [{ data: residenceMethods }, cols] = await Promise.all([
+        methodsAdmin.from("residences").select("accepted_payment_methods").eq("id", application.residence_id as string).maybeSingle(),
+        readApplicationCollectionColumns(methodsAdmin, id),
+      ]);
+      offeredMethodKeys = ((residenceMethods?.accepted_payment_methods as string[] | null) ?? []).filter((k) => typeof k === "string");
+      preferredMethod = cols?.preferred ?? null;
+    }
+  }
+
+  // «Cancelar solicitud»: solo el estudiante dueño (el familiar es de solo lectura) y sin pago informado.
+  const canCancel =
+    !isFamilyViewer &&
+    checkStudentCanCancel({
+      status: application.status,
+      // La pantalla solo conoce el «Ya pagué» pendiente; la acción revisa además comprobantes y pagos resueltos.
+      paymentInformed: paymentReported || Boolean(residencePayment?.reported_received_at),
+    }).ok;
+
   const familyIsPayer = isFamilyViewer && feePayment?.payer_user_id === sessionUser?.id;
 
   // DR63: tarjeta del pago de la reserva. Los datos de cobro congelados se leen SOLO con service role y SOLO si `loadStudentPaymentCard`
@@ -238,7 +268,7 @@ export default async function StudentApplicationDetailPage({
   });
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
+    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       {justSent && !isFamilyViewer && (
         <div role="status" className="mb-4 flex items-center gap-4 rounded-card border-[1.5px] border-line bg-mint px-5 py-4 text-sm text-forest-700">
           <DrawCheck className="size-12" />
@@ -257,7 +287,17 @@ export default async function StudentApplicationDetailPage({
           <PushPermissionCard audience="student" />
         </div>
       )}
-      <Card className="p-8">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <aside className="order-first min-w-0 lg:order-last lg:sticky lg:top-24">
+        <Card className="p-6">
+          <h2 className="text-base font-bold text-ink">{terminal ? "Lo que llegó a pasar" : "Cómo viene la solicitud"}</h2>
+          <div className="mt-4">
+            <ApplicationTimeline steps={terminalSummary ? terminalSummary.steps : timeline} />
+          </div>
+        </Card>
+      </aside>
+      <div className="min-w-0 space-y-6">
+      <Card className="p-6 sm:p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-ink">{residence?.name}</h1>
@@ -428,13 +468,8 @@ export default async function StudentApplicationDetailPage({
             {application.academic_objective}
           </p>
         )}
-      </Card>
 
-      <Card className="mt-6 p-6">
-        <h2 className="text-base font-bold text-ink">{terminal ? "Lo que llegó a pasar" : "Cómo viene la solicitud"}</h2>
-        <div className="mt-4">
-          <ApplicationTimeline steps={terminalSummary ? terminalSummary.steps : timeline} />
-        </div>
+        {canCancel && <CancelApplicationButton applicationId={id} />}
       </Card>
 
       {conditions ? (
@@ -462,13 +497,17 @@ export default async function StudentApplicationDetailPage({
           }
         />
       ) : (
-        <Card className="mt-6 p-6 text-sm text-ink-soft">
+        <Card className="p-6 text-sm text-ink-soft">
           No pudimos cargar las condiciones de esta solicitud. Probá de nuevo en unos minutos o escribile a Soporte.
         </Card>
       )}
 
       {/* H01: el pago a la residencia es del paso anterior — una vez que existe la reserva ya no tiene sentido ofrecerlo. */}
       {application.status === "residence_payment_pending" && paymentCard && <StudentPaymentCard applicationId={id} view={paymentCard} />}
+
+      {!terminal && <PaymentMethodsCard methodKeys={offeredMethodKeys} preferred={preferredMethod} />}
+      </div>
+      </div>
     </div>
   );
 }

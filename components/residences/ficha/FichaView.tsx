@@ -154,8 +154,8 @@ export async function FichaView({
     regulationPromise,
     averageAgePromise,
     customAmenitiesPromise,
-    // DR63 (c): cómo cobra la residencia la reserva. Solo la necesita el estudiante que ve el formulario (claves y nombres, sin datos de cobro).
-    isStudent && adminClient ? loadReservationCollectionOffer(adminClient, residence.id) : Promise.resolve(null),
+    // DR63 (c): cómo cobra la residencia la reserva. La usan el formulario del estudiante y la tarjeta «Cómo y cuándo pagás» (claves y nombres, sin datos de cobro).
+    adminClient ? loadReservationCollectionOffer(adminClient, residence.id) : Promise.resolve(null),
   ]);
   const regulation = regulationResult?.ok ? regulationResult.view : null;
 
@@ -625,7 +625,7 @@ export async function FichaView({
           {chapter("incluye") && (
             <Chapter chapter={chapter("incluye")!}>
               <div className="space-y-5">
-                <CostsBoard included={includedItems} paid={paidSeparately} residenceName={residence.name} />
+                <CostsBoard included={includedItems} paid={paidSeparately} residenceName={residence.name} paymentMethods={collectionOfferResult?.offer.kind === "methods" ? collectionOfferResult.offer.methods : []} />
                 {amenityDetails.notes && (
                   <div className="rounded-card border border-[1.5px] border-line bg-paper p-5 shadow-card">
                     <h3 className="text-base font-bold text-ink">Sobre los servicios</h3>

@@ -1,3 +1,5 @@
+import { PaymentMethodChips } from "@/components/residences/ficha/PaymentMethodChips";
+import type { OfferedPaymentMethod } from "@/lib/residences/offeredPaymentMethods";
 import { PAYMENT_STEPS, PAYMENT_STEPS_NOTE } from "@/lib/residences/fichaCosts";
 
 /**
@@ -6,7 +8,7 @@ import { PAYMENT_STEPS, PAYMENT_STEPS_NOTE } from "@/lib/residences/fichaCosts";
  * por un riel; en móvil pasa a vertical, con el riel a la izquierda. El riel es solo decorativo (`aria-hidden`): el orden lo da la lista.
  * Los textos viven en `lib/residences/fichaCosts.ts` (aprobados por el dueño).
  */
-export function PaymentSteps({ showNote = true, headingId }: { showNote?: boolean; headingId?: string }) {
+export function PaymentSteps({ showNote = true, headingId, methods = [] }: { showNote?: boolean; headingId?: string; methods?: readonly OfferedPaymentMethod[] }) {
   return (
     <div>
       <h3 id={headingId} className="font-display text-xl font-bold text-ink">
@@ -37,6 +39,7 @@ export function PaymentSteps({ showNote = true, headingId }: { showNote?: boolea
           );
         })}
       </ol>
+      <PaymentMethodChips methods={methods} />
       {showNote && <p className="mt-5 text-[13px] leading-snug text-ink-faint">{PAYMENT_STEPS_NOTE}</p>}
     </div>
   );
