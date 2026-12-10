@@ -95,3 +95,17 @@ Video de verificación disponible: `publicar/13-P5-reel-verificacion/reel.mp4`.
 - Día 7: repetir el de menor costo por registro, con ganchos nuevos.
 - Sin registros en ningún anuncio: revisar el sitio y el pixel antes de gastar más.
 - Límite de gasto de la cuenta: USD 80.
+
+## Resultado del día 4 (2026-12-10, parcial)
+
+| Anuncio | Gasto USD | Clics en el enlace | Registros en la base | Registros según Meta |
+|---|---|---|---|---|
+| A | 29,47 | 234 | 37 (21 estudiantes, 16 familiares) | 15 |
+| B | 0,01 | 0 | 0 | 0 |
+| C | 0,14 | 2 | 0 | 0 |
+
+- Costo por registro real de A: USD 0,80.
+- B y C casi no se mostraron: las dos hipótesis quedan sin probar.
+- La regla del día 4 no se activa: ninguno de B o C gastó USD 10.
+- El pixel carga solo con cookies aceptadas. Meta ve menos registros que la base.
+- Estudiantes de A con perfil completo: 13 de 21. Invitaciones familiares aceptadas: 3 de 16.

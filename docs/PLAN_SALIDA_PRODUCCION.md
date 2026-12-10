@@ -102,13 +102,14 @@ Estado del código (2026-11-13): rama `hardening/pre-produccion-2026-11`, migrac
   - [x] (2026-12-07) `c-familias` restaurado: destino con UTM y botón «Registrarte».
   - [ ] **[Vos]** Confirmar que `a-video` muestra el botón «Registrarte».
   - [x] (2026-12-07) WhatsApp en el registro, en producción (avisado por el dueño).
-  - [x] (2026-12-07) Cuentas de prueba borradas (avisado por el dueño). [ ] **[Yo]** Comprobar que el número de registro quedó reiniciado.
+  - [x] (2026-12-07) Cuentas de prueba borradas (avisado por el dueño). Comprobado 2026-12-10: la numeración NO se reinició (el registro más bajo es el N.º 11). Decidir si importa.
   - [x] (2026-12-07) WAF activo: límite de 100 pedidos por minuto por IP (visto por API).
   - Sin bloquear la pauta (dueño, 2026-12-07): probar un aviso real de `/instalar`. Alertas de errores, pendientes.
   - [x] **[Yo]** Fecha de fin: 13/12/2026, 23:59 (2026-12-07). Si publicás otro día, mové la fecha.
   - [x] (2026-12-07) Teléfono verificado en la cuenta publicitaria. Campaña publicada; 3 anuncios en revisión.
-  - [ ] **[Yo]** Comprobar que Meta aprobó los 3 anuncios.
-  - [ ] **[Yo y vos]** Día 4 (10/12): revisar gasto y registros. Día 7: elegir ganador.
+  - [x] (2026-12-10) Meta aprobó los 3 anuncios: activos.
+  - [x] (2026-12-10) Día 4 revisado: `a-video` concentra el gasto y los registros. Sin cambios. Detalle en `META_ADS_TEST1.md`.
+  - [ ] **[Yo y vos]** Día 7 (13/12): cierre de la prueba.
   - [ ] **[Vos]** Desde el 14/12: subir el tope de la cuenta para la campaña de otros países.
 - [ ] Regla vigente: ningún post nombra residencias ni muestra precios.
 - [ ] Enlace de la bio: `estured.com`, sin UTM (decisión del dueño, 2026-11-26; las altas por la bio no se miden).
