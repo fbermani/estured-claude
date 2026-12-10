@@ -33,16 +33,19 @@ export async function getFounderInputs(): Promise<{ externalSignups: number; oth
   const admin = getSupabaseAdmin();
   if (!admin) return null;
   try {
-    const signups = await admin.from("residence_signup_requests").select("id", { count: "exact", head: true }).neq("status", "discarded");
+    // Las tres consultas son independientes: en paralelo, la home espera una sola ida y vuelta a la base.
+    const [signups, pending, linked] = await Promise.all([
+      admin.from("residence_signup_requests").select("id", { count: "exact", head: true }).neq("status", "discarded"),
+      admin.from("residences").select("id", { count: "exact", head: true }).eq("status", "pending_verification"),
+      // Las residencias en verificación que YA salen de una solicitud no descartada no se cuentan dos veces.
+      admin
+        .from("residence_signup_requests")
+        .select("id, residences!inner(status)", { count: "exact", head: true })
+        .neq("status", "discarded")
+        .eq("residences.status", "pending_verification"),
+    ]);
     if (signups.error || signups.count == null) return null;
-    const pending = await admin.from("residences").select("id", { count: "exact", head: true }).eq("status", "pending_verification");
     if (pending.error || pending.count == null) return null;
-    // Las residencias en verificación que YA salen de una solicitud no descartada no se cuentan dos veces.
-    const linked = await admin
-      .from("residence_signup_requests")
-      .select("id, residences!inner(status)", { count: "exact", head: true })
-      .neq("status", "discarded")
-      .eq("residences.status", "pending_verification");
     if (linked.error || linked.count == null) return null;
     return { externalSignups: signups.count, otherInVerification: Math.max(0, pending.count - linked.count) };
   } catch {
