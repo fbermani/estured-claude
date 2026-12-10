@@ -492,7 +492,7 @@ La residencia emite oferta formal; el estudiante puede solicitar renovación per
 ### Criterios de aceptación
 
 - Residencia puede crear oferta; estudiante puede solicitar renovación y aceptar/rechazar oferta.
-- Residencia marca pago recibido; EstuRed cobra fee de renovación (misma lógica exacta que reserva inicial).
+- EstuRed cobra fee de renovación (misma lógica exacta que reserva inicial). DR93 (e): sin pago a la residencia por la plataforma; el estudiante le paga en persona.
 - Comprobante y factura se emiten solo si el fee está `paid`.
 
 ---

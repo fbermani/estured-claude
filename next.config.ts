@@ -114,6 +114,10 @@ const nextConfig: NextConfig = {
     // transformación pasada 1 h. Cada foto subida tiene un nombre nuevo (UUID), así que reemplazar una no deja la anterior a la vista.
     // Una foto borrada puede seguir accesible por su URL optimizada: se borra con `vercel cache dangerously-delete --srcimg`.
     minimumCacheTTL: 60 * 60 * 24 * 31,
+    // Menos variantes por foto (menos transformaciones y menos `srcset`): anchos de pantalla y de tarjeta realmente usados.
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [200, 260, 384],
+    formats: ["image/avif", "image/webp"],
     // Fotos reales subidas a Supabase Storage (bucket público public-residence-media). Se fija el host EXACTO del
     // proyecto de cada entorno (sale de NEXT_PUBLIC_SUPABASE_URL): un comodín `*.supabase.co` dejaba el optimizador
     // de imágenes como proxy abierto para cualquier proyecto de Supabase ajeno.

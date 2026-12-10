@@ -9,7 +9,7 @@ import { DEFAULT_OG_IMAGE } from "@/lib/seo/ogImage";
 // Con `PREAPERTURA=on`, `/` y `/for-students` se reescriben acá (next.config.ts). Los contadores son reales y se refrescan cada minuto.
 export const revalidate = 60;
 
-const TITLE = "EstuRed: acceso anticipado a residencias estudiantiles en Buenos Aires";
+const TITLE = "EstuRed: acceso anticipado a residencias en Buenos Aires";
 const DESCRIPTION =
   "Sumate gratis y enterate primero qué residencias estudiantiles de Buenos Aires pasan nuestra visita presencial. Estamos visitándolas una por una.";
 

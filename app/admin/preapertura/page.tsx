@@ -11,7 +11,7 @@ import { WhatsAppView } from "@/components/admin/preapertura/WhatsAppView";
 import { CareerReview } from "@/components/admin/preapertura/CareerReview";
 import { careerList, pendingCareers } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
-import { buildDemand, lastDays } from "@/lib/admin/preapertura/summary";
+import { buildDemand, lastDays, resolveRange } from "@/lib/admin/preapertura/summary";
 import { dayInBuenosAires } from "@/lib/ops/sanitize";
 
 export const metadata: Metadata = { title: "Preapertura" };
@@ -48,8 +48,11 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
   if (!admin) return <p className="p-6 text-sm">No disponible en este momento.</p>;
 
   const today = dayInBuenosAires();
-  const days30 = lastDays(today, 30);
-  const days7 = new Set(days30.slice(-7));
+  const days7 = new Set(lastDays(today, 7));
+  const range = resolveRange(today, one(params.desde), one(params.hasta));
+  // Salud y eventos miran siempre los últimos 7 días; el resumen mira el rango elegido.
+  const week = lastDays(today, 7)[0]!;
+  const counterFrom = tab === "resumen" && range.from < week ? range.from : week;
 
   const needsStudents = ["resumen", "estudiantes", "demanda", "salud"].includes(tab);
   const needsFamilies = ["resumen", "familiares", "salud"].includes(tab);
@@ -60,7 +63,7 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
     needsStudents ? loadStudents(admin) : null,
     needsFamilies ? loadFamilies(admin) : null,
     needsResidences ? loadResidences(admin) : null,
-    needsCounters ? loadCounters(admin, days30[0]!) : null,
+    needsCounters ? loadCounters(admin, counterFrom) : null,
     tab === "resumen" ? loadVisitTotals(admin) : null,
   ]);
   const loadError = Boolean(students?.error || families?.error || residences?.error || counters?.error);
@@ -79,7 +82,7 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
     body = (
       <Overview
         today={today}
-        days30={days30}
+        range={range}
         counters={counters?.rows ?? []}
         visitTotals={visitTotals?.rows ?? []}
         students={students?.rows ?? []}

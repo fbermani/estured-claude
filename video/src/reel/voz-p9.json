@@ -1,0 +1,419 @@
+{
+  "p9-1.1": {
+    "audio": "hl/voz-santo/p9-1.1.mp3",
+    "seconds": 2.72,
+    "aligned": false,
+    "segments": {
+      "s11": [
+        {
+          "text": "¿Te",
+          "start": 0.0,
+          "end": 0.25
+        },
+        {
+          "text": "mudás",
+          "start": 0.28,
+          "end": 0.56
+        },
+        {
+          "text": "a",
+          "start": 0.56,
+          "end": 0.68
+        },
+        {
+          "text": "Buenos",
+          "start": 0.68,
+          "end": 0.98
+        },
+        {
+          "text": "Aires",
+          "start": 0.98,
+          "end": 1.26
+        },
+        {
+          "text": "sin",
+          "start": 1.26,
+          "end": 1.58
+        },
+        {
+          "text": "conocer",
+          "start": 1.58,
+          "end": 1.96
+        },
+        {
+          "text": "a",
+          "start": 1.96,
+          "end": 2.16
+        },
+        {
+          "text": "nadie?",
+          "start": 2.16,
+          "end": 2.36
+        }
+      ]
+    }
+  },
+  "p9-1.2": {
+    "audio": "hl/voz-santo/p9-1.2.mp3",
+    "seconds": 2.8,
+    "aligned": false,
+    "segments": {
+      "s12": [
+        {
+          "text": "Tu",
+          "start": 0.0,
+          "end": 0.24
+        },
+        {
+          "text": "perfil",
+          "start": 0.24,
+          "end": 0.68
+        },
+        {
+          "text": "puede",
+          "start": 0.68,
+          "end": 0.92
+        },
+        {
+          "text": "llegar",
+          "start": 0.92,
+          "end": 1.26
+        },
+        {
+          "text": "antes",
+          "start": 1.26,
+          "end": 1.78
+        },
+        {
+          "text": "que",
+          "start": 1.78,
+          "end": 1.94
+        },
+        {
+          "text": "tu",
+          "start": 1.94,
+          "end": 2.08
+        },
+        {
+          "text": "valija.",
+          "start": 2.08,
+          "end": 2.33
+        }
+      ]
+    }
+  },
+  "p9-2.1": {
+    "audio": "hl/voz-santo/p9-2.1.mp3",
+    "seconds": 3.52,
+    "aligned": true,
+    "segments": {
+      "s21": [
+        {
+          "text": "Contás",
+          "start": 0.0,
+          "end": 0.44
+        },
+        {
+          "text": "de",
+          "start": 0.44,
+          "end": 0.58
+        },
+        {
+          "text": "dónde",
+          "start": 0.58,
+          "end": 0.74
+        },
+        {
+          "text": "sos,",
+          "start": 0.74,
+          "end": 1.18
+        },
+        {
+          "text": "qué",
+          "start": 1.42,
+          "end": 1.56
+        },
+        {
+          "text": "estudiás",
+          "start": 1.56,
+          "end": 2.08
+        },
+        {
+          "text": "y",
+          "start": 2.08,
+          "end": 2.48
+        },
+        {
+          "text": "cuándo",
+          "start": 2.48,
+          "end": 2.9
+        },
+        {
+          "text": "llegás.",
+          "start": 2.9,
+          "end": 3.26
+        }
+      ]
+    }
+  },
+  "p9-2.2": {
+    "audio": "hl/voz-santo/p9-2.2.mp3",
+    "seconds": 2.4,
+    "aligned": true,
+    "segments": {
+      "s22": [
+        {
+          "text": "Sumás",
+          "start": 0.0,
+          "end": 0.44
+        },
+        {
+          "text": "tus",
+          "start": 0.44,
+          "end": 0.62
+        },
+        {
+          "text": "hábitos",
+          "start": 0.62,
+          "end": 1.28
+        },
+        {
+          "text": "y",
+          "start": 1.28,
+          "end": 1.48
+        },
+        {
+          "text": "tus",
+          "start": 1.48,
+          "end": 1.72
+        },
+        {
+          "text": "intereses.",
+          "start": 1.72,
+          "end": 2.32
+        }
+      ]
+    }
+  },
+  "p9-2.3": {
+    "audio": "hl/voz-santo/p9-2.3.mp3",
+    "seconds": 2.4,
+    "aligned": true,
+    "segments": {
+      "s23": [
+        {
+          "text": "Y",
+          "start": 0.0,
+          "end": 0.18
+        },
+        {
+          "text": "si",
+          "start": 0.18,
+          "end": 0.36
+        },
+        {
+          "text": "querés,",
+          "start": 0.36,
+          "end": 0.86
+        },
+        {
+          "text": "aparecés",
+          "start": 1.2,
+          "end": 1.38
+        },
+        {
+          "text": "en",
+          "start": 1.38,
+          "end": 1.52
+        },
+        {
+          "text": "la",
+          "start": 1.52,
+          "end": 1.66
+        },
+        {
+          "text": "comunidad.",
+          "start": 1.66,
+          "end": 2.02
+        }
+      ]
+    }
+  },
+  "p9-3.1": {
+    "audio": "hl/voz-santo/p9-3.1.mp3",
+    "seconds": 2.64,
+    "aligned": true,
+    "segments": {
+      "s31": [
+        {
+          "text": "Ahí",
+          "start": 0.0,
+          "end": 0.28
+        },
+        {
+          "text": "ves",
+          "start": 0.28,
+          "end": 0.46
+        },
+        {
+          "text": "a",
+          "start": 0.46,
+          "end": 0.66
+        },
+        {
+          "text": "otros",
+          "start": 0.66,
+          "end": 0.84
+        },
+        {
+          "text": "estudiantes",
+          "start": 0.84,
+          "end": 1.36
+        },
+        {
+          "text": "que",
+          "start": 1.36,
+          "end": 1.62
+        },
+        {
+          "text": "también",
+          "start": 1.62,
+          "end": 1.9
+        },
+        {
+          "text": "llegan.",
+          "start": 1.9,
+          "end": 2.4
+        }
+      ]
+    }
+  },
+  "p9-3.2": {
+    "audio": "hl/voz-santo/p9-3.2.mp3",
+    "seconds": 5.12,
+    "aligned": true,
+    "segments": {
+      "s32": [
+        {
+          "text": "Y",
+          "start": 0.0,
+          "end": 0.16
+        },
+        {
+          "text": "cuando",
+          "start": 0.16,
+          "end": 0.4
+        },
+        {
+          "text": "la",
+          "start": 0.4,
+          "end": 0.6
+        },
+        {
+          "text": "residencia",
+          "start": 0.6,
+          "end": 1.08
+        },
+        {
+          "text": "activa",
+          "start": 1.08,
+          "end": 1.4
+        },
+        {
+          "text": "la",
+          "start": 1.5,
+          "end": 1.6
+        },
+        {
+          "text": "comunidad,",
+          "start": 1.6,
+          "end": 2.12
+        },
+        {
+          "text": "vas",
+          "start": 2.46,
+          "end": 2.56
+        },
+        {
+          "text": "a",
+          "start": 2.56,
+          "end": 2.68
+        },
+        {
+          "text": "poder",
+          "start": 2.68,
+          "end": 2.84
+        },
+        {
+          "text": "saber",
+          "start": 2.84,
+          "end": 3.2
+        },
+        {
+          "text": "quiénes",
+          "start": 3.2,
+          "end": 3.68
+        },
+        {
+          "text": "podrían",
+          "start": 3.68,
+          "end": 4.08
+        },
+        {
+          "text": "ser",
+          "start": 4.08,
+          "end": 4.22
+        },
+        {
+          "text": "tus",
+          "start": 4.22,
+          "end": 4.42
+        },
+        {
+          "text": "compañeros.",
+          "start": 4.42,
+          "end": 4.94
+        }
+      ]
+    }
+  },
+  "p9-4.1": {
+    "audio": "hl/voz-santo/p9-4.1.mp3",
+    "seconds": 2.16,
+    "aligned": true,
+    "segments": {
+      "s41": [
+        {
+          "text": "Creá",
+          "start": 0.0,
+          "end": 0.36
+        },
+        {
+          "text": "tu",
+          "start": 0.36,
+          "end": 0.46
+        },
+        {
+          "text": "cuenta",
+          "start": 0.46,
+          "end": 0.86
+        },
+        {
+          "text": "y",
+          "start": 0.86,
+          "end": 1.16
+        },
+        {
+          "text": "sumate",
+          "start": 1.16,
+          "end": 1.56
+        },
+        {
+          "text": "ya.",
+          "start": 1.56,
+          "end": 1.84
+        }
+      ]
+    }
+  }
+}

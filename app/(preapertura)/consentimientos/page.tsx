@@ -6,7 +6,7 @@ import { ConsentLines, PreaperturaPrivacyBody, PreaperturaTermsBody } from "@/co
 
 export const metadata: Metadata = {
   title: "Términos y privacidad",
-  description: "Lo que aceptás al sumarte a la preapertura de EstuRed, en claro: términos, comunidad pública y privacidad.",
+  description: "Lo que aceptás al sumarte a la preapertura de EstuRed, explicado en claro: términos de uso, qué ve la comunidad pública y cómo cuidamos tu privacidad.",
 };
 
 const TOC = [

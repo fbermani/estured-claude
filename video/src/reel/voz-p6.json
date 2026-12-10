@@ -1,0 +1,504 @@
+{
+  "p6-1.1": {
+    "audio": "hl/voz-santo/p6-1.1.mp3",
+    "seconds": 2.16,
+    "aligned": true,
+    "segments": {
+      "s11": [
+        {
+          "text": "¿Cuántas",
+          "start": 0.0,
+          "end": 0.48
+        },
+        {
+          "text": "veces",
+          "start": 0.48,
+          "end": 0.72
+        },
+        {
+          "text": "contestaste",
+          "start": 0.72,
+          "end": 1.36
+        },
+        {
+          "text": "esto",
+          "start": 1.36,
+          "end": 1.62
+        },
+        {
+          "text": "hoy?",
+          "start": 1.62,
+          "end": 1.84
+        }
+      ]
+    }
+  },
+  "p6-2.1": {
+    "audio": "hl/voz-santo/p6-2.1.mp3",
+    "seconds": 2.72,
+    "aligned": false,
+    "segments": {
+      "s21": [
+        {
+          "text": "Con",
+          "start": 0.0,
+          "end": 0.24
+        },
+        {
+          "text": "EstuRed,",
+          "start": 0.24,
+          "end": 0.49
+        },
+        {
+          "text": "tu",
+          "start": 1.1,
+          "end": 1.26
+        },
+        {
+          "text": "ficha",
+          "start": 1.26,
+          "end": 1.5
+        },
+        {
+          "text": "lo",
+          "start": 1.5,
+          "end": 1.68
+        },
+        {
+          "text": "responde",
+          "start": 1.68,
+          "end": 2.12
+        },
+        {
+          "text": "por",
+          "start": 2.12,
+          "end": 2.34
+        },
+        {
+          "text": "vos.",
+          "start": 2.34,
+          "end": 2.54
+        }
+      ]
+    }
+  },
+  "p6-2.2": {
+    "audio": "hl/voz-santo/p6-2.2.mp3",
+    "seconds": 6.16,
+    "aligned": true,
+    "segments": {
+      "s22": [
+        {
+          "text": "Completás",
+          "start": 0.0,
+          "end": 0.5
+        },
+        {
+          "text": "la",
+          "start": 0.5,
+          "end": 0.62
+        },
+        {
+          "text": "información",
+          "start": 0.62,
+          "end": 1.14
+        },
+        {
+          "text": "una",
+          "start": 1.14,
+          "end": 1.5
+        },
+        {
+          "text": "sola",
+          "start": 1.5,
+          "end": 1.7
+        },
+        {
+          "text": "vez,",
+          "start": 1.7,
+          "end": 2.02
+        },
+        {
+          "text": "y",
+          "start": 2.26,
+          "end": 2.34
+        },
+        {
+          "text": "listo.",
+          "start": 2.34,
+          "end": 2.96
+        },
+        {
+          "text": "Todo",
+          "start": 3.0,
+          "end": 3.24
+        },
+        {
+          "text": "queda",
+          "start": 3.24,
+          "end": 3.46
+        },
+        {
+          "text": "a",
+          "start": 3.46,
+          "end": 3.6
+        },
+        {
+          "text": "la",
+          "start": 3.6,
+          "end": 3.7
+        },
+        {
+          "text": "vista,",
+          "start": 3.7,
+          "end": 4.0
+        },
+        {
+          "text": "casi",
+          "start": 4.26,
+          "end": 4.44
+        },
+        {
+          "text": "como",
+          "start": 4.44,
+          "end": 4.66
+        },
+        {
+          "text": "tener",
+          "start": 4.66,
+          "end": 4.9
+        },
+        {
+          "text": "tu",
+          "start": 4.9,
+          "end": 5.16
+        },
+        {
+          "text": "propia",
+          "start": 5.16,
+          "end": 5.44
+        },
+        {
+          "text": "página",
+          "start": 5.44,
+          "end": 5.8
+        },
+        {
+          "text": "web.",
+          "start": 5.8,
+          "end": 6.04
+        }
+      ]
+    }
+  },
+  "p6-3.1": {
+    "audio": "hl/voz-santo/p6-3.1.mp3",
+    "seconds": 2.88,
+    "aligned": true,
+    "segments": {
+      "s31": [
+        {
+          "text": "Cuando",
+          "start": 0.0,
+          "end": 0.26
+        },
+        {
+          "text": "te",
+          "start": 0.26,
+          "end": 0.46
+        },
+        {
+          "text": "consultan,",
+          "start": 0.46,
+          "end": 1.16
+        },
+        {
+          "text": "mandás",
+          "start": 1.38,
+          "end": 1.58
+        },
+        {
+          "text": "tu",
+          "start": 1.58,
+          "end": 1.68
+        },
+        {
+          "text": "link",
+          "start": 1.68,
+          "end": 1.92
+        },
+        {
+          "text": "personalizado.",
+          "start": 1.92,
+          "end": 2.7
+        }
+      ]
+    }
+  },
+  "p6-3.2": {
+    "audio": "hl/voz-santo/p6-3.2.mp3",
+    "seconds": 3.68,
+    "aligned": true,
+    "segments": {
+      "s32": [
+        {
+          "text": "Y",
+          "start": 0.0,
+          "end": 0.2
+        },
+        {
+          "text": "las",
+          "start": 0.2,
+          "end": 0.36
+        },
+        {
+          "text": "solicitudes",
+          "start": 0.36,
+          "end": 0.96
+        },
+        {
+          "text": "llegan",
+          "start": 0.96,
+          "end": 1.36
+        },
+        {
+          "text": "ordenadas,",
+          "start": 1.36,
+          "end": 2.04
+        },
+        {
+          "text": "con",
+          "start": 2.32,
+          "end": 2.48
+        },
+        {
+          "text": "fecha",
+          "start": 2.48,
+          "end": 2.88
+        },
+        {
+          "text": "y",
+          "start": 2.88,
+          "end": 3.16
+        },
+        {
+          "text": "estado.",
+          "start": 3.16,
+          "end": 3.46
+        }
+      ]
+    }
+  },
+  "p6-4.0": {
+    "audio": "hl/voz-santo/p6-4.0.mp3",
+    "seconds": 6.32,
+    "aligned": true,
+    "segments": {
+      "s40": [
+        {
+          "text": "Ordenamos",
+          "start": 0.0,
+          "end": 0.52
+        },
+        {
+          "text": "tu",
+          "start": 0.52,
+          "end": 0.68
+        },
+        {
+          "text": "información",
+          "start": 0.68,
+          "end": 1.24
+        },
+        {
+          "text": "y",
+          "start": 1.24,
+          "end": 1.5
+        },
+        {
+          "text": "tu",
+          "start": 1.5,
+          "end": 1.66
+        },
+        {
+          "text": "gestión:",
+          "start": 1.66,
+          "end": 2.2
+        },
+        {
+          "text": "dejá",
+          "start": 2.52,
+          "end": 2.72
+        },
+        {
+          "text": "de",
+          "start": 2.72,
+          "end": 2.86
+        },
+        {
+          "text": "contestar",
+          "start": 2.86,
+          "end": 3.28
+        },
+        {
+          "text": "lo",
+          "start": 3.28,
+          "end": 3.36
+        },
+        {
+          "text": "mismo",
+          "start": 3.36,
+          "end": 3.68
+        },
+        {
+          "text": "todo",
+          "start": 3.68,
+          "end": 3.96
+        },
+        {
+          "text": "el",
+          "start": 3.96,
+          "end": 4.18
+        },
+        {
+          "text": "día",
+          "start": 4.18,
+          "end": 4.4
+        },
+        {
+          "text": "y",
+          "start": 4.4,
+          "end": 4.76
+        },
+        {
+          "text": "concentrate",
+          "start": 4.76,
+          "end": 5.32
+        },
+        {
+          "text": "en",
+          "start": 5.32,
+          "end": 5.44
+        },
+        {
+          "text": "tu",
+          "start": 5.44,
+          "end": 5.58
+        },
+        {
+          "text": "residencia.",
+          "start": 5.58,
+          "end": 6.16
+        }
+      ]
+    }
+  },
+  "p6-4.1": {
+    "audio": "hl/voz-santo/p6-4.1.mp3",
+    "seconds": 3.6,
+    "aligned": true,
+    "segments": {
+      "s41": [
+        {
+          "text": "Sumá",
+          "start": 0.0,
+          "end": 0.38
+        },
+        {
+          "text": "tu",
+          "start": 0.38,
+          "end": 0.56
+        },
+        {
+          "text": "residencia:",
+          "start": 0.56,
+          "end": 1.26
+        },
+        {
+          "text": "el",
+          "start": 1.54,
+          "end": 1.72
+        },
+        {
+          "text": "Perfil",
+          "start": 1.72,
+          "end": 2.02
+        },
+        {
+          "text": "Verificado",
+          "start": 2.02,
+          "end": 2.64
+        },
+        {
+          "text": "es",
+          "start": 2.64,
+          "end": 2.98
+        },
+        {
+          "text": "gratis.",
+          "start": 2.98,
+          "end": 3.48
+        }
+      ]
+    }
+  },
+  "p6-4.2": {
+    "audio": "hl/voz-santo/p6-4.2.mp3",
+    "seconds": 2.96,
+    "aligned": false,
+    "segments": {
+      "s42": [
+        {
+          "text": "Tocá",
+          "start": 0.0,
+          "end": 0.48
+        },
+        {
+          "text": "«Quiero",
+          "start": 0.74,
+          "end": 0.88
+        },
+        {
+          "text": "ser",
+          "start": 0.88,
+          "end": 1.12
+        },
+        {
+          "text": "fundadora»",
+          "start": 1.12,
+          "end": 1.72
+        },
+        {
+          "text": "en",
+          "start": 1.72,
+          "end": 1.98
+        },
+        {
+          "text": "el",
+          "start": 1.98,
+          "end": 2.04
+        },
+        {
+          "text": "link",
+          "start": 2.04,
+          "end": 2.24
+        },
+        {
+          "text": "de",
+          "start": 2.24,
+          "end": 2.49
+        },
+        {
+          "text": "la",
+          "start": 2.49,
+          "end": 2.74
+        },
+        {
+          "text": "bio.",
+          "start": 2.74,
+          "end": 2.96
+        }
+      ]
+    }
+  }
+}

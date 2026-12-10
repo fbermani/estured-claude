@@ -6,6 +6,8 @@
  */
 import type React from "react";
 import { AbsoluteFill, Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { Audio } from "@remotion/media";
+import voz from "./voz-p5.json";
 import { BODY, C, DISPLAY, SAFE_BOTTOM, SAFE_TOP, SAFE_X } from "../hl/kit";
 import { BrandMark } from "../ui";
 import { Claro, ease, Frase, INOUT, Oscuro, pop, Puntero, Tilde } from "../hl/motion";
@@ -58,7 +60,7 @@ const Tarjeta: React.FC<{ left: number; top: number; w: number; h: number; at?: 
   const b = bar ? 44 : 0;
   return (
     <div style={{ position: "absolute", inset: 0, perspective: 2200 }}>
-      <div style={{ position: "absolute", left, top: top + Math.sin(f / 15) * 5, width: w, height: h, borderRadius: radius, overflow: "hidden", background: bg, boxShadow: "0 50px 100px rgba(0,0,0,.30), 0 10px 26px rgba(0,0,0,.16)", opacity: p.opacity, filter: p.filter, transform: `rotateX(${rx}deg) rotateY(${ry}deg) ${p.transform}` }}>
+      <div style={{ position: "absolute", left, top: top + Math.sin(f / 15) * 5, width: w, height: h, borderRadius: radius, overflow: "hidden", background: bg, boxShadow: "0 50px 100px rgba(0,0,0,.30), 0 10px 26px rgba(0,0,0,.16)", opacity: p.opacity, filter: p.filter, transform: `rotateX(${rx}deg) rotateY(${ry + Math.sin(f / 38) * 1.6}deg) ${p.transform} scale(${1 + f * 0.00016})` }}>
         {bar ? (
           <div style={{ height: b, background: C.cream2, display: "flex", alignItems: "center", gap: 10, paddingLeft: 20 }}>
             {["#e8a598", "#ecd08d", "#a9d1b6"].map((c) => <span key={c} style={{ width: 14, height: 14, borderRadius: 7, background: c }} />)}
@@ -243,7 +245,7 @@ const P51: React.FC = () => (
   <>
     <Titulo lines={[["Reservá", "con"], ["confianza"]]} size={140} hl={[2]} apoyo="Sabés qué se revisó" />
     <Tarjeta left={60} top={900} w={960} h={471} at={2} bg={C.forestInk} tilt={[6, 6]}>
-      <Lienzo w={960} h={471} src={IMG("reserva.png")} nw={1344} keys={[{ f: 0, x: 672, y: 330, z: 0.714 }, { f: 110, x: 672, y: 330, z: 0.745 }]}>
+      <Lienzo w={960} h={471} src={IMG("reserva.png")} nw={1344} keys={[{ f: 0, x: 672, y: 330, z: 0.714 }, { f: 182, x: 672, y: 330, z: 0.98 }]}>
         {(z) => <Puntero path={[{ f: 34, x: 1180, y: 250 }, { f: 66, x: 800, y: 500 }]} size={70 / z} />}
       </Lienzo>
     </Tarjeta>
@@ -269,7 +271,7 @@ const P52: React.FC = () => {
       ) : null}
       {f >= cambio ? (
         <Tarjeta left={60} top={740} w={960} h={FORM_H + 44} at={cambio} bar bg="#faf5ea">
-          <Lienzo w={960} h={FORM_H} src={IMG("soporte-form.png")} nw={1440} keys={[{ f: cambio, x: 720, y: FORM_NH / 2, z: 960 / 1440 }, { f: 150, x: 720, y: FORM_NH / 2, z: 0.69 }]}>
+          <Lienzo w={960} h={FORM_H} src={IMG("soporte-form.png")} nw={1440} keys={[{ f: cambio, x: 720, y: FORM_NH / 2, z: 960 / 1440 }, { f: 140, x: 720, y: FORM_NH / 2, z: 0.86 }]}>
             {(z) => <Puntero path={[{ f: cambio + 26, x: 1150, y: FORM_NH - 40 }, { f: cambio + 50, x: 560, y: FORM_NH - 270 }]} clicks={[cambio + 54]} size={70 / z} />}
           </Lienzo>
         </Tarjeta>
@@ -300,16 +302,16 @@ export const planos = ({
   gancho = { lines: [["¿Y", "si", "no", "es"], ["como", "en"], ["las", "fotos?"]], size: 130, hl: [6, 7] },
   cierre = { lines: [["Creá", "tu", "cuenta"], ["y", "sumate", "ya"]], hl: [4, 5], size: 140 },
 }: Opciones = {}): Plano[] => [
-  { id: "1.1", parte: 1, dur: 110, bg: "oscuro", el: <P11 {...gancho} /> },
-  { id: "2.1", parte: 2, dur: 118, bg: "oscuro", el: <P21 /> },
-  { id: "3.1", parte: 3, dur: 90, bg: "claro", el: <P31 /> },
+  { id: "1.1", parte: 1, dur: 105, bg: "oscuro", el: <P11 {...gancho} /> },
+  { id: "2.1", parte: 2, dur: 143, bg: "oscuro", el: <P21 /> },
+  { id: "3.1", parte: 3, dur: 96, bg: "claro", el: <P31 /> },
   { id: "3.2", parte: 3, dur: 84, bg: "claro", el: <P32 /> },
   { id: "3.3", parte: 3, dur: 84, bg: "oscuro", el: <P33 /> },
   { id: "4.1", parte: 4, dur: 108, bg: "claro", el: <P41 /> },
-  { id: "4.2", parte: 4, dur: 138, bg: "claro", el: <P42 /> },
-  { id: "4.3", parte: 4, dur: 132, bg: "oscuro", el: <P43 /> },
-  { id: "5.1", parte: 5, dur: 110, bg: "claro", el: <P51 /> },
-  { id: "5.2", parte: 5, dur: 150, bg: "oscuro", el: <P52 /> },
+  { id: "4.2", parte: 4, dur: 153, bg: "claro", el: <P42 /> },
+  { id: "4.3", parte: 4, dur: 124, bg: "oscuro", el: <P43 /> },
+  { id: "5.1", parte: 5, dur: 182, bg: "claro", el: <P51 /> },
+  { id: "5.2", parte: 5, dur: 140, bg: "oscuro", el: <P52 /> },
   { id: "6.1", parte: 6, dur: 96, bg: "oscuro", el: <Cierre {...cierre} /> },
 ];
 
@@ -346,6 +348,58 @@ export const Historia: React.FC<{ ps: Plano[] }> = ({ ps }) => {
   );
 };
 
-const PLANOS = planos();
+/* ---------- Sonido: voz de Santo (voz-p5.json), música continua a 110 BPM y efectos CC0 de «Costos» ---------- */
+const FPS = 30;
+const PULSO = (FPS * 60) / 110;
+type Clip = { audio: string; seconds: number };
+const CLIPS = (voz as unknown as { clips: Record<string, Clip> }).clips;
+/** Frame local (desde el inicio del plano) en que entra la voz. */
+const VOZ_L: Record<string, number> = { "1.1": 12, "4.3": 16 };
+const FX = {
+  whoosh: { src: "hl/sfx/fs-507466.mp3", vol: 0.32, lag: 9 },
+  whoosh2: { src: "hl/sfx/fs-389590.mp3", vol: 0.9, lag: 3 },
+  clic: { src: "hl/sfx/fs-629020.mp3", vol: 0.45, lag: 7 },
+  campana: { src: "hl/sfx/fs-878601.mp3", vol: 0.7, lag: 4 },
+} as const;
+
+/** Lleva cada corte al pulso de 110 BPM más cercano (hasta 4 frames) y cierra la pista en un pulso. */
+const alPulso = (ps: Plano[]): Plano[] => {
+  const ini = inicios(ps).map((f, k) => (k === 0 ? 0 : Math.abs(Math.round(f / PULSO) * PULSO - f) <= 4 ? Math.round(Math.round(f / PULSO) * PULSO) : f));
+  const total = duracionDe(ps);
+  const fin = Math.round(Math.ceil(total / PULSO) * PULSO);
+  return ps.map((p, k) => ({ ...p, dur: (k + 1 < ps.length ? ini[k + 1] : fin) - ini[k] }));
+};
+const PLANOS = alPulso(planos());
 export const P5_DURACION = duracionDe(PLANOS);
-export const P5Verificacion: React.FC = () => <Historia ps={PLANOS} />;
+const INI = inicios(PLANOS);
+const en = (id: string) => INI[PLANOS.findIndex((p) => p.id === id)];
+
+const Sonido: React.FC = () => {
+  const fx: [keyof typeof FX, number][] = [
+    ...PLANOS.slice(1).map((p, k): [keyof typeof FX, number] => [k % 2 ? "whoosh2" : "whoosh", INI[k + 1] + 5]),
+    ["campana", en("2.1") + 62],
+    ...[34, 56, 78].map((a): [keyof typeof FX, number] => ["campana", en("4.1") + a]),
+    ["clic", en("4.3") + 86], ["clic", en("5.2") + 46], ["clic", en("5.2") + 112],
+    ["campana", en("6.1") + 12],
+  ];
+  return (
+    <>
+      <Audio src={staticFile("hl/musica/p5-verificacion.wav")} volume={0.13} />
+      {PLANOS.map((p) => (
+        <Sequence key={p.id} from={en(p.id) + (VOZ_L[p.id] ?? 10)}>
+          <Audio src={staticFile(CLIPS[`p5-${p.id}`].audio)} volume={1} />
+        </Sequence>
+      ))}
+      {fx.map(([n, f], k) => (
+        <Sequence key={k} from={Math.max(0, Math.round(f - FX[n].lag))} durationInFrames={50}>
+          <Audio src={staticFile(FX[n].src)} volume={FX[n].vol} />
+        </Sequence>
+      ))}
+    </>
+  );
+};
+
+export const P5Verificacion: React.FC = () => (<>
+  <Historia ps={PLANOS} />
+  <Sonido />
+</>);

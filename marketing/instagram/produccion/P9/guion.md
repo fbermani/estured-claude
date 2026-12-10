@@ -1,6 +1,6 @@
 # P9 · Reel para estudiantes, «Antes que tu valija»: guion v2
 
-Estado: guion v2 aprobado por el dueño (2026-12-01), con sus cambios en 3.2 y 4.1. Storyboard v1 aprobado (2026-12-01). Falta voz, música y render: traspaso al final.
+Estado: guion v2 aprobado por el dueño (2026-12-01), con sus cambios en 3.2 y 4.1. Storyboard v1 aprobado (2026-12-01). Video producido y archivado en publicar/14-P9-comunidad/ (2026-12-02).
 Fuente: `GUIONES_Y_POSTS.md` §2, §3 y §5 (P9). Modelo de formato: `../P6/guion.md` y `../P4/GUION_v1.md`.
 
 ## Cambios frente al guion original de P9
@@ -68,7 +68,7 @@ Partes: 1 = problema, 2 = perfil, 3 = comunidad, 4 = acción. Unos 28 s; 3.2 es 
 ## Antes de publicar
 
 - Asesor legal: difundir en Instagram la comunidad pública (`GUIONES_Y_POSTS.md` §2).
-- Licencia comercial de ElevenLabs (igual que P4).
+- Riesgo aceptado por el dueño (2026-12-02): se publica con la voz Santo del plan gratuito, sin licencia comercial de ElevenLabs.
 
 ## Storyboard v1 (aprobado, 2026-12-01)
 
@@ -84,7 +84,7 @@ Partes: 1 = problema, 2 = perfil, 3 = comunidad, 4 = acción. Unos 28 s; 3.2 es 
 
 ## Traspaso para producir el video (2026-12-01)
 
-Storyboard v1 aprobado por el dueño (2026-12-01). Falta voz, ajuste de tiempos, mezcla y render. Necesita una sesión con el conector de ElevenLabs. Scripts listos en `storyboard/`: `p9-timings.py`, `p9-music.py` (probado con 906 frames) y `render-p9.cjs`. El paso 3 (audio en `P9.tsx`) se copia de `video/src/reel/P4.tsx`.
+Storyboard v1 aprobado por el dueño (2026-12-01). Falta voz, ajuste de tiempos, mezcla y render. Necesita una sesión con el conector de ElevenLabs: prompt listo en `PROMPT_SESION_VOZ.md`. Scripts listos en `storyboard/`: `p9-timings.py`, `p9-music.py` (probado con 906 frames) y `render-p9.cjs`. El paso 3 (audio en `P9.tsx`) se copia de `video/src/reel/P4.tsx`.
 
 1. Voz: Santo, `creative_generate_speech`, `voice_id` CNBiCLtxaJJKQwl4Hq2q, `model_id` eleven_v4, `generations_count` 1. Una toma por línea de «Relato» (8 tomas), texto exacto. Etiqueta [calm, matter-of-fact] en 1.1; [warm, confident] en el resto. Nunca [excited] ni [upbeat]. Rehacer solo una toma fallida, una vez. Guardar en `video/public/hl/voz-santo/p9-1.1.mp3` … `p9-4.1.mp3`.
 2. Revisión: `~/video-tools/venv/bin/python marketing/instagram/produccion/P9/storyboard/p9-timings.py`. Whisper medium a ciegas y tiempos por palabra → `video/src/reel/voz-p9.json`. Revisar «EstuRed» (1.2), «comunidad» (2.3 y 3.2) y «sumate ya» (4.1).

@@ -8,6 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ExpandableCard } from "@/components/ui/ExpandableCard";
+import { todayIso } from "@/lib/applications/reservationMoney";
 import { WaitlistEntryCard } from "@/app/students/waitlist/WaitlistEntryCard";
 
 export const metadata: Metadata = { title: "Lista de espera" };
@@ -94,7 +95,7 @@ export default async function StudentWaitlistPage() {
       }
     }
   }
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const today = todayIso();
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
@@ -138,7 +139,7 @@ export default async function StudentWaitlistPage() {
             const track = trackingById.get(entry.id);
             // Ingreso precargado: el mes elegido (día 1) si es futuro; si es este mes o ya pasó, hoy.
             const monthStart = toMonthStart(entry.desired_start_date);
-            const defaultStartDate = monthStart && monthStart > todayIso && monthStart > currentMonthStart() ? monthStart : todayIso;
+            const defaultStartDate = monthStart && monthStart > today && monthStart > currentMonthStart() ? monthStart : today;
 
             return (
               <div key={entry.id} id={`entrada-${entry.id}`} className="scroll-mt-24 target:[&>*]:ring-2 target:[&>*]:ring-forest/40">

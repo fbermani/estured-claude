@@ -1,4 +1,5 @@
 import { buildInitialPayment, type InitialPayment, type InitialPaymentConfig } from "@/lib/reservations/initialPayment";
+import { enrollmentPercentForStart } from "@/lib/tarifas/rules";
 
 /**
  * Dinero de una reserva (DR18 fase 2, tanda 3; `docs/00` «DR18 fase 2, tanda 3»): descuento de matrícula, depósito con
@@ -67,6 +68,13 @@ export type EnrollmentConditions = {
   enrollmentDiscountPercent?: number | null;
   /** Último día (inclusive) del descuento; null = sin fecha de fin. */
   enrollmentDiscountUntil?: string | null;
+  /**
+   * DR94 (migración 0126): `true` si la residencia ya tiene la grilla de matrícula por mes de ingreso. Con la grilla manda ella (null =
+   * 100 % todo el año) y el descuento viejo (`enrollmentDiscount*`) se ignora; sin la migración sigue rigiendo el descuento viejo.
+   */
+  enrollmentByMonthReady?: boolean;
+  /** DR94: % de la matrícula de lista por mes de ingreso (ene..dic); null = 100 % todo el año. */
+  enrollmentPercentByMonth?: number[] | null;
 };
 
 export type ResolvedEnrollment = {
@@ -78,11 +86,16 @@ export type ResolvedEnrollment = {
   netUsd: number;
 };
 
-/** Matrícula de lista (1 mes de renta de LISTA o valor manual) y su versión neta con el descuento vigente. */
+/**
+ * Matrícula de lista (1 mes de renta de LISTA —de la variante elegida, DR94 e— o valor manual) y su versión neta.
+ * DR94 (d): con la grilla por mes, el % sale del mes de `startDate` (la fecha de ingreso; sin ella todavía no hay mes: 100 %).
+ * Sin la migración 0126: el descuento viejo vigente hoy (DR18 t3).
+ */
 export function resolveEnrollment(
   conditions: EnrollmentConditions,
   listMonthlyUsd: number,
   today: string,
+  startDate?: string | null,
 ): ResolvedEnrollment {
   const listUsd =
     conditions.enrollmentFeeMode === "one_month"
@@ -90,6 +103,11 @@ export function resolveEnrollment(
       : conditions.enrollmentFeeMode === "manual"
         ? (conditions.enrollmentFeeUsd ?? 0)
         : 0;
+  if (conditions.enrollmentByMonthReady) {
+    const percent = listUsd > 0 ? enrollmentPercentForStart(conditions.enrollmentPercentByMonth ?? null, startDate) : 100;
+    const discountPercent = 100 - percent;
+    return { listUsd, discountPercent, netUsd: roundCents(listUsd * (percent / 100)) };
+  }
   const pct = conditions.enrollmentDiscountPercent ?? 0;
   const active =
     listUsd > 0 && pct > 0 && isWithinWindow({ endsOn: conditions.enrollmentDiscountUntil ?? null }, today);
@@ -157,11 +175,13 @@ export function resolveReservationMoney(params: {
   };
   arsPerUsd: number;
   today: string;
+  /** DR94: fecha de ingreso de la solicitud (matrícula por mes). Sin ella, 100 %. */
+  startDate?: string | null;
 }): ReservationMoney {
   const { listMonthlyUsd, conditions } = params;
   const promotionPercent = params.promotionPercent && params.promotionPercent > 0 ? params.promotionPercent : 0;
   const monthlyUsd = applyPromotion(listMonthlyUsd, promotionPercent);
-  const enrollment = resolveEnrollment(conditions, listMonthlyUsd, params.today);
+  const enrollment = resolveEnrollment(conditions, listMonthlyUsd, params.today, params.startDate);
   const depositUsd = resolveDepositUsd(conditions, listMonthlyUsd);
   const initialPayment = buildInitialPayment(conditions.initialPayment, monthlyUsd, params.arsPerUsd, enrollment.netUsd, depositUsd);
   return { listMonthlyUsd, monthlyUsd, promotionPercent, enrollment, depositUsd, initialPayment };

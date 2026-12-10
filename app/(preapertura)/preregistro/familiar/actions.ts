@@ -13,6 +13,7 @@ import { clientIpOf, createFamilyAccount } from "@/lib/preapertura/accounts";
 import { buildFamilyInviteEmail } from "@/lib/preapertura/familyInviteEmail";
 import { buildFamilyWelcomeEmail } from "@/lib/preapertura/familyWelcomeEmail";
 import { INVITE_TTL_DAYS } from "@/lib/preapertura/invitations";
+import { rememberInviteForSharing } from "@/lib/preapertura/inviteShare";
 import { CONTACT_EMAIL } from "@/lib/constants/contact";
 import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 import { trackFailure, trackSubmit } from "@/lib/ops/record";
@@ -22,7 +23,7 @@ import { TURNSTILE_ERROR_MESSAGE, verifyTurnstile } from "@/lib/security/turnsti
 import { isPlausibleEmail, normalizeEmail } from "@/lib/preapertura/validation";
 import type { FamilyState } from "@/lib/preapertura/formState";
 import { afterContactSaved, saveContact } from "@/lib/whatsapp/contacts";
-import { readPhoneChoice } from "@/lib/whatsapp/phone";
+import { DEFAULT_PHONE_COUNTRY, readPhoneChoice, toE164 } from "@/lib/whatsapp/phone";
 
 const UNAVAILABLE = "La preapertura todavía no está disponible. Probá de nuevo más tarde.";
 const MAIL_UNAVAILABLE = "No pudimos enviar la invitación, probá más tarde. Lo que escribiste sigue acá.";
@@ -94,6 +95,10 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
   if (studentEmail === email) return cheap("mismo_email", fail("Ese es tu email. Escribí el de tu hijo/a.", values, "student_email"));
   if (!declaredAdult) return cheap("sin_mayoria", fail("Tenés que declarar que sos mayor de 18 años.", values, "accept_adult"));
   if (!acceptTerms) return cheap("sin_terminos", fail("Necesitamos que aceptes los Términos y la Privacidad para sumarte.", values, "accept_terms"));
+  // WhatsApp del hijo/a (opcional): no se guarda en la base; solo arma el botón «Avisale por WhatsApp» del propio familiar.
+  const studentPhoneRaw = String(formData.get("student_phone") ?? "").trim();
+  const studentPhone = studentPhoneRaw ? toE164(DEFAULT_PHONE_COUNTRY, studentPhoneRaw) : null;
+  if (studentPhone && !studentPhone.ok) return cheap("telefono_hijo_invalido", fail(studentPhone.message, values, "student_phone"));
   const phone = readPhoneChoice(formData);
   if (!phone.ok) return cheap("telefono_invalido", fail(phone.message, values, phone.field));
   if (!(await verifyTurnstile(formData, clientIpFromHeaders(headerStore)))) return cheap("captcha", fail(TURNSTILE_ERROR_MESSAGE, values));
@@ -181,6 +186,9 @@ export async function registerFamilyInvite(_prev: FamilyState, formData: FormDat
       category: "admin_signups",
     });
   }
+
+  // Botón «Avisale por WhatsApp» en «Registro listo»: guarda el link en una cookie del propio familiar (nunca en la URL).
+  await rememberInviteForSharing(result.inviteToken, studentPhone?.ok ? studentPhone.e164 : null);
 
   // Bienvenida al familiar (DR82). Va después del control de la invitación: si falla, el alta sigue (nunca dispara el `deleteUser`).
   if (emailSent) await sendFamilyWelcome(email, studentEmail);

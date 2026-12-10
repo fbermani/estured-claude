@@ -8,7 +8,7 @@ import { CATEGORY_META } from "@/lib/guides/taxonomy";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo/ogImage";
 
 const DESCRIPTION =
-  "Guías para elegir una residencia estudiantil, mudarte a Buenos Aires, convivir mejor y acompañar a quien estudia. Recursos gratuitos para estudiantes, familias y residencias.";
+  "Guías para elegir una residencia estudiantil, mudarte a Buenos Aires y convivir mejor. Recursos gratuitos para estudiantes, familias y residencias.";
 
 export const metadata: Metadata = {
   title: "Centro de Guías",
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
+  twitter: { card: "summary_large_image", title: "Centro de Guías | EstuRed", description: DESCRIPTION },
 };
 
 export default function GuiasPage() {

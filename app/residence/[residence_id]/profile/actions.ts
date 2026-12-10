@@ -9,6 +9,7 @@ import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 import { getResidenceLocation } from "@/lib/residences/residenceLocation";
 import { findFarUniversities, newlyFarUniversities, RECOMMENDED_MAX_BLOCKS } from "@/lib/residences/farUniversities";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
+import { convertVariantsCurrency } from "@/lib/tarifas/variantsDb";
 import {
   SERVICE_OPTIONS,
   COMMON_AREA_OPTIONS,
@@ -19,6 +20,7 @@ import {
 } from "@/lib/residences/options";
 import { sanitizeRoomFeatures } from "@/lib/residences/roomFeatures";
 import {
+  applyRoomTypePrices,
   applyRoomTypesUpdate,
   changesRoomStructure,
   findForeignRoomTypeIds,
@@ -166,7 +168,8 @@ function parseConditions(raw: string): ConditionsInput | { error: string } | nul
       enrollmentFeeMode: mode,
       enrollmentFeeUsd:
         mode === "manual" && c.enrollmentFeeUsd != null ? Math.max(0, Number(c.enrollmentFeeUsd) || 0) : null,
-      enrollmentFeeFrequency: c.enrollmentFeeFrequency === "annual" ? "annual" : "once",
+      // P10 (plan 2026-12-09): la matrícula es anual siempre; «Única vez» ya no se ofrece. La columna se conserva.
+      enrollmentFeeFrequency: "annual",
       depositUsd,
       emptyMonthChargePercent:
         c.emptyMonthChargePercent != null && c.emptyMonthChargePercent !== ""
@@ -379,6 +382,12 @@ export async function saveResidenceProfile(
     return { status: "error", message: "Para que el pago inicial sea la matrícula, primero tenés que cobrar matrícula." };
   // DR18 t3: sin la migración 0060 solo se pueden guardar los valores de siempre; se avisa antes de escribir nada.
   const moneyColumnsExist = "deposit_mode" in (residenceRow ?? {});
+  // DR94 (0126): la matrícula por mes vive en «Tarifas»; el descuento viejo deja de editarse acá y se conserva tal cual.
+  const tarifasReady = "enrollment_percent_by_month" in (residenceRow ?? {});
+  if (tarifasReady) {
+    conditions.enrollmentDiscountPercent = residenceRow?.enrollment_discount_percent != null ? Number(residenceRow.enrollment_discount_percent) : null;
+    conditions.enrollmentDiscountUntil = (residenceRow?.enrollment_discount_until as string | null) ?? null;
+  }
   if (
     !moneyColumnsExist &&
     (conditions.depositMode !== null || conditions.enrollmentDiscountPercent !== null || conditions.initialPayment.mode === "enrollment_only")
@@ -492,6 +501,16 @@ export async function saveResidenceProfile(
   const pendingGroups: string[] = [];
 
   try {
+    // DR94: al cambiar la moneda, las variantes de tarifa pasan a la moneda nueva ANTES de escribir la residencia. Si la conversión falla
+    // se deshace sola y no se guarda nada; si falla la residencia, se restauran. Así nunca queda la moneda de un lado y los precios del otro.
+    const variantsConversion =
+      tarifasReady && parseRateCurrency(residenceRow?.rate_currency) !== conditions.rateCurrency
+        ? await convertVariantsCurrency(admin, residenceId, conditions.rateCurrency, (await getCurrentExchangeRate()).arsPerUsd)
+        : null;
+    if (variantsConversion && !variantsConversion.ok) {
+      return { status: "error", message: "No pudimos pasar tus variantes de tarifa a la moneda nueva. No guardamos ningún cambio: probá de nuevo en unos minutos." };
+    }
+
     // Datos siempre directos: eslogan, descripción, y los términos
     // comerciales de condiciones de reserva que docs/09 §8.2 deja
     // explícitamente fuera de la aprobación previa (solo auditados).
@@ -531,7 +550,10 @@ export async function saveResidenceProfile(
           : {}),
       })
       .eq("id", residenceId);
-    if (residenceError) throw residenceError;
+    if (residenceError) {
+      await variantsConversion?.restore();
+      throw residenceError;
+    }
 
     // Edad de residentes (DR14, migración 0052): se aplica al instante (sin aprobación del admin) y se audita con valor anterior y nuevo.
     // Si la migración no está aplicada, solo se avisa cuando el valor enviado difiere del default.
@@ -936,6 +958,16 @@ export async function saveResidenceProfile(
 
     const structuralChange = gateApplies && hasStructuralRoomTypeChange(currentSnapshots, roomTypes);
     if (structuralChange) {
+      // docs/09 §8.2: el precio no espera aprobación. Se publica ahora; al aprobarse lo estructural, se conserva el precio vigente.
+      const prices = await applyRoomTypePrices(admin, {
+        residenceId,
+        sessionUserId: sessionUser.id,
+        roomTypes,
+        arsPerUsd: (await getCurrentExchangeRate()).arsPerUsd,
+        rateCurrency: conditions.rateCurrency,
+      });
+      if (!prices.ok) return { status: "error", message: prices.error };
+      if (prices.changed > 0) warnings.push("Los precios nuevos ya están publicados; el resto de los tipos de habitación espera la aprobación.");
       const stage = await stageProfileEdit(admin, {
         residenceId,
         fieldGroup: "room_types",

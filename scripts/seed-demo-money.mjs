@@ -26,7 +26,7 @@ const iso = (offsetDays) => {
 
 const { data: residences, error } = await admin
   .from("residences")
-  .select("id, slug, enrollment_fee_mode, deposit_usd")
+  .select("*")
   .eq("status", "verified_active")
   .order("created_at", { ascending: true });
 if (error) {
@@ -41,6 +41,13 @@ for (const r of residences ?? []) {
     const patch = firstWithEnrollment
       ? { enrollment_discount_percent: 50, enrollment_discount_until: iso(60), reservation_initial_payment_mode: "enrollment_only", reservation_initial_payment_usd: null }
       : { enrollment_discount_percent: 100, enrollment_discount_until: null };
+    // DR94 (0126): con la grilla por mes, el descuento viejo se ignora; se escribe el equivalente (mes actual y siguiente al 50 %, o todo el año sin matrícula).
+    if ("enrollment_percent_by_month" in r) {
+      const month = new Date().getMonth();
+      patch.enrollment_percent_by_month = firstWithEnrollment
+        ? Array.from({ length: 12 }, (_, i) => (i === month || i === (month + 1) % 12 ? 50 : 100))
+        : Array(12).fill(0);
+    }
     firstWithEnrollment = false;
     const { error: e } = await admin.from("residences").update(patch).eq("id", r.id);
     if (e) {

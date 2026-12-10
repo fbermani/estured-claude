@@ -50,8 +50,6 @@ export type ResidenceTeamEvent = "new_application" | "new_waitlist_entry" | "new
   | "renewal_offer_expiring"
   | "renewal_offer_accepted"
   | "renewal_offer_rejected"
-  // DR93 (d): el estudiante avisó que pagó la renovación a la residencia. Sin montos ni datos de cobro.
-  | "renewal_payment_reported"
   // DR81 (l), Ola 5b: disponibilidad a 30 días sin actualizar (Q5) y habitaciones ocultas de las búsquedas a los 45 días (Q6).
   | "availability_stale"
   | "availability_hidden";
@@ -117,7 +115,6 @@ export const PERMISSION_BY_EVENT: Partial<Record<ResidenceTeamEvent, ResidencePe
   renewal_offer_expiring: "renewals.manage",
   renewal_offer_accepted: "renewals.manage",
   renewal_offer_rejected: "renewals.manage",
-  renewal_payment_reported: "renewals.manage",
   // DR81 (l): la disponibilidad la edita quien tiene «Habitaciones y disponibilidad» (el dueño siempre).
   availability_stale: "operations.rooms_availability",
   availability_hidden: "operations.rooms_availability",
@@ -158,7 +155,6 @@ export const CATEGORY_BY_EVENT: Record<ResidenceTeamEvent, NotificationCategory>
   renewal_offer_expiring: "deadlines",
   renewal_offer_accepted: "requests_reservations",
   renewal_offer_rejected: "requests_reservations",
-  renewal_payment_reported: "requests_reservations",
   availability_stale: "deadlines",
   availability_hidden: "deadlines",
 };
@@ -199,7 +195,6 @@ const ENTITY_BY_EVENT: Record<ResidenceTeamEvent, string> = {
   renewal_offer_expiring: "renewal_offers",
   renewal_offer_accepted: "renewal_offers",
   renewal_offer_rejected: "renewal_offers",
-  renewal_payment_reported: "renewal_offers",
   // Ola 5b: el id es el de la residencia; la campana lleva a la pantalla de disponibilidad (`notificationHref`).
   availability_stale: "residence_availability",
   availability_hidden: "residence_availability",
@@ -235,7 +230,6 @@ function pathFor(event: ResidenceTeamEvent, residenceId: string, entityId: strin
     case "renewal_offer_expiring":
     case "renewal_offer_accepted":
     case "renewal_offer_rejected":
-    case "renewal_payment_reported":
       return `/residence/${residenceId}/renewals`;
     case "changes_requested":
     case "verification_approved":
@@ -439,17 +433,9 @@ export function buildResidenceTeamMessage(
     case "renewal_offer_accepted":
       return {
         title: `Aceptaron tu oferta de renovación en ${residenceName}`,
-        body: "Ahora sigue el pago a la residencia. Cuando lo recibas, registralo desde Renovaciones. La renovación está sujeta a confirmación.",
+        body: "Ahora el residente abona el fee de EstuRed. La renta y la matrícula las cobrás vos, como siempre. La renovación está sujeta a confirmación.",
         subject: "EstuRed: aceptaron tu oferta de renovación",
-        intro: `Aceptaron tu oferta de renovación en ${residenceName}. Ahora sigue el pago a la residencia: cuando lo recibas, registralo desde Renovaciones.`,
-        cta: "Ver renovaciones",
-      };
-    case "renewal_payment_reported":
-      return {
-        title: `Un residente avisó que pagó su renovación en ${residenceName}`,
-        body: "Revisá si recibiste el pago y confirmalo desde Renovaciones. Después sigue el fee EstuRed.",
-        subject: "EstuRed: avisaron el pago de una renovación",
-        intro: `Un residente avisó que pagó su renovación en ${residenceName}. Revisá si recibiste el pago y confirmalo desde Renovaciones.`,
+        intro: `Aceptaron tu oferta de renovación en ${residenceName}. Ahora el residente abona el fee de EstuRed; la renta y la matrícula las cobrás vos, como siempre.`,
         cta: "Ver renovaciones",
       };
     case "renewal_offer_rejected":

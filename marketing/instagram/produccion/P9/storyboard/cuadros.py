@@ -1,7 +1,7 @@
 """Cuadros del storyboard: (plano, frame local, nombre). Única lista que usan los stills y la hoja."""
 import json
 
-DUR = {"1.1": 90, "1.2": 100, "2.1": 120, "2.2": 110, "2.3": 110, "3.1": 110, "3.2": 170, "4.1": 96}  # igual que planosP9() en video/src/reel/P9.tsx
+DUR = {"1.1": 98, "1.2": 98, "2.1": 127, "2.2": 86, "2.3": 92, "3.1": 96, "3.2": 172, "4.1": 98}  # igual que planosP9() en video/src/reel/P9.tsx
 CUADROS = [
     ("1.1", 60, "1.1"),
     ("1.2", 12, "1.2a"), ("1.2", 80, "1.2b"),

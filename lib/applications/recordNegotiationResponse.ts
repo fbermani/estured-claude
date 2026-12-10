@@ -8,7 +8,15 @@ import { confirmedEmptyMonthsCharge } from "@/lib/applications/emptyMonths";
 import { todayIso } from "@/lib/applications/reservationMoney";
 import { loadVacancyOutlooks } from "@/lib/residences/vacancy";
 import { calculateFeeEstimate } from "@/lib/applications/fee";
-import { usdToArsRounded } from "@/lib/mock/exchange";
+import { usdToArs, usdToArsRounded } from "@/lib/mock/exchange";
+import { roundCents } from "@/lib/applications/reservationMoney";
+import {
+  enrollmentPercentForStart,
+  minimumStayForStart,
+  parseEnrollmentGrid,
+  parseMinimumStayGrid,
+  shouldRecalculateForNewStart,
+} from "@/lib/tarifas/rules";
 import { normalizeInitialPaymentMode, resolveNegotiatedInitialPaymentUsd } from "@/lib/reservations/initialPayment";
 import { createPendingResidencePayment } from "@/lib/applications/residencePayment";
 import { promoteNextQueuedApplication } from "@/lib/applications/roomTypeQueue";
@@ -97,13 +105,42 @@ export async function recordNegotiationResponse(
 
     const monthlyPriceUsd = proposal.proposed_monthly_price_usd ?? original.monthly_price_usd;
     const durationMonths = proposal.proposed_duration_months ?? original.initial_duration_months;
-    const enrollmentFeeUsd = proposal.proposed_enrollment_fee_usd ?? original.enrollment_fee_usd;
+    let enrollmentFeeUsd = proposal.proposed_enrollment_fee_usd ?? original.enrollment_fee_usd;
+    let enrollmentFeeArs = proposal.proposed_enrollment_fee_ars ?? original.enrollment_fee_ars;
     // D7/H08: pago inicial del snapshot final (regla en `resolveNegotiatedInitialPaymentUsd`; docs/06 §8.1).
     const { data: residenceRow } = await admin
       .from("residences")
       .select("*")
       .eq("id", application.residence_id)
       .maybeSingle();
+    // P11 / DR94 (i): si la propuesta movió el ingreso a otro mes y no fijó la matrícula, matrícula y mínimo se recalculan con el mes
+    // nuevo y la grilla de hoy. Solo con la migración 0126 (la fila trae la columna). Nunca bloquea la aceptación.
+    const tarifasReady = residenceRow != null && "enrollment_percent_by_month" in residenceRow;
+    const newStart = (proposal.proposed_start_date as string | null) ?? null;
+    let recalculatedEnrollment: { listUsd: number; percent: number } | null = null;
+    let minimumStayApplied: number | null = null;
+    if (tarifasReady && newStart) {
+      if (
+        shouldRecalculateForNewStart({
+          originalStart: application.desired_start_date as string | null,
+          finalStart: newStart,
+          proposedEnrollmentUsd: proposal.proposed_enrollment_fee_usd,
+        })
+      ) {
+        const listUsd = Number(original.enrollment_fee_list_usd ?? original.enrollment_fee_usd ?? 0);
+        if (listUsd > 0) {
+          const percent = enrollmentPercentForStart(parseEnrollmentGrid(residenceRow.enrollment_percent_by_month), newStart);
+          recalculatedEnrollment = { listUsd, percent };
+          enrollmentFeeUsd = roundCents(listUsd * (percent / 100));
+          enrollmentFeeArs = usdToArs(Number(enrollmentFeeUsd), Number(original.exchange_rate_ars_per_usd));
+        }
+      }
+      minimumStayApplied = minimumStayForStart(
+        residenceRow.minimum_stay_months != null ? Number(residenceRow.minimum_stay_months) : null,
+        parseMinimumStayGrid(residenceRow.minimum_stay_by_month),
+        newStart,
+      );
+    }
     const initialPaymentUsd = resolveNegotiatedInitialPaymentUsd({
       proposedUsd:
         proposal.proposed_reservation_payment_amount_usd != null
@@ -161,7 +198,7 @@ export async function recordNegotiationResponse(
         exchange_rate_date: original.exchange_rate_date,
         initial_duration_months: durationMonths,
         enrollment_fee_usd: enrollmentFeeUsd,
-        enrollment_fee_ars: proposal.proposed_enrollment_fee_ars ?? original.enrollment_fee_ars,
+        enrollment_fee_ars: enrollmentFeeArs,
         deposit_usd: proposal.proposed_deposit_usd ?? original.deposit_usd,
         deposit_ars: proposal.proposed_deposit_ars ?? original.deposit_ars,
         deposit_excluded_from_fee: true,
@@ -184,6 +221,14 @@ export async function recordNegotiationResponse(
             .filter((k) => (original as Record<string, unknown>)[k] != null)
             .map((k) => [k, (original as Record<string, unknown>)[k]]),
         ),
+        // P11 / DR94 (i): matrícula recalculada con el mes nuevo («antes/ahora» sobre la de lista) y mínimo que rige para ese mes.
+        ...(recalculatedEnrollment
+          ? {
+              enrollment_fee_list_usd: recalculatedEnrollment.listUsd,
+              enrollment_fee_discount_percent: 100 - recalculatedEnrollment.percent,
+            }
+          : {}),
+        ...(minimumStayApplied != null ? { minimum_stay_applied: minimumStayApplied } : {}),
         ...(emptyMonths.chargeUsd > 0
           ? { empty_months_charge_usd: emptyMonths.chargeUsd, empty_months_count: emptyMonths.months }
           : {}),

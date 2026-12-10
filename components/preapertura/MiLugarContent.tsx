@@ -19,7 +19,7 @@ const STEPS = [
 const FOOTER_LINK =
   "inline-flex min-h-11 items-center rounded-field px-2 font-bold underline-offset-4 hover:text-ink hover:underline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-forest-ink";
 
-function InvitationBox({ invitation }: { invitation: NonNullable<MiLugarData["invitation"]> }) {
+function InvitationBox({ invitation, whatsappUrl }: { invitation: NonNullable<MiLugarData["invitation"]>; whatsappUrl?: string | null }) {
   const who = invitation.studentFirstName;
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-card bg-cream p-4">
@@ -40,7 +40,7 @@ function InvitationBox({ invitation }: { invitation: NonNullable<MiLugarData["in
         ) : (
           <>
             <b className="block text-ink">Invitamos a {invitation.maskedEmail}</b>
-            Cuando acepte, sus cuentas quedan vinculadas. Avisale que revise su mail.
+            Cuando acepte, sus cuentas quedan vinculadas. {whatsappUrl ? "Avisale por WhatsApp ahora para que lo complete." : "Avisale que revise su mail."}
           </>
         )}
       </p>
@@ -60,6 +60,17 @@ function InvitationBox({ invitation }: { invitation: NonNullable<MiLugarData["in
           Esperando
         </span>
       )}
+      {invitation.status === "pending" && whatsappUrl && (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-forest-700 px-4 text-sm font-bold text-paper focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-forest-ink"
+        >
+          <Icon name="send" className="text-lg" />
+          Avisale por WhatsApp
+        </a>
+      )}
     </div>
   );
 }
@@ -69,7 +80,7 @@ function InvitationBox({ invitation }: { invitation: NonNullable<MiLugarData["in
  * incompleto: «Completar mi perfil». Con el perfil completo, familiar o cuenta sin fila de preapertura: Instagram. El número solo
  * aparece si está guardado (estudiantes, con la migración 0111). No dice que se mandó un mensaje: eso llega con el bloque B.
  */
-export function MiLugarContent({ data, devAccount = false, whatsapp = null }: { data: MiLugarData; devAccount?: boolean; whatsapp?: WhatsAppView | null }) {
+export function MiLugarContent({ data, devAccount = false, whatsapp = null, inviteWhatsAppUrl = null }: { data: MiLugarData; devAccount?: boolean; whatsapp?: WhatsAppView | null; inviteWhatsAppUrl?: string | null }) {
   const isStudent = data.role === "student";
   const needsProfile = isStudent && !data.profileComplete;
   // Sin fila de preapertura = la cuenta ya existía (no nació acá).
@@ -112,7 +123,7 @@ export function MiLugarContent({ data, devAccount = false, whatsapp = null }: { 
 
         {data.role === "family" && data.invitation && (
           <div className="text-left">
-            <InvitationBox invitation={data.invitation} />
+            <InvitationBox invitation={data.invitation} whatsappUrl={inviteWhatsAppUrl} />
           </div>
         )}
 

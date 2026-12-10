@@ -10,6 +10,7 @@ import { EMPTY_MONTH_IDEA } from "@/lib/residences/emptyMonthCopy";
 import { type InitialPaymentConfig } from "@/lib/reservations/initialPayment";
 import { confirmedEmptyMonthsCharge, MAX_EMPTY_MONTHS, type VacancyOutlook } from "@/lib/applications/emptyMonths";
 import { resolveReservationMoney, todayIso, type DepositMode } from "@/lib/applications/reservationMoney";
+import { MONTH_NAMES, monthIndexFromIso } from "@/lib/tarifas/rules";
 
 /** Condiciones de reserva a nivel residencia (migración 0025) que entran en el desglose. */
 export interface CostBreakdownConditions {
@@ -24,6 +25,9 @@ export interface CostBreakdownConditions {
   depositMode?: DepositMode | null;
   enrollmentDiscountPercent?: number | null;
   enrollmentDiscountUntil?: string | null;
+  /** DR94 (migración 0126): matrícula según el mes de ingreso (manda sobre el descuento viejo). */
+  enrollmentByMonthReady?: boolean;
+  enrollmentPercentByMonth?: number[] | null;
 }
 
 /** Salida = entrada + N meses − 1 día (ref: 1 Mar + 6 meses → 31 Ago). */
@@ -72,6 +76,8 @@ export function CostBreakdown({
     conditions,
     arsPerUsd,
     today: todayIso(),
+    // DR94 (d): la matrícula sale del mes de ingreso elegido (igual que el snapshot del servidor).
+    startDate: startDate || null,
   });
   const monthlyUsd = money.monthlyUsd;
   const enrollmentUsd = money.enrollment.netUsd;
@@ -246,12 +252,12 @@ export function CostBreakdown({
       {money.enrollment.listUsd > 0 && (
         <div className="flex items-center justify-between border-t border-line py-1.5">
           <span className="text-ink-soft">
-            Matrícula {conditions.enrollmentFeeFrequency === "annual" ? "(anual)" : "(única vez)"}
+            {/* DR93 (f), P10: siempre anual, también con `enrollment_fee_frequency = 'once'`. */}
+            Matrícula anual
             <InfoTip label="Qué es la matrícula">
               Cargo administrativo de ingreso que define la residencia
               {conditions.enrollmentFeeMode === "one_month" ? ", equivalente a 1 mes de renta" : ""}. No es reembolsable y
-              forma parte de la base del fee de EstuRed.
-              {conditions.enrollmentFeeFrequency === "annual" && " Se renueva cada año de estadía."}
+              forma parte de la base del fee de EstuRed. Se paga al ingresar y al renovar por un año más.
             </InfoTip>
           </span>
           <span className="text-right font-bold text-ink">
@@ -261,7 +267,13 @@ export function CostBreakdown({
             {enrollmentUsd > 0 ? formatUsd(enrollmentUsd) : "Bonificada"}
             {money.enrollment.discountPercent > 0 && (
               <span className="block text-xs font-normal text-forest-700">
-                {money.enrollment.discountPercent >= 100 ? "Sin costo por ahora" : `${money.enrollment.discountPercent}% de descuento`}
+                {conditions.enrollmentByMonthReady && monthIndexFromIso(startDate) !== null
+                  ? `Entrás en ${MONTH_NAMES[monthIndexFromIso(startDate)!]}: ${
+                      money.enrollment.discountPercent >= 100 ? "sin matrícula" : `${100 - money.enrollment.discountPercent} % de la matrícula`
+                    }`
+                  : money.enrollment.discountPercent >= 100
+                    ? "Sin costo por ahora"
+                    : `${money.enrollment.discountPercent}% de descuento`}
               </span>
             )}
           </span>

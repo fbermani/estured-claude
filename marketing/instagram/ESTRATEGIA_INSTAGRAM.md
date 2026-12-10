@@ -1,6 +1,6 @@
 # Estrategia de marketing e Instagram de EstuRed
 
-Documento vivo. Se actualiza al cerrar cada etapa. Última actualización: 2026-12-01.
+Documento vivo. Se actualiza al cerrar cada etapa. Última actualización: 2026-12-02.
 Fuentes: `docs/23_PREAPERTURA.md`, `design-proposals/voz-y-tono/GUIA_DE_VOZ.md`, `marketing/BRAND_KIT.md` (marca general). Ante contradicción manda `docs/00_DECISION_LOG.md`.
 
 ## Estado de las etapas
@@ -8,12 +8,12 @@ Fuentes: `docs/23_PREAPERTURA.md`, `design-proposals/voz-y-tono/GUIA_DE_VOZ.md`,
 |---|---|
 | 1. Identidad | En validación: brand kit general v1 (2026-12-01, `../BRAND_KIT.md`) y de Instagram v2 (`BRAND_KIT.md`). Colores del logo decididos (2026-12-01) |
 | 2. Bio y perfil | Cerrada (hay una propuesta de segundo link) |
-| 3. Historias destacadas | Cerrada (2026-11-25): seis destacadas y 29 historias (`HISTORIAS_DESTACADAS.md`) |
+| 3. Historias destacadas | Cerrada (2026-11-25): seis destacadas y 29 historias (`HISTORIAS_DESTACADAS.md`). Producción en curso: «Cómo funciona» y «Costos» en video con voz (archivadas en `publicar/`). Formato de las otras cuatro (dueño, 2026-12-02): imagen fija en «Guías», «Familias» y «Fundadoras»; «Verificadas» en video con cortes del reel P5 |
 | 4. Posteos | Cerrada (2026-11-25), reordenada el 2026-12-01: el P11 original sale, su número lo toma «antes de viajar» y la grilla va por importancia (`GUIONES_Y_POSTS.md` §3) |
 | 5. Éxito desde el día 1 (hashtags, interacción, métricas, lanzamiento, automatización) | En validación |
 
 ## 0. Contexto y decisiones del dueño
-- **Cuenta:** `@estured.residencias` creada el 2026-12-01: profesional, «Producto/servicio», verificación en dos pasos, avatar, bio y link cargados. La web y los mails ya enlazan a ese usuario (`lib/constants/contact.ts`). Filtros de palabras ocultas y tres respuestas guardadas (`/abrimos`, `/precio`, `/residencia`) cargados. **Pendiente:** reservar `estured.residencias` en TikTok y YouTube.
+- **Cuenta:** `@estured.residencias` creada el 2026-12-01: profesional, «Producto/servicio», verificación en dos pasos, avatar, bio y link cargados. La web y los mails ya enlazan a ese usuario (`lib/constants/contact.ts`). Filtros de palabras ocultas y tres respuestas guardadas (`/abrimos`, `/precio`, `/residencia`) cargados. Conectada a Meta Business Suite (portfolio `estured.residencias`, con página de Facebook). **P3, P2 y P1 publicados y fijados el 2026-12-01**, también en Facebook, sin texto alternativo (decisión del dueño). **Riesgo aceptado por el dueño (2026-12-01):** las destacadas «Cómo funciona» y «Costos» salen con la voz Santo del plan gratuito de ElevenLabs (sin licencia comercial). **Pendiente:** reservar `estured.residencias` en TikTok y YouTube; foto de la página de Facebook. Decisión del dueño (2026-12-02): no se compra licencia comercial de ElevenLabs; se asume el riesgo y se mantiene la voz Santo.
 - **Dominio para la bio:** `estured.com` (provisorio; el repo hoy usa `estured.vercel.app`).
 - **Publicidad en Meta:** dirigida a estudiantes que buscan alojamiento en Buenos Aires (el público más fácil de encontrar).
 - **Objetivo:** captar preregistros de estudiantes y familias y, como consecuencia del tráfico, la atención de residencias fundadoras. Reparto **60/40**: 60% estudiantes y familias, 40% relato de EstuRed y propuesta a residencias.
@@ -107,7 +107,7 @@ Detalle y textos: `GUIONES_Y_POSTS.md`. Producción, una pieza por chat: `PRODUC
 | Estudiantes y familias | P11 antes de viajar, mezcla de guías (carrusel) |
 | Residencias | P6 consultas repetidas, P10 lista de espera (reels) |
 
-- Total: 12 piezas, 7 carruseles y 5 reels. Residencias: 3 de 12.
+- Total: 12 piezas, 8 carruseles y 4 reels (P7 pasó a carrusel el 2026-12-01; su reel queda para después). Residencias: 3 de 12.
 - **Orden por importancia (dueño, 2026-12-01):** las 6 primeras de la grilla son las más importantes sobre EstuRed. Fila 1: los 3 fijados. Fila 2: P4, P5 y P12, las últimas en publicarse. Orden completo en `GUIONES_Y_POSTS.md` §3.
 - La fila 2 cambia con cada posteo nuevo. Importa sobre todo al arrancar Meta Ads.
 - Títulos de portada: tienen que despertar interés, plantear un problema clave o mostrar un beneficio.
@@ -115,7 +115,7 @@ Detalle y textos: `GUIONES_Y_POSTS.md`. Producción, una pieza por chat: `PRODUC
 - Historias: una por día, en cinco series.
 - Comunidad: motivo para sumarse, no promesa central.
 - Publicar recién cuando el link de la bio abra el popup en producción.
-- Ritmo: los 3 fijados juntos y luego 4 por semana.
+- Ritmo: los 3 fijados salieron juntos el 2026-12-01. Después, hasta 1 por día, según lo que esté listo (propuesta 2026-12-02: el dueño pidió subir más rápido que 4 por semana; a confirmar). El límite es producir, no Instagram. Orden: `GUIONES_Y_POSTS.md` §3.
 - Meta Ads arranca **después** de las 12 piezas.
 
 ### Banco de ideas para más adelante
@@ -159,7 +159,7 @@ Se juzgan por señales de calidad, no por seguidores:
 |---|---|
 | Preparación | Reservar usuario en Instagram, TikTok y YouTube; crear la cuenta profesional; cargar avatar, bio y link; capturas desde el Preview de `staging` con datos de ejemplo; producir las 12 piezas y las historias de las 6 destacadas |
 | Apertura | Publicar y fijar P1 a P3; historias diarias; armar las 6 destacadas con esas historias |
-| Semanas 1 a 3 | P4 a P12 a 4 por semana; rutina de interacción diaria |
+| Semanas 1 a 3 | Resto de las piezas, hasta 1 por día, en el orden de `GUIONES_Y_POSTS.md` §3; rutina de interacción diaria. Estado 2026-12-02: cuenta abierta y P1 a P3 publicados (2026-12-01); P7 y P8 listos; P11 espera OK; 4 reels en producción; P12 aprobado y archivado |
 | Después de las 12 piezas | Arrancar Meta Ads: tráfico al preregistro, público de estudiantes que buscan alojamiento en Buenos Aires; probar 2 a 3 piezas ya publicadas |
 - **Medición (2026-11-25):** el píxel de Meta con consentimiento y la captura de UTM ya están en `staging` (migración 0106, aplicada en dev). Faltan en producción: seguir `docs/PLAN_SALIDA_PRODUCCION.md`, «Medición». No hay API de conversiones.
 - **Pendiente de la app:** `AttributionCapture` y el píxel solo están en `app/(preapertura)/layout.tsx`. Un link a `/guias` con UTM no guarda la atribución.

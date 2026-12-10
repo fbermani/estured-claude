@@ -3,7 +3,21 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const ALERT_THRESHOLD_PERCENT = 15;
 
-export type TariffFieldName = "monthly_price" | "enrollment_fee" | "deposit" | "adjustment_policy" | "initial_payment" | "rate_adjustment_index";
+export type TariffFieldName =
+  | "monthly_price"
+  | "enrollment_fee"
+  | "deposit"
+  | "adjustment_policy"
+  | "initial_payment"
+  | "rate_adjustment_index"
+  // DR94 (migración 0126): módulo «Tarifas». Solo `variant_price` es numérico (alerta ±15 %); el resto se guarda como texto legible.
+  | "variant_price"
+  | "variant_created"
+  | "variant_removed"
+  | "enrollment_by_month"
+  | "minimum_stay_by_month";
+
+const NUMERIC_FIELDS: ReadonlySet<TariffFieldName> = new Set(["monthly_price", "enrollment_fee", "deposit", "variant_price"]);
 
 /**
  * Log de auditoría de cambios de tarifa (docs/09 §9, migración 0028) —
@@ -31,7 +45,7 @@ export async function logTariffChange(
 
   // `initial_payment` se guarda como texto legible ("Primer mes" / "Monto fijo USD 450", ver
   // `describeInitialPaymentForLog`): un cambio de modo no tiene variación numérica, así que se audita sin %.
-  const isNumeric = params.fieldName !== "adjustment_policy" && params.fieldName !== "initial_payment" && params.fieldName !== "rate_adjustment_index";
+  const isNumeric = NUMERIC_FIELDS.has(params.fieldName);
   let variationPercent: number | null = null;
   let alertTriggered = false;
 

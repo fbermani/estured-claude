@@ -7,7 +7,8 @@ import { ACTIVE_APPLICATION_STATUSES } from "@/lib/applications/types";
 import { createApplicationFromRoomType } from "@/lib/applications/createRequestFromRoomType";
 import { loadRequestableRoomType } from "@/lib/availability/loadRequestableRoomType";
 import { checkReservationWindowOverlap } from "@/lib/students/reservationWindow";
-import { MAX_APPLICATION_TEXT, MAX_REJECTION_REASON } from "@/lib/applications/inputLimits";
+import { MAX_APPLICATION_TEXT, MAX_REJECTION_REASON, startDateError } from "@/lib/applications/inputLimits";
+import { todayIso } from "@/lib/applications/reservationMoney";
 import { notifyGuardianRegulationPending } from "@/lib/regulations/notifyGuardian";
 
 export type RecordFamilyProposalResponseResult =
@@ -91,6 +92,10 @@ export async function recordFamilyProposalResponse(
   }
 
   // Aprobar.
+  // La fecha la eligió el familiar y acá no se puede cambiar: si ya pasó, hace falta otra propuesta.
+  if (startDateError(proposal.desired_start_date, todayIso())) {
+    return { ok: false, error: "La fecha de ingreso de esta propuesta ya pasó. Pedile a tu familiar que te mande otra con una fecha nueva." };
+  }
   const academicObjective = (params.academicObjective ?? "").trim();
   if (academicObjective.length < 10) {
     return { ok: false, error: "Contanos brevemente tu objetivo académico (obligatorio para el comprobante)." };
@@ -157,6 +162,8 @@ export async function recordFamilyProposalResponse(
     residenceId: proposal.residence_id,
     roomTypeId: proposal.room_type_id,
     roomType: { monthly_price_usd: requestable.roomType.monthlyPriceUsd, native_monthly_price_ars: requestable.roomType.nativeMonthlyPriceArs },
+    // DR94: la propuesta del familiar no elige variante; se registra la más barata (supuesto).
+    rateVariant: requestable.roomType.variant,
     desiredStartDate: proposal.desired_start_date,
     durationMonths: proposal.initial_duration_months,
     academicObjective,

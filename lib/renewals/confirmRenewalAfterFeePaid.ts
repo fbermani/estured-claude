@@ -46,13 +46,18 @@ export async function confirmRenewalAfterFeePaid(
     .single();
   if (!offer) return { ok: false, error: "No encontramos la oferta de renovación asociada." };
 
-  const { data: residencePayment } = await admin
-    .from("external_residence_payments")
-    .select("status")
-    .eq("id", offer.external_residence_payment_id)
-    .single();
-  if (residencePayment?.status !== "reported_received_by_residence") {
-    return { ok: false, error: "El pago a la residencia todavía no fue confirmado." };
+  // DR93 (e): las renovaciones nuevas no tienen pago a la residencia por la plataforma (`external_residence_payment_id` nulo). Solo las
+  // aceptadas antes (flujo anterior) exigen que la residencia haya confirmado el pago.
+  const legacyResidencePayment = offer.external_residence_payment_id != null;
+  if (legacyResidencePayment) {
+    const { data: residencePayment } = await admin
+      .from("external_residence_payments")
+      .select("status")
+      .eq("id", offer.external_residence_payment_id)
+      .single();
+    if (residencePayment?.status !== "reported_received_by_residence") {
+      return { ok: false, error: "El pago a la residencia todavía no fue confirmado." };
+    }
   }
 
   // Se lee antes de cualquier escritura: si falta la config, no queda una reserva confirmada sin comprobante.
@@ -124,7 +129,8 @@ export async function confirmRenewalAfterFeePaid(
     monthly_price_usd: offer.monthly_price_usd,
     monthly_price_ars: offer.monthly_price_ars,
     adjustment_policy: offer.adjustment_policy,
-    residence_payment_confirmed: true,
+    // DR93 (e): `false` = la renta y la matrícula se pagan a la residencia por fuera de la plataforma.
+    residence_payment_confirmed: legacyResidencePayment,
     estured_fee: {
       amount_ars: fullFeePayment?.fee_amount_ars,
       amount_usd: fullFeePayment?.fee_amount_usd,

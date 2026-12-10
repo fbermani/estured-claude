@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { familyStatusLabel } from "@/lib/family/familyStatusLabel";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { withVariantNames } from "@/lib/tarifas/requestVariants";
 import { loadActiveFamilyLink } from "@/lib/family/access";
 import { getSessionUser } from "@/lib/auth/session";
 import { DrawCheck } from "@/components/ui/DrawCheck";
@@ -88,7 +89,7 @@ export default async function StudentApplicationDetailPage({
   }
 
   const residence = application.residences as unknown as { name: string; public_area: string; address_line: string | null } | null;
-  const roomType = application.room_types as unknown as { name: string } | null;
+  const roomType = (await withVariantNames(supabase, [{ id, room_types: application.room_types as unknown }]))[0].room_types as { name: string } | null;
 
   // H01: estado visible = solicitud + reserva asociada (la reserva manda).
   const reservation =

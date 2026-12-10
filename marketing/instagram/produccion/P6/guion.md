@@ -1,6 +1,6 @@
 # P6 · Reel para residencias, «La misma pregunta»: guion v2
 
-Estado: guion v2 aprobado por el dueño (2026-11-30), con sus cambios en 2.1, 2.2, 3.1 y 4.0 y las burbujas de 1.1. Falta storyboard, voz, música y render.
+Estado: video producido y aprobado por el dueño (2026-12-02); archivado en publicar/08-P6-consultas/.
 Fuente: `GUIONES_Y_POSTS.md` §3 y §5 (P6). Modelo de formato: `../P5/guion.md` §3 y `../P4/GUION_v1.md`. Datos de residencias: `../P3/guion.md`.
 
 ## Cambios frente al guion original de P6

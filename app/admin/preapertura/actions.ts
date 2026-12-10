@@ -3,6 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { createAuditLog } from "@/lib/audit";
 import { sendInviteMails } from "@/lib/whatsapp/inviteMails";
+import { sendInviteReminders } from "@/lib/preapertura/inviteReminders";
 import { COMMUNITY_RAIL_TAG } from "@/lib/preapertura/communityRailData";
 import { careerKey, careerList } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
@@ -105,4 +106,24 @@ export async function sendWhatsAppInviteAction(_prev: AdminActionState, _formDat
   });
   revalidatePath("/admin/preapertura");
   return { status: "ok" };
+}
+
+/** Recordatorio por mail a las invitaciones familiares pendientes (máximo 2 por invitación, 48 h entre uno y otro). Solo superadmin. */
+export async function sendInviteRemindersAction(_prev: AdminActionState, _formData: FormData): Promise<AdminActionState> {
+  const user = await getSuperadminSession();
+  const admin = getSupabaseAdmin();
+  if (!user || !admin) return NO_ACCESS;
+  const result = await sendInviteReminders(admin);
+  if (!result) return { status: "error", message: "No pudimos preparar el envío. Probá de nuevo." };
+  await createAuditLog(admin, {
+    actorUserId: user.id,
+    actorRole: "superadmin",
+    action: "preapertura_invite_reminders_sent",
+    entityType: "users",
+    entityId: user.id,
+    newValue: result,
+    source: "admin",
+  });
+  revalidatePath("/admin/preapertura");
+  return { status: "ok", message: `Enviados: ${result.sent}${result.failed ? ` · con error: ${result.failed}` : ""}.` };
 }

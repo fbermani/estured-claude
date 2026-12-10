@@ -20,7 +20,7 @@ export function pageMetadata(opts: {
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates: { canonical: path, languages: { "es-AR": path } },
     openGraph: { type: "website", siteName: "EstuRed", locale: "es_AR", url: path, title: ogTitle, description, images: [DEFAULT_OG_IMAGE] },
     twitter: { card: "summary_large_image", title: ogTitle, description },
     ...(noindex ? { robots: { index: false, follow: true } } : {}),

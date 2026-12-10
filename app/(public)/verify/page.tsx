@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { parseReceiptReference } from "@/lib/receipts/verifyLookup";
 
-export const metadata: Metadata = { title: "Verificar comprobante" };
+export const metadata: Metadata = { title: "Verificar comprobante", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**

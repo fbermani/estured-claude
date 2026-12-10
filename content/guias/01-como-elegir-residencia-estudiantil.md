@@ -3,6 +3,8 @@ title: Cómo elegir una residencia estudiantil en Buenos Aires
 slug: como-elegir-residencia-estudiantil-buenos-aires
 description: 'Qué revisar antes de elegir una residencia estudiantil en Buenos Aires:
   ubicación, convivencia, reglamento y costos.'
+seo_title: Cómo elegir una residencia estudiantil en CABA
+seo_description: 'Qué mirar antes de elegir una residencia estudiantil en Buenos Aires: ubicación, convivencia, reglamento y costos. Una guía práctica para decidir con datos.'
 category: alojamiento
 audience:
 - estudiantes

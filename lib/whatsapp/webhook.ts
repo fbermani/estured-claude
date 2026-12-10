@@ -6,6 +6,7 @@ import { consumeRateLimit, hashRateLimitKey } from "@/lib/security/rateLimit";
 import { sendWhatsApp } from "@/lib/whatsapp/client";
 import { optOut } from "@/lib/whatsapp/contacts";
 import { recordIncoming } from "@/lib/whatsapp/inbox";
+import { SOURCE_LABEL, detectSource } from "@/lib/whatsapp/source";
 import { isOptOutText, isReportedStatus, statusesBefore } from "@/lib/whatsapp/status";
 
 export const AUTO_REPLY = `Hola. Recibimos tu mensaje y te respondemos por acá. También podés escribirnos a ${CONTACT_EMAIL}. Para no recibir más avisos, respondé BAJA.`;
@@ -84,11 +85,12 @@ async function applyIncoming(admin: SupabaseClient, message: Incoming): Promise<
   }
   const conversationId = await record();
   if (!(await once())) return;
-  // Un aviso por conversación y por hora: una persona que escribe varias líneas no llena la campana.
-  if ((await consumeRateLimit({ bucket: "wa_admin_notify", key: sender, windowSeconds: 3_600, max: 1 }, admin)).ok) {
+  const origin = detectSource(text, Boolean(users[0]));
+  // Un aviso por conversación cada 10 minutos: una persona que escribe varias líneas no llena la campana.
+  if ((await consumeRateLimit({ bucket: "wa_admin_notify", key: sender, windowSeconds: 600, max: 1 }, admin)).ok) {
     await notifyAdminsSafe(admin, {
       title: "Te escribieron por WhatsApp",
-      body: users[0] ? "Una persona registrada escribió. Respondé desde la bandeja de WhatsApp." : "Una persona escribió. Respondé desde la bandeja de WhatsApp.",
+      body: `${users[0] ? "Una persona registrada escribió" : "Una persona escribió"}${origin ? ` (${SOURCE_LABEL[origin]})` : ""}. Respondé desde la bandeja de WhatsApp.`,
       entityType: "whatsapp_conversations",
       entityId: conversationId,
       category: "admin_requests",

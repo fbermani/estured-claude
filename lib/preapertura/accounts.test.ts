@@ -77,7 +77,7 @@ describe("alta de cuentas de preapertura (requiere 0080)", () => {
       .select("status, requested_by_user_id")
       .eq("requested_by_user_id", family.userId)
       .single();
-    expect(link).toMatchObject({ status: "pending_student_approval", requested_by_user_id: family.userId });
+    expect(link).toMatchObject({ status: "active", requested_by_user_id: family.userId });
     const { data: pre } = await admin.from("preapertura_estudiantes").select("invited_by_user_id, consent_comunidad, consent_c").eq("user_id", kid.userId).single();
     // Un menor invitado no da la comunidad; la opción C ya no existe para nadie (DR78).
     expect(pre).toMatchObject({ invited_by_user_id: family.userId, consent_comunidad: false, consent_c: false });

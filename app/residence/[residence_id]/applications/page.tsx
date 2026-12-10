@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/auth/session";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { withVariantNames } from "@/lib/tarifas/requestVariants";
 import { getResidenceMembership } from "@/lib/residences/access";
 import { can } from "@/lib/residences/permissions";
 import { buildWhatsappUrl } from "@/lib/applications/whatsapp";
@@ -56,7 +57,8 @@ export default async function ResidenceApplicationsPage({
     admin.from("waitlist_entries").select("room_type_id, status, desired_start_date").eq("residence_id", residenceId).in("status", WAITLIST_ACTIVE_STATUSES),
   ]);
 
-  const rows = applications ?? [];
+  // DR94 (c): la residencia ve qué variante eligió el estudiante («Doble, Cama de abajo»).
+  const rows = await withVariantNames(admin, applications ?? []);
 
   const waitlistCountByType = new Map<string, number>();
   for (const w of waitlistEntries ?? []) {

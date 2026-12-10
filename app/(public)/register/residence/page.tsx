@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getSessionUser, roleHome } from "@/lib/auth/session";
 import { RegisterResidenceForm } from "@/app/(public)/register/residence/RegisterResidenceForm";
 
-export const metadata: Metadata = { title: "Sumar mi residencia" };
+export const metadata: Metadata = { title: "Sumar mi residencia", robots: { index: false, follow: false } };
 
 export default async function RegisterResidencePage() {
   const sessionUser = await getSessionUser();

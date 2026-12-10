@@ -1,3 +1,4 @@
+import { whatsappContactUrl } from "@/lib/whatsapp/source";
 import { BackNav } from "@/components/preapertura/BackNav";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -102,6 +103,10 @@ export function FoundersContent({ state, closure, counter }: { state: FounderSta
           <Button href="/register/residence" variant="secondary" size="lg" className="w-full text-base shadow-orange">
             Quiero que me contacten
             <Icon name="arrow_forward" className="text-xl" />
+          </Button>
+          <Button href={whatsappContactUrl("fundadoras")} target="_blank" rel="noopener noreferrer" variant="outline" size="lg" className="w-full text-base">
+            <Icon name="chat" className="text-xl" />
+            Escribinos por WhatsApp
           </Button>
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-ink-soft">
             <span className="inline-flex items-center gap-1">

@@ -6,6 +6,7 @@ import { roundUsd, roundArs, usdToArs } from "@/lib/mock/exchange";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 import { inheritedGenderChange } from "@/lib/residences/roomGender";
 import { logTariffChange } from "@/lib/residences/tariffLog";
+import { loadActiveVariants } from "@/lib/tarifas/variantsDb";
 import { arsToUsdExact, parseRateCurrency, type RateCurrency } from "@/lib/pricing/rateDisplay";
 import { notifyAdminsSafe } from "@/lib/notifications/notifyAdminsSafe";
 
@@ -176,6 +177,77 @@ export async function stageProfileEdit(
   return { ok: true };
 }
 
+const VARIANTS_READ_ERROR = "No pudimos leer tus tarifas. No guardamos los tipos de habitación: probá de nuevo en unos minutos.";
+
+type StoredPrice = { monthly_price_usd: unknown; monthly_price_ars: unknown };
+
+/**
+ * Precio a guardar de un tipo. DR89: la moneda de la residencia es la fuente de verdad; la otra se deriva con el dólar del día. Un monto
+ * que no cambió se conserva exacto: «Tarifas» admite centavos en USD y acá se redondea a múltiplos de 5 solo lo que la persona cambia.
+ */
+function resolveRoomTypePrice(
+  rt: RoomTypeEditInput,
+  before: StoredPrice | undefined,
+  options: { rateCurrency: RateCurrency; arsPerUsd: number; keepPrice: boolean },
+): { usd: number; ars: number; native: number } {
+  const { rateCurrency, arsPerUsd } = options;
+  const storedUsd = Number(before?.monthly_price_usd) || 0;
+  const storedArs = Number(before?.monthly_price_ars) || 0;
+  if (before && options.keepPrice) return { usd: storedUsd, ars: storedArs, native: rateCurrency === "ARS" ? storedArs : storedUsd };
+  if (rateCurrency === "ARS") {
+    const ars = roundArs(rt.monthlyPriceArs ?? 0);
+    return { usd: storedUsd > 0 && storedArs === ars ? storedUsd : arsToUsdExact(ars, arsPerUsd), ars, native: ars };
+  }
+  const usd = storedUsd > 0 && storedUsd === rt.monthlyPriceUsd ? storedUsd : roundUsd(rt.monthlyPriceUsd);
+  return { usd, ars: roundArs(usdToArs(usd, arsPerUsd)), native: usd };
+}
+
+/**
+ * Publica solo los PRECIOS de los tipos activos (docs/09 §8.2: el precio se audita, no espera aprobación). Se usa cuando el guardado trae
+ * además un cambio estructural: eso queda pendiente de revisión y, al aprobarse, conserva el precio vigente. Los tipos con variantes no
+ * se tocan (su precio vive en «Tarifas»). Devuelve cuántos precios cambiaron.
+ */
+export async function applyRoomTypePrices(
+  admin: SupabaseClient,
+  params: { residenceId: string; sessionUserId: string; roomTypes: RoomTypeEditInput[]; arsPerUsd: number; rateCurrency?: RateCurrency },
+): Promise<{ ok: true; changed: number } | { ok: false; error: string }> {
+  const { residenceId, arsPerUsd } = params;
+  const rateCurrency = parseRateCurrency(params.rateCurrency);
+  const { data: existing, error } = await admin
+    .from("room_types")
+    .select("id, monthly_price_usd, monthly_price_ars")
+    .eq("residence_id", residenceId)
+    .eq("is_active", true);
+  if (error) return { ok: false, error: "No pudimos leer los tipos de habitación actuales." };
+  const variants = await loadActiveVariants(admin, residenceId);
+  if (variants.error) return { ok: false, error: VARIANTS_READ_ERROR };
+  let changed = 0;
+  for (const rt of params.roomTypes) {
+    const before = (existing ?? []).find((t) => t.id === rt.id);
+    if (!before || variants.byType[before.id as string]) continue;
+    const price = resolveRoomTypePrice(rt, before, { rateCurrency, arsPerUsd, keepPrice: false });
+    const oldNative = Number(rateCurrency === "ARS" ? before.monthly_price_ars : before.monthly_price_usd);
+    if (oldNative === price.native) continue;
+    const { error: updateError } = await admin
+      .from("room_types")
+      .update({ monthly_price_usd: price.usd, monthly_price_ars: price.ars })
+      .eq("id", before.id)
+      .eq("residence_id", residenceId);
+    if (updateError) return { ok: false, error: "No pudimos guardar el precio de un tipo de habitación." };
+    changed++;
+    await logTariffChange(admin, {
+      residenceId,
+      roomTypeId: before.id as string,
+      changedByUserId: params.sessionUserId,
+      fieldName: "monthly_price",
+      oldValue: oldNative,
+      newValue: price.native,
+      currencyCode: rateCurrency,
+    });
+  }
+  return { ok: true, changed };
+}
+
 /**
  * Upsert de tipos de habitación + sync de rooms/beds — extraída de
  * `saveResidenceProfile` (Ciclo 34sexvicies) para que tanto el guardado
@@ -184,7 +256,15 @@ export async function stageProfileEdit(
  */
 export async function applyRoomTypesUpdate(
   admin: SupabaseClient,
-  params: { residenceId: string; sessionUserId: string; roomTypes: RoomTypeEditInput[]; arsPerUsd: number; rateCurrency?: RateCurrency },
+  params: {
+    residenceId: string;
+    sessionUserId: string;
+    roomTypes: RoomTypeEditInput[];
+    arsPerUsd: number;
+    rateCurrency?: RateCurrency;
+    /** Aprobación de una edición: los tipos que ya están activos conservan su precio de hoy; el del pedido solo vale para tipos nuevos. */
+    keepCurrentPrices?: boolean;
+  },
 ): Promise<{ ok: true; warnings: string[] } | { ok: false; error: string }> {
   const { residenceId, sessionUserId, roomTypes, arsPerUsd } = params;
   const rateCurrency = parseRateCurrency(params.rateCurrency);
@@ -205,6 +285,11 @@ export async function applyRoomTypesUpdate(
   const priceById = new Map(
     (existingTypes ?? []).map((t) => [t.id, Number(rateCurrency === "ARS" ? t.monthly_price_ars : t.monthly_price_usd)]),
   );
+  // DR94: un tipo con variantes de tarifa tiene su precio («desde») en «Tarifas»: la configuración no lo pisa.
+  const activeVariants = await loadActiveVariants(admin, residenceId);
+  // Sin saber qué tipos tienen variantes no se guarda nada: se pisaría su «desde» con el precio del formulario.
+  if (activeVariants.error) return { ok: false, error: VARIANTS_READ_ERROR };
+  const typesWithVariants = new Set(Object.keys(activeVariants.byType));
   const draftIds = new Set(roomTypes.map((rt) => rt.id).filter(Boolean));
   const removed = (existingTypes ?? []).filter((t) => t.is_active && !draftIds.has(t.id));
   if (removed.length > 0) {
@@ -221,22 +306,17 @@ export async function applyRoomTypesUpdate(
   }
 
   for (const rt of roomTypes) {
-    // DR89: la moneda elegida es la fuente de verdad; la otra se deriva con el dólar del día.
-    const nativeArs = rateCurrency === "ARS" ? roundArs(rt.monthlyPriceArs ?? 0) : null;
-    // Si el monto en pesos no cambió, no se re-deriva el USD guardado: cambia solo cuando la residencia cambia su tarifa.
     const before = (existingTypes ?? []).find((t) => t.id === rt.id);
-    const unchangedArs = nativeArs != null && before != null && Number(before.monthly_price_ars) === nativeArs && Number(before.monthly_price_usd) > 0;
-    const monthlyPriceUsd = nativeArs != null ? (unchangedArs ? Number(before!.monthly_price_usd) : arsToUsdExact(nativeArs, arsPerUsd)) : roundUsd(rt.monthlyPriceUsd);
-    const monthlyPriceArs = nativeArs ?? roundArs(usdToArs(monthlyPriceUsd, arsPerUsd));
-    const nativePrice = nativeArs ?? monthlyPriceUsd;
+    const keepPrice = before != null && (typesWithVariants.has(before.id as string) || (params.keepCurrentPrices === true && before.is_active === true));
+    const price = resolveRoomTypePrice(rt, before, { rateCurrency, arsPerUsd, keepPrice });
     const baseFields = {
       name: rt.name,
       gender_policy: rt.genderPolicy || null,
       bathroom_type: rt.bathroomType || null,
       features: rt.features,
       capacity_per_room: rt.capacityPerRoom,
-      monthly_price_usd: monthlyPriceUsd,
-      monthly_price_ars: monthlyPriceArs,
+      monthly_price_usd: price.usd,
+      monthly_price_ars: price.ars,
       is_active: true,
     };
 
@@ -276,7 +356,7 @@ export async function applyRoomTypesUpdate(
         changedByUserId: sessionUserId,
         fieldName: "monthly_price",
         oldValue: oldPrice,
-        newValue: nativePrice,
+        newValue: price.native,
         currencyCode: rateCurrency,
       });
     } else {
@@ -383,6 +463,9 @@ export async function applyApprovedEdit(
         roomTypes: (newValue.roomTypes as RoomTypeEditInput[]) ?? [],
         arsPerUsd: rate.arsPerUsd,
         rateCurrency: parseRateCurrency(currencyRow?.rate_currency),
+        // Entre el envío y la aprobación el precio pudo cambiar en «Tarifas»: no se pisa. El cambio de precio que venía junto con esta
+        // edición ya se publicó al enviarla (`applyRoomTypePrices`).
+        keepCurrentPrices: true,
       });
       if (!result.ok) return { ok: false, error: result.error };
       return { ok: true };

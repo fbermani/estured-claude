@@ -14,7 +14,7 @@ import {
 } from "@/lib/receipts/verifyLookup";
 import { clientKeyFromHeaders, verifyByNumberAllowed } from "@/lib/receipts/verifyRateLimit";
 
-export const metadata: Metadata = { title: "Verificar comprobante" };
+export const metadata: Metadata = { title: "Verificar comprobante", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 /**

@@ -3,6 +3,8 @@ title: Cómo estudiar, organizarte y convivir en una residencia
 slug: como-estudiar-organizarte-convivir-residencia
 description: Consejos para estudiar, organizar tus horarios y convivir con respeto
   en una residencia universitaria.
+seo_title: Estudiar y convivir en una residencia
+seo_description: 'Consejos para estudiar, organizar tus horarios y convivir con respeto en una residencia universitaria. Acuerdos simples que hacen la vida compartida más fácil.'
 category: convivencia
 audience:
 - estudiantes

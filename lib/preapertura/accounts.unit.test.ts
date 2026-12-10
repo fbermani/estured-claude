@@ -46,9 +46,16 @@ describe("registro de estudiante invitado", () => {
   it("canjea una vez tras crear el vínculo", async () => {
     const { admin, tables } = fakeAdmin();
     expect((await createStudentAccount(admin, input)).ok).toBe(true);
-    expect(tables.family_links[0].status).toBe("pending_student_approval");
+    expect(tables.family_links[0].status).toBe("active");
     expect(await resolveInvitation(admin, token)).toEqual({ ok: false, reason: "used" });
     expect(await redeemInvitation(admin, "inv", "other-student")).toBe(false);
+  });
+
+  it("un mayor invitado queda vinculado de inmediato (DR95)", async () => {
+    const { admin, tables } = fakeAdmin();
+    expect((await createStudentAccount(admin, { ...input, birthDate: "2000-01-01", age: 26, isMinor: false })).ok).toBe(true);
+    expect(tables.family_links[0].status).toBe("active");
+    expect(tables.family_links[0].approved_at).toBeTruthy();
   });
 
   it("una excepción de auditoría posterior al canje no borra la cuenta creada", async () => {

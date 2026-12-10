@@ -10,7 +10,6 @@ const usdQuote = (over: Partial<RenewalQuote> = {}): RenewalQuote => ({
   enrollmentArs: null,
   previousMonths: 12,
   arsPerUsd: 1000,
-  methods: [],
   ...over,
 });
 

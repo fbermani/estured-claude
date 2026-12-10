@@ -4,7 +4,8 @@ Documento vivo, 2026-11-25. Estado: 29 historias aprobadas. Guías, Familias y F
 Reglas: `GUIONES_Y_POSTS.md` §1. Diseño: `BRAND_KIT.md`. Capturas K01 a K19: `GUIONES_Y_POSTS.md` §7.
 
 ## 1. Reglas
-- 6 destacadas, 29 historias de imagen fija. Lienzo 1080×1920, contenido dentro de 1080×1420.
+- 6 destacadas, 29 historias. Lienzo 1080×1920, contenido dentro de 1080×1420.
+- **Formato por destacada (dueño, 2026-12-02):** video con voz en «Cómo funciona» y «Costos» (hechas). Imagen fija en «Guías», «Familias» y «Fundadoras» (14 historias, una plantilla, un lote). «Verificadas» en video con voz (hecha, 2026-12-02).
 - Una idea y un sticker como máximo por historia. Los stickers se agregan desde Instagram.
 - Sin rótulo E7 (dueño, 2026-11-27).
 - Sin contadores, cupos restantes, precios ni nombres: una destacada dura meses.
@@ -78,7 +79,7 @@ Antes de producir la 3 y la 4, revisalas contra `/preregistro/familiar` y los T�
 | 2 | Vamos en persona | Antes de publicar cada residencia | K05 | |
 | 3 | Qué revisamos | Identidad, ubicación y fotos, mediante control presencial | K04 | |
 | 4 | Qué no cubre | No garantiza calidad, convivencia ni aspectos legales | Tipografía | |
-| 5 | Se renueva cada año | Sumate y enterate primero | K05 | Link `/preregistro`: «Sumate gratis» |
+| 5 | Sumate y enterate primero | Antes de la apertura | K05 | Link `/preregistro`: «Sumate gratis» |
 
 ## 8. Fundadoras (4)
 

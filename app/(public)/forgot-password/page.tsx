@@ -3,7 +3,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import Link from "next/link";
 import { ForgotPasswordForm } from "@/app/(public)/forgot-password/ForgotPasswordForm";
 
-export const metadata: Metadata = { title: "Recuperar contraseña" };
+export const metadata: Metadata = { title: "Recuperar contraseña", robots: { index: false, follow: false } };
 
 export default function ForgotPasswordPage() {
   return (

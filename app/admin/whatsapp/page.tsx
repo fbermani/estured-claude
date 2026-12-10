@@ -3,11 +3,13 @@ import Link from "next/link";
 import { formatDayMonthTime } from "@/lib/dates/format";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { SOURCE_LABEL } from "@/lib/whatsapp/source";
 import { isWindowOpen, markRead, type ConversationRow } from "@/lib/whatsapp/inbox";
 import { cmd } from "@/components/admin/ui/tokens";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { QueueLayout } from "@/components/admin/ui/QueueLayout";
+import { PushPermissionCard } from "@/components/push/PushPermissionCard";
 import { ReplyForm } from "@/app/admin/whatsapp/ReplyForm";
 
 export const metadata: Metadata = { title: "WhatsApp" };
@@ -23,7 +25,7 @@ export default async function AdminWhatsAppPage({ searchParams }: { searchParams
   const admin = getSupabaseAdmin();
 
   const conversations = admin
-    ? (((await admin.from("whatsapp_conversations").select("id, peer, phone_e164, user_id, last_inbound_at, last_message_at, unread_count").order("last_message_at", { ascending: false }).limit(200)).data as ConversationRow[] | null) ?? [])
+    ? (((await admin.from("whatsapp_conversations").select("id, peer, phone_e164, user_id, last_inbound_at, last_message_at, unread_count, source").order("last_message_at", { ascending: false }).limit(200)).data as ConversationRow[] | null) ?? [])
     : [];
 
   const emails = new Map<string, string>();
@@ -57,6 +59,9 @@ export default async function AdminWhatsAppPage({ searchParams }: { searchParams
             <p className="text-xs" style={{ color: cmd.outline }}>
               {unreadTotal} sin leer · {conversations.length} conversaciones
             </p>
+            <div className="mt-3 empty:hidden">
+              <PushPermissionCard audience="admin" />
+            </div>
           </div>
           {conversations.length === 0 ? (
             <p className="p-4 text-sm" style={{ color: cmd.outline }}>
@@ -75,6 +80,9 @@ export default async function AdminWhatsAppPage({ searchParams }: { searchParams
                     </div>
                     <p className="truncate text-xs" style={{ color: cmd.outline }}>
                       {(c.user_id && emails.get(c.user_id)) || "Sin cuenta de EstuRed"} · {formatDayMonthTime(c.last_message_at)}
+                    </p>
+                    <p className="mt-1">
+                      <AdminBadge tone={c.source ? "primary" : "neutral"}>{c.source ? SOURCE_LABEL[c.source] : "Origen sin identificar"}</AdminBadge>
                     </p>
                   </Link>
                 </li>

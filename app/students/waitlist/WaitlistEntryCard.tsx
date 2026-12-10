@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { todayIso } from "@/lib/applications/reservationMoney";
 import {
   leaveWaitlistAction,
   stayInWaitlistAction,
@@ -35,6 +36,9 @@ export function WaitlistEntryCard({
   defaultDuration?: number;
 }) {
   const [showActivateForm, setShowActivateForm] = useState(false);
+  // Controlados: tras un error, React resetea el formulario y la fecha recién elegida no se tiene que perder.
+  const [startDate, setStartDate] = useState(defaultStartDate ?? "");
+  const [duration, setDuration] = useState(String(defaultDuration));
 
   const leaveAction = leaveWaitlistAction.bind(null, entryId);
   const [leaveState, leaveFormAction, leavePending] = useActionState(leaveAction, initialState);
@@ -49,8 +53,8 @@ export function WaitlistEntryCard({
     <div className="mt-4 space-y-3">
       {showActivateForm ? (
         <form action={activateFormAction} className="flex flex-col gap-3 rounded-field border border-sand-200 p-4">
-          <Input label="Fecha de ingreso deseada" name="desired_start_date" type="date" defaultValue={defaultStartDate} required />
-          <Input label="Duración (meses)" name="initial_duration_months" type="number" min={1} max={24} defaultValue={defaultDuration} required />
+          <Input label="Fecha de ingreso deseada" name="desired_start_date" type="date" min={todayIso()} value={startDate} onChange={(e) => setStartDate(e.target.value)} required />
+          <Input label="Duración (meses)" name="initial_duration_months" type="number" min={1} max={24} value={duration} onChange={(e) => setDuration(e.target.value)} required />
           <p className="text-xs text-ink-faint">Tu solicitud queda sujeta a confirmación de la residencia.</p>
           {activateState.status === "error" && (
             <p role="alert" className="text-sm font-medium text-danger-fg">

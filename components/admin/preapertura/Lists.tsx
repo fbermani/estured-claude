@@ -1,3 +1,4 @@
+import { InviteRemindersButton } from "@/components/admin/preapertura/InviteRemindersButton";
 import Link from "next/link";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { cmd } from "@/components/admin/ui/tokens";
@@ -127,10 +128,12 @@ function inviteState(f: FamilyRow): { label: string; tone: "emerald" | "amber" |
 
 export function FamiliesList({ rows, page, showTests }: { rows: FamilyRow[]; page: number; showTests: boolean }) {
   const visible = showTests ? rows : rows.filter((r) => !r.is_test);
+  const pendingCount = rows.filter((r) => !r.is_test && inviteState(r).label === "Pendiente").length;
   const slice = visible.slice((page - 1) * LIST_PAGE, page * LIST_PAGE);
   return (
     <div className="space-y-3">
       <ListHeader count={visible.length} tipo="familiares" showTests={showTests} tab="familiares" />
+      {pendingCount > 0 && <InviteRemindersButton count={pendingCount} />}
       {slice.length === 0 ? (
         <Empty>Todavía no hay familiares registrados.</Empty>
       ) : (

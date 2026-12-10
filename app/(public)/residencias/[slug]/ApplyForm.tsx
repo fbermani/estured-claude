@@ -6,10 +6,12 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Icon } from "@/components/ui/Icon";
 import { formatUsd } from "@/lib/mock/exchange";
+import { START_DATE_PAST_MESSAGE } from "@/lib/applications/inputLimits";
+import { todayIso } from "@/lib/applications/reservationMoney";
 import { formatDateOnly } from "@/lib/dates/formatDateOnly";
 import type { VacancyOutlook } from "@/lib/applications/emptyMonths";
 import { CostBreakdown, type CostBreakdownConditions } from "@/components/residences/ficha/CostBreakdown";
-import { RoomTypeCards } from "@/components/residences/ficha/RoomTypeCards";
+import { DETACHED_RADIO_FORM, RoomTypeCards } from "@/components/residences/ficha/RoomTypeCards";
 import type { FichaRoomType } from "@/components/residences/ficha/types";
 import {
   createApplicationRequest,
@@ -21,6 +23,7 @@ import { STALE_NOTICE, isStaleBlocked, isTypePaused, isTypeRequestable, typeAvai
 import { MAX_MOVING_NOTE, MOVING_NOTE_HELP, MOVING_NOTE_LABEL } from "@/lib/stayChange/copy";
 import { ReservationCollectionPreference } from "@/components/applications/ReservationCollectionPreference";
 import type { ReservationCollectionOffer } from "@/lib/residences/offeredPaymentMethods";
+import { MONTH_NAMES, minimumStayForStart, monthIndexFromIso } from "@/lib/tarifas/rules";
 
 interface RoomTypeOption {
   id: string;
@@ -31,11 +34,15 @@ interface RoomTypeOption {
   /** Ocupación futura del tipo (la arma el servidor); null/ausente = «a confirmar». */
   vacancy?: VacancyOutlook | null;
   profile_availability: { status: string; hidden_from_search_at?: string | null } | null;
+  /** DR94 (P5): variantes de tarifa del tipo con su precio de LISTA en USD (la promoción se aplica en el desglose). */
+  rate_variants?: { id: string; label: string; listUsd: number }[];
 }
 
 /** Condiciones de reserva a nivel residencia (migración 0025). */
 interface ResidenceConditionsProp extends CostBreakdownConditions {
   minimumStayMonths: number | null;
+  /** DR94: estadía mínima según el mes de ingreso (solo menor o igual a la general). */
+  minimumStayByMonth?: (number | null)[] | null;
 }
 
 const initialState: CreateApplicationState = { status: "idle" };
@@ -115,18 +122,21 @@ export function ApplyForm({
   const roomTypeId = availableTypes.some((rt) => rt.id === contextRoomTypeId) ? (contextRoomTypeId as string) : "";
   const [duration, setDuration] = useState(6);
   const [startDate, setStartDate] = useState("");
+  // DR94 (P5): variante elegida («Elegí tu cama»); se limpia al cambiar de tipo.
+  const [variantId, setVariantId] = useState("");
   const [objectiveChoice, setObjectiveChoice] = useState("");
   const [movingNote, setMovingNote] = useState("");
   const regulationRef = useRef<HTMLDetailsElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const step2Ref = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<1 | 2>(1);
-  const [errors, setErrors] = useState<{ room?: string; date?: string; duration?: string }>({});
+  const [errors, setErrors] = useState<{ room?: string; variant?: string; date?: string; duration?: string }>({});
   // Cambiar de tipo (por ejemplo con «Elegir» en la tabla) vuelve al paso 1, donde se ve y confirma la elección.
   const [seenRoomId, setSeenRoomId] = useState(roomTypeId);
   if (seenRoomId !== roomTypeId) {
     setSeenRoomId(roomTypeId);
     setStep(1);
+    setVariantId("");
   }
 
   if (roomTypes.length === 0) {
@@ -161,11 +171,27 @@ export function ApplyForm({
     ? ageRangeNotice({ minResidentAge: ageCheck.minResidentAge, maxResidentAge: ageCheck.maxResidentAge, acceptsMinors: ageCheck.acceptsMinors }, ageCheck.birthDate, startDate)
     : null;
   const overlapsStay = !!stayChange && !!startDate && startDate < stayChange.currentEndDate;
-  const monthlyUsd = selected ? Number(selected.monthly_price_usd) : 0;
+  const variants = selected?.rate_variants && selected.rate_variants.length > 1 ? selected.rate_variants : [];
+  const selectedVariant = variants.find((v) => v.id === variantId) ?? null;
+  // Con variantes, la tarifa de lista es la de la variante elegida (antes de elegir, la más barata: el «desde»).
+  const monthlyUsd = selected
+    ? selectedVariant
+      ? selectedVariant.listUsd
+      : variants.length > 0
+        ? Math.min(...variants.map((v) => v.listUsd))
+        : Number(selected.monthly_price_usd)
+    : 0;
   const availableIds = new Set(availableTypes.map((rt) => rt.id));
   const cards = typeCards.filter((c) => availableIds.has(c.id));
-  const minStay = conditions.minimumStayMonths ?? 1;
+  // DR94 (f): el mínimo depende del mes de ingreso (solo igual o menor al general).
+  const minStay = minimumStayForStart(conditions.minimumStayMonths, conditions.minimumStayByMonth, startDate) ?? 1;
+  const startMonth = monthIndexFromIso(startDate);
+  const seasonalMinStay = conditions.minimumStayMonths != null && minStay < conditions.minimumStayMonths && startMonth !== null;
+  const minStayMessage = seasonalMinStay
+    ? `Para entrar en ${MONTH_NAMES[startMonth!]}, esta residencia pide una estadía mínima de ${minStay} meses.`
+    : `Esta residencia pide una estadía mínima de ${minStay} meses.`;
   const selectedCard = typeCards.find((c) => c.id === selected?.id) ?? null;
+  const selectedCardVariant = selectedCard?.variants?.find((v) => v.id === variantId) ?? null;
 
   function goToStep(next: 1 | 2) {
     setStep(next);
@@ -181,16 +207,18 @@ export function ApplyForm({
 
   /** Valida el paso 1 en el navegador (mensajes iguales a los del servidor) y, si está bien, avanza. */
   function continueToStep2() {
-    const next: { room?: string; date?: string; duration?: string } = {};
+    const next: { room?: string; variant?: string; date?: string; duration?: string } = {};
     if (!roomTypeId) next.room = "Elegí un tipo de habitación.";
+    else if (variants.length > 0 && !selectedVariant) next.variant = "Elegí tu cama antes de enviar la solicitud.";
     if (!startDate) next.date = "Elegí una fecha de ingreso estimada.";
+    else if (startDate < todayIso()) next.date = START_DATE_PAST_MESSAGE;
     else if (minStartDate && startDate < minStartDate) {
       next.date = `Podés pedir desde el ${formatDateOnly(minStartDate)}, cuando termina tu reserva actual.`;
     }
     if (!(duration >= 1 && duration <= 24)) next.duration = "La duración debe ser entre 1 y 24 meses.";
-    else if (duration < minStay) next.duration = `Esta residencia pide una estadía mínima de ${minStay} meses.`;
+    else if (duration < minStay) next.duration = minStayMessage;
     setErrors(next);
-    const firstInvalid = next.room ? "input[type=radio]" : next.date ? "#apply-start-date" : next.duration ? "#apply-duration" : null;
+    const firstInvalid = next.room ? "input[type=radio]" : next.variant ? "input[name=rate_variant_choice]" : next.date ? "#apply-start-date" : next.duration ? "#apply-duration" : null;
     if (firstInvalid) {
       scrollRef.current?.querySelector<HTMLElement>(firstInvalid)?.focus();
       return;
@@ -223,6 +251,10 @@ export function ApplyForm({
         {/* Paso 1 · Tu estadía */}
         <div className={step === 1 ? "flex flex-col gap-4" : "hidden"}>
           <p className="text-xs font-bold text-muted">1. Tu estadía</p>
+          {/* React resetea el <form> tras cada acción: la elección viaja en estos campos ocultos controlados y los radios (con otro
+              `name` y fuera del form) no se desmarcan al volver con un error del servidor. */}
+          <input type="hidden" name="room_type_id" value={roomTypeId} />
+          <input type="hidden" name="rate_variant_id" value={selectedVariant?.id ?? ""} />
           <RoomTypeCards
             types={cards}
             value={roomTypeId}
@@ -230,10 +262,45 @@ export function ApplyForm({
               setRoomTypeId(id);
               setErrors((e) => ({ ...e, room: undefined }));
             }}
-            name="room_type_id"
+            name="room_type_choice"
             error={errors.room}
             errorId="apply-room-error"
           />
+          {variants.length > 0 && (
+            <fieldset aria-describedby={errors.variant ? "apply-variant-error" : undefined}>
+              <legend className="mb-1.5 text-sm font-semibold text-ink">Elegí tu cama</legend>
+              <div className="flex flex-col gap-2">
+                {variants.map((v) => {
+                  const card = selectedCard?.variants?.find((cv) => cv.id === v.id);
+                  return (
+                    <label
+                      key={v.id}
+                      className={`flex min-h-[48px] cursor-pointer items-center justify-between gap-3 rounded-field border px-3.5 py-2 text-sm has-[:checked]:border-forest has-[:checked]:bg-forest-tint ${errors.variant ? "border-danger-fg" : "border-line-2"}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="radio"
+                          name="rate_variant_choice"
+                          form={DETACHED_RADIO_FORM}
+                          value={v.id}
+                          checked={variantId === v.id}
+                          onChange={() => {
+                            setVariantId(v.id);
+                            setErrors((e) => ({ ...e, variant: undefined }));
+                          }}
+                          className="size-4 accent-forest"
+                        />
+                        <span className="font-semibold text-ink">{v.label}</span>
+                      </span>
+                      {card && <span className="font-semibold tabular-nums text-ink">{formatUsd(card.priceUsd)}/mes</span>}
+                    </label>
+                  );
+                })}
+              </div>
+              {fieldError("apply-variant-error", errors.variant)}
+              <p className="mt-1.5 text-xs text-muted">Solicitud sujeta a confirmación de la residencia.</p>
+            </fieldset>
+          )}
           {moveInNotice}
           <div className="grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-end gap-3">
             <div>
@@ -243,7 +310,7 @@ export function ApplyForm({
                 name="desired_start_date"
                 type="date"
                 required
-                min={minStartDate ?? undefined}
+                min={minStartDate ?? todayIso()}
                 value={startDate}
                 onChange={(e) => {
                   setStartDate(e.target.value);
@@ -281,9 +348,7 @@ export function ApplyForm({
           {minStartDate && (
             <p className="-mt-2 text-xs text-muted">Podés pedir desde el {formatDateOnly(minStartDate)}, cuando termina tu reserva actual.</p>
           )}
-          {conditions.minimumStayMonths ? (
-            <p className="-mt-2 text-xs text-muted">Esta residencia pide una estadía mínima de {conditions.minimumStayMonths} meses.</p>
-          ) : null}
+          {conditions.minimumStayMonths ? <p className="-mt-2 text-xs text-muted">{minStayMessage}</p> : null}
           {ageNotice && (
             <p id="apply-age-notice" role="status" className="flex items-start gap-2 rounded-field bg-warning-bg px-3.5 py-2.5 text-xs leading-relaxed text-warning-fg">
               <Icon name="info" className="mt-0.5 shrink-0 text-base" />
@@ -333,7 +398,11 @@ export function ApplyForm({
             <div className="flex items-start gap-3 rounded-field border border-line-2 bg-cream-2/60 px-3.5 py-3 text-sm">
               <Icon name="bed" className="mt-0.5 shrink-0 text-xl text-forest-700" />
               <p className="min-w-0 flex-1 text-ink-soft">
-                <b className="text-ink">{selected.name}</b>{selectedCard ? <>, {formatUsd(selectedCard.priceUsd)}/mes</> : null}
+                <b className="text-ink">
+                  {selected.name}
+                  {selectedVariant ? `, ${selectedVariant.label}` : ""}
+                </b>
+                {selectedCardVariant ? <>, {formatUsd(selectedCardVariant.priceUsd)}/mes</> : selectedCard ? <>, {formatUsd(selectedCard.priceUsd)}/mes</> : null}
                 <span className="block text-xs">
                   Ingreso {startDate ? formatDateOnly(startDate) : "—"}, {duration} {duration === 1 ? "mes" : "meses"}
                 </span>

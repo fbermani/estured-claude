@@ -9,7 +9,8 @@ import { notifyStudentFamilyProposalCreated } from "@/lib/family/notifyFamilyPro
 import { recordFamilyProposalResponse } from "@/lib/applications/recordFamilyProposalResponse";
 import { loadRequestableRoomType } from "@/lib/availability/loadRequestableRoomType";
 import { checkReservationWindowOverlap } from "@/lib/students/reservationWindow";
-import { MAX_APPLICATION_TEXT, checkTextMax, isIsoDate, parseDurationMonths } from "@/lib/applications/inputLimits";
+import { MAX_APPLICATION_TEXT, checkTextMax, parseDurationMonths, startDateError } from "@/lib/applications/inputLimits";
+import { todayIso } from "@/lib/applications/reservationMoney";
 import { guardianConsentMissing, minorHoldError } from "@/lib/students/minorHold";
 
 export type CreateFamilyProposalState = { status: "idle" | "error"; message?: string };
@@ -39,7 +40,8 @@ export async function createFamilyProposal(
   if (!studentProfileId) return { status: "error", message: "Elegí a qué estudiante le proponés esto." };
   if (!roomTypeId) return { status: "error", message: "Elegí un tipo de habitación." };
   if (!desiredStartDate) return { status: "error", message: "Elegí una fecha de ingreso estimada." };
-  if (!isIsoDate(desiredStartDate)) return { status: "error", message: "La fecha de ingreso no es válida." };
+  const dateError = startDateError(desiredStartDate, todayIso());
+  if (dateError) return { status: "error", message: dateError };
   if (durationMonths < 1 || durationMonths > 24)
     return { status: "error", message: "La duración debe ser entre 1 y 24 meses." };
   const messageCheck = checkTextMax(messageToStudent, MAX_APPLICATION_TEXT, "El mensaje");

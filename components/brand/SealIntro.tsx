@@ -1,4 +1,4 @@
-import { MARK_PARTS, MARK_VIEWBOX } from "@/lib/brand/markPath";
+import { MARK_VIEWBOX } from "@/lib/brand/markPath";
 import { EsturedSeal } from "@/components/brand/EsturedSeal";
 import "./seal-intro.css";
 
@@ -14,10 +14,11 @@ const RIGHT = [
   { ch: "d", t: 0.58 },
 ];
 
-function Part({ d, className }: { d: string; className?: string }) {
+/** Pieza del logo: los trazos viven una sola vez en `MarkSprite` (root layout). */
+function Part({ id, className }: { id: "house" | "bed" | "r"; className?: string }) {
   return (
     <svg viewBox={MARK_VIEWBOX} className={className}>
-      <path d={d} fill="currentColor" fillRule="evenodd" />
+      <use href={`#estured-mark-${id}`} fill="currentColor" />
     </svg>
   );
 }
@@ -47,13 +48,13 @@ export function SealIntro({ fixed = false, blocking = false }: { fixed?: boolean
         <div className="si-mark">
           <div className="si-wipe">
             <div className="si-wipe-in">
-              <Part d={MARK_PARTS.house} />
+              <Part id="house" />
             </div>
           </div>
-          <Part d={MARK_PARTS.bed} className="si-bed" />
+          <Part id="bed" className="si-bed" />
           <div className="si-rfly">
             <div className="si-rpop">
-              <Part d={MARK_PARTS.r} />
+              <Part id="r" />
             </div>
           </div>
         </div>

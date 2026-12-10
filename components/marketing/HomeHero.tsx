@@ -6,8 +6,8 @@ import { SealIntro } from "@/components/brand/SealIntro";
 import type { Residence } from "@/types/domain";
 import "./hero-motion.css";
 
-/** Cantidad mínima de tarjetas por tanda para que la cinta cubra el ancho y el bucle (-50%) no tenga saltos. */
-const MIN_CARDS_PER_SET = 8;
+/** Tarjetas por tanda: alcanzan para cubrir el ancho y el bucle (-50%) sin saltos. Tope también del HTML (cada tarjeta lleva foto). */
+const CARDS_PER_SET = 8;
 
 /** La apertura con el sello (`SealIntro`) dura ~3,9 s; el contenido arranca a los 3,5 s, mientras la capa se va. */
 const INTRO_S = 3.5;
@@ -47,7 +47,7 @@ function MarqueeCard({ residence, hidden }: { residence: Residence; hidden?: boo
         name={residence.name}
         zone={residence.zone}
         alt=""
-        sizes="260px"
+        sizes="(min-width: 768px) 260px, 200px"
         imageClassName="transition-transform duration-500 group-hover:scale-105"
       />
       <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-forest-tint px-2.5 py-1 text-xs font-semibold text-forest-700">
@@ -75,9 +75,11 @@ export function HomeHero({ residences, intro = true, backdrop = false }: { resid
   // Detrás del popup de preapertura el título es escenografía: la página ya tiene su `h1` en el popup.
   const Title = backdrop ? "div" : "h1";
   const t = intro ? INTRO_S : 0;
+  // Tanda única de CARDS_PER_SET tarjetas: el catálogo entero (y su duplicado) inflaba el HTML de la home.
   let set: Residence[] = [];
   if (residences.length > 0) {
-    while (set.length < MIN_CARDS_PER_SET) set = set.concat(residences);
+    while (set.length < CARDS_PER_SET) set = set.concat(residences.slice(0, CARDS_PER_SET));
+    set = set.slice(0, CARDS_PER_SET);
   }
 
   return (

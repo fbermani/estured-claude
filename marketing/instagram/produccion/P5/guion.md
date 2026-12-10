@@ -1,6 +1,6 @@
 # P5: verificación (carrusel para familias, con reel e historias después)
 
-Estado: carrusel con OK definitivo del dueño (2026-11-30), archivado en `publicar/07-P5-verificacion/`. Pendiente: reel (para reels, alguna destacada o historias sueltas), con guion aprobado en §3.
+Estado: carrusel con OK definitivo del dueño (2026-11-30), archivado en `publicar/07-P5-verificacion/`. Reel con OK definitivo del dueño (2026-12-02), archivado en `publicar/13-P5-reel-verificacion/`.
 Fuente: `GUIONES_Y_POSTS.md` §5, P5. Comparte contenido con la destacada «Verificadas» (`HISTORIAS_DESTACADAS.md` §7).
 
 ## Decisión de formato (dueño, 2026-11-30)
@@ -108,4 +108,4 @@ Pasos (mismo proceso que P4, ver `produccion/P4/GUION_v1.md` «Producción» y s
 Después del reel:
 - Historias de «Verificadas»: partes 1 a 5 como cinco historias; 1.1 pasa a «¿Qué significa Verificada?»; cierre «Sumate antes de la apertura». Sin la renovación anual.
 - Preguntar al dueño si la diapositiva 3 del carrusel saca «Se renueva todos los años» (`diapositivas.html`, línea ~61). Él lo sacó del reel por la preapertura y porque es difícil de sostener.
-- Antes de publicar: licencia comercial de ElevenLabs (igual que P4).
+- Riesgo aceptado por el dueño (2026-12-02): se publica con la voz Santo del plan gratuito, sin licencia comercial de ElevenLabs.

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { ResetPasswordForm } from "@/app/(public)/reset-password/ResetPasswordForm";
 
-export const metadata: Metadata = { title: "Nueva contraseña" };
+export const metadata: Metadata = { title: "Nueva contraseña", robots: { index: false, follow: false } };
 
 export default async function ResetPasswordPage({
   searchParams,

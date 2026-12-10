@@ -10,7 +10,7 @@ import { CookieChoice } from "@/components/analytics/CookieChoice";
 
 export const metadata: Metadata = pageMetadata({
   title: "Política de privacidad",
-  description: "Qué datos recolecta EstuRed, para qué los usa, y cómo ejercer tus derechos sobre ellos.",
+  description: "Qué datos recolecta EstuRed, para qué los usa, cuánto tiempo los conserva y cómo ejercer tus derechos de acceso, rectificación y supresión sobre ellos.",
   path: "/privacy",
 });
 

@@ -24,6 +24,7 @@ import { loadResidencePromotions } from "@/lib/residences/promotions";
 import { isWithinWindow, normalizeDepositMode, todayIso } from "@/lib/applications/reservationMoney";
 import type { PhotoMetaItem } from "@/app/residence/[residence_id]/profile/PhotoMetaManager";
 import { ResidenceProfileForm } from "@/app/residence/[residence_id]/profile/ResidenceProfileForm";
+import { loadActiveVariants } from "@/lib/tarifas/variantsDb";
 
 export const metadata: Metadata = { title: "Configuración de residencia" };
 export const dynamic = "force-dynamic";
@@ -95,7 +96,7 @@ export default async function ResidenceProfilePage({
   if (!residence) notFound();
 
   // DR18: ítems «Otro» (degrada a vacío sin la migración 0058) y si ya hay reglamento propio publicado (si no, se invita a armarlo).
-  const [customAmenitiesRes, regulationRes, photoMeta, promotionsRes, faqCatalog, faqFeatured, collectionRes] = await Promise.all([
+  const [customAmenitiesRes, regulationRes, photoMeta, promotionsRes, faqCatalog, faqFeatured, collectionRes, variantsLoad] = await Promise.all([
     listCustomAmenities(admin, residenceId),
     loadCurrentRegulation(admin, residenceId),
     loadPhotoMeta(admin, [residenceId], { reconcile: false }),
@@ -105,6 +106,8 @@ export default async function ResidenceProfilePage({
     loadFeaturedCandidates(admin, residenceId),
     // Cobro de la reserva (DR63): solo claves y estados, ningún dato de cobro (los datos solo los lee la pantalla del dueño).
     loadCollectionOverview(admin, residenceId),
+    // DR94: tipos con variantes de tarifa (su precio «desde» se edita solo en «Tarifas»).
+    loadActiveVariants(admin, residenceId, { roomTypeIds: (roomTypes ?? []).map((rt) => rt.id as string) }),
   ]);
   const collectionOverview = collectionRes.ok ? collectionRes.overview : null;
   const today = todayIso();
@@ -197,6 +200,7 @@ export default async function ResidenceProfilePage({
         photoMainCoverReady: photoMeta.mainCoverReady,
         // DR18 t3 (0060): las opciones de dinero se habilitan cuando existe `deposit_mode` y la tabla de promociones.
         moneyReady: promotionsRes.schemaReady && "deposit_mode" in residence,
+        tarifasReady: "enrollment_percent_by_month" in residence,
         promotions: promotionsRes.promotions.map((p) => ({
           id: p.id,
           label: p.label,
@@ -219,6 +223,7 @@ export default async function ResidenceProfilePage({
           capacityPerRoom: Math.max(1, rt.capacity_per_room ?? 1),
           monthlyPriceUsd: Number(rt.monthly_price_usd),
           monthlyPriceArs: Number(rt.monthly_price_ars),
+          hasVariants: (variantsLoad.byType[rt.id as string] ?? []).length > 0,
         })),
         conditions: {
           minimumStayMonths: residence.minimum_stay_months ?? "",
@@ -231,7 +236,8 @@ export default async function ResidenceProfilePage({
           enrollmentEnabled: residence.enrollment_fee_mode != null,
           enrollmentFeeMode: residence.enrollment_fee_mode === "manual" ? "manual" : "one_month",
           enrollmentFeeUsd: residence.enrollment_fee_usd != null ? Number(residence.enrollment_fee_usd) : "",
-          enrollmentFeeFrequency: residence.enrollment_fee_frequency === "annual" ? "annual" : "once",
+          // P10: la matrícula es anual siempre (la columna se conserva, «Única vez» ya no se ofrece).
+          enrollmentFeeFrequency: "annual",
           enrollmentDiscountPercent:
             residence.enrollment_discount_percent != null ? Number(residence.enrollment_discount_percent) : "",
           enrollmentDiscountUntil: (residence.enrollment_discount_until as string | null) ?? "",

@@ -89,7 +89,7 @@ export function Step1Form({ invitation, loggedIn }: { invitation: { token: strin
 
       {invitation && (
         <FormAlert tone="info" icon="family_restroom" title="Te invitó un familiar" className="mt-4">
-          Vas a crear tu cuenta con {invitation.email}.
+          Vas a crear tu cuenta con {invitation.email}. Al crearla, queda conectada con la de tu familiar.
         </FormAlert>
       )}
 

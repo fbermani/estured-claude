@@ -16,7 +16,7 @@ import { WhatYouPay } from "@/components/marketing/WhatYouPay";
 export const metadata: Metadata = pageMetadata({
   title: "Para estudiantes y familias",
   description:
-    "Residencias en CABA visitadas en persona. Mirá comunidad, reglamento y costos antes de enviar tu solicitud de reserva.",
+    "Residencias en CABA visitadas en persona. Mirá comunidad, reglamento y costos antes de enviar tu solicitud de reserva, sujeta a confirmación de la residencia.",
   path: "/for-students",
 });
 

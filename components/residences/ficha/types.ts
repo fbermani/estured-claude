@@ -31,4 +31,9 @@ export type FichaRoomType = {
    * el copy sale de `StatusTag`. La solicitud sigue siendo por tipo.
    */
   genderOffers?: { gender: string; label: string; state: TypeAvailabilityState; note: string | null }[];
+  /**
+   * DR94: variantes de tarifa del tipo (ej. cama de arriba / de abajo), con la promoción vigente aplicada. Con variantes, `priceUsd`
+   * y `arsRounded` son el «desde» (la más barata). La solicitud elige una (P5).
+   */
+  variants?: { id: string; label: string; priceUsd: number; arsRounded: number }[];
 };

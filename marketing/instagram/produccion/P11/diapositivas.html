@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>P11 · Carrusel para estudiantes y familias: antes de viajar</title>
+<link rel="stylesheet" href="../../plantillas/carrusel/carrusel.css">
+<style>
+  /* Mezcla de públicos (dueño, 2026-12-01): base de familias (crema, tinta, forest) con acentos naranja de estudiantes. */
+  .mixto { --tag-bg: var(--orange); --tag-fg: var(--paper); --deco-b: #fde1d2; }
+
+  .q { font-size: 72px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 84px; height: 84px; margin-right: 22px; border-radius: 50%; background: var(--orange); color: var(--paper); font-size: 54px; vertical-align: 8px; }
+  .chips { position: absolute; z-index: 6; left: var(--safe); right: var(--safe); display: flex; flex-wrap: wrap; gap: 14px; }
+  .chips span { font-size: 31px; font-weight: 700; line-height: 1.2; padding: 10px 24px; border-radius: 999px; background: var(--paper); color: var(--ink); border: 3px solid var(--forest); }
+  .foot { position: absolute; z-index: 6; left: var(--safe); right: var(--safe); font-size: 38px; font-weight: 700; line-height: 1.3; color: var(--forest-ink); }
+  .note { position: absolute; z-index: 6; left: var(--safe); right: var(--safe); font-size: 30px; font-weight: 500; line-height: 1.3; color: var(--muted); }
+
+  /* Portada: el «3» */
+  .big3 { position: absolute; left: 70px; top: 610px; font: 800 520px/1 "Bricolage Grotesque", sans-serif; letter-spacing: -.04em; color: var(--orange); }
+  .big3-text { position: absolute; left: 420px; right: var(--safe); top: 790px; font: 800 70px/1.08 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+
+  /* Semana: tarjeta con días y bloques */
+  .week { position: absolute; z-index: 3; left: var(--safe); right: var(--safe); background: var(--paper); border-radius: 28px; padding: 34px 40px 40px; box-shadow: var(--shadow); }
+  .week h3 { font-size: 30px; font-weight: 700; color: var(--muted); margin-bottom: 14px; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); border-bottom: 3px solid var(--line); padding-bottom: 12px; margin-bottom: 22px; }
+  .days span { text-align: center; font-size: 30px; font-weight: 700; color: var(--muted); }
+  .lane { position: relative; }
+  .blk { position: absolute; height: 84px; border-radius: 20px; display: flex; align-items: center; padding: 0 26px; font-size: 36px; font-weight: 700; white-space: nowrap; box-shadow: 0 10px 26px rgb(29 39 34 / .16); }
+  .b-viaje { background: var(--orange); color: var(--paper); }
+  .b-mudanza { background: var(--forest); color: var(--paper); }
+  .b-tramites { background: var(--butter); color: var(--ink); border: 3px solid #e3cf8f; }
+  .b-clases { background: var(--ink); color: var(--paper); }
+  .row { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 0; height: 112px; border-bottom: 2px dashed var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row > b { font-size: 30px; font-weight: 700; color: var(--muted); }
+  .row .lane { height: 84px; }
+
+  /* Lista con íconos */
+  .icons { position: absolute; z-index: 3; left: var(--safe); right: var(--safe); background: var(--paper); border-radius: 28px; padding: 26px 48px; box-shadow: var(--shadow); list-style: none; }
+  .icons li { display: flex; align-items: center; gap: 32px; padding: 20px 0; border-bottom: 2px solid var(--line); font: 800 52px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+  .icons li:last-child { border-bottom: 0; }
+  .icons svg { flex: none; width: 84px; height: 84px; }
+
+  /* Tabla residencia o departamento */
+  .table { position: absolute; z-index: 3; left: 70px; right: 70px; background: var(--paper); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }
+  .table .head, .table .cells { display: grid; grid-template-columns: 1fr 1fr; }
+  .table .head span { padding: 24px 32px; font: 800 40px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; }
+  .table .head span:first-child { background: var(--forest); color: var(--paper); }
+  .table .head span:last-child { background: var(--cream2); color: var(--ink); }
+  .table .label { padding: 20px 32px 4px; font-size: 28px; font-weight: 700; color: var(--orange-ink); }
+  .table .cells span { padding: 4px 32px 22px; font-size: 35px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+  .table .cells span:first-child { border-right: 2px solid var(--line); }
+  .table .group + .group { border-top: 2px solid var(--line); }
+
+  /* Valija y casilleros */
+  .pack { position: absolute; z-index: 3; left: var(--safe); right: var(--safe); display: grid; grid-template-columns: 300px 1fr; gap: 40px; align-items: center; }
+  .pack svg { width: 300px; height: 340px; }
+  .boxes { background: var(--paper); border-radius: 28px; padding: 22px 44px; box-shadow: var(--shadow); list-style: none; }
+  .boxes li { display: flex; align-items: center; gap: 26px; padding: 18px 0; border-bottom: 2px solid var(--line); font: 800 48px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+  .boxes li:last-child { border-bottom: 0; }
+  .boxes li i { flex: none; width: 56px; height: 56px; border-radius: 14px; border: 5px solid var(--forest); }
+
+  /* Cierre: decisiones tildadas */
+  .check { position: absolute; z-index: 3; left: 120px; right: 120px; background: var(--paper); border-radius: 28px; padding: 40px 52px; box-shadow: var(--shadow); display: grid; gap: 30px; }
+  .check li { list-style: none; display: flex; align-items: center; gap: 28px; font: 800 52px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; color: var(--ink); }
+  .check li i { flex: none; width: 64px; height: 64px; border-radius: 16px; background: var(--forest); position: relative; }
+  .check li i::after { content: ""; position: absolute; left: 18px; top: 6px; width: 14px; height: 28px; border: solid var(--paper); border-width: 0 7px 7px 0; transform: rotate(45deg); }
+  .check li em { font-style: normal; width: 40px; color: var(--orange); }
+</style>
+</head>
+<body class="familias mixto">
+
+<!-- 1 · Portada -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <span class="tag">Para estudiantes y familias</span>
+  <h1 class="d hook" style="top:220px;font-size:104px">Tu primer año empieza <span class="hl">antes de la primera clase</span></h1>
+  <div class="big3">3</div>
+  <p class="big3-text">decisiones para mudarte a estudiar</p>
+  <span class="swipe">Deslizá →</span>
+</section>
+
+<!-- 2 · Problema: todo en la misma semana -->
+<section class="slide">
+  <h2 class="d title" style="font-size:76px">Viaje, mudanza, trámites y clases <span class="hl">en la misma semana</span></h2>
+  <p class="support" style="top:400px">Tres decisiones te dan tranquilidad.</p>
+  <div class="week" style="top:520px">
+    <h3>Tu primera semana</h3>
+    <div class="days"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="lane" style="height:330px">
+      <div class="blk b-viaje" style="left:0;top:6px;width:52%;transform:rotate(-3deg)">Viaje</div>
+      <div class="blk b-mudanza" style="left:10%;top:76px;width:50%;transform:rotate(2.5deg)">Mudanza</div>
+      <div class="blk b-tramites" style="left:3%;top:150px;width:54%;transform:rotate(-1.5deg)">Trámites</div>
+      <div class="blk b-clases" style="left:14%;top:226px;width:48%;transform:rotate(3deg)">Clases</div>
+    </div>
+  </div>
+  <span class="count">2/7</span>
+</section>
+
+<!-- 3 · Decisión 1: llegar antes -->
+<section class="slide">
+  <h2 class="d title q"><span class="num">1</span>Si podés, llegá <span class="hl">dos o tres semanas antes</span></h2>
+  <div class="chips" style="top:370px"><span>Conocés la residencia</span><span>Conocés a tus compañeros</span><span>Probás el camino a la facu</span><span>Resolvés pendientes sin apuro</span></div>
+  <div class="week" style="top:640px;padding-top:28px;padding-bottom:20px">
+    <div class="days" style="margin-left:170px"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="row"><b>Semana 1</b><div class="lane"><div class="blk b-viaje" style="left:0;width:27%">Viaje</div><div class="blk b-mudanza" style="left:29%;width:42%">Mudanza</div></div></div>
+    <div class="row"><b>Semana 2</b><div class="lane"><div class="blk b-tramites" style="left:0;width:56%">Trámites</div></div></div>
+    <div class="row"><b>Semana 3</b><div class="lane"><div class="blk b-clases" style="left:0;width:70%">Clases</div></div></div>
+  </div>
+  <p class="foot" style="top:1150px">¿No podés? Dejá libres los primeros días.</p>
+  <span class="count">3/7</span>
+</section>
+
+<!-- 4 · Decisión 2: empezar por una residencia -->
+<section class="slide">
+  <h2 class="d title q"><span class="num">2</span>Empezá por <span class="hl">una residencia</span></h2>
+  <p class="support" style="top:300px">Un buen primer paso para practicar:</p>
+  <ul class="icons" style="top:400px">
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#d7efe2"/><g fill="none" stroke="#1f7d5c" stroke-width="5" stroke-linecap="round"><circle cx="32" cy="34" r="8"/><circle cx="54" cy="34" r="8"/><path d="M18 60c2-9 8-13 14-13s12 4 14 13M40 60c2-9 8-13 14-13s12 4 14 13"/></g></svg>Convivir</li>
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#d7efe2"/><g fill="none" stroke="#1f7d5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="20" width="32" height="44" rx="5"/><path d="M34 32h16M34 42h16M34 52h10"/></g></svg>Vivir con reglas</li>
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#d7efe2"/><g fill="none" stroke="#1f7d5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 34h38M50 24l10 10-10 10"/><path d="M62 52H24M34 42L24 52l10 10"/></g></svg>Negociar acuerdos</li>
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#d7efe2"/><g fill="none" stroke="#1f7d5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M42 18v12M42 54v12M18 42h12M54 42h12M30 30l5 5M49 49l5 5M54 30l-5 5M35 49l-5 5"/></g></svg>Orden y limpieza</li>
+    <li><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#d7efe2"/><g fill="none" stroke="#1f7d5c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="24" width="44" height="40" rx="6"/><path d="M20 36h44M32 18v12M52 18v12M30 48h6M44 48h6M30 56h6"/></g></svg>Planificar con otros</li>
+  </ul>
+  <span class="count">4/7</span>
+</section>
+
+<!-- 5 · Residencia o departamento -->
+<section class="slide">
+  <h2 class="d title" style="font-size:70px">Residencia o <span class="hl">departamento compartido</span></h2>
+  <p class="support" style="top:300px">Más allá del costo, cambia el día a día.</p>
+  <div class="table" style="top:400px">
+    <div class="head"><span>Residencia</span><span>Departamento</span></div>
+    <div class="group"><div class="label">Reglas</div><div class="cells"><span>Reglamento escrito y un responsable</span><span>Las acuerdan los compañeros</span></div></div>
+    <div class="group"><div class="label">Gestión</div><div class="cells"><span>La administra la residencia</span><span>Contrato, servicios y reparaciones: vos</span></div></div>
+    <div class="group"><div class="label">Si surge un conflicto</div><div class="cells"><span>Un canal y un procedimiento definidos</span><span>Se resuelve entre compañeros</span></div></div>
+  </div>
+  <p class="foot" style="top:1090px">El departamento se disfruta más después, con práctica.</p>
+  <p class="note" style="top:1190px">Es general. Lo concreto está en cada ficha.</p>
+  <span class="count">5/7</span>
+</section>
+
+<!-- 6 · Decisión 3: qué incluye y viajar liviano -->
+<section class="slide">
+  <h2 class="d title q"><span class="num">3</span>Mirá qué incluye y <span class="hl">viajá liviano</span></h2>
+  <p class="support" style="top:320px">Pueden estar incluidos o no: lo dice cada ficha.</p>
+  <div class="pack" style="top:490px">
+    <svg viewBox="0 0 300 340" aria-hidden="true">
+      <rect x="105" y="20" width="90" height="56" rx="20" fill="none" stroke="#1d2722" stroke-width="14"/>
+      <rect x="40" y="66" width="220" height="244" rx="34" fill="#c0521d"/>
+      <rect x="40" y="66" width="220" height="244" rx="34" fill="none" stroke="#1d2722" stroke-width="8"/>
+      <path d="M100 100v180M200 100v180" stroke="#9a4118" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="90" cy="324" r="14" fill="#1d2722"/><circle cx="210" cy="324" r="14" fill="#1d2722"/>
+    </svg>
+    <ul class="boxes">
+      <li><i></i>Ropa de cama</li>
+      <li><i></i>Toallas</li>
+      <li><i></i>Utensilios</li>
+      <li><i></i>Candado</li>
+    </ul>
+  </div>
+  <p class="foot" style="top:1070px">Lo demás puede llegar después, cuando tu familia te visite.</p>
+  <span class="count">6/7</span>
+</section>
+
+<!-- 7 · Cierre -->
+<section class="slide">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <h2 class="d title" style="top:200px;font-size:96px">Guardalo para cuando <span class="hl">armes la valija</span></h2>
+  <ul class="check" style="top:540px;transform:rotate(-2deg)">
+    <li><i></i><em>1</em>Llegar antes</li>
+    <li><i></i><em>2</em>Empezar por una residencia</li>
+    <li><i></i><em>3</em>Viajar liviano</li>
+  </ul>
+  <div class="cta" style="top:1050px"><span>Link en la bio</span><em>Creá tu cuenta y sumate ya</em></div>
+  <span class="count">7/7</span>
+</section>
+
+<script src="../../plantillas/carrusel/carrusel.js"></script>
+</body>

@@ -6,7 +6,7 @@ import { getSessionUser, roleHome } from "@/lib/auth/session";
 import { listActiveResidencesForPicker } from "@/lib/residents/activeResidences";
 import { RolePicker } from "@/app/(public)/register/RolePicker";
 
-export const metadata: Metadata = { title: "Crear cuenta" };
+export const metadata: Metadata = { title: "Crear cuenta", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {

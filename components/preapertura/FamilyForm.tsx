@@ -44,6 +44,7 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [studentEmail, setStudentEmail] = useState("");
+  const [studentPhone, setStudentPhone] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [adult, setAdult] = useState(false);
 
@@ -201,6 +202,21 @@ export function FamilyForm({ loggedIn }: { loggedIn: boolean }) {
             hint={errorHint(errors, "student_email", "pre", "Le mandamos la invitación. Si es menor de 18, solo puede sumarse así.")}
               {...errorProps(errors, "student_email", "pre")}
           />
+          <div className="mt-3">
+            <Input
+              id="pre-student_phone"
+              name="student_phone"
+              label="WhatsApp de tu hijo/a (opcional)"
+              type="tel"
+              inputMode="tel"
+              autoComplete="off"
+              placeholder="11 2345 6789"
+              value={studentPhone}
+              onChange={(event) => setStudentPhone(event.target.value)}
+              hint={errorHint(errors, "student_phone", "pre", "Con código de área, sin 0 ni 15. Te dejamos un botón para avisarle en un toque. No guardamos este número.")}
+              {...errorProps(errors, "student_phone", "pre")}
+            />
+          </div>
         </div>
 
         <div className="flex flex-wrap items-start gap-x-8 gap-y-3">

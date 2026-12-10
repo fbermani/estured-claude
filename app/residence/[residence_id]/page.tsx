@@ -16,6 +16,7 @@ import { Icon } from "@/components/ui/Icon";
 import { GuidePicks } from "@/components/guides/GuidePicks";
 import { getStaleAvailabilityByResidence, staleAvailabilityMessage } from "@/lib/residences/staleAvailability";
 import { getVisibleStatus } from "@/lib/applications/visibleStatus";
+import { withVariantNames } from "@/lib/tarifas/requestVariants";
 import { loadPaymentReportedIds } from "@/lib/applications/loadPaymentReported";
 import { loadReservationInfoByApplication } from "@/lib/applications/loadReservationInfo";
 import { countUnansweredStayChanges } from "@/lib/stayChange/load";
@@ -197,7 +198,7 @@ export default async function ResidenceOverviewPage({
     countUnansweredStayChanges(admin, residenceId),
   ]);
 
-  const recentApplications = (recentApplicationsData as unknown as RecentApplicationRow[]) ?? [];
+  const recentApplications = await withVariantNames(admin, (recentApplicationsData as unknown as RecentApplicationRow[]) ?? []);
   // H01: estado visible = solicitud + reserva asociada (la reserva manda).
   const recentReservations = await loadReservationInfoByApplication(
     admin,

@@ -2039,7 +2039,7 @@ Reglas: fee renovación = misma lógica que reserva inicial (5%, sin excepciones
 
 Roles: estudiante; admin en casos asistidos.
 
-Reglas: oferta debe estar `sent` u `viewed`; estudiante acepta condiciones; mismo flujo de pago + fee + comprobante.
+Reglas: oferta debe estar `sent` u `viewed`; estudiante acepta condiciones. DR93 (e): sin pago a la residencia por la plataforma; al aceptar se crea el fee y la oferta pasa a `estured_fee_pending` → fee + comprobante.
 
 ---
 
@@ -2047,7 +2047,7 @@ Reglas: oferta debe estar `sent` u `viewed`; estudiante acepta condiciones; mism
 
 **POST** `/api/v1/renewal-offers/{renewal_offer_id}/residence-payment/mark-received`
 
-Misma lógica que sección 16.2 pero para renovación.
+Misma lógica que sección 16.2 pero para renovación. Desde DR93 (e) solo aplica a ofertas aceptadas antes (en `residence_payment_pending`).
 
 ---
 

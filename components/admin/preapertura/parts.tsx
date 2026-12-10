@@ -57,20 +57,27 @@ export function BarRow({ label, value, max, suffix }: { label: string; value: nu
   );
 }
 
-/** Columnas diarias (últimos días): alto proporcional, número accesible en el título. */
+/** Columnas diarias con el número de cada día sobre la barra (hasta 31 días; con más, solo los picos). El detalle exacto va en la tabla. */
 export function DailyBars({ days, values, label }: { days: string[]; values: number[]; label: string }) {
   const max = Math.max(1, ...values);
   const total = values.reduce((a, b) => a + b, 0);
+  const showAll = days.length <= 31;
   return (
     <figure className="space-y-2">
       <figcaption className="flex items-baseline justify-between text-xs" style={{ color: cmd.outline }}>
         <span className="font-bold" style={{ color: cmd.onSurface }}>{label}</span>
-        <span className="tabular-nums">{fmtNumber(total)} en {days.length} días</span>
+        <span className="tabular-nums">{fmtNumber(total)} en {days.length} {days.length === 1 ? "día" : "días"}</span>
       </figcaption>
-      <div className="flex h-24 items-end gap-[2px]" role="img" aria-label={`${label}: ${values.map((v, i) => `${days[i]} ${v}`).join(", ")}`}>
-        {values.map((v, i) => (
-          <div key={days[i]} className="flex-1 rounded-t-sm" title={`${days[i]}: ${v}`} style={{ height: `${v === 0 ? 2 : Math.max(6, (v / max) * 100)}%`, backgroundColor: v === 0 ? cmd.border : cmd.primary }} />
-        ))}
+      <div className="flex h-28 items-end gap-[2px]" role="img" aria-label={`${label}: ${values.map((v, i) => `${days[i]} ${v}`).join(", ")}`}>
+        {values.map((v, i) => {
+          const labelled = v > 0 && (showAll || v === max);
+          return (
+            <div key={days[i]} className="flex h-full min-w-0 flex-1 flex-col justify-end" title={`${days[i]}: ${v}`}>
+              {labelled && <span className="text-center text-[9px] leading-none tabular-nums" style={{ color: cmd.onSurfaceVariant }}>{v}</span>}
+              <div className="mt-[2px] w-full rounded-t-sm" style={{ height: `${v === 0 ? 2 : Math.max(6, (v / max) * 80)}%`, backgroundColor: v === 0 ? cmd.border : cmd.primary }} />
+            </div>
+          );
+        })}
       </div>
       <div className="flex justify-between text-[11px] tabular-nums" style={{ color: cmd.outline }}>
         <span>{days[0]?.slice(5)}</span>

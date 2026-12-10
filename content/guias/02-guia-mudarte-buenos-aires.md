@@ -3,6 +3,8 @@ title: Guía para mudarte a Buenos Aires a estudiar
 slug: guia-mudarte-buenos-aires-estudiar
 description: 'Prepará tu mudanza a Buenos Aires para estudiar: documentación, transporte,
   alojamiento, presupuesto y adaptación.'
+seo_title: Guía para mudarte a Buenos Aires a estudiar
+seo_description: 'Todo lo que tenés que preparar para mudarte a Buenos Aires a estudiar: documentación, transporte, alojamiento, presupuesto y adaptación a la ciudad.'
 category: mudanza
 audience:
 - estudiantes

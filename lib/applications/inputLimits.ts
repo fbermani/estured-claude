@@ -23,6 +23,15 @@ export function isIsoDate(value: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
 }
 
+export const START_DATE_INVALID_MESSAGE = "La fecha de ingreso no es válida.";
+export const START_DATE_PAST_MESSAGE = "Esa fecha de ingreso ya pasó. Elegí otra a partir de hoy.";
+
+/** Fecha de ingreso de una solicitud nueva: real y desde `today` (hoy en Buenos Aires, `todayIso`). `null` si está bien. */
+export function startDateError(value: string, today: string): string | null {
+  if (!isIsoDate(value)) return START_DATE_INVALID_MESSAGE;
+  return value < today ? START_DATE_PAST_MESSAGE : null;
+}
+
 /** Duración en meses: entero entre 1 y 24 (rechaza `NaN`, decimales y vacío). */
 export function parseDurationMonths(raw: FormDataEntryValue | null): number | null {
   const text = String(raw ?? "").trim();

@@ -22,10 +22,11 @@ export async function generateMetadata({
     ? `${residence.name}: residencia estudiantil verificada en ${zone}, CABA. Mirá fotos, servicios y reglas, y enviá tu solicitud.`
     : `${residence.name}: residencia estudiantil verificada en CABA. Mirá fotos, servicios y reglas, y enviá tu solicitud.`;
   const path = `/residencias/${slug}`;
+  const metaDescription = description.length > 160 ? `${description.slice(0, 159).trimEnd()}…` : description;
   // La imagen de vista previa (og:image) la genera `opengraph-image.tsx` (placa + precio «desde» + sello); Next la agrega sola.
   return {
     title: residence.name,
-    description,
+    description: metaDescription,
     alternates: { canonical: path },
     // Fichas de demostración (slug «-demo»): nunca se indexan.
     ...(slug.endsWith("-demo") ? { robots: { index: false, follow: false } } : {}),
@@ -35,9 +36,9 @@ export async function generateMetadata({
       locale: "es_AR",
       url: path,
       title: residence.name,
-      description,
+      description: metaDescription,
     },
-    twitter: { card: "summary_large_image", title: residence.name, description },
+    twitter: { card: "summary_large_image", title: residence.name, description: metaDescription },
   };
 }
 

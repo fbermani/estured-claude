@@ -5,6 +5,7 @@ import { DemoSwitcherGate } from "@/components/dev/DemoSwitcherGate";
 import { isDemoLoginEnabled } from "@/lib/demoLogin";
 import "./globals.css";
 import { FormKeyboardFlow } from "@/components/ui/FormKeyboardFlow";
+import { MarkSprite } from "@/components/brand/MarkSprite";
 import { NavTracker } from "@/components/layout/NavTracker";
 import { SITE_URL } from "@/lib/siteUrl";
 import { siteJsonLd } from "@/lib/seo/siteJsonLd";
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   // Hace absolutas las URLs relativas de canonical/OG/imágenes con el dominio definitivo (NEXT_PUBLIC_SITE_URL; por defecto estured.com).
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "EstuRed — Residencias estudiantiles en CABA, visitadas en persona",
+    default: "EstuRed: residencias estudiantiles visitadas en CABA",
     template: "%s | EstuRed",
   },
   description:
@@ -43,7 +44,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es" suppressHydrationWarning className={`${hanken.variable} ${bricolage.variable}`}>
+    <html lang="es-AR" suppressHydrationWarning className={`${hanken.variable} ${bricolage.variable}`}>
       <head>
         {/* H15: si hay cookie-pista `er-has-session` (las de Supabase son httpOnly), marca <html> antes del primer pintado para que la
             navbar pública no muestre "Ingresar / Crear cuenta" a quien ya está logueado. La navbar
@@ -75,6 +76,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: siteJsonLd() }} />
+        <MarkSprite />
         {children}
         <FormKeyboardFlow />
         {/* Pila de páginas visitadas para el «Volver» global (BackBar). Suspense: lee los query params sin volver dinámica la página. */}

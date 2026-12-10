@@ -442,19 +442,18 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
         .select("status, accepted_at")
         .eq("id", created.renewalOfferId)
         .single();
-      // Docs/07 §15.5: aceptar es un tránsito automático hacia el pago,
-      // no un estado final — mismo criterio que `recordNegotiationResponse`.
-      expect(afterAccept!.status).toBe("residence_payment_pending");
+      // Docs/07 §15.5: aceptar es un tránsito automático, no un estado final. DR93 (e): sin pago a la residencia por la plataforma,
+      // la oferta pasa directo al fee EstuRed.
+      expect(afterAccept!.status).toBe("estured_fee_pending");
       expect(afterAccept!.accepted_at).not.toBeNull();
 
-      const { data: residencePayment } = await admin
+      const { data: residencePayments } = await admin
         .from("external_residence_payments")
-        .select("id, status, renewal_offer_id")
-        .eq("renewal_offer_id", created.renewalOfferId)
-        .single();
-      expect(residencePayment!.status).toBe("pending");
+        .select("id")
+        .eq("renewal_offer_id", created.renewalOfferId);
+      expect(residencePayments ?? []).toHaveLength(0);
 
-      await admin.from("external_residence_payments").delete().eq("id", residencePayment!.id);
+      await cleanupFase2(created.renewalOfferId);
       await cleanupFixture(fixture, { renewalOfferIds: [created.renewalOfferId] });
     } catch (e) {
       await cleanupFixture(fixture);
@@ -581,7 +580,7 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
     }
   });
 
-  // ==== Fase 2: pago a residencia → fee EstuRed → comprobante ====
+  // ==== Fase 2: fee EstuRed → comprobante (DR93 (e): sin pago a la residencia por la plataforma) ====
 
   async function cleanupFase2(offerId: string) {
     const { data: offer } = await admin
@@ -600,7 +599,7 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
     await admin.from("external_residence_payments").delete().eq("renewal_offer_id", offerId);
   }
 
-  it("flujo completo Fase 2: aceptar → pago a residencia → fee → confirmada con comprobante", async () => {
+  it("flujo completo (DR93 (e)): aceptar → fee → confirmada con comprobante, sin pago a la residencia", async () => {
     const fixture = await createConfirmedReservation();
     let offerId: string | null = null;
     try {
@@ -627,17 +626,6 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
         actorUserId: studentUserId,
       });
       expect(accepted.ok).toBe(true);
-
-      const received = await recordRenewalResidencePaymentReceived(admin, {
-        renewalOfferId: offerId,
-        actorUserId: ownerId,
-        receivedAmountArs: null,
-        receivedAmountUsd: 1800,
-        paymentMethodLabel: "Transferencia",
-        confirmationAccepted: true,
-        receiptFile: null,
-      });
-      expect(received.ok).toBe(true);
 
       const { data: afterReceived } = await admin
         .from("renewal_offers")
@@ -693,8 +681,9 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
         .single();
       expect(receipt!.status).toBe("issued");
       expect(receipt!.receipt_number).toMatch(/^ERR-\d{4}-[0-9A-HJKMNP-TV-Z]{5}-[0-9A-HJKMNP-TV-Z]{5}$/);
+      // DR93 (e): la renta y la matrícula se pagan a la residencia por fuera; el comprobante no afirma un pago registrado.
       expect((receipt!.receipt_payload as { residence_payment_confirmed: boolean }).residence_payment_confirmed).toBe(
-        true,
+        false,
       );
 
       // La reserva original no se toca (docs/06 §14.2: la renovación no crea
@@ -716,7 +705,7 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
     }
   }, 60000);
 
-  it("recordRenewalResidencePaymentReceived: rechaza sin confirmar el checkbox", async () => {
+  it("recordRenewalResidencePaymentReceived (oferta previa a DR93 (e)): rechaza sin el checkbox y con él pasa al fee", async () => {
     const fixture = await createConfirmedReservation();
     let offerId: string | null = null;
     try {
@@ -737,7 +726,15 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
       if (!created.ok) return;
       offerId = created.renewalOfferId;
 
-      await respondRenewalOffer(admin, { renewalOfferId: offerId, response: "accepted", actorUserId: studentUserId });
+      // Oferta aceptada antes de DR93 (e): quedó en `residence_payment_pending` con su fila de pago. Termina con el flujo anterior.
+      await admin.from("renewal_offers").update({ status: "residence_payment_pending", accepted_at: new Date().toISOString() }).eq("id", offerId);
+      await admin.from("external_residence_payments").insert({
+        renewal_offer_id: offerId,
+        reservation_id: fixture.reservationId,
+        residence_id: residenceId,
+        student_profile_id: studentProfileId,
+        status: "pending",
+      });
 
       const result = await recordRenewalResidencePaymentReceived(admin, {
         renewalOfferId: offerId,
@@ -750,6 +747,20 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
       });
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.error).toMatch(/confirmar/i);
+
+      const legacy = await recordRenewalResidencePaymentReceived(admin, {
+        renewalOfferId: offerId,
+        actorUserId: ownerId,
+        receivedAmountArs: null,
+        receivedAmountUsd: 1800,
+        paymentMethodLabel: "Transferencia",
+        confirmationAccepted: true,
+        receiptFile: null,
+      });
+      expect(legacy.ok).toBe(true);
+      const { data: afterLegacy } = await admin.from("renewal_offers").select("status, estured_fee_payment_id").eq("id", offerId).single();
+      expect(afterLegacy!.status).toBe("estured_fee_pending");
+      expect(afterLegacy!.estured_fee_payment_id).not.toBeNull();
 
       await cleanupFase2(offerId);
       await cleanupFixture(fixture, { renewalOfferIds: [offerId] });
@@ -782,15 +793,6 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
       offerId = created.renewalOfferId;
 
       await respondRenewalOffer(admin, { renewalOfferId: offerId, response: "accepted", actorUserId: studentUserId });
-      await recordRenewalResidencePaymentReceived(admin, {
-        renewalOfferId: offerId,
-        actorUserId: ownerId,
-        receivedAmountArs: null,
-        receivedAmountUsd: 1800,
-        paymentMethodLabel: "Transferencia",
-        confirmationAccepted: true,
-        receiptFile: null,
-      });
 
       const proofFile = new File([new TextEncoder().encode("%PDF-1.4 prueba")], "comprobante.pdf", { type: "application/pdf" });
       const result = await registerRenewalManualFeePayment(admin, {
@@ -837,15 +839,6 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
       offerId = created.renewalOfferId;
 
       await respondRenewalOffer(admin, { renewalOfferId: offerId, response: "accepted", actorUserId: studentUserId });
-      await recordRenewalResidencePaymentReceived(admin, {
-        renewalOfferId: offerId,
-        actorUserId: ownerId,
-        receivedAmountArs: null,
-        receivedAmountUsd: 1800,
-        paymentMethodLabel: "Transferencia",
-        confirmationAccepted: true,
-        receiptFile: null,
-      });
       const { data: offer } = await admin.from("renewal_offers").select("estured_fee_payment_id").eq("id", offerId).single();
       const feeId = offer!.estured_fee_payment_id as string;
       // El job de vencimiento dejó el fee en `expired` mientras la oferta sigue en `estured_fee_pending`.
@@ -912,15 +905,6 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
       if (!created.ok) return;
       offerId = created.renewalOfferId;
       await respondRenewalOffer(admin, { renewalOfferId: offerId, response: "accepted", actorUserId: studentUserId });
-      await recordRenewalResidencePaymentReceived(admin, {
-        renewalOfferId: offerId,
-        actorUserId: ownerId,
-        receivedAmountArs: null,
-        receivedAmountUsd: 1800,
-        paymentMethodLabel: "Transferencia",
-        confirmationAccepted: true,
-        receiptFile: null,
-      });
       const { data: offer } = await admin.from("renewal_offers").select("estured_fee_payment_id").eq("id", offerId).single();
       await admin.from("estured_fee_payments").update({ expires_at: "2000-01-01T00:00:00Z" }).eq("id", offer!.estured_fee_payment_id as string);
 
@@ -967,15 +951,6 @@ describe.skipIf(!hasCreds)("módulo de renovaciones (integración)", () => {
       offerId = created.renewalOfferId;
 
       await respondRenewalOffer(admin, { renewalOfferId: offerId, response: "accepted", actorUserId: studentUserId });
-      await recordRenewalResidencePaymentReceived(admin, {
-        renewalOfferId: offerId,
-        actorUserId: ownerId,
-        receivedAmountArs: null,
-        receivedAmountUsd: 1800,
-        paymentMethodLabel: "Transferencia",
-        confirmationAccepted: true,
-        receiptFile: null,
-      });
       const { data: offerWithFee } = await admin
         .from("renewal_offers")
         .select("estured_fee_payment_id")

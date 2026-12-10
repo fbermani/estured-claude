@@ -6,6 +6,8 @@ import { getSessionUser } from "@/lib/auth/session";
 import { leaveWaitlist } from "@/lib/waitlist-entries/leaveWaitlist";
 import { stayInWaitlist } from "@/lib/waitlist-entries/stayInWaitlist";
 import { activateFromWaitlist } from "@/lib/waitlist-entries/activateFromWaitlist";
+import { parseDurationMonths, startDateError } from "@/lib/applications/inputLimits";
+import { todayIso } from "@/lib/applications/reservationMoney";
 import { minorHoldError } from "@/lib/students/minorHold";
 
 export type WaitlistActionState = { status: "idle" | "error" | "saved"; message?: string };
@@ -56,16 +58,17 @@ export async function activateFromWaitlistAction(
   if (onHold) return { status: "error", message: onHold };
 
   const desiredStartDate = String(formData.get("desired_start_date") ?? "").trim();
-  const durationRaw = String(formData.get("initial_duration_months") ?? "").trim();
-  if (!desiredStartDate || !durationRaw) {
-    return { status: "error", message: "Completá la fecha de ingreso y la duración." };
-  }
+  if (!desiredStartDate) return { status: "error", message: "Elegí una fecha de ingreso." };
+  const dateError = startDateError(desiredStartDate, todayIso());
+  if (dateError) return { status: "error", message: dateError };
+  const durationMonths = parseDurationMonths(formData.get("initial_duration_months"));
+  if (durationMonths === null) return { status: "error", message: "La duración debe ser entre 1 y 24 meses." };
 
   const result = await activateFromWaitlist(admin, {
     waitlistEntryId,
     actorUserId: sessionUser.id,
     desiredStartDate,
-    durationMonths: Number(durationRaw),
+    durationMonths,
   });
   if (!result.ok) return { status: "error", message: result.error };
 

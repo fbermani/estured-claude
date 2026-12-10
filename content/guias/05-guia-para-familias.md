@@ -3,6 +3,8 @@ title: 'Guía para familias: elegir residencia y acompañar la nueva etapa'
 slug: guia-familias-elegir-residencia-universitaria
 description: Cómo elegir una residencia para un hijo o hija y acompañar su nueva etapa
   universitaria respetando su autonomía.
+seo_title: Guía para familias: elegir una residencia
+seo_description: 'Cómo elegir una residencia estudiantil para tu hijo o hija y acompañar su nueva etapa respetando su autonomía. Preguntas clave, costos y señales de confianza.'
 category: familias
 audience:
 - familias

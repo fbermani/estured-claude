@@ -65,7 +65,8 @@ import type { ReservationCollectionConfig } from "@/lib/residences/reservationCo
 import type { FaqProfileSummary } from "@/lib/faq/profileSummary";
 import type { OwnFaqItem } from "@/lib/residences/ownFaq";
 import { PhotoMetaManager, type PhotoMetaItem } from "@/app/residence/[residence_id]/profile/PhotoMetaManager";
-import type { PromotionItem } from "@/app/residence/[residence_id]/profile/PromotionsManager";
+import Link from "next/link";
+import type { PromotionItem } from "@/app/residence/[residence_id]/tarifas/PromotionsManager";
 import {
   DEPOSIT_OPTIONS,
   ENROLLMENT_DISCOUNT_PRESETS,
@@ -90,6 +91,8 @@ export interface RoomTypeDraft {
   monthlyPriceUsd: number;
   /** DR89: tarifa en pesos (se usa cuando la residencia anuncia en ARS; se mantiene sincronizada al cambiar de moneda). */
   monthlyPriceArs: number;
+  /** DR94: el tipo tiene variantes de tarifa; su precio es el «desde» y se edita solo en «Tarifas». */
+  hasVariants?: boolean;
 }
 
 /** Condiciones generales de reserva (migración 0025 — ref de configuración). */
@@ -177,6 +180,8 @@ interface ProfileInitial {
   /** DR18 t3 (migración 0060): promociones de tarifa y si las opciones nuevas de dinero ya se pueden guardar. */
   promotions: PromotionItem[];
   moneyReady: boolean;
+  /** DR94 (migración 0126): matrícula por mes, variantes y promociones viven en «Tarifas». */
+  tarifasReady?: boolean;
   roomTypes: RoomTypeDraft[];
   conditions: ConditionsDraft;
   pendingEditGroups: { fieldGroup: string; createdAt: string; summary: { before: string; after: string } | null }[];
@@ -959,7 +964,18 @@ export function ResidenceProfileForm({
           {/* Tipos de habitación */}
           <CollapsibleProfileCard id="perfil-habitaciones" title="Tipos de Habitaciones" hint="Una sola tarifa por tipo. Tocá para editar.">
             <p className="text-sm text-ink-soft">
-              Acá cargás una sola tarifa por tipo de habitación. Los cambios de tarifa y las variantes (por ejemplo, cama de arriba más barata) se van a manejar en «Tarifas».
+              Acá cargás una tarifa por tipo de habitación.{" "}
+              {initial.tarifasReady ? (
+                <>
+                  Las variantes (por ejemplo, cama de arriba más barata), las promociones y la matrícula según el mes se manejan en{" "}
+                  <Link href={`/residence/${residenceId}/tarifas`} className="font-bold text-forest-700 underline underline-offset-2">
+                    Tarifas
+                  </Link>
+                  .
+                </>
+              ) : (
+                "Muy pronto vas a poder sumar variantes y promociones desde «Tarifas»."
+              )}
             </p>
             <fieldset className="mt-4 rounded-card border border-sand-200 p-4">
               <legend className="px-1 text-sm font-semibold text-ink">¿En qué moneda publicás tu tarifa?</legend>
@@ -1124,12 +1140,17 @@ export function ResidenceProfileForm({
                         min={0}
                         step={500}
                         value={rt.monthlyPriceArs}
+                        disabled={rt.hasVariants}
                         onChange={(e) => updateRoomType(i, { monthlyPriceArs: Number(e.target.value) })}
                         hint={
+                          rt.hasVariants ? (
+                            <>Este tipo tiene variantes: es el precio «desde» y se edita en Tarifas.</>
+                          ) : (
                           <>
                             ≈ {formatUsd(arsToUsdRounded(rt.monthlyPriceArs, arsPerUsd))} referencial · se redondea a $500
                             <ExchangeRateNote />
                           </>
+                          )
                         }
                       />
                     ) : (
@@ -1139,12 +1160,17 @@ export function ResidenceProfileForm({
                         min={0}
                         step={5}
                         value={rt.monthlyPriceUsd}
+                        disabled={rt.hasVariants}
                         onChange={(e) => updateRoomType(i, { monthlyPriceUsd: Number(e.target.value) })}
                         hint={
+                          rt.hasVariants ? (
+                            <>Este tipo tiene variantes: es el precio «desde» y se edita en Tarifas.</>
+                          ) : (
                           <>
                             ≈ {formatArs(usdToArsRounded(rt.monthlyPriceUsd, arsPerUsd))} referencial
                             <ExchangeRateNote />
                           </>
+                          )
                         }
                       />
                     )}
@@ -1349,26 +1375,18 @@ export function ResidenceProfileForm({
                       </div>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <span className="text-xs font-bold uppercase tracking-wide text-muted">Frecuencia</span>
-                    {(
-                      [
-                        { value: "once", label: "Única vez" },
-                        { value: "annual", label: "Anual" },
-                      ] as const
-                    ).map((f) => (
-                      <label key={f.value} className="max-lg:min-h-11 flex items-center gap-1.5 text-sm text-ink-soft">
-                        <input
-                          type="radio"
-                          checked={conditions.enrollmentFeeFrequency === f.value}
-                          onChange={() => updateConditions({ enrollmentFeeFrequency: f.value })}
-                          className="h-4 w-4 max-lg:size-5! accent-forest"
-                        />
-                        {f.label}
-                      </label>
-                    ))}
-                  </div>
-                  {/* Descuento de matrícula (DR18 t3): el fee se calcula sobre la matrícula ya descontada. */}
+                  {/* P10: la matrícula es anual (una por cada año de estadía); «Única vez» ya no se ofrece. */}
+                  <p className="text-xs text-ink-faint">La matrícula se cobra una vez por cada año de estadía.</p>
+                  {/* DR94: con 0126 la rebaja de matrícula se arma por mes de ingreso en «Tarifas»; sin ella sigue el descuento DR18 t3. */}
+                  {initial.tarifasReady ? (
+                    <p className="text-sm text-ink-soft">
+                      ¿Querés cobrar menos matrícula según el mes en que entra el estudiante?{" "}
+                      <Link href={`/residence/${residenceId}/tarifas`} className="font-bold text-forest-700 underline underline-offset-2">
+                        Ajustala en Tarifas
+                      </Link>
+                      .
+                    </p>
+                  ) : (
                   <div className="space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wide text-muted">Descuento de matrícula (opcional)</span>
                     <div className="flex flex-wrap items-end gap-3">
@@ -1413,6 +1431,7 @@ export function ResidenceProfileForm({
                       {!initial.moneyReady && " Muy pronto vas a poder usarlo."}
                     </p>
                   </div>
+                  )}
                 </div>
               )}
             </div>
@@ -1546,9 +1565,19 @@ export function ResidenceProfileForm({
               )}
             </div>
 
-            {/* Las promociones sobre la renta pasan al módulo «Tarifas» (PromotionsManager sigue en el repo). */}
+            {/* DR94: las promociones sobre la renta viven en el módulo «Tarifas». */}
             <p className="mt-4 rounded-card border border-sand-200 p-4 text-sm text-ink-soft">
-              Las promociones sobre la renta se van a manejar en «Tarifas», sin tocar las tarifas que cargás acá.
+              {initial.tarifasReady ? (
+                <>
+                  Las promociones sobre la renta y la estadía mínima según el mes se manejan en{" "}
+                  <Link href={`/residence/${residenceId}/tarifas`} className="font-bold text-forest-700 underline underline-offset-2">
+                    Tarifas
+                  </Link>
+                  .
+                </>
+              ) : (
+                "Muy pronto vas a poder manejar las promociones sobre la renta desde «Tarifas»."
+              )}
             </p>
 
             <div className="mt-4 rounded-card border border-sand-200 p-4">

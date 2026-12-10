@@ -5,12 +5,14 @@ import { usdToArs } from "@/lib/mock/exchange";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 import { calculateFeeEstimate } from "@/lib/applications/fee";
 import { resolveReservationMoney, todayIso } from "@/lib/applications/reservationMoney";
+import { startDateError } from "@/lib/applications/inputLimits";
 import { confirmedEmptyMonthsCharge } from "@/lib/applications/emptyMonths";
 import { loadVacancyOutlooks } from "@/lib/residences/vacancy";
 import { getResidenceConditions } from "@/lib/residences/conditions";
 import { getActivePromotionForType } from "@/lib/residences/promotions";
 import { notifyResidenceTeam } from "@/lib/residences/notifyResidenceTeam";
 import { determineInitialApplicationStatus } from "@/lib/applications/roomTypeQueue";
+import { MONTH_NAMES, minimumStayForStart, monthIndexFromIso } from "@/lib/tarifas/rules";
 
 /**
  * Crea el snapshot original + la solicitud (docs/06 §11.1-11.2), sea
@@ -50,8 +52,14 @@ export async function createApplicationFromRoomType(
     regulationPending?: boolean;
     /** DR63 (c): medio de pago de la reserva que el estudiante prefiere (clave del catálogo, ya validada). No vinculante. Solo con la migración 0102 aplicada; `null`/ausente no toca la columna. */
     preferredPaymentMethod?: string | null;
+    /** DR94 (P5): variante de tarifa de la solicitud (ya validada por `loadRequestableRoomType`); su precio ya viene en `roomType`. */
+    rateVariant?: { id: string; label: string } | null;
   },
 ): Promise<{ id: string } | { error: string }> {
+  // Fecha de ingreso real y desde hoy (hora argentina), por cualquier camino (ficha, propuesta del familiar o lista de espera).
+  const dateError = startDateError(params.desiredStartDate, todayIso());
+  if (dateError) return { error: dateError };
+
   // SEG14-02: punto único de entrada. Una residencia pausada/no publicada no recibe solicitudes nuevas por ningún camino
   // (directo, propuesta familiar vieja o lista de espera).
   const { data: residence } = await admin.from("residences").select("status").eq("id", params.residenceId).maybeSingle();
@@ -64,9 +72,15 @@ export async function createApplicationFromRoomType(
 
   const conditions = await getResidenceConditions(admin, params.residenceId);
   if (!conditions) return { error: "No pudimos leer las condiciones de la residencia." };
-  if (conditions.minimumStayMonths != null && params.durationMonths < conditions.minimumStayMonths) {
+  // DR94 (f): el mínimo que rige es el del mes de ingreso (solo igual o menor al general).
+  const minimumStay = minimumStayForStart(conditions.minimumStayMonths, conditions.minimumStayByMonth, params.desiredStartDate);
+  if (minimumStay != null && params.durationMonths < minimumStay) {
+    const monthIdx = monthIndexFromIso(params.desiredStartDate);
+    const seasonal = minimumStay !== conditions.minimumStayMonths && monthIdx !== null;
     return {
-      error: `Esta residencia pide una estadía mínima de ${conditions.minimumStayMonths} meses.`,
+      error: seasonal
+        ? `Para entrar en ${MONTH_NAMES[monthIdx!]}, esta residencia pide una estadía mínima de ${minimumStay} meses.`
+        : `Esta residencia pide una estadía mínima de ${minimumStay} meses.`,
     };
   }
 
@@ -83,6 +97,8 @@ export async function createApplicationFromRoomType(
     conditions,
     arsPerUsd: rate.arsPerUsd,
     today: todayIso(),
+    // DR94 (d): la matrícula sale del mes de ingreso, no del día de envío.
+    startDate: params.desiredStartDate,
   });
   const monthlyPriceUsd = money.monthlyUsd;
   const enrollmentFeeUsd = money.enrollment.listUsd > 0 ? money.enrollment.netUsd : null;
@@ -153,6 +169,8 @@ export async function createApplicationFromRoomType(
         ...(emptyMonths.chargeUsd > 0
           ? { empty_months_charge_usd: emptyMonths.chargeUsd, empty_months_count: emptyMonths.months }
           : {}),
+        // DR94: mínimo que rigió (solo con la migración 0126, que trae la columna junto con las grillas).
+        ...(conditions.enrollmentByMonthReady && minimumStay != null ? { minimum_stay_applied: minimumStay } : {}),
       })
       .select("id")
       .single();
@@ -181,6 +199,8 @@ export async function createApplicationFromRoomType(
         ...(params.regulationPending ? { regulation_acceptance_pending: true } : {}),
         // Solo si eligió uno (DR63 (c), migración 0102): sin preferencia no se toca la columna, así el insert no falla si falta la migración.
         ...(params.preferredPaymentMethod ? { preferred_payment_method: params.preferredPaymentMethod } : {}),
+        // DR94 (P5): solo con variante (migración 0126): sin ella no se tocan las columnas.
+        ...(params.rateVariant ? { rate_variant_id: params.rateVariant.id, rate_variant_label: params.rateVariant.label } : {}),
       })
       .select("id")
       .single();
@@ -207,6 +227,7 @@ export async function createApplicationFromRoomType(
         room_type_id: params.roomTypeId,
         contact_target: params.contactTarget,
         ...(params.preferredPaymentMethod ? { preferred_payment_method: params.preferredPaymentMethod } : {}),
+        ...(params.rateVariant ? { rate_variant_id: params.rateVariant.id, rate_variant_label: params.rateVariant.label } : {}),
       },
     });
 

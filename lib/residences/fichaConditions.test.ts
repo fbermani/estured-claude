@@ -44,13 +44,15 @@ describe("buildConditionItems", () => {
     expect(byKey(buildConditionItems(base)).enrollment.value).toBe("No cobra");
   });
 
-  it("matrícula de un mes o fija, con su frecuencia", () => {
+  it("matrícula de un mes o fija, siempre anual (DR93 (f), P10)", () => {
     const oneMonth = byKey(buildConditionItems({ ...base, enrollmentFeeMode: "one_month", enrollmentFeeFrequency: "annual" }));
     expect(oneMonth.enrollment.value).toBe("1 mes de renta");
     expect(oneMonth.enrollment.valueNote).toBe("anual");
     const fixed = byKey(buildConditionItems({ ...base, enrollmentFeeMode: "manual", enrollmentFeeUsd: 150 }));
     expect(fixed.enrollment.value).toBe("USD 150");
-    expect(fixed.enrollment.valueNote).toBe("única vez");
+    // `enrollment_fee_frequency = 'once'` (default) también se muestra como anual.
+    expect(fixed.enrollment.valueNote).toBe("anual");
+    expect(fixed.enrollment.help).toMatch(/al ingresar y al renovar por un año más/);
     expect(fixed.enrollment.arsFromUsd).toBe(150);
   });
 

@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
 import { Icon } from "@/components/ui/Icon";
 import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
-import { PaymentMethodChips } from "@/components/residences/ficha/PaymentMethodChips";
 import { requestRenewalAction, type RenewalFormState } from "@/app/students/renewals/actions";
 import { estimateRenewal, type RenewalQuote } from "@/lib/renewals/renewalQuote";
 import { formatArs, formatUsd, roundArs, roundUsd } from "@/lib/mock/exchange";
@@ -21,8 +20,8 @@ function defaultDuration(minimumStayMonths: number | null): number {
  * Modal de "Iniciar renovación" (Ciclo 39; actualizado en DR93 (c), plan 2026-12-09 etapa 4). Cubre solo la solicitud INFORMAL
  * (`renewal_requests`, sin oferta todavía): la residencia fija el precio en su oferta (`renewal_offers`, P1). Muestra un ESTIMADO a la
  * tarifa de hoy, en la moneda de la residencia (DR89): renta × meses + matrícula si la renovación entra en un año nuevo de estadía
- * (DR93 (b)), y el fee EstuRed con la misma fórmula que la reserva inicial. Medios de pago: solo nombre y logo (DR65 (c)).
- * Nunca promete montos ni disponibilidad. Sin `quote` (falló la lectura) muestra lo básico en USD, como antes.
+ * (DR93 (b)), y el fee EstuRed con la misma fórmula que la reserva inicial. DR93 (e): renta y matrícula son informativas (se pagan
+ * directo a la residencia); el fee es lo único que se paga por EstuRed. Nunca promete montos ni disponibilidad. Sin `quote` (falló la lectura) muestra lo básico en USD, como antes.
  */
 export function StartRenewalModal({
   reservationId,
@@ -231,7 +230,7 @@ export function StartRenewalModal({
                           <div className="flex items-start justify-between gap-3">
                             <dt className="text-ink-soft">
                               Fee EstuRed (5 %)
-                              <span className="block text-xs text-ink-faint">Se paga a EstuRed después de que la residencia confirme tu pago.</span>
+                              <span className="block text-xs text-ink-faint">Lo único que se paga por EstuRed, cuando aceptes la oferta.</span>
                             </dt>
                             <dd className="text-right font-semibold tabular-nums text-ink">≈ {formatArs(estimate.feeArs)}</dd>
                           </div>
@@ -240,8 +239,8 @@ export function StartRenewalModal({
                       <p className="mt-3 flex items-start gap-1.5 text-xs text-ink-faint">
                         <Icon name="info" className="mt-0.5 shrink-0 text-sm" />
                         <span>
-                          Cálculo sobre la tarifa actual. Las tarifas pueden cambiar: la oferta de la residencia confirma el monto. La renta
-                          y la matrícula se pagan directamente a la residencia.
+                          Se pagan directo a la residencia, como venís haciendo. Cálculo sobre la tarifa actual: la oferta de la residencia
+                          confirma el monto.
                           <ExchangeRateNote variant={isArs ? "usdDerived" : "before"} />
                         </span>
                       </p>
@@ -258,22 +257,11 @@ export function StartRenewalModal({
                       </div>
                       <p className="mt-2 flex items-start gap-1.5 text-xs text-ink-faint">
                         <Icon name="info" className="mt-0.5 shrink-0 text-sm" />
-                        Cálculo sobre la tarifa actual. Las tarifas pueden cambiar: la oferta de la residencia confirma el monto. Se paga
-                        directamente a la residencia.
+                        Se paga directo a la residencia, como venís haciendo. Cálculo sobre la tarifa actual: la oferta de la residencia
+                        confirma el monto.
                       </p>
                     </div>
                   )}
-
-                  {effectiveQuote && effectiveQuote.methods.length > 0 ? (
-                    <div>
-                      <PaymentMethodChips methods={effectiveQuote.methods} title="Medios de pago de la residencia" />
-                      <p className="mt-2 text-xs text-ink-faint">
-                        Se usa el mismo medio que en tu reserva. Los datos para pagar aparecen cuando aceptes la oferta.
-                      </p>
-                    </div>
-                  ) : effectiveQuote ? (
-                    <p className="text-xs text-ink-faint">La residencia te indica cómo pagar cuando aceptes su oferta.</p>
-                  ) : null}
 
                   <p className="text-xs text-ink-faint">Tu pedido está sujeto a la confirmación de la residencia.</p>
 

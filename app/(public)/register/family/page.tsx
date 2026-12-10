@@ -5,7 +5,7 @@ import { getSessionUser, roleHome } from "@/lib/auth/session";
 import { isPreaperturaOn } from "@/lib/preapertura/flag";
 import { RegisterFamilyForm } from "@/app/(public)/register/family/RegisterFamilyForm";
 
-export const metadata: Metadata = { title: "Cuenta de familiar" };
+export const metadata: Metadata = { title: "Cuenta de familiar", robots: { index: false, follow: false } };
 
 export default async function RegisterFamilyPage() {
   // DR42: con la preapertura encendida el alta familiar es `/preregistro/familiar` (cuenta + invitación al estudiante). La acción

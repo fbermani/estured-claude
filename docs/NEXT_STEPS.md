@@ -2,13 +2,21 @@
 
 # EstuRed — Próximos pasos
 
-## Renovación, DR93 (plan 2026-12-09, etapa 4) — 2026-12-09
+## Tarifas, DR94 (plan 2026-12-09, etapa 5) — 2026-12-10
 
-- [x] DR93 en `docs/00`; modal «Iniciar renovación» (moneda, medios, total, matrícula por año, fee); medio de la reserva inicial congelado al aceptar; «Ya pagué»; datos del fee EstuRed en la oferta. Sin migración. Sin commit.
-- [ ] Verificar en `staging` con un estudiante demo con reserva confirmada (modal, aceptar oferta, «Ya pagué», fee).
-- [ ] Seed demo del circuito (oferta en `residence_payment_pending` con medio congelado y con «Ya pagué»).
-- [ ] **[Dueño]** Definir el monto a pagar a la residencia en la renovación (primer mes, período completo u otro).
-- [ ] Oferta de renovación en pesos para residencias en ARS; alinear el texto «única vez» de la matrícula en la ficha con DR93 (b).
+- [x] Módulo `/residence/[id]/tarifas`, elección de cama en la solicitud, matrícula y estadía mínima por mes de ingreso, recálculo si la negociación cambia la fecha. Migración 0126 en dev. Sin commit.
+- [ ] Verificar en `staging`: pantalla de Tarifas (1280 y 320 px), ficha y solicitud de `residencia-rio-de-la-plata-demo`.
+- [ ] **[Dueño]** Migración 0126 en prod antes de publicar en `main` (ver `docs/PLAN_SALIDA_PRODUCCION.md`).
+- [ ] Renovación con variantes: `lib/renewals/loadRenewalQuotes.ts` usa el precio del tipo (el «desde») en residencias en pesos. Falta tomar la variante del residente.
+- [ ] Fase 2: camas físicas por variante.
+
+## Renovación, DR93 (plan 2026-12-09, etapas 4 y 4b) — 2026-12-09
+
+- [x] Etapa 4 (`eb733e1`): modal «Iniciar renovación» (moneda, total, matrícula por año, fee); datos del fee EstuRed en la oferta.
+- [x] Etapa 4b, DR93 (e)/(f) (P9/P10), sin commit: sin pago a la residencia por la plataforma. Aceptar → `estured_fee_pending` directo → admin confirma → estadía extendida + comprobante. Se borró «Ya pagué» y el medio congelado. Ficha: «matrícula anual». Seed: renovación 1b de Lucía (aceptada, fee pendiente).
+- [ ] Verificar en `staging` con Lucía (renovación 1b) y Camila (modal desde cero). Re-correr `seed-demo-data.mjs` en dev para sembrar la 1b.
+- [x] **[Tarifas]** Se retiró «Única vez» del perfil: la matrícula es anual siempre. La columna `enrollment_fee_frequency` se conserva.
+- [ ] Oferta de renovación en pesos para residencias en ARS.
 
 ## Tarifa en pesos o dólares, DR89 — 2026-12-06
 

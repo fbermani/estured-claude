@@ -1,3 +1,4 @@
+import { whatsappContactUrl } from "@/lib/whatsapp/source";
 import { GuidePicks } from "@/components/guides/GuidePicks";
 import { WhatYouPay } from "@/components/marketing/WhatYouPay";
 import { Button } from "@/components/ui/Button";
@@ -130,6 +131,10 @@ export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
               <Button href="/register/residence" size="lg" variant="secondary">
                 Sumá tu residencia, es gratis
               </Button>
+              <Button href={whatsappContactUrl("web_residencias")} target="_blank" rel="noopener noreferrer" size="lg" variant="outline-dark">
+                <Icon name="chat" className="text-xl" />
+                Escribinos por WhatsApp
+              </Button>
               <Button
                 href="#como-funciona"
                 variant="outline-dark"
@@ -261,6 +266,10 @@ export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
           <div className="mt-6">
             <Button href="/register/residence" size="lg">
               Sumá tu residencia, es gratis
+            </Button>
+            <Button href={whatsappContactUrl("web_residencias")} target="_blank" rel="noopener noreferrer" size="lg" variant="outline" className="ml-3">
+              <Icon name="chat" className="text-xl" />
+              Escribinos por WhatsApp
             </Button>
           </div>
         </Reveal>

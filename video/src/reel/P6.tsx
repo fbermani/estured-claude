@@ -5,11 +5,13 @@
  * Sin montos, contadores de resultados ni cupo de fundadoras.
  */
 import type React from "react";
-import { Img, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Img, interpolate, Sequence, staticFile, useCurrentFrame } from "remotion";
+import { Audio } from "@remotion/media";
+import voz from "./voz-p6.json";
 import { BODY, C, SAFE_TOP, SAFE_X } from "../hl/kit";
 import { BrandMark } from "../ui";
 import { ease, Frase, INOUT, pop, Puntero } from "../hl/motion";
-import { duracionDe, Historia, type Plano } from "./P5";
+import { duracionDe, Historia, inicios, type Plano } from "./P5";
 
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const IMG = (n: string) => staticFile(`hl/p6/${n}`);
@@ -56,7 +58,7 @@ export const Tarjeta: React.FC<{ left: number; top: number; w: number; h: number
   const b = bar ? 44 : 0;
   return (
     <div style={{ position: "absolute", inset: 0, perspective: 2200 }}>
-      <div style={{ position: "absolute", left, top: top + Math.sin(f / 15) * 5, width: w, height: h, borderRadius: radius, overflow: "hidden", background: bg, boxShadow: "0 50px 100px rgba(0,0,0,.30), 0 10px 26px rgba(0,0,0,.16)", opacity: p.opacity, filter: p.filter, transform: `rotateX(${rx}deg) rotateY(${ry}deg) ${p.transform}` }}>
+      <div style={{ position: "absolute", left, top: top + Math.sin(f / 15) * 5, width: w, height: h, borderRadius: radius, overflow: "hidden", background: bg, boxShadow: "0 50px 100px rgba(0,0,0,.30), 0 10px 26px rgba(0,0,0,.16)", opacity: p.opacity, filter: p.filter, transform: `rotateX(${rx}deg) rotateY(${ry + Math.sin(f / 38) * 1.6}deg) ${p.transform} scale(${1 + f * 0.0003})` }}>
         {bar ? (
           <div style={{ height: b, background: C.cream2, display: "flex", alignItems: "center", gap: 10, paddingLeft: 20 }}>
             {["#e8a598", "#ecd08d", "#a9d1b6"].map((c) => <span key={c} style={{ width: 14, height: 14, borderRadius: 7, background: c }} />)}
@@ -72,7 +74,8 @@ export const Tarjeta: React.FC<{ left: number; top: number; w: number; h: number
 };
 export const Lienzo: React.FC<{ w: number; h: number; keys: Key[]; src: string; nw: number; children?: (z: number) => React.ReactNode }> = ({ w, h, keys, src, nw, children }) => {
   const f = useCurrentFrame();
-  const c = camara(f, keys);
+  const c0 = camara(f, keys);
+  const c = { ...c0, z: c0.z * (1 + f * 0.0006) };
   return (
     <div style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0", transform: `translate(${w / 2 - c.x * c.z}px, ${h / 2 - c.y * c.z}px) scale(${c.z})` }}>
       <Img src={src} style={{ display: "block", width: nw, maxWidth: "none" }} />
@@ -86,7 +89,7 @@ export const Burbuja: React.FC<{ text: string; at: number; left?: number; right?
   const f = useCurrentFrame();
   const p = pop(f, at);
   return (
-    <div style={{ position: "absolute", left, right, top, opacity: p.opacity, filter: p.filter, transform: `${p.transform} rotate(${rot}deg)`, transformOrigin: mint ? "right bottom" : "left bottom" }}>
+    <div style={{ position: "absolute", left, right, top: top + Math.sin(f / 11 + at) * 9, opacity: p.opacity, filter: p.filter, transform: `${p.transform} rotate(${rot}deg)`, transformOrigin: mint ? "right bottom" : "left bottom" }}>
       <span style={{ display: "inline-block", whiteSpace: "nowrap", padding: "30px 44px", borderRadius: mint ? "44px 44px 10px 44px" : "44px 44px 44px 10px", background: mint ? C.mint : C.paper, color: C.ink, fontFamily: BODY, fontWeight: 700, fontSize: size, lineHeight: 1.2, boxShadow: "0 18px 44px rgba(0,0,0,.22)" }}>{text}</span>
     </div>
   );
@@ -207,7 +210,7 @@ const P40: React.FC = () => (
 /* ---------- 4.1 Perfil Verificado gratis: sello que se estampa (como P5 2.1) ---------- */
 export const P41: React.FC = () => {
   const f = useCurrentFrame();
-  const golpe = 62;
+  const golpe = 72;
   const e = ease(f, golpe - 8, golpe + 2);
   const onda = ease(f, golpe, golpe + 22);
   return (
@@ -246,15 +249,69 @@ export const Cierre: React.FC = () => {
 /* ---------- Guion: partes y tiempos provisionales (se ajustan a la voz) ---------- */
 export const planosP6 = (): Plano[] => [
   { id: "1.1", parte: 1, dur: 124, bg: "oscuro", el: <P11 /> },
-  { id: "2.1", parte: 2, dur: 110, bg: "claro", el: <P21 /> },
-  { id: "2.2", parte: 2, dur: 200, bg: "oscuro", el: <P22 /> },
+  { id: "2.1", parte: 2, dur: 112, bg: "claro", el: <P21 /> },
+  { id: "2.2", parte: 2, dur: 215, bg: "oscuro", el: <P22 /> },
   { id: "3.1", parte: 3, dur: 120, bg: "oscuro", el: <P31 /> },
-  { id: "3.2", parte: 3, dur: 120, bg: "claro", el: <P32 /> },
-  { id: "4.0", parte: 4, dur: 156, bg: "oscuro", el: <P40 /> },
-  { id: "4.1", parte: 4, dur: 110, bg: "claro", el: <P41 /> },
-  { id: "4.2", parte: 4, dur: 96, bg: "oscuro", el: <Cierre /> },
+  { id: "3.2", parte: 3, dur: 136, bg: "claro", el: <P32 /> },
+  { id: "4.0", parte: 4, dur: 216, bg: "oscuro", el: <P40 /> },
+  { id: "4.1", parte: 4, dur: 134, bg: "claro", el: <P41 /> },
+  { id: "4.2", parte: 4, dur: 130, bg: "oscuro", el: <Cierre /> },
 ];
 
-const PLANOS = planosP6();
+/* ---------- Sonido: voz de Santo (voz-p6.json), música continua a 110 BPM (entra en 2.1) y efectos CC0 ---------- */
+const FPS = 30;
+const PULSO = (FPS * 60) / 110;
+type Clip = { audio: string; seconds: number };
+const CLIPS = voz as unknown as Record<string, Clip>;
+/** Frame local (desde el inicio del plano) en que entra la voz. */
+const VOZ_L: Record<string, number> = { "1.1": 12 };
+const FX = {
+  whoosh: { src: "hl/sfx/fs-507466.mp3", vol: 0.32, lag: 9 },
+  whoosh2: { src: "hl/sfx/fs-389590.mp3", vol: 0.9, lag: 3 },
+  clic: { src: "hl/sfx/fs-629020.mp3", vol: 0.45, lag: 7 },
+  pop: { src: "hl/sfx/fs-629020.mp3", vol: 0.28, lag: 7 },
+  campana: { src: "hl/sfx/fs-878601.mp3", vol: 0.7, lag: 4 },
+} as const;
+
+/** Lleva cada corte al pulso de 110 BPM más cercano (hasta 4 frames) y cierra la pista en un pulso. */
+const alPulso = (ps: Plano[]): Plano[] => {
+  const ini = inicios(ps).map((f, k) => (k === 0 ? 0 : Math.abs(Math.round(f / PULSO) * PULSO - f) <= 4 ? Math.round(Math.round(f / PULSO) * PULSO) : f));
+  const total = duracionDe(ps);
+  const fin = Math.round(Math.ceil(total / PULSO) * PULSO);
+  return ps.map((p, k) => ({ ...p, dur: (k + 1 < ps.length ? ini[k + 1] : fin) - ini[k] }));
+};
+const PLANOS = alPulso(planosP6());
 export const P6_DURACION = duracionDe(PLANOS);
-export const P6Consultas: React.FC = () => <Historia ps={PLANOS} />;
+const INI = inicios(PLANOS);
+const en = (id: string) => INI[PLANOS.findIndex((p) => p.id === id)];
+
+const Sonido: React.FC = () => {
+  const fx: [keyof typeof FX, number][] = [
+    ...PLANOS.slice(1).map((p, k): [keyof typeof FX, number] => [k % 2 ? "whoosh2" : "whoosh", INI[k + 1] + 5]),
+    ...CONSULTAS.map((_, i): [keyof typeof FX, number] => ["pop", en("1.1") + 14 + i * 13]),
+    ["clic", en("2.2") + 50], ["clic", en("3.2") + 48],
+    ["campana", en("4.1") + 72],
+    ["campana", en("4.2") + 12],
+  ];
+  const ini21 = en("2.1");
+  return (
+    <>
+      <Audio src={staticFile("hl/musica/p6-consultas.wav")} volume={(f) => 0.13 * interpolate(f, [ini21 - 6, ini21 + 24], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+      {PLANOS.map((p) => (
+        <Sequence key={p.id} from={en(p.id) + (VOZ_L[p.id] ?? 10)}>
+          <Audio src={staticFile(CLIPS[`p6-${p.id}`].audio)} volume={1} />
+        </Sequence>
+      ))}
+      {fx.map(([n, f], k) => (
+        <Sequence key={k} from={Math.max(0, Math.round(f - FX[n].lag))} durationInFrames={50}>
+          <Audio src={staticFile(FX[n].src)} volume={FX[n].vol} />
+        </Sequence>
+      ))}
+    </>
+  );
+};
+
+export const P6Consultas: React.FC = () => (<>
+  <Historia ps={PLANOS} />
+  <Sonido />
+</>);

@@ -41,7 +41,7 @@ import {
 import { universityCategory } from "@/lib/maps/universityPins";
 import { SITE_URL } from "@/lib/siteUrl";
 
-const SEARCH_DESCRIPTION = "Explorá residencias estudiantiles verificadas en CABA. Filtrá por barrio, universidad, servicios y precio.";
+const SEARCH_DESCRIPTION = "Explorá residencias estudiantiles verificadas en CABA. Filtrá por barrio, universidad, servicios y precio, y mirá costos y reglamento antes de enviar tu solicitud.";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParamsInput> }): Promise<Metadata> {
   const params = await searchParams;

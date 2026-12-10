@@ -3,6 +3,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 import { arsToUsdExact } from "@/lib/pricing/rateDisplay";
 import { requestBlockedMessage, typeAvailabilityState } from "@/lib/availability/typeAvailability";
+import { loadActiveVariants } from "@/lib/tarifas/variantsDb";
+import { resolveVariantChoice } from "@/lib/tarifas/rules";
 
 /**
  * DR89: si la residencia anuncia en pesos, la tarifa de verdad es la de pesos; los USD se derivan con el dólar de HOY
@@ -33,7 +35,16 @@ export async function effectiveMonthlyPriceUsd(
 }
 
 export type RequestableRoomType =
-  | { ok: true; roomType: { id: string; monthlyPriceUsd: number; nativeMonthlyPriceArs: number | null } }
+  | {
+      ok: true;
+      roomType: {
+        id: string;
+        monthlyPriceUsd: number;
+        nativeMonthlyPriceArs: number | null;
+        /** DR94: variante de tarifa elegida (o la más barata, sin elección obligatoria); `null` si el tipo no tiene variantes. */
+        variant: { id: string; label: string } | null;
+      };
+    }
   | { ok: false; error: string };
 
 /**
@@ -44,6 +55,11 @@ export async function loadRequestableRoomType(
   admin: SupabaseClient,
   residenceId: string,
   roomTypeId: string,
+  /**
+   * DR94 (P5): variante de tarifa elegida. `requireVariantChoice` (formulario del estudiante): un tipo con variantes exige elegir una.
+   * Sin elección obligatoria (propuesta del familiar, lista de espera) se toma la más barata (supuesto DR94).
+   */
+  options: { rateVariantId?: string | null; requireVariantChoice?: boolean } = {},
 ): Promise<RequestableRoomType> {
   const { data: roomType } = await admin
     .from("room_types")
@@ -62,5 +78,28 @@ export async function loadRequestableRoomType(
   const blocked = requestBlockedMessage(typeAvailabilityState(availability?.status), !!availability?.hidden_from_search_at);
   if (blocked) return { ok: false, error: blocked };
   const effective = await effectiveMonthlyPrice(admin, residenceId, roomType);
-  return { ok: true, roomType: { id: roomType.id as string, monthlyPriceUsd: effective.usd, nativeMonthlyPriceArs: effective.nativeArs } };
+  // DR94: con variantes, el precio de la solicitud es el de la variante (validada contra ESTE tipo y residencia, activa).
+  const rateIsArs = effective.nativeArs != null;
+  const arsPerUsd = rateIsArs ? (await getCurrentExchangeRate()).arsPerUsd : null;
+  const variants = await loadActiveVariants(admin, residenceId, { roomTypeIds: [roomTypeId], arsPerUsd });
+  if (variants.error) return { ok: false, error: "No pudimos leer las tarifas de esta habitación. Probá de nuevo en unos minutos." };
+  const choice = resolveVariantChoice(variants.byType[roomTypeId] ?? [], options.rateVariantId, {
+    requireChoice: options.requireVariantChoice === true,
+  });
+  if (!choice.ok) return { ok: false, error: choice.error };
+  if (choice.variant) {
+    return {
+      ok: true,
+      roomType: {
+        id: roomType.id as string,
+        monthlyPriceUsd: choice.variant.monthlyPriceUsd,
+        nativeMonthlyPriceArs: rateIsArs ? choice.variant.monthlyPriceArs : null,
+        variant: { id: choice.variant.id, label: choice.variant.label },
+      },
+    };
+  }
+  return {
+    ok: true,
+    roomType: { id: roomType.id as string, monthlyPriceUsd: effective.usd, nativeMonthlyPriceArs: effective.nativeArs, variant: null },
+  };
 }

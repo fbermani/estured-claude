@@ -25,7 +25,9 @@ const GUARDED: Record<string, string[]> = {
   "app/residence/[residence_id]/profile/actions.ts": ["assertResidencePermission(", "profile.edit", "assertResidenceOwner("],
   // Galería de fotos (DR18 t2) y promociones de tarifa (DR18 t3): ambas requieren `profile.edit`
   "app/residence/[residence_id]/profile/photoMetaActions.ts": ["assertResidencePermission(", "profile.edit"],
-  "app/residence/[residence_id]/profile/promotionActions.ts": ["assertResidencePermission(", "profile.edit"],
+  "app/residence/[residence_id]/tarifas/promotionActions.ts": ["assertResidencePermission(", "profile.edit"],
+  // Módulo «Tarifas» (DR94): precios y variantes, matrícula y estadía mínima por mes requieren `profile.edit`
+  "app/residence/[residence_id]/tarifas/actions.ts": ["assertResidencePermission(", "profile.edit"],
   // Reglamento (DR14): publicar versiones requiere `profile.edit`
   "lib/regulations/publish.ts": ["assertResidencePermission(", "profile.edit"],
   // Operación
@@ -108,7 +110,6 @@ const ALLOWLIST: Record<string, string> = {
   "lib/residences/privateDetails.ts": "helper del perfil y del alta; no lo llama ninguna acción de equipo",
   "lib/residences/profileEdits.ts": "helper de saveResidenceProfile y del panel admin",
   "lib/residents/linkReservation.ts": "helper de createResidentStay (GUARDED)",
-  "lib/renewals/createPendingRenewalResidencePayment.ts": "helper de respondRenewalOffer (acción del estudiante)",
   "lib/availability/incrementAvailabilityOnRelease.ts": "helper de endResidentStay (GUARDED) y de cancelaciones",
   // Alta de residencia: la hace el dueño al registrarse / sumar otra
   "lib/residences/addResidenceForOwner.ts": "solo dueño por rol global; lo llama settings/new (ALLOWLIST)",

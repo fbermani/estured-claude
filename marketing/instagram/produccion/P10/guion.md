@@ -69,7 +69,7 @@ Partes: 1 = problema, 2 = lista, 3 = aviso, 4 = acción. Unos 28 s; 2.1 es la l�
 ## Antes de publicar
 
 - Confirmar que el programa de fundadoras sigue abierto (`GUIONES_Y_POSTS.md` §8, punto 4).
-- Licencia comercial de ElevenLabs (igual que P4).
+- Riesgo aceptado por el dueño (2026-12-02): se publica con la voz Santo del plan gratuito, sin licencia comercial de ElevenLabs.
 
 ## Storyboard v1 (aprobado, 2026-12-01)
 

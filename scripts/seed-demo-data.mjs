@@ -811,6 +811,54 @@ await admin
   .eq("id", renewalOffer7.id);
 console.log("✓ Renovación 1 — Lucía @ Río de la Plata → CONFIRMADA + comprobante:", renewalReceiptNumber7);
 
+// ==== 7b. Segunda renovación de Lucía: oferta ACEPTADA, fee EstuRed PENDIENTE (DR93 (e), plan 2026-12-09 etapa 4b) ====
+// Sin pago a la residencia por la plataforma: al aceptar, la oferta pasa directo a `estured_fee_pending` con su fee (48 h) y no hay
+// fila en `external_residence_payments`. Lleva 12 meses de estadía (6 + 6): esta renovación entra en el 2.º año, así que la oferta
+// incluye una matrícula (DR93 (b), 1 mes de renta). Sin `renewal_request` (la pidió la residencia). La limpia el bloque de arriba
+// (renewal_offers por `reservation_id`).
+const renewal7bMonthly = 360;
+const renewal7bFee = feeEstimate(renewal7bMonthly, 6, renewal7bMonthly);
+const { data: renewalOffer7b } = await admin
+  .from("renewal_offers")
+  .insert({
+    reservation_id: reservation4.id,
+    renewal_request_id: null,
+    student_profile_id: lucia.profileId,
+    residence_id: rioplataId,
+    status: "estured_fee_pending",
+    period_start_date: "2027-07-20",
+    period_end_date: "2028-01-20",
+    duration_months: 6,
+    monthly_price_usd: renewal7bMonthly,
+    monthly_price_ars: usdToArs(renewal7bMonthly),
+    enrollment_or_renewal_fee_usd: renewal7bMonthly,
+    adjustment_policy: "quarterly",
+    fee_base_usd: renewal7bFee.feeBaseUsd,
+    fee_base_ars: renewal7bFee.feeBaseArs,
+    estimated_estured_fee_ars: renewal7bFee.estimatedFeeArs,
+    acceptance_deadline_at: new Date(Date.now() + 5 * 24 * 3_600_000).toISOString(),
+    sent_by_user_id: ricardoId,
+    accepted_at: new Date().toISOString(),
+  })
+  .select("id")
+  .single();
+const { data: renewalFeePayment7b } = await admin
+  .from("estured_fee_payments")
+  .insert({
+    renewal_offer_id: renewalOffer7b.id,
+    payer_user_id: lucia.userId,
+    beneficiary_student_profile_id: lucia.profileId,
+    status: "pending_payment_method",
+    fee_base_usd: renewal7bFee.feeBaseUsd,
+    fee_base_ars: renewal7bFee.feeBaseArs,
+    fee_amount_ars: renewal7bFee.estimatedFeeArs,
+    expires_at: new Date(Date.now() + 48 * 3600000).toISOString(),
+  })
+  .select("id")
+  .single();
+await admin.from("renewal_offers").update({ estured_fee_payment_id: renewalFeePayment7b.id }).eq("id", renewalOffer7b.id);
+console.log("✓ Renovación 1b — Lucía @ Río de la Plata → OFERTA ACEPTADA, fee EstuRed pendiente:", renewalOffer7b.id);
+
 // ==== 8. Camila @ Norte/Individual — 2da reserva confirmada, con comprobante
 // reemitido por el admin y una renovación con OFERTA ENVIADA (sin responder). ====
 const app8 = await createApplication({

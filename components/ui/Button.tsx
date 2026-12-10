@@ -55,7 +55,7 @@ interface CommonProps {
 
 type ButtonProps = CommonProps &
   ComponentPropsWithoutRef<"button"> & { href?: undefined };
-type LinkProps = CommonProps & { href: string };
+type LinkProps = CommonProps & { href: string; target?: string; rel?: string };
 
 export function Button(props: ButtonProps | LinkProps) {
   const {
@@ -79,6 +79,14 @@ export function Button(props: ButtonProps | LinkProps) {
   );
 
   if ("href" in rest && typeof rest.href === "string") {
+    // Los enlaces externos (https://…) van como <a>, con target/rel opcionales.
+    if (/^https?:\/\//.test(rest.href)) {
+      return (
+        <a href={rest.href} target={rest.target} rel={rest.rel} className={classes}>
+          {content}
+        </a>
+      );
+    }
     return (
       <Link href={rest.href} className={classes}>
         {content}

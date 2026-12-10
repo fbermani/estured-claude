@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { isMissingSchemaError } from "@/lib/stayChange/schema";
 import { initialPaymentConfigFromRow, type InitialPaymentConfig } from "@/lib/reservations/initialPayment";
 import { normalizeDepositMode, type DepositMode } from "@/lib/applications/reservationMoney";
+import { parseEnrollmentGrid, parseMinimumStayGrid } from "@/lib/tarifas/rules";
 
 /**
  * Condiciones de reserva a nivel residencia (migración 0025 — antes
@@ -24,6 +25,12 @@ export type ResidenceConditions = {
   /** DR18 t3: descuento de matrícula (null = sin descuento) y último día (inclusive) en que rige. */
   enrollmentDiscountPercent: number | null;
   enrollmentDiscountUntil: string | null;
+  /** DR94 (migración 0126): la residencia ya tiene las grillas por mes de ingreso. Con `true`, el descuento viejo se ignora. */
+  enrollmentByMonthReady: boolean;
+  /** DR94: % de la matrícula por mes de ingreso; null = 100 % todo el año. */
+  enrollmentPercentByMonth: number[] | null;
+  /** DR94: estadía mínima por mes de ingreso; null (o elemento null) = la general. */
+  minimumStayByMonth: (number | null)[] | null;
   emptyMonthChargePercent: number | null;
   initialPayment: InitialPaymentConfig;
   /** Política de salida anticipada (DR3, migración 0044): texto libre, informativo, público en la ficha. */
@@ -44,7 +51,10 @@ export async function getResidenceConditions(
   };
   const EARLY_EXIT_COLUMNS = "early_exit_deposit_clauses_text, early_exit_costs_text, early_exit_conditions_text";
   const MONEY_COLUMNS = "enrollment_discount_percent, enrollment_discount_until, deposit_mode";
-  let { data, error } = await query(`${BASE_COLUMNS}, ${EARLY_EXIT_COLUMNS}, ${MONEY_COLUMNS}`);
+  const TARIFAS_COLUMNS = "enrollment_percent_by_month, minimum_stay_by_month";
+  let { data, error } = await query(`${BASE_COLUMNS}, ${EARLY_EXIT_COLUMNS}, ${MONEY_COLUMNS}, ${TARIFAS_COLUMNS}`);
+  // Migración 0126 sin aplicar (DR94): sin grillas por mes; rige el descuento de matrícula viejo.
+  if (isMissingSchemaError(error)) ({ data, error } = await query(`${BASE_COLUMNS}, ${EARLY_EXIT_COLUMNS}, ${MONEY_COLUMNS}`));
   // Migración 0060 sin aplicar: se leen las condiciones sin descuento de matrícula ni depósito en meses.
   if (isMissingSchemaError(error)) ({ data, error } = await query(`${BASE_COLUMNS}, ${EARLY_EXIT_COLUMNS}`));
   // Migración 0044 sin aplicar: se leen las condiciones sin la política de salida.
@@ -61,6 +71,9 @@ export async function getResidenceConditions(
     enrollmentDiscountPercent:
       data.enrollment_discount_percent != null ? Number(data.enrollment_discount_percent) : null,
     enrollmentDiscountUntil: (data.enrollment_discount_until as string | null) ?? null,
+    enrollmentByMonthReady: "enrollment_percent_by_month" in data,
+    enrollmentPercentByMonth: parseEnrollmentGrid(data.enrollment_percent_by_month),
+    minimumStayByMonth: parseMinimumStayGrid(data.minimum_stay_by_month),
     emptyMonthChargePercent:
       data.empty_month_charge_percent != null ? Number(data.empty_month_charge_percent) : null,
     initialPayment: initialPaymentConfigFromRow(data),

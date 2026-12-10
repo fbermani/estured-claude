@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { MARK_PATHS, MARK_VIEWBOX } from "@/lib/brand/markPath";
+import { MARK_VIEWBOX } from "@/lib/brand/markPath";
 import "./seal.css";
 
 /**
@@ -104,9 +104,7 @@ export function EsturedSeal({
 
             {mark && (
               <svg x="75" y="42" width="50" height="51.2" viewBox={MARK_VIEWBOX}>
-                {MARK_PATHS.map((p) => (
-                  <path key={p.fill} d={p.d} fill="currentColor" fillRule="evenodd" />
-                ))}
+                <use href="#estured-mark" fill="currentColor" />
               </svg>
             )}
             <rect x="52" y="104" width="96" height="28" rx="3" fill={onLight ? "currentColor" : "none"} stroke="currentColor" strokeWidth="3.4" />
@@ -126,9 +124,7 @@ export function EsturedSeal({
           </>
         ) : (
           <svg x="48" y="46" width="104" height="106.4" viewBox={MARK_VIEWBOX}>
-            {MARK_PATHS.map((p) => (
-              <path key={p.fill} d={p.d} fill="currentColor" fillRule="evenodd" />
-            ))}
+            <use href="#estured-mark" fill="currentColor" />
           </svg>
         )}
       </g>

@@ -8,7 +8,7 @@ import { CONTACT_EMAIL } from "@/lib/constants/contact";
 
 export const metadata: Metadata = pageMetadata({
   title: "Condiciones para residencias",
-  description: "Las condiciones entre EstuRed y las residencias que publican en la plataforma: verificación, cobros, datos y contenido.",
+  description: "Las condiciones entre EstuRed y las residencias que publican en la plataforma: verificación presencial, cobros, tratamiento de datos y contenido publicado.",
   path: "/terms/residencias",
 });
 

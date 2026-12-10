@@ -2,6 +2,8 @@
 title: 'Residencia estudiantil o departamento compartido: qué conviene primero'
 slug: residencia-estudiantil-o-departamento-compartido
 description: 'Residencia estudiantil o departamento compartido: qué se aprende en cada etapa y por qué conviene empezar por la residencia.'
+seo_title: Residencia o departamento compartido
+seo_description: 'Residencia estudiantil o departamento compartido: qué se aprende en cada etapa y por qué conviene empezar por la residencia. Comparación clara para decidir.'
 category: alojamiento
 audience:
 - estudiantes

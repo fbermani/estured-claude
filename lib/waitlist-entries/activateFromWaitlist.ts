@@ -4,10 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAuditLog } from "@/lib/audit";
 import { ACTIVE_APPLICATION_STATUSES } from "@/lib/applications/types";
 import { createApplicationFromRoomType } from "@/lib/applications/createRequestFromRoomType";
-import { effectiveMonthlyPrice } from "@/lib/availability/loadRequestableRoomType";
+import { resolveApplicationContact } from "@/lib/applications/resolveApplicationContact";
+import { startDateError } from "@/lib/applications/inputLimits";
+import { todayIso } from "@/lib/applications/reservationMoney";
+import { loadRequestableRoomType } from "@/lib/availability/loadRequestableRoomType";
 import { checkReservationWindowOverlap } from "@/lib/students/reservationWindow";
 import { notifyGuardianRegulationPending } from "@/lib/regulations/notifyGuardian";
-import { STALE_ROOM_MESSAGE, isStaleBlocked, typeAvailabilityState } from "@/lib/availability/typeAvailability";
 
 export type ActivateFromWaitlistResult = { ok: true; applicationId: string } | { ok: false; error: string };
 
@@ -27,7 +29,7 @@ export async function activateFromWaitlist(
 ): Promise<ActivateFromWaitlistResult> {
   const { data: studentProfile } = await admin
     .from("student_profiles")
-    .select("id, academic_objective")
+    .select("id, is_minor, academic_objective")
     .eq("user_id", params.actorUserId)
     .maybeSingle();
   if (!studentProfile) return { ok: false, error: "No encontramos tu perfil de estudiante." };
@@ -50,6 +52,18 @@ export async function activateFromWaitlist(
     return { ok: false, error: "Esta entrada no tiene un tipo de habitación elegido — enviá tu solicitud de reserva desde la ficha de la residencia." };
   }
 
+  // El mes que se guardó al anotarse puede haber pasado: se avisa antes que cualquier otro control y el formulario deja elegir otra fecha.
+  const dateError = startDateError(params.desiredStartDate, todayIso());
+  if (dateError) return { ok: false, error: dateError };
+
+  // Docs/00 §17.3 y DR63 (m): si es menor, la residencia contacta a su familiar. Nunca ve el teléfono del menor.
+  const contact = await resolveApplicationContact(admin, {
+    studentProfileId: studentProfile.id,
+    isMinor: studentProfile.is_minor === true,
+    studentUserId: params.actorUserId,
+  });
+  if (!contact.ok) return { ok: false, error: contact.error };
+
   const { count: activeCount } = await admin
     .from("application_requests")
     .select("*", { count: "exact", head: true })
@@ -67,41 +81,27 @@ export async function activateFromWaitlist(
   });
   if (!overlap.ok) return { ok: false, error: overlap.error };
 
-  const { data: roomType } = await admin
-    .from("room_types")
-    .select("id, monthly_price_usd, monthly_price_ars, is_active, profile_availability(status, hidden_from_search_at)")
-    .eq("id", entry.room_type_id)
-    .eq("residence_id", entry.residence_id)
-    .maybeSingle();
-  // profile_availability tiene unique(room_type_id) — PostgREST devuelve
-  // un objeto singular en el embed, no un array.
-  const availability = roomType?.profile_availability as unknown as { status: string; hidden_from_search_at: string | null } | null;
-  if (!roomType || !roomType.is_active) {
-    return { ok: false, error: "Ese tipo de habitación ya no está disponible." };
-  }
-  if (availability?.status === "full") {
-    return { ok: false, error: "Esa habitación todavía no tiene lugar." };
-  }
-  // DR69: desde el día 45 sin actualizar no entran solicitudes nuevas, tampoco desde la lista de espera.
-  if (isStaleBlocked(typeAvailabilityState(availability?.status), !!availability?.hidden_from_search_at)) {
-    return { ok: false, error: STALE_ROOM_MESSAGE };
-  }
+  // Puerta única de disponibilidad (DR69) y de precio. La lista de espera no elige variante (DR94): toma la más barata, con el precio y
+  // la etiqueta de la misma fila.
+  const requestable = await loadRequestableRoomType(admin, entry.residence_id, entry.room_type_id);
+  if (!requestable.ok) return { ok: false, error: requestable.error };
 
   const result = await createApplicationFromRoomType(admin, {
     studentProfileId: studentProfile.id,
     residenceId: entry.residence_id,
     roomTypeId: entry.room_type_id,
-    roomType: await effectiveMonthlyPrice(admin, entry.residence_id, roomType).then((e) => ({ monthly_price_usd: e.usd, native_monthly_price_ars: e.nativeArs })),
+    roomType: { monthly_price_usd: requestable.roomType.monthlyPriceUsd, native_monthly_price_ars: requestable.roomType.nativeMonthlyPriceArs },
     desiredStartDate: params.desiredStartDate,
     durationMonths: params.durationMonths,
     academicObjective: studentProfile.academic_objective,
     initiatedBy: "student",
-    contactTarget: "student",
-    familyLinkId: null,
+    contactTarget: contact.contactTarget,
+    familyLinkId: contact.familyLinkId,
     familyProposalId: null,
     createdByUserId: params.actorUserId,
     actorRole: "student",
     stayChangeIntentId: overlap.stayChangeIntentId,
+    rateVariant: requestable.roomType.variant,
     // DR14: la lista de espera no pide el reglamento; queda pendiente hasta que el estudiante lo lea y acepte.
     regulationPending: await regulationAcceptanceEnabled(admin),
   });

@@ -169,11 +169,11 @@ for (const [i, r] of residences.entries()) {
     };
     const cycle = ["enr_month", "enr_manual", "dep_one", "none", "enr_annual", "dep_two", "enr_discount", "dep_half"];
     switch (kinds[r.slug] ?? cycle[i % cycle.length]) {
-      case "enr_month": Object.assign(patch, { enrollment_fee_mode: "one_month", enrollment_fee_frequency: "once" }); break;
-      case "enr_manual": Object.assign(patch, { enrollment_fee_mode: "manual", enrollment_fee_usd: 120, enrollment_fee_frequency: "once" }); break;
-      case "enr_manual_90": Object.assign(patch, { enrollment_fee_mode: "manual", enrollment_fee_usd: 90, enrollment_fee_frequency: "once" }); break;
+      case "enr_month": Object.assign(patch, { enrollment_fee_mode: "one_month", enrollment_fee_frequency: "annual" }); break;
+      case "enr_manual": Object.assign(patch, { enrollment_fee_mode: "manual", enrollment_fee_usd: 120, enrollment_fee_frequency: "annual" }); break;
+      case "enr_manual_90": Object.assign(patch, { enrollment_fee_mode: "manual", enrollment_fee_usd: 90, enrollment_fee_frequency: "annual" }); break;
       case "enr_annual": Object.assign(patch, { enrollment_fee_mode: "manual", enrollment_fee_usd: 60, enrollment_fee_frequency: "annual" }); break;
-      case "enr_discount": Object.assign(patch, { enrollment_fee_mode: "one_month", enrollment_fee_frequency: "once", enrollment_discount_percent: 20 }); break;
+      case "enr_discount": Object.assign(patch, { enrollment_fee_mode: "one_month", enrollment_fee_frequency: "annual", enrollment_percent_by_month: [80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80] }); break;
       case "dep_one": Object.assign(patch, { deposit_mode: "one_month" }); break;
       case "dep_two": Object.assign(patch, { deposit_mode: "two_months" }); break;
       case "dep_half": Object.assign(patch, { deposit_mode: "half_month" }); break;

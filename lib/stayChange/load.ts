@@ -200,13 +200,13 @@ export async function loadResidenceStayChanges(admin: SupabaseClient, residenceI
       .in("student_profile_id", studentIds)
       .eq("is_current", true),
     reservationIds.length
-      ? admin.from("reservations").select("id, start_date, room_types(name), application_snapshots(deposit_usd)").in("id", reservationIds)
+      ? admin.from("reservations").select("id, start_date, room_types(name), application_snapshots(*)").in("id", reservationIds)
       : Promise.resolve({ data: [] as unknown[] }),
   ]);
   const nameOf = new Map((students ?? []).map((s) => [s.id as string, s as { first_name: string | null; last_initial: string | null }]));
   type StayRow = { id: string; student_profile_id: string; start_date: string | null; expected_end_date: string | null; room_types: { name: string } | null };
   const stayOf = new Map(((stays ?? []) as unknown as StayRow[]).map((s) => [s.student_profile_id, s]));
-  type ResRow = { id: string; start_date: string; room_types: { name: string } | null; application_snapshots: { deposit_usd: number | null } | null };
+  type ResRow = { id: string; start_date: string; room_types: { name: string } | null; application_snapshots: { deposit_usd: number | null; minimum_stay_applied?: number | null } | null };
   const reservationOf = new Map(((reservations ?? []) as unknown as ResRow[]).map((r) => [r.id, r]));
 
   return rows
@@ -245,7 +245,10 @@ export async function loadResidenceStayChanges(admin: SupabaseClient, residenceI
           studentFirstName: firstName,
           estimatedExitDate: r.estimated_exit_date,
           stayStartDate: stay?.start_date ?? reservation?.start_date ?? null,
-          minimumStayMonths: residence?.minimum_stay_months != null ? Number(residence.minimum_stay_months) : null,
+          // DR94: rige el mínimo congelado al reservar (puede ser el de su mes de ingreso); sin él (reservas previas a 0126), el general.
+          minimumStayMonths:
+            reservation?.application_snapshots?.minimum_stay_applied ??
+            (residence?.minimum_stay_months != null ? Number(residence.minimum_stay_months) : null),
           depositUsd: deposit != null ? Number(deposit) : null,
           policy:
             residence?.early_exit_deposit_clauses_text || residence?.early_exit_costs_text || residence?.early_exit_conditions_text

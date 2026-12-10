@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/siteUrl";
 
-const PRIVATE = ["/admin/", "/students/", "/residence/", "/family/", "/api/", "/register/"];
+const PRIVATE = ["/admin/", "/students/", "/residence/", "/family/", "/api/"];
 
 /** Solo el dominio definitivo se indexa: staging y previews (que usan otro NEXT_PUBLIC_SITE_URL) quedan cerrados a los buscadores. */
 const IS_PRODUCTION_HOST = new URL(SITE_URL).hostname.replace(/^www\./, "") === "estured.com";

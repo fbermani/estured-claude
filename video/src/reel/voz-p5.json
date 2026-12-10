@@ -1,0 +1,605 @@
+{
+  "clips": {
+    "p5-1.1": {
+      "audio": "hl/voz-santo/p5-1.1.mp3",
+      "seconds": 2.88,
+      "words": [
+        {
+          "text": "¿Y",
+          "start": 0.0,
+          "end": 0.28
+        },
+        {
+          "text": "si",
+          "start": 0.28,
+          "end": 0.42
+        },
+        {
+          "text": "la",
+          "start": 0.42,
+          "end": 0.66
+        },
+        {
+          "text": "residencia",
+          "start": 0.66,
+          "end": 1.34
+        },
+        {
+          "text": "no",
+          "start": 1.34,
+          "end": 1.6
+        },
+        {
+          "text": "es",
+          "start": 1.6,
+          "end": 1.78
+        },
+        {
+          "text": "como",
+          "start": 1.78,
+          "end": 1.92
+        },
+        {
+          "text": "en",
+          "start": 1.92,
+          "end": 2.04
+        },
+        {
+          "text": "las",
+          "start": 2.04,
+          "end": 2.22
+        },
+        {
+          "text": "fotos?",
+          "start": 2.22,
+          "end": 2.48
+        }
+      ]
+    },
+    "p5-2.1": {
+      "audio": "hl/voz-santo/p5-2.1.mp3",
+      "seconds": 4.16,
+      "words": [
+        {
+          "text": "Por",
+          "start": 0.0,
+          "end": 0.26
+        },
+        {
+          "text": "eso,",
+          "start": 0.26,
+          "end": 0.72
+        },
+        {
+          "text": "cada",
+          "start": 1.04,
+          "end": 1.1
+        },
+        {
+          "text": "residencia",
+          "start": 1.1,
+          "end": 1.7
+        },
+        {
+          "text": "se",
+          "start": 1.7,
+          "end": 1.92
+        },
+        {
+          "text": "visita",
+          "start": 1.92,
+          "end": 2.22
+        },
+        {
+          "text": "en",
+          "start": 2.22,
+          "end": 2.34
+        },
+        {
+          "text": "persona",
+          "start": 2.34,
+          "end": 2.76
+        },
+        {
+          "text": "antes",
+          "start": 2.76,
+          "end": 3.26
+        },
+        {
+          "text": "de",
+          "start": 3.26,
+          "end": 3.46
+        },
+        {
+          "text": "publicarse.",
+          "start": 3.46,
+          "end": 3.96
+        }
+      ]
+    },
+    "p5-3.1": {
+      "audio": "hl/voz-santo/p5-3.1.mp3",
+      "seconds": 2.8,
+      "words": [
+        {
+          "text": "Controlamos",
+          "start": 0.0,
+          "end": 0.62
+        },
+        {
+          "text": "la",
+          "start": 0.62,
+          "end": 0.76
+        },
+        {
+          "text": "identidad",
+          "start": 0.76,
+          "end": 1.24
+        },
+        {
+          "text": "de",
+          "start": 1.24,
+          "end": 1.48
+        },
+        {
+          "text": "quien",
+          "start": 1.48,
+          "end": 1.6
+        },
+        {
+          "text": "responde",
+          "start": 1.6,
+          "end": 2.1
+        },
+        {
+          "text": "por",
+          "start": 2.1,
+          "end": 2.34
+        },
+        {
+          "text": "ella,",
+          "start": 2.34,
+          "end": 2.54
+        }
+      ]
+    },
+    "p5-3.2": {
+      "audio": "hl/voz-santo/p5-3.2.mp3",
+      "seconds": 2.32,
+      "words": [
+        {
+          "text": "comprobamos",
+          "start": 0.0,
+          "end": 0.58
+        },
+        {
+          "text": "que",
+          "start": 0.58,
+          "end": 0.8
+        },
+        {
+          "text": "funcione",
+          "start": 0.8,
+          "end": 1.3
+        },
+        {
+          "text": "en",
+          "start": 1.3,
+          "end": 1.52
+        },
+        {
+          "text": "esa",
+          "start": 1.52,
+          "end": 1.68
+        },
+        {
+          "text": "dirección",
+          "start": 1.68,
+          "end": 2.14
+        }
+      ]
+    },
+    "p5-3.3": {
+      "audio": "hl/voz-santo/p5-3.3.mp3",
+      "seconds": 2.08,
+      "words": [
+        {
+          "text": "y",
+          "start": 0.0,
+          "end": 0.32
+        },
+        {
+          "text": "comparamos",
+          "start": 0.32,
+          "end": 0.7
+        },
+        {
+          "text": "las",
+          "start": 0.7,
+          "end": 0.84
+        },
+        {
+          "text": "fotos",
+          "start": 0.84,
+          "end": 1.14
+        },
+        {
+          "text": "con",
+          "start": 1.14,
+          "end": 1.36
+        },
+        {
+          "text": "el",
+          "start": 1.36,
+          "end": 1.48
+        },
+        {
+          "text": "lugar.",
+          "start": 1.48,
+          "end": 1.7
+        }
+      ]
+    },
+    "p5-4.1": {
+      "audio": "hl/voz-santo/p5-4.1.mp3",
+      "seconds": 2.88,
+      "words": [
+        {
+          "text": "Esas",
+          "start": 0.0,
+          "end": 0.46
+        },
+        {
+          "text": "tres",
+          "start": 0.46,
+          "end": 0.68
+        },
+        {
+          "text": "cosas",
+          "start": 0.68,
+          "end": 1.14
+        },
+        {
+          "text": "son",
+          "start": 1.14,
+          "end": 1.42
+        },
+        {
+          "text": "las",
+          "start": 1.42,
+          "end": 1.6
+        },
+        {
+          "text": "que",
+          "start": 1.6,
+          "end": 1.82
+        },
+        {
+          "text": "revisa",
+          "start": 1.82,
+          "end": 2.06
+        },
+        {
+          "text": "la",
+          "start": 2.06,
+          "end": 2.26
+        },
+        {
+          "text": "visita.",
+          "start": 2.26,
+          "end": 2.6
+        }
+      ]
+    },
+    "p5-4.2": {
+      "audio": "hl/voz-santo/p5-4.2.mp3",
+      "seconds": 4.48,
+      "words": [
+        {
+          "text": "Precios",
+          "start": 0.0,
+          "end": 0.56
+        },
+        {
+          "text": "y",
+          "start": 0.56,
+          "end": 0.74
+        },
+        {
+          "text": "disponibilidad",
+          "start": 0.74,
+          "end": 1.4
+        },
+        {
+          "text": "los",
+          "start": 1.4,
+          "end": 1.68
+        },
+        {
+          "text": "informa",
+          "start": 1.68,
+          "end": 2.18
+        },
+        {
+          "text": "cada",
+          "start": 2.18,
+          "end": 2.4
+        },
+        {
+          "text": "residencia,",
+          "start": 2.4,
+          "end": 3.14
+        },
+        {
+          "text": "y",
+          "start": 3.14,
+          "end": 3.38
+        },
+        {
+          "text": "los",
+          "start": 3.38,
+          "end": 3.54
+        },
+        {
+          "text": "ves",
+          "start": 3.54,
+          "end": 3.66
+        },
+        {
+          "text": "en",
+          "start": 3.66,
+          "end": 3.8
+        },
+        {
+          "text": "la",
+          "start": 3.8,
+          "end": 3.94
+        },
+        {
+          "text": "ficha.",
+          "start": 3.94,
+          "end": 4.14
+        }
+      ]
+    },
+    "p5-4.3": {
+      "audio": "hl/voz-santo/p5-4.3.mp3",
+      "seconds": 3.12,
+      "words": [
+        {
+          "text": "Ahí",
+          "start": 0.0,
+          "end": 0.28
+        },
+        {
+          "text": "también",
+          "start": 0.28,
+          "end": 0.68
+        },
+        {
+          "text": "leés",
+          "start": 0.68,
+          "end": 0.9
+        },
+        {
+          "text": "las",
+          "start": 0.9,
+          "end": 1.18
+        },
+        {
+          "text": "reglas",
+          "start": 1.18,
+          "end": 1.52
+        },
+        {
+          "text": "y",
+          "start": 1.52,
+          "end": 1.74
+        },
+        {
+          "text": "las",
+          "start": 1.74,
+          "end": 1.98
+        },
+        {
+          "text": "preguntas",
+          "start": 1.98,
+          "end": 2.2
+        },
+        {
+          "text": "frecuentes.",
+          "start": 2.2,
+          "end": 2.8
+        }
+      ]
+    },
+    "p5-5.1": {
+      "audio": "hl/voz-santo/p5-5.1.mp3",
+      "seconds": 5.44,
+      "words": [
+        {
+          "text": "Así",
+          "start": 0.0,
+          "end": 0.4
+        },
+        {
+          "text": "reservás",
+          "start": 0.4,
+          "end": 0.82
+        },
+        {
+          "text": "con",
+          "start": 0.82,
+          "end": 1.02
+        },
+        {
+          "text": "más",
+          "start": 1.02,
+          "end": 1.3
+        },
+        {
+          "text": "confianza:",
+          "start": 1.3,
+          "end": 1.98
+        },
+        {
+          "text": "sabés",
+          "start": 2.24,
+          "end": 2.54
+        },
+        {
+          "text": "qué",
+          "start": 2.54,
+          "end": 2.7
+        },
+        {
+          "text": "se",
+          "start": 2.7,
+          "end": 2.96
+        },
+        {
+          "text": "revisó",
+          "start": 2.96,
+          "end": 3.4
+        },
+        {
+          "text": "y",
+          "start": 3.4,
+          "end": 3.68
+        },
+        {
+          "text": "qué",
+          "start": 3.68,
+          "end": 3.9
+        },
+        {
+          "text": "informa",
+          "start": 3.9,
+          "end": 4.4
+        },
+        {
+          "text": "cada",
+          "start": 4.4,
+          "end": 4.68
+        },
+        {
+          "text": "residencia.",
+          "start": 4.68,
+          "end": 5.32
+        }
+      ]
+    },
+    "p5-5.2": {
+      "audio": "hl/voz-santo/p5-5.2.mp3",
+      "seconds": 3.76,
+      "words": [
+        {
+          "text": "Y",
+          "start": 0.0,
+          "end": 0.18
+        },
+        {
+          "text": "si",
+          "start": 0.18,
+          "end": 0.36
+        },
+        {
+          "text": "algo",
+          "start": 0.36,
+          "end": 0.54
+        },
+        {
+          "text": "no",
+          "start": 0.54,
+          "end": 0.78
+        },
+        {
+          "text": "coincide,",
+          "start": 0.78,
+          "end": 1.36
+        },
+        {
+          "text": "se",
+          "start": 1.62,
+          "end": 1.74
+        },
+        {
+          "text": "abre",
+          "start": 1.74,
+          "end": 1.82
+        },
+        {
+          "text": "un",
+          "start": 1.82,
+          "end": 1.98
+        },
+        {
+          "text": "caso",
+          "start": 1.98,
+          "end": 2.2
+        },
+        {
+          "text": "de",
+          "start": 2.2,
+          "end": 2.42
+        },
+        {
+          "text": "Soporte",
+          "start": 2.42,
+          "end": 2.76
+        },
+        {
+          "text": "desde",
+          "start": 2.76,
+          "end": 3.0
+        },
+        {
+          "text": "la",
+          "start": 3.0,
+          "end": 3.24
+        },
+        {
+          "text": "reserva.",
+          "start": 3.24,
+          "end": 3.64
+        }
+      ]
+    },
+    "p5-6.1": {
+      "audio": "hl/voz-santo/p5-6.1.mp3",
+      "seconds": 2.16,
+      "words": [
+        {
+          "text": "Creá",
+          "start": 0.0,
+          "end": 0.36
+        },
+        {
+          "text": "tu",
+          "start": 0.36,
+          "end": 0.46
+        },
+        {
+          "text": "cuenta",
+          "start": 0.46,
+          "end": 0.9
+        },
+        {
+          "text": "y",
+          "start": 0.9,
+          "end": 1.18
+        },
+        {
+          "text": "sumate",
+          "start": 1.18,
+          "end": 1.64
+        },
+        {
+          "text": "ya.",
+          "start": 1.64,
+          "end": 1.84
+        }
+      ]
+    }
+  }
+}

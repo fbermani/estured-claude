@@ -44,6 +44,8 @@ export function RoomCards({
   waitlistTypeIds,
   mode,
   slug,
+  residenceName,
+  zone = null,
   rateNotice = null,
 }: {
   roomTypes: FichaRoomType[];
@@ -52,6 +54,9 @@ export function RoomCards({
   /** DR89: aviso de ajuste por IPC de la residencia (tarifa en pesos); `null` si anuncia en dólares o no ajusta. */
   rateNotice?: { label: string; tone: "info" | "warning"; bullets: string[] } | null;
   slug: string;
+  /** Nombre y zona de la residencia: componen el alt de las fotos. */
+  residenceName: string;
+  zone?: string | null;
   arsPerUsd: number;
   /** Tipos completos en los que el estudiante puede sumarse a la lista de espera (vacío = no se ofrece). */
   waitlistTypeIds: string[];
@@ -134,7 +139,7 @@ export function RoomCards({
           const isSelected = rt.id === selectedId;
           const availMode = typeAvailabilityMode(rt.state);
           const dim = rt.state === "full";
-          const place = `Foto del tipo ${rt.name}`;
+          const place = `Foto de ${rt.name} en ${residenceName}${zone ? `, ${zone}` : ""}`;
           const buttonClass = "mt-auto w-full hover:!translate-y-0";
           return (
             <li
@@ -173,6 +178,7 @@ export function RoomCards({
                           {isUsd ? formatUsd(before) : formatArs(before)}
                         </p>
                       )}
+                      {rt.variants && rt.variants.length > 1 && <p className="text-[13px] font-semibold text-ink-soft">Desde</p>}
                       <p className="font-display text-[28px] font-bold leading-none tracking-tight tabular-nums text-ink">
                         <span className="whitespace-nowrap">
                           {mainDerived && "≈ "}
@@ -193,6 +199,18 @@ export function RoomCards({
                     {rt.promotion.label}: −{rt.promotion.percent}%
                     {rt.promotion.endsOn ? ` hasta el ${formatDateOnly(rt.promotion.endsOn)}` : ""}
                   </p>
+                )}
+                {rt.variants && rt.variants.length > 1 && (
+                  <ul aria-label={`${rt.name}, precio según la cama`} className="mt-2 space-y-0.5 text-[14px] text-ink-soft">
+                    {rt.variants.map((v) => (
+                      <li key={v.id} className="flex justify-between gap-3">
+                        <span className="min-w-0">{v.label}</span>
+                        <span className="shrink-0 font-semibold tabular-nums text-ink">
+                          {rt.rateCurrency === "ARS" ? formatArs(v.arsRounded) : formatUsd(v.priceUsd)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
 

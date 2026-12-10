@@ -29,7 +29,8 @@ function roomTypesText(types: RoomTypeSnap[]): string {
   return types
     .map((t) => {
       const rooms = t.roomCount != null ? ` (${t.roomCount} hab.)` : "";
-      const price = t.monthlyPriceUsd != null ? ` · USD ${t.monthlyPriceUsd}` : "";
+      // El precio de un tipo que ya existe no se aplica al aprobar (se publica aparte): solo se muestra el de un tipo nuevo.
+      const price = !t.id && t.monthlyPriceUsd != null ? ` · USD ${t.monthlyPriceUsd}` : "";
       return `${t.name ?? "—"}${rooms}${price}`;
     })
     .join("; ");

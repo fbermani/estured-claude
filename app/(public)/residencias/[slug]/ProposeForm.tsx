@@ -1,6 +1,8 @@
 "use client";
 
+import { todayIso } from "@/lib/applications/reservationMoney";
 import { formatShortName } from "@/lib/format/shortName";
+import { minimumStayForStart } from "@/lib/tarifas/rules";
 import { useActionState, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Input";
@@ -33,6 +35,8 @@ interface StudentOption {
 /** Condiciones de la residencia que alimentan el desglose de costos (DR4) y la estadía mínima. */
 interface ProposeConditions extends CostBreakdownConditions {
   minimumStayMonths: number | null;
+  /** DR94: estadía mínima según el mes de ingreso (solo menor o igual a la general). */
+  minimumStayByMonth?: (number | null)[] | null;
 }
 
 const initialState: CreateFamilyProposalState = { status: "idle" };
@@ -64,6 +68,8 @@ export function ProposeForm({
   const roomTypeId = availableTypes.some((rt) => rt.id === contextRoomTypeId) ? (contextRoomTypeId as string) : "";
   const [duration, setDuration] = useState(Math.min(24, Math.max(6, conditions.minimumStayMonths ?? 1)));
   const [startDate, setStartDate] = useState("");
+  // DR94 (f): el mínimo depende del mes de ingreso (solo igual o menor al general).
+  const minStay = minimumStayForStart(conditions.minimumStayMonths, conditions.minimumStayByMonth, startDate);
 
   const selectedType = availableTypes.find((rt) => rt.id === roomTypeId) ?? null;
 
@@ -115,6 +121,7 @@ export function ProposeForm({
         name="desired_start_date"
         type="date"
         required
+        min={todayIso()}
         value={startDate}
         onChange={(e) => setStartDate(e.target.value)}
       />
@@ -125,14 +132,14 @@ export function ProposeForm({
         type="number"
         inputMode="numeric"
         enterKeyHint="done"
-        min={conditions.minimumStayMonths ?? 1}
+        min={minStay ?? 1}
         max={24}
         value={duration}
         onChange={(e) => setDuration(Number(e.target.value) || 0)}
         required
         hint={
-          conditions.minimumStayMonths
-            ? `Esta residencia pide una estadía mínima de ${conditions.minimumStayMonths} meses.`
+          minStay
+            ? `Esta residencia pide una estadía mínima de ${minStay} meses${minStay !== conditions.minimumStayMonths ? " para ese mes de ingreso" : ""}.`
             : undefined
         }
       />

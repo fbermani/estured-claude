@@ -3,6 +3,8 @@ title: Seis errores comunes al mudarte a Buenos Aires (y cómo evitarlos)
 slug: errores-comunes-mudarse-buenos-aires
 description: Seis errores comunes al mudarte a Buenos Aires para estudiar y recomendaciones
   prácticas para evitarlos.
+seo_title: 6 errores comunes al mudarte a Buenos Aires
+seo_description: 'Seis errores frecuentes al mudarte a Buenos Aires para estudiar y cómo evitarlos: presupuesto, alojamiento, trámites y convivencia. Recomendaciones prácticas.'
 category: mudanza
 audience:
 - estudiantes

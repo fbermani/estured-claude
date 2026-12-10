@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { withVariantNames } from "@/lib/tarifas/requestVariants";
 import { loadFamilyOverview } from "@/lib/family/loadFamilyOverview";
 import { FamilyApplicationsList } from "@/components/students/FamilyApplicationsList";
 import { Card } from "@/components/ui/Card";
@@ -84,7 +85,7 @@ export default async function StudentApplicationsPage() {
         "id, status, desired_start_date, initial_duration_months, academic_objective, created_at, payment_deadline_at, contact_established_at, residences(name, public_area), snapshot_original_id, snapshot_final_id, room_types(name)",
       )
       .order("created_at", { ascending: false });
-    applications = (data as unknown as ApplicationRow[]) ?? [];
+    applications = await withVariantNames(supabase, (data as unknown as ApplicationRow[]) ?? []);
 
     const convertedIds = applications.filter((a) => a.status === "converted_to_reservation").map((a) => a.id);
     [reservationByAppId, conditionsByAppId] = await Promise.all([

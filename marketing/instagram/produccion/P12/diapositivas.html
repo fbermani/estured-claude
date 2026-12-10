@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>P12 · Carrusel para estudiantes y familias: reservar con respaldo</title>
+<link rel="stylesheet" href="../../plantillas/carrusel/carrusel.css">
+<style>
+  /* Base de familias con fondos alternados por diapositiva (storyboard aprobado 2026-12-02): naranja solo en portada y cierre. */
+  .s-or  { --bg: var(--orange);     --fg: var(--paper); --accent: var(--butter); --sub: var(--paper); --logo: url("../../assets/logo/estured-marca-sola-sobre-naranja.svg"); --tag-bg: var(--paper); --tag-fg: var(--orange); --cta-bg: var(--paper); --cta-fg: var(--orange); --swipe: var(--paper); }
+  .s-ink { --bg: var(--ink);        --fg: var(--paper); --accent: var(--gold);   --sub: #d8d2c4;      --logo: url("../../assets/logo/estured-marca-sola-crema.svg"); }
+  .s-cr  { --bg: var(--cream);      --fg: var(--ink);   --accent: var(--forest); --sub: var(--muted); }
+  .s-fo  { --bg: var(--forest-ink); --fg: var(--paper); --accent: var(--gold);   --sub: var(--paper);  --logo: url("../../assets/logo/estured-marca-sola-crema.svg"); }
+  .tag { background: var(--tag-bg, var(--forest)); color: var(--tag-fg, var(--paper)); }
+  .s-cr .tag, .s-ink .tag, .s-fo .tag { --tag-bg: var(--orange); --tag-fg: var(--paper); }
+
+  .chips { position: absolute; z-index: 6; left: var(--safe); right: var(--safe); display: flex; flex-wrap: wrap; gap: 14px; }
+  .chips span { font-size: 32px; font-weight: 700; line-height: 1.2; padding: 10px 26px; border-radius: 999px; background: var(--paper); color: var(--ink); border: 3px solid var(--forest); }
+  .s-ink .chips span { border-color: var(--gold); }
+  .s-fo .chips span { border-color: var(--gold); }
+  .s-or .chips span { border-color: var(--paper); }
+
+  /* Portada: dos caminos */
+  .fork { position: absolute; left: 0; top: 640px; width: 1080px; height: 560px; z-index: 2; }
+  /* Chat genérico */
+  .bubble { position: absolute; z-index: 3; max-width: 560px; padding: 26px 36px; border-radius: 36px; font-size: 40px; font-weight: 600; line-height: 1.25; box-shadow: 0 14px 34px rgb(0 0 0 / .28); }
+  .b-l { left: 90px; background: var(--paper); color: var(--ink); border-bottom-left-radius: 10px; }
+  .b-r { right: 90px; background: var(--gold); color: var(--ink); border-bottom-right-radius: 10px; }
+  .transfer { position: absolute; z-index: 3; left: 90px; right: 90px; display: flex; align-items: center; justify-content: space-between; padding: 30px 40px; border-radius: 28px; background: var(--paper); color: var(--ink); font: 800 46px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; box-shadow: 0 14px 34px rgb(0 0 0 / .28); }
+  .transfer small { display: block; font: 600 30px/1.2 "Hanken Grotesk", sans-serif; color: var(--muted); letter-spacing: 0; }
+  .qm { position: absolute; z-index: 3; right: 100px; top: 1010px; font: 800 220px/1 "Bricolage Grotesque", sans-serif; color: var(--gold); opacity: .9; }
+
+  /* Marcos de celular */
+  .phone .shot { background: var(--paper); }
+  .lbl { position: absolute; z-index: 6; font: 800 40px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; color: var(--fg); }
+
+  /* Cierre: tabla */
+  .cmp { position: absolute; z-index: 3; left: 70px; right: 70px; background: var(--paper); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; color: var(--ink); }
+  .cmp .head, .cmp .row { display: grid; grid-template-columns: 1fr 1fr; }
+  .cmp .head span { padding: 24px 32px; font: 800 42px/1.1 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; }
+  .cmp .head span:first-child { background: var(--cream2); color: var(--ink); }
+  .cmp .head span:last-child { background: var(--forest); color: var(--paper); }
+  .cmp .row span { display: flex; align-items: center; gap: 18px; padding: 24px 32px; font-size: 35px; font-weight: 600; line-height: 1.2; border-top: 2px solid var(--line); }
+  .cmp .row span:first-child { border-right: 2px solid var(--line); color: var(--muted); }
+  .cmp .row span:last-child { font-weight: 700; }
+  .cmp i { flex: none; width: 40px; height: 40px; border-radius: 50%; position: relative; }
+  .cmp .no i { background: #e3d9c6; }
+  .cmp .no i::before, .cmp .no i::after { content: ""; position: absolute; left: 18px; top: 9px; width: 4px; height: 22px; background: var(--muted); border-radius: 2px; transform: rotate(45deg); }
+  .cmp .no i::after { transform: rotate(-45deg); }
+  .cmp .si i { background: var(--forest); }
+  .cmp .si i::after { content: ""; position: absolute; left: 13px; top: 6px; width: 9px; height: 18px; border: solid var(--paper); border-width: 0 5px 5px 0; transform: rotate(45deg); }
+  .note { position: absolute; z-index: 6; left: var(--safe); right: var(--safe); font-size: 36px; font-weight: 600; line-height: 1.3; color: var(--fg); }
+</style>
+</head>
+<body class="familias" data-fondo="liso">
+
+<!-- 1 · Portada: dos caminos -->
+<section class="slide s-or">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <span class="tag">Para estudiantes y familias</span>
+  <h1 class="d hook" style="top:220px;font-size:100px">Reservar por fuera o con EstuRed: <span class="hl">¿qué cambia?</span></h1>
+  <svg class="fork" viewBox="0 0 1080 560" aria-hidden="true">
+    <g fill="none" stroke="#fffdf8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M540 520V330C540 250 330 250 330 150" stroke-dasharray="4 28"/>
+      <path d="M540 520V330C540 250 750 250 750 150"/>
+    </g>
+    <circle cx="540" cy="528" r="26" fill="#fffdf8"/>
+    <circle cx="330" cy="100" r="82" fill="none" stroke="#fffdf8" stroke-width="10" stroke-dasharray="4 18" stroke-linecap="round"/>
+    <text x="330" y="136" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="110" fill="#fffdf8">?</text>
+    <circle cx="750" cy="100" r="82" fill="#fffdf8"/>
+    <path d="M708 102l30 30 54-62" fill="none" stroke="#1f7d5c" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <span class="swipe">Deslizá →</span>
+</section>
+
+<!-- 2 · Por fuera -->
+<section class="slide s-ink">
+  <h2 class="d title" style="font-size:78px">Por fuera, tu reserva es <span class="hl">un chat y una transferencia</span></h2>
+  <div class="bubble b-l" style="top:500px">¿Sigue disponible la habitación?</div>
+  <div class="bubble b-r" style="top:640px">Sí. Transferí y te aviso.</div>
+  <div class="transfer" style="top:810px"><div>Transferencia<small>A una cuenta que nadie revisó</small></div><span>→</span></div>
+  <div class="chips" style="top:1060px"><span>Sin registro</span><span>Sin respaldo</span></div>
+  <span class="count">2/6</span>
+</section>
+
+<!-- 3 · Con EstuRed: verificada en persona -->
+<section class="slide s-cr">
+  <h2 class="d title" style="font-size:72px">Con EstuRed, la residencia está <span class="hl">verificada en persona</span></h2>
+  <div class="phone" style="left:80px;top:410px;width:640px">
+    <div class="shot" data-src="../CAP/export/K05-sello-celular.png" data-crop="0,1560,1170,680" style="width:612px"></div>
+  </div>
+  <div class="phone" style="left:300px;top:740px;width:700px">
+    <div class="shot" data-src="../CAP/export/K08-solicitud-2-celular.png" data-crop="0,1930,1170,600" style="width:672px"></div>
+  </div>
+  <div class="chips" style="top:1185px"><span>Verificada en persona</span><span>Solicitud gratis</span></div>
+  <span class="count" style="color:var(--muted)">3/6</span>
+</section>
+
+<!-- 4 · Pago registrado -->
+<section class="slide s-cr">
+  <h2 class="d title" style="font-size:74px">Tu pago queda <span class="hl">registrado de los dos lados</span></h2>
+  <p class="support" style="top:340px">Pagás a la residencia y ella lo confirma.</p>
+  <div class="phone" style="left:80px;top:430px;width:640px">
+    <div class="shot" data-src="storyboard/nuevas/k09b-ya-pague-celular.png" data-crop="0,1470,1074,560" style="width:612px"></div>
+  </div>
+  <div class="phone" style="left:360px;top:735px;width:640px">
+    <div class="shot" data-src="storyboard/nuevas/k09c-pago-recibido-celular.png" data-crop="100,300,970,640" style="width:612px"></div>
+  </div>
+  <div class="chips" style="top:1200px"><span>Ya pagué</span><span>Pago recibido</span></div>
+  <span class="count" style="color:var(--muted)">4/6</span>
+</section>
+
+<!-- 5 · Respaldo -->
+<section class="slide s-fo">
+  <h2 class="d title" style="font-size:76px">Cuando se confirma, <span class="hl">EstuRed te respalda</span></h2>
+  <p class="support" style="top:330px;font-size:36px">Fee EstuRed del 5%, solo si tu reserva se confirma.</p>
+  <div class="phone" style="left:80px;top:450px;width:640px">
+    <div class="shot" data-src="../CAP/export/K10-comprobante-celular-completa.png" data-crop="0,450,1170,400" style="width:612px"></div>
+  </div>
+  <div class="phone" style="left:300px;top:690px;width:700px">
+    <div class="shot" data-src="../CAP/export/K10-comprobante-celular-completa.png" data-crop="50,3290,1070,600" style="width:672px"></div>
+  </div>
+  <div class="chips" style="top:1150px"><span>Comprobante con QR</span><span>Soporte</span><span>Solo si se confirma</span></div>
+  <span class="count">5/6</span>
+</section>
+
+<!-- 6 · Cierre -->
+<section class="slide s-or">
+  <div class="brand"><i></i><b>Estu<span>Red</span></b></div>
+  <h2 class="d title" style="top:200px;font-size:88px">Reservá con respaldo. <span class="hl">Sumate a EstuRed</span></h2>
+  <div class="cmp" style="top:500px">
+    <div class="head"><span>Por fuera</span><span>Con EstuRed</span></div>
+    <div class="row"><span class="no"><i></i>Chat y transferencia</span><span class="si"><i></i>Verificada en persona</span></div>
+    <div class="row"><span class="no"><i></i>Sin registro</span><span class="si"><i></i>Pago registrado</span></div>
+    <div class="row"><span class="no"><i></i>Nadie te respalda</span><span class="si"><i></i>Comprobante con QR y Soporte</span></div>
+  </div>
+  <p class="note" style="top:1000px">Tu familiar vinculado también puede acompañarte.</p>
+  <div class="cta" style="top:1110px"><span>Link en la bio</span><em style="color:var(--paper)">Creá tu cuenta y sumate ya</em></div>
+  <span class="count">6/6</span>
+</section>
+
+<script src="../../plantillas/carrusel/carrusel.js"></script>
+</body>
+</html>

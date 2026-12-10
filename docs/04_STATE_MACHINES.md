@@ -897,7 +897,7 @@ Las renovaciones son Must Have del MVP. Se separan en dos entidades para evitar 
 | `rejected_by_student` | El estudiante rechazó. |
 | `expired` | Venció la fecha límite de aceptación. |
 | `expired_no_student_payment` | El estudiante aceptó pero no pagó a la residencia dentro del plazo de 48 horas. |
-| `residence_payment_pending` | El estudiante debe pagar a la residencia para renovar. |
+| `residence_payment_pending` | El estudiante debe pagar a la residencia para renovar. Solo ofertas aceptadas antes de DR93 (e); las nuevas no pasan por acá. |
 | `residence_payment_reported` | La residencia marcó Pago recibido. |
 | `estured_fee_pending` | Falta pagar fee EstuRed de renovación. |
 | `estured_fee_processing` | Fee de renovación en proceso. |
@@ -915,12 +915,11 @@ Las renovaciones son Must Have del MVP. Se separan en dos entidades para evitar 
 - La residencia emite la oferta formal de renovación.
 - El estudiante puede expresar interés (`renewal_request`), pero eso no crea oferta vinculante.
 - La oferta debe incluir: período renovado, precio, moneda, política de ajustes, monto a pagar a residencia si aplica y fecha límite de aceptación.
-- Si el estudiante acepta, el flujo es idéntico al de la reserva inicial:
-  - pago a residencia si corresponde;
-  - residencia marca Pago recibido;
-  - EstuRed cobra fee de renovación;
-  - renovación confirmada;
+- Si el estudiante acepta (DR93 (e), P9, 2026-12-09): **no hay pago a la residencia por la plataforma**. El estudiante ya vive ahí y le paga en persona, por fuera. La oferta pasa de `sent`/`viewed` directo a `estured_fee_pending` (sin `residence_payment_pending` ni `residence_payment_reported`):
+  - EstuRed cobra fee de renovación (el estudiante informa el pago);
+  - el admin confirma el cobro → renovación confirmada;
   - Comprobante de Renovación Confirmada emitido.
+- Renta y matrícula de la oferta son informativas: se pagan directo a la residencia. `residence_payment_pending` queda solo para ofertas aceptadas antes de DR93 (e), que terminan con el flujo anterior.
 - **El fee de renovación usa exactamente la misma lógica que el fee de reserva inicial**, sin excepciones: 5% sobre tarifa mensual × duración del período renovado + matrícula/cargo de renovación no reembolsable si aplica, excluyendo depósito reembolsable. Decisión tomada para reducir complejidad de código.
 - **Al confirmarse la renovación, el sistema extiende la estadía del residente (`resident_stays.end_date` pasa al fin del período renovado) y la plaza mantiene su estado de ocupación** (`occupied`/`reserved` según corresponda). La renovación no crea una `reservation` nueva.
 

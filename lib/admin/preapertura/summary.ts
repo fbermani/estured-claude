@@ -32,6 +32,31 @@ export function lastDays(today: string, n: number): string[] {
   });
 }
 
+export const MAX_RANGE_DAYS = 120;
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Fechas `YYYY-MM-DD` entre `from` y `to` (incluidas). */
+export function daysBetween(from: string, to: string): string[] {
+  const a = new Date(`${from}T12:00:00Z`).getTime();
+  const b = new Date(`${to}T12:00:00Z`).getTime();
+  return Array.from({ length: Math.round((b - a) / 86_400_000) + 1 }, (_, i) => new Date(a + i * 86_400_000).toISOString().slice(0, 10));
+}
+
+/**
+ * Rango del resumen: `desde` y `hasta` (ISO) o, sin ellos, los últimos 30 días. Fechas inválidas, futuras o invertidas se corrigen;
+ * tope de 120 días (se recorta el inicio).
+ */
+export function resolveRange(today: string, desde: string | null, hasta: string | null): { from: string; to: string; days: string[] } {
+  const valid = (v: string | null) => (v && DAY_RE.test(v) && !Number.isNaN(new Date(`${v}T12:00:00Z`).getTime()) ? v : null);
+  let to = valid(hasta) ?? today;
+  if (to > today) to = today;
+  let from = valid(desde) ?? lastDays(to, 30)[0]!;
+  if (from > to) from = to;
+  let days = daysBetween(from, to);
+  if (days.length > MAX_RANGE_DAYS) days = days.slice(-MAX_RANGE_DAYS);
+  return { from: days[0]!, to, days };
+}
+
 /** Suma de un contador (`metric`, y `key` si se da) en un conjunto de días. */
 export function sumCounter(rows: CounterRow[], metric: string, options: { key?: string; keyPrefix?: string; days?: Set<string> } = {}): number {
   let total = 0;

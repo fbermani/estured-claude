@@ -56,4 +56,15 @@ describe("«Mi lugar»: registro listo (DR67)", () => {
     expect(html).not.toContain("Completar mi perfil");
     expect(html).not.toContain("primeros en poder elegir");
   });
+
+  it("familiar con invitación pendiente: botón «Avisale por WhatsApp» solo si llega el link", () => {
+    const data: MiLugarData = {
+      ...student, role: "family", firstName: null, profilePercent: null, registrationNumber: null,
+      invitation: { maskedEmail: "lu•••@gmail.com", status: "pending", studentFirstName: null },
+    };
+    const withLink = renderToStaticMarkup(createElement(MiLugarContent, { data, inviteWhatsAppUrl: "https://wa.me/?text=hola" }));
+    expect(withLink).toContain("Avisale por WhatsApp");
+    expect(withLink).toContain('href="https://wa.me/?text=hola"');
+    expect(render(data)).not.toContain('href="https://wa.me');
+  });
 });

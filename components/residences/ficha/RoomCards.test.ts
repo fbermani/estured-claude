@@ -26,7 +26,7 @@ const render = (types: FichaRoomType[], mode: "guest" | "student" | "team" = "gu
     createElement(
       Provider,
       null,
-      createElement(RoomCards, { roomTypes: types, arsPerUsd: 1480, waitlistTypeIds: [], mode: mode as never, slug: "norte" }),
+      createElement(RoomCards, { roomTypes: types, arsPerUsd: 1480, waitlistTypeIds: [], mode: mode as never, slug: "norte", residenceName: "Casa Norte", zone: "Palermo" }),
     ),
   );
 

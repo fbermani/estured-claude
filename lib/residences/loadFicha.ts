@@ -7,6 +7,7 @@ import { loadGenderAvailability } from "@/lib/availability/genderAvailabilityDb"
 import { buildGalleryPhotos, loadPhotoMeta } from "@/lib/residences/photoMetaDb";
 import { loadResidencePromotions } from "@/lib/residences/promotions";
 import { loadVacancyOutlooks } from "@/lib/residences/vacancy";
+import { loadActiveVariants } from "@/lib/tarifas/variantsDb";
 import { pickActivePromotion, todayIso } from "@/lib/applications/reservationMoney";
 import { computeCapacity } from "@/lib/residences/occupancy";
 import { sortRoomTypesByPriceDesc } from "@/lib/residences/sortRoomTypesByPrice";
@@ -82,7 +83,7 @@ async function buildFichaData(admin: SupabaseClient, residence: ResidenceRow) {
   // Lecturas que dependen del resultado anterior (ids de tipos, archivo del reglamento) pero no entre sí: en paralelo (auditoría 2026-11-19, R19-09).
   const roomTypeIds = (roomTypesRes.data ?? []).map((rt) => rt.id as string);
   const rulesPath = rulesFileRes.data?.storage_path as string | undefined;
-  const [vacancyByType, rulesPdfUrl, genderAvailability] = await Promise.all([
+  const [vacancyByType, rulesPdfUrl, genderAvailability, variantsLoad] = await Promise.all([
     // Mes vacío confirmado: la ocupación futura por tipo solo se lee si la residencia configuró un % de mes vacío.
     Number(residence.empty_month_charge_percent) > 0
       ? loadVacancyOutlooks(admin, residence.id, roomTypeIds, todayIso())
@@ -99,6 +100,8 @@ async function buildFichaData(admin: SupabaseClient, residence: ResidenceRow) {
     // profile_availability tiene unique(room_type_id) — PostgREST devuelve un objeto singular en el embed, no un array.
     // Disponibilidad por género (migración 0075): sin ella no hay detalle por género (queda por tipo).
     loadGenderAvailability(admin, roomTypeIds),
+    // DR94: variantes de tarifa por tipo (sin la migración 0126: ninguna). Precios guardados; la ficha los convierte con el dólar del día.
+    loadActiveVariants(admin, residence.id, { roomTypeIds }),
   ]);
   const normalizedRoomTypes = sortRoomTypesByPriceDesc(roomTypesRes.data ?? []).map((rt) => {
     // Género por habitación (0057). Sin la columna o sin habitaciones: queda el género del tipo.
@@ -113,6 +116,7 @@ async function buildFichaData(admin: SupabaseClient, residence: ResidenceRow) {
     // Promoción vigente de mayor % para este tipo (no se apilan); `monthly_price_usd` sigue siendo la tarifa de lista.
     promotion: pickActivePromotion(promotionsRes.promotions, rt.id, todayIso()),
     vacancy: vacancyByType[rt.id as string] ?? null,
+    variants: variantsLoad.byType[rt.id as string] ?? [],
     genderSummary: new Set(genders).size > 1 ? summarizeTypeGenders(genders) : null,
     gender_policy: new Set(genders).size === 1 ? (policyFromGender(genders[0]) ?? rt.gender_policy) : rt.gender_policy,
     profile_availability: rt.profile_availability as unknown as {
@@ -149,7 +153,8 @@ export const PUBLIC_FICHA_REVALIDATE_SECONDS = 60;
 
 const loadPublicFichaCached = unstable_cache(
   (slug: string) => loadPublicFichaUncached(slug),
-  ["public-ficha-v1"],
+  // Subir la versión al cambiar la forma de `FichaData`: una entrada vieja no trae los campos nuevos (v2: `variants`, DR94).
+  ["public-ficha-v2"],
   { revalidate: PUBLIC_FICHA_REVALIDATE_SECONDS, tags: ["catalog", "public-ficha"] },
 );
 

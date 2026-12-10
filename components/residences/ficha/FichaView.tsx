@@ -35,7 +35,7 @@ import { toggleStudentFavorite, toggleFamilyFavorite } from "@/app/students/favo
 import { JoinWaitlistForm } from "@/app/(public)/residencias/[slug]/JoinWaitlistForm";
 import { residenceJsonLd } from "@/lib/seo/residenceJsonLd";
 import { roundArs, usdToArsRounded } from "@/lib/mock/exchange";
-import { arsToUsdRounded, parseRateCurrency, rateNoticeBullets } from "@/lib/pricing/rateDisplay";
+import { arsToUsdExact, arsToUsdRounded, parseRateCurrency, rateNoticeBullets } from "@/lib/pricing/rateDisplay";
 import { getResidenceLocation } from "@/lib/residences/residenceLocation";
 import { startingPriceUsd, typeAvailabilityState } from "@/lib/availability/typeAvailability";
 import { initialPaymentConfigFromRow } from "@/lib/reservations/initialPayment";
@@ -50,6 +50,7 @@ import { applyPromotion, normalizeDepositMode, todayIso } from "@/lib/applicatio
 import { loadFamilyViewer, loadStudentViewer, type LinkedStudent, type StudentViewer } from "@/app/(public)/residencias/[slug]/loadViewerContext";
 import { findUniversitiesByName, haversineDistanceKm, withoutOtherUniversity } from "@/lib/data/buenosAiresUniversities";
 import { roomTypeSubtitle } from "@/lib/residences/fichaConditions";
+import { parseEnrollmentGrid, parseMinimumStayGrid } from "@/lib/tarifas/rules";
 import { isStaleBlocked, isTypeRequestable } from "@/lib/availability/typeAvailability";
 import { resolveRequestPanelMode, type RequestPanelMode } from "@/lib/residences/requestPanelMode";
 import { PreviewRequestContent } from "@/components/residences/ficha/PreviewRequestContent";
@@ -201,6 +202,10 @@ export async function FichaView({
     earlyExitDepositClausesText: (residence.early_exit_deposit_clauses_text as string | null) ?? null,
     earlyExitCostsText: (residence.early_exit_costs_text as string | null) ?? null,
     earlyExitConditionsText: (residence.early_exit_conditions_text as string | null) ?? null,
+    // DR94 (migración 0126): matrícula y estadía mínima según el mes de ingreso. Sin la migración la fila no trae las columnas.
+    enrollmentByMonthReady: "enrollment_percent_by_month" in residence,
+    enrollmentPercentByMonth: parseEnrollmentGrid((residence as { enrollment_percent_by_month?: unknown }).enrollment_percent_by_month),
+    minimumStayByMonth: parseMinimumStayGrid((residence as { minimum_stay_by_month?: unknown }).minimum_stay_by_month),
   };
 
   const profileCompletenessPercent = (studentViewer as StudentViewer | null)?.profileCompletenessPercent ?? null;
@@ -254,6 +259,16 @@ export async function FichaView({
       ? { genderLabel: rt.genderSummary || FICHA_GENDER_LABEL[rt.gender_policy as string] }
       : {}),
     ...(rt.bathroom_type === "privado" || rt.bathroom_type === "compartido" ? { bathroom: rt.bathroom_type } : {}),
+    // DR94: variantes con la promoción del tipo aplicada (las promociones son por tipo, valen para todas sus variantes).
+    ...((rt.variants ?? []).length > 1
+      ? {
+          variants: rt.variants.map((v) => {
+            const arsNative = rateIsArs && v.monthlyPriceArs != null ? applyPromotion(v.monthlyPriceArs, rt.promotion?.discountPercent) : null;
+            const usd = arsNative != null ? arsToUsdRounded(arsNative, rate.arsPerUsd) : applyPromotion(v.monthlyPriceUsd, rt.promotion?.discountPercent);
+            return { id: v.id, label: v.label, priceUsd: usd, arsRounded: arsNative != null ? roundArs(arsNative) : usdToArsRounded(usd, rate.arsPerUsd) };
+          }),
+        }
+      : {}),
     state: typeAvailabilityState(rt.profile_availability?.status),
     staleBlocked: isStaleBlocked(typeAvailabilityState(rt.profile_availability?.status), !!rt.profile_availability?.hidden_from_search_at),
     // Por género solo si el tipo se ofrece en más de uno (con uno solo, el género ya figura en la línea del tipo).
@@ -593,6 +608,8 @@ export async function FichaView({
                     waitlistTypeIds={mode === "student" ? waitlistTypeIds : []}
                     mode={cardsMode}
                     slug={slug}
+                    residenceName={residence.name}
+                    zone={(residence.public_area as string | null)?.trim() || null}
                     rateNotice={rateNotice}
                   />
                 ) : (
@@ -767,6 +784,9 @@ export async function FichaView({
                       depositMode: conditions.depositMode,
                       enrollmentDiscountPercent: conditions.enrollmentDiscountPercent,
                       enrollmentDiscountUntil: conditions.enrollmentDiscountUntil,
+                      enrollmentByMonthReady: conditions.enrollmentByMonthReady,
+                      enrollmentPercentByMonth: conditions.enrollmentPercentByMonth,
+                      minimumStayByMonth: conditions.minimumStayByMonth,
                       emptyMonthChargePercent: conditions.emptyMonthChargePercent,
                       initialPayment: conditions.initialPayment,
                     }}
@@ -793,7 +813,17 @@ export async function FichaView({
                           }
                         : null
                     }
-                    roomTypes={roomTypes.map((rt) => ({ ...rt, promotion_percent: rt.promotion?.discountPercent ?? null, vacancy: rt.vacancy }))}
+                    roomTypes={roomTypes.map((rt) => ({
+                      ...rt,
+                      promotion_percent: rt.promotion?.discountPercent ?? null,
+                      vacancy: rt.vacancy,
+                      // DR94 (P5): precio de lista de cada variante en USD (en pesos, con el dólar del día, igual que el servidor).
+                      rate_variants: (rt.variants ?? []).map((v) => ({
+                        id: v.id,
+                        label: v.label,
+                        listUsd: rateIsArs && v.monthlyPriceArs != null ? arsToUsdExact(v.monthlyPriceArs, rate.arsPerUsd) : v.monthlyPriceUsd,
+                      })),
+                    }))}
                     conditions={{
                       minimumStayMonths: conditions.minimumStayMonths,
                       enrollmentFeeMode: conditions.enrollmentFeeMode,
@@ -803,6 +833,9 @@ export async function FichaView({
                       depositMode: conditions.depositMode,
                       enrollmentDiscountPercent: conditions.enrollmentDiscountPercent,
                       enrollmentDiscountUntil: conditions.enrollmentDiscountUntil,
+                      enrollmentByMonthReady: conditions.enrollmentByMonthReady,
+                      enrollmentPercentByMonth: conditions.enrollmentPercentByMonth,
+                      minimumStayByMonth: conditions.minimumStayByMonth,
                       emptyMonthChargePercent: conditions.emptyMonthChargePercent,
                       initialPayment: conditions.initialPayment,
                     }}

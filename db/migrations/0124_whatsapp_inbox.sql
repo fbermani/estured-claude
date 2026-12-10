@@ -1,4 +1,4 @@
--- 0123: bandeja de WhatsApp en el panel admin. Conversaciones y mensajes entrantes/salientes.
+-- 0124: bandeja de WhatsApp en el panel admin. Conversaciones y mensajes entrantes/salientes.
 -- Solo service role: RLS sin policies y sin permisos para anon ni authenticated (igual que 0120).
 
 begin;

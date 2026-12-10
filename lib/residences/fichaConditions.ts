@@ -1,3 +1,4 @@
+import { enrollmentSeasonSummary, minimumStaySeasonSummary } from "@/lib/tarifas/rules";
 import { describeEnrollmentFee } from "@/lib/residences/enrollmentFee";
 import { EMPTY_MONTH_IDEA, EMPTY_MONTH_RULES } from "@/lib/residences/emptyMonthCopy";
 import { formatUsd } from "@/lib/mock/exchange";
@@ -40,6 +41,10 @@ export type FichaConditionsInput = {
   depositMode?: DepositMode | null;
   enrollmentDiscountPercent?: number | null;
   enrollmentDiscountUntil?: string | null;
+  /** DR94 (migración 0126): con `true` manda la grilla de matrícula por mes y el descuento viejo se ignora. */
+  enrollmentByMonthReady?: boolean;
+  enrollmentPercentByMonth?: number[] | null;
+  minimumStayByMonth?: (number | null)[] | null;
 };
 
 export type ConditionItem = {
@@ -140,11 +145,17 @@ export function buildConditionItems(input: FichaConditionsInput, today: string =
 
   // `enrollment_fee_mode = null` es "no cobra matrícula" (DF4). Un dato inconsistente (`unknown`) omite la fila.
   const enrollment = describeEnrollmentFee(input);
-  const frequencyNote = input.enrollmentFeeFrequency === "annual" ? "anual" : "única vez";
+  // DR93 (f), P10: la matrícula es anual (se paga al ingresar y al renovar por un año más), también con `enrollment_fee_frequency = 'once'`.
+  const frequencyNote = "anual";
+  const annualNote = " Se paga al ingresar y al renovar por un año más.";
   // DR18 t3: descuento de matrícula vigente (con fecha de fin si la hay). Solo texto: el monto final lo calcula el desglose de la solicitud.
-  const discountPercent = input.enrollmentDiscountPercent ?? 0;
+  // DR94 (d): con la grilla por mes, el texto dice qué meses de ingreso pagan menos; el descuento viejo deja de regir.
+  const seasonSummary = input.enrollmentByMonthReady ? enrollmentSeasonSummary(input.enrollmentPercentByMonth) : null;
+  const discountPercent = input.enrollmentByMonthReady ? 0 : (input.enrollmentDiscountPercent ?? 0);
   const discountActive = discountPercent > 0 && isWithinWindow({ endsOn: input.enrollmentDiscountUntil ?? null }, today);
-  const discountNote = discountActive
+  const discountNote = seasonSummary
+    ? ` Según el mes en que entrás: ${seasonSummary}.`
+    : discountActive
     ? ` ${discountPercent >= 100 ? "Hoy está bonificada (sin costo)" : `Hoy tiene ${discountPercent}% de descuento`}${
         input.enrollmentDiscountUntil ? ` hasta el ${formatDateOnly(input.enrollmentDiscountUntil)}` : ""
       }.`
@@ -165,7 +176,7 @@ export function buildConditionItems(input: FichaConditionsInput, today: string =
       label: "Matrícula",
       value: "1 mes de renta",
       valueNote: frequencyNote,
-      help: `Cargo administrativo de ingreso, igual a un mes del tipo que elijas.${discountNote}`,
+      help: `Cargo administrativo, igual a un mes del tipo que elijas.${annualNote}${discountNote}`,
       arsFromUsd: null,
     });
   } else if (enrollment.kind === "fixed") {
@@ -175,7 +186,7 @@ export function buildConditionItems(input: FichaConditionsInput, today: string =
       label: "Matrícula",
       value: formatUsd(enrollment.usd),
       valueNote: frequencyNote,
-      help: `Cargo administrativo de ingreso.${discountNote}`,
+      help: `Cargo administrativo.${annualNote}${discountNote}`,
       arsFromUsd: enrollment.usd,
     });
   }
@@ -186,7 +197,13 @@ export function buildConditionItems(input: FichaConditionsInput, today: string =
       icon: "event_available",
       label: "Estadía mínima",
       value: monthsLabel(input.minimumStayMonths),
-      help: "Podés pedir una estadía más larga en la solicitud.",
+      help: (() => {
+        // DR94 (f): mínimos propios de algunos meses de ingreso (siempre menores al general).
+        const season = minimumStaySeasonSummary(input.minimumStayMonths, input.minimumStayByMonth);
+        return season
+          ? `Si entrás en ${season}. Podés pedir una estadía más larga en la solicitud.`
+          : "Podés pedir una estadía más larga en la solicitud.";
+      })(),
       arsFromUsd: null,
     });
   }

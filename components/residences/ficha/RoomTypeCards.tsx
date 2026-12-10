@@ -6,9 +6,16 @@ import { typeAvailabilityMode } from "@/lib/availability/typeAvailability";
 import type { FichaRoomType } from "@/components/residences/ficha/types";
 
 /**
+ * `form` de los radios controlados que no pertenecen a ningún formulario: no existe un form con este id. React resetea el `<form>` tras
+ * cada server action y desmarca los radios que viven adentro, aunque el estado siga igual; sin dueño, quedan como los dejó la persona.
+ */
+export const DETACHED_RADIO_FORM = "radios-sin-formulario";
+
+/**
  * Tipos de habitación como tarjetas de radio (panel de solicitud de la ficha): nombre, precio mensual (con la promo ya
- * aplicada, si hay) y el estado oficial de disponibilidad (`StatusTag`, sin cambiar su copy). Los radios llevan el
- * `name` nativo para que el valor viaje en el `<form>`. Elegir un tipo es el mismo estado que «Elegir» en la tabla.
+ * aplicada, si hay) y el estado oficial de disponibilidad (`StatusTag`, sin cambiar su copy). Los radios quedan fuera del
+ * `<form>` (`DETACHED_RADIO_FORM`): quien los use manda el valor en un campo oculto controlado. Elegir un tipo es el mismo estado que
+ * «Elegir» en la tabla.
  */
 export function RoomTypeCards({
   types,
@@ -21,7 +28,7 @@ export function RoomTypeCards({
   types: FichaRoomType[];
   value: string;
   onChange: (id: string) => void;
-  /** `name` del radio; omitido = no participa de ningún formulario (panel del visitante sin sesión). */
+  /** `name` que agrupa los radios (teclado); el valor no viaja en el formulario. */
   name?: string;
   error?: string | null;
   errorId?: string;
@@ -43,6 +50,7 @@ export function RoomTypeCards({
               <input
                 type="radio"
                 name={name}
+                form={DETACHED_RADIO_FORM}
                 value={rt.id}
                 checked={selected}
                 onChange={() => onChange(rt.id)}

@@ -132,8 +132,9 @@ export async function createStudentAccount(
     }
 
     if (input.invitation) {
-      // Cuentas conectadas (DR43.2): el vínculo queda PENDIENTE de aprobación del estudiante, igual que el registro familiar de siempre.
-      // El familiar no da consentimientos por el estudiante y no aprueba nada por él.
+      // Cuentas conectadas (DR43.2, ajustado en DR95): quien crea su cuenta con el link de su familiar ya aceptó la conexión (el link llegó
+      // a SU mail y la pantalla se lo dice), así que el vínculo nace activo, también para un menor. Sin panel abierto no hay nada que
+      // aprobar a mano. El familiar no da consentimientos por el estudiante.
       const { data: member, error: memberError } = await admin
         .from("family_members")
         .select("id")
@@ -143,8 +144,9 @@ export async function createStudentAccount(
       const { error: linkError } = await admin.from("family_links").insert({
         student_profile_id: profile.id,
         family_member_id: member.id,
-        status: "pending_student_approval",
+        status: "active",
         requested_by_user_id: input.invitation.inviterUserId,
+        approved_at: new Date().toISOString(),
       });
       if (linkError) throw linkError;
 

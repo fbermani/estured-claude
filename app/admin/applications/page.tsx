@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/dates/format";
 import { formatShortName } from "@/lib/format/shortName";
 import type { Metadata } from "next";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
+import { withVariantNames } from "@/lib/tarifas/requestVariants";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { ScrollTable } from "@/components/ui/ScrollTable";
@@ -49,7 +50,8 @@ export default async function AdminApplicationsPage({ searchParams }: { searchPa
         .limit(200)
     : { data: [], error: null };
   if (error) console.error("[admin/applications] query failed:", error);
-  const applications = (data as unknown as ApplicationRow[]) ?? [];
+  const loaded = (data as unknown as ApplicationRow[]) ?? [];
+  const applications = admin ? await withVariantNames(admin, loaded) : loaded;
   // H01: estado visible = solicitud + reserva asociada (la reserva manda).
   const reservationInfoByAppId = admin
     ? await loadReservationInfoByApplication(

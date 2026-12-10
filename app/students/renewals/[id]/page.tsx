@@ -10,7 +10,6 @@ import { formatUsd, formatArs, roundArs } from "@/lib/mock/exchange";
 import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
 import { RespondOfferForm } from "@/app/students/renewals/[id]/RespondOfferForm";
 import { RenewalFeePaymentForm } from "@/app/students/renewals/[id]/RenewalFeePaymentForm";
-import { RenewalResidencePaymentCard } from "@/app/students/renewals/[id]/RenewalResidencePaymentCard";
 import { RenewalFeeMethods } from "@/app/students/renewals/[id]/RenewalFeeMethods";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { loadRenewalPaymentView } from "@/lib/renewals/loadRenewalPaymentView";
@@ -34,7 +33,8 @@ const STATUS_COPY: Record<string, { label: string; tone: "amber" | "sage" | "neu
   rejected_by_student: { label: "Rechazaste esta oferta", tone: "neutral" },
   expired: { label: "Oferta vencida", tone: "danger" },
   expired_no_student_payment: { label: "Renovación vencida — fee sin pagar", tone: "danger" },
-  residence_payment_pending: { label: "Pagá a la residencia", tone: "amber" },
+  // Solo ofertas aceptadas antes de DR93 (e): terminan con el flujo anterior (la residencia confirma el pago).
+  residence_payment_pending: { label: "Esperando confirmación de la residencia", tone: "amber" },
   estured_fee_pending: { label: "Pagá el fee EstuRed", tone: "amber" },
   confirmed: { label: "Renovación confirmada", tone: "sage" },
   receipt_issued: { label: "Renovación confirmada", tone: "sage" },
@@ -73,8 +73,8 @@ export default async function StudentRenewalOfferDetailPage({
   const badge = STATUS_COPY[offer.status] ?? { label: offer.status, tone: "neutral" as const };
   const canRespond = offer.status === "sent" || offer.status === "viewed";
   const withinDeadline = new Date(offer.acceptance_deadline_at) > new Date();
-  // DR93 (d): datos de cobro (residencia o EstuRed) solo con service role y tras comprobar en la base que es el estudiante de la oferta.
-  const admin = offer.status === "residence_payment_pending" || offer.status === "estured_fee_pending" ? getSupabaseAdmin() : null;
+  // DR93 (e): datos para pagar el fee EstuRed, solo con service role y tras comprobar en la base que es el estudiante de la oferta.
+  const admin = offer.status === "estured_fee_pending" ? getSupabaseAdmin() : null;
   const paymentView = admin ? await loadRenewalPaymentView(admin, { userId: sessionUser.id, renewalOfferId: offer.id }) : null;
 
   return (
@@ -118,6 +118,9 @@ export default async function StudentRenewalOfferDetailPage({
               <dd className="font-medium text-ink">{formatUsd(Number(offer.deposit_usd))}</dd>
             </div>
           )}
+          <p className="col-span-2 text-xs text-ink-faint">
+            La renta y la matrícula se pagan directo a la residencia, como venís haciendo. Por EstuRed solo se paga el fee.
+          </p>
           <div>
             <dt className="text-ink-faint">Política de ajustes</dt>
             <dd className="font-medium text-ink">{ADJUSTMENT_LABEL[offer.adjustment_policy] ?? offer.adjustment_policy}</dd>
@@ -145,7 +148,9 @@ export default async function StudentRenewalOfferDetailPage({
         )}
 
         {offer.status === "residence_payment_pending" && (
-          <RenewalResidencePaymentCard offerId={offer.id} view={paymentView?.residence ?? null} />
+          <p className="mt-4 rounded-field bg-sand-100 px-4 py-3 text-sm text-ink-faint">
+            La residencia tiene que confirmar tu pago. Después sigue el fee de EstuRed.
+          </p>
         )}
 
         {offer.status === "estured_fee_pending" && paymentView?.feeMethods && (

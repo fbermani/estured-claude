@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { BackBar } from "@/components/layout/BackBar";
 import { getSessionUser, hasAnyRole, roleHome } from "@/lib/auth/session";
@@ -5,6 +6,9 @@ import { ADMIN_MFA_PATH, isAdminMfaSatisfied } from "@/lib/auth/adminMfa";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { cmd } from "@/components/admin/ui/tokens";
 import { SkipLink } from "@/components/ui/SkipLink";
+
+/** Áreas privadas por rol: nunca se indexan. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Panel admin (docs/09, docs/11 §7.4). Solo admin/superadmin.

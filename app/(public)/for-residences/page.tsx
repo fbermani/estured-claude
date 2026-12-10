@@ -5,7 +5,7 @@ import { ResidencesLanding } from "@/components/marketing/ResidencesLanding";
 export const metadata: Metadata = pageMetadata({
   title: "Publicá tu residencia estudiantil",
   description:
-    "Menos mensajes repetidos y mejor gestión: solicitudes completas, lista de espera y sin comisión sobre tu tarifa.",
+    "Menos mensajes repetidos y mejor gestión: recibí solicitudes completas, administrá tu lista de espera y publicá tu residencia sin comisión sobre tu tarifa.",
   path: "/for-residences",
 });
 

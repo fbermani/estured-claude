@@ -8,7 +8,9 @@ import { createApplicationFromRoomType } from "@/lib/applications/createRequestF
 import { loadRequestableRoomType } from "@/lib/availability/loadRequestableRoomType";
 import { checkReservationWindowOverlap } from "@/lib/students/reservationWindow";
 import { validateMovingNote } from "@/lib/stayChange/validate";
-import { MAX_APPLICATION_TEXT, checkTextMax, isIsoDate, parseDurationMonths } from "@/lib/applications/inputLimits";
+import { MAX_APPLICATION_TEXT, checkTextMax, parseDurationMonths, startDateError } from "@/lib/applications/inputLimits";
+import { todayIso } from "@/lib/applications/reservationMoney";
+import { resolveApplicationContact } from "@/lib/applications/resolveApplicationContact";
 import { notifyGuardianRegulationPending } from "@/lib/regulations/notifyGuardian";
 import { loadReservationCollectionOffer } from "@/lib/residences/offeredPaymentMethodsDb";
 import { resolvePreferredPaymentMethod } from "@/lib/residences/offeredPaymentMethods";
@@ -44,7 +46,8 @@ export async function createApplicationRequest(
     : academicObjectiveChoice;
 
   if (!desiredStartDate) return { status: "error", message: "Elegí una fecha de ingreso estimada." };
-  if (!isIsoDate(desiredStartDate)) return { status: "error", message: "La fecha de ingreso no es válida." };
+  const dateError = startDateError(desiredStartDate, todayIso());
+  if (dateError) return { status: "error", message: dateError };
   if (durationMonths < 1 || durationMonths > 24)
     return { status: "error", message: "La duración debe ser entre 1 y 24 meses." };
   if (!academicObjectiveChoice)
@@ -70,32 +73,12 @@ export async function createApplicationRequest(
 
   // Docs/06 §5.1: teléfono del destinatario del contacto es obligatorio.
   // Docs/00 §17.3: si es menor, el contacto va siempre al familiar.
-  let contactTarget: "student" | "family_member" = "student";
-  let familyLinkId: string | null = null;
-
-  if (studentProfile.is_minor) {
-    const { data: link } = await admin
-      .from("family_links")
-      .select("id, family_members(phone)")
-      .eq("student_profile_id", studentProfile.id)
-      .eq("status", "active")
-      .maybeSingle();
-    const familyMember = link?.family_members as unknown as { phone: string | null } | null;
-    if (!link || !familyMember?.phone) {
-      return {
-        status: "error",
-        message:
-          "Sos menor de edad: necesitás un familiar vinculado con teléfono cargado para poder enviar tu solicitud de reserva.",
-      };
-    }
-    contactTarget = "family_member";
-    familyLinkId = link.id;
-  } else {
-    const { data: appUser } = await admin.from("users").select("phone").eq("id", sessionUser.id).single();
-    if (!appUser?.phone) {
-      return { status: "error", message: "Necesitás tener un teléfono cargado para poder enviar tu solicitud de reserva." };
-    }
-  }
+  const contact = await resolveApplicationContact(admin, {
+    studentProfileId: studentProfile.id,
+    isMinor: studentProfile.is_minor === true,
+    studentUserId: sessionUser.id,
+  });
+  if (!contact.ok) return { status: "error", message: contact.error };
 
   // Máximo 2 solicitudes activas (docs/00 §9).
   const { count: activeCount } = await admin
@@ -142,7 +125,11 @@ export async function createApplicationRequest(
   const preferred = resolvePreferredPaymentMethod(formData.get("preferred_payment_method"), collection.offer);
   if (!preferred.ok) return { status: "error", message: preferred.error };
 
-  const requestable = await loadRequestableRoomType(admin, residenceId, roomTypeId);
+  // DR94 (P5): si el tipo tiene variantes de tarifa, el estudiante elige una («Elegí tu cama»); el servidor la valida y toma su precio.
+  const requestable = await loadRequestableRoomType(admin, residenceId, roomTypeId, {
+    rateVariantId: String(formData.get("rate_variant_id") ?? "") || null,
+    requireVariantChoice: true,
+  });
   if (!requestable.ok) {
     return { status: "error", message: requestable.error };
   }
@@ -156,14 +143,15 @@ export async function createApplicationRequest(
     durationMonths,
     academicObjective,
     initiatedBy: "student",
-    contactTarget,
-    familyLinkId,
+    contactTarget: contact.contactTarget,
+    familyLinkId: contact.familyLinkId,
     familyProposalId: null,
     createdByUserId: sessionUser.id,
     actorRole: "student",
     stayChangeIntentId: overlap.stayChangeIntentId,
     movingContextNote: movingNote.value,
     preferredPaymentMethod: preferred.value,
+    rateVariant: requestable.roomType.variant,
     // DR14: nace marcada como pendiente de aceptación (la residencia no puede avanzarla) y se levanta al registrar la aceptación.
     regulationPending: regulation.regulation.versionId !== null,
   });

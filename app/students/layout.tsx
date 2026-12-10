@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser, hasAnyRole, roleHome } from "@/lib/auth/session";
 import { getSupabaseServer } from "@/lib/supabase/server";
@@ -9,6 +10,9 @@ import { InstallBanner } from "@/components/install/InstallBanner";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { type MinorHold, loadMinorHold, loadPendingGuardianConsents, minorHoldMessage } from "@/lib/students/minorHold";
 import { GuardianConsentCard } from "@/app/students/GuardianConsentCard";
+
+/** Áreas privadas por rol: nunca se indexan. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Área estudiante/familiar (docs/11 §7.2). El middleware ya exige

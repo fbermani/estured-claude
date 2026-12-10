@@ -2417,17 +2417,66 @@ Plan 2026-12-09, etapa 4 (P1, P2). Modifica DR89 en «Renovaciones … se mantie
 | DR93 (a) | Se mantiene la oferta: la residencia responde con la tarifa vigente o ajustada y el estudiante la acepta (P1). Sin estados nuevos. | decisión del dueño |
 | DR93 (b) | Matrícula en renovación: una por año de estadía. Corresponde cuando la renovación entra en un año nuevo (mes 13, 25…). Siempre al 100 % y solo si la residencia cobra matrícula (P2). | decisión del dueño |
 | DR93 (c) | El modal «Iniciar renovación» muestra la tarifa en la moneda de la residencia (en pesos con «≈ USD», DR89), los medios de pago (solo nombre y logo), el total estimado (renta × meses + matrícula si corresponde) y el fee EstuRed con la fórmula de siempre. | decisión del dueño |
-| DR93 (d) | Al aceptar la oferta se usa el mismo medio de pago de la reserva inicial. El estudiante ve sus datos, informa el pago («Ya pagué»), la residencia confirma y sigue el fee EstuRed como hoy. | decisión del dueño |
+| ~~DR93 (d)~~ | ~~Al aceptar la oferta se usa el mismo medio de pago de la reserva inicial. El estudiante ve sus datos, informa el pago («Ya pagué»), la residencia confirma y sigue el fee EstuRed como hoy.~~ Reemplazada por DR93 (e). | decisión del dueño |
+| DR93 (e) | P9 (2026-12-09): en las renovaciones NO hay pago a la residencia por la plataforma; el estudiante le paga en persona, por fuera. Al aceptar, la oferta pasa directo a `estured_fee_pending`: datos del fee, el estudiante informa el pago, el admin confirma, se extiende la estadía y se emite el comprobante. Renta y matrícula se muestran solo como estimación: «Se pagan directo a la residencia, como venís haciendo». Las ofertas ya en `residence_payment_pending` terminan con el flujo anterior. | decisión del dueño |
+| DR93 (f) | P10 (2026-12-09): la ficha llama a la matrícula «matrícula anual»: se paga al ingresar y al renovar por un año más. | decisión del dueño |
 
 **Supuestos reversibles (para revisión del dueño):**
 
 - **Meses acumulados.** Duración inicial de la reserva + duración de las renovaciones confirmadas. Se asume estadía continua; no se calcula por fechas.
 - **Renovación que cruza dos años.** Una renovación de 24 meses que entra en dos años nuevos suma dos matrículas.
-- **Frecuencia «única vez».** P2 vale aunque la residencia haya marcado la matrícula como «única vez» (`enrollment_fee_frequency = 'once'`). Queda pendiente alinear el texto de la ficha («única vez»).
+- **Frecuencia «única vez».** P2 vale aunque la residencia haya marcado la matrícula como «única vez» (`enrollment_fee_frequency = 'once'`). Por DR93 (f) la ficha dice «matrícula anual» en ambos casos; la columna se conserva.
 - **Monto.** La matrícula de renovación es la de lista de hoy (1 mes de tarifa o el valor fijo), sin el descuento de la reserva inicial.
-- **Monto a pagar a la residencia.** No se fija un monto esperado: la pantalla muestra la tarifa y la matrícula de la oferta. Pendiente definir si se paga el primer mes, el período completo u otro monto.
-- **Medio de pago.** Si el medio de la reserva inicial ya no tiene datos aprobados, o la reserva se coordinó por contacto directo, la residencia se comunica con el estudiante para coordinar el pago (como el contacto directo de DR63).
 - **Oferta en USD.** La oferta se sigue cargando y guardando en USD. Mostrarla en pesos para residencias en ARS queda pendiente.
 
-**Migración:** ninguna (reusa `external_residence_payments`: `chosen_method`, `instructions_snapshot`, `student_reported_paid_at`).
+**Migración:** ninguna. Desde DR93 (e) las renovaciones no crean `external_residence_payments`.
 **Estado:** en implementación (2026-12-09).
+
+
+## DR94 — Módulo «Tarifas»: variantes, matrícula y estadía mínima por mes de ingreso (decisión del dueño, 2026-12-09)
+
+Plan 2026-12-09, etapa 5 (P4, P5, P6, P8, P11). Diseño: `design-proposals/tarifas/SPEC.md`. Modifica DR18 t3 (descuento de matrícula) y `docs/09` §8. Protocolo `docs/13` §5.
+
+| # | Decisión | Origen |
+|---|---|---|
+| DR94 (a) | Pantalla nueva `/residence/[id]/tarifas`: precios y variantes, promociones (se mudan desde Configuración), matrícula por mes de ingreso y estadía mínima por mes de ingreso. Entra el dueño siempre; el staff con `profile.edit` (P8). | decisión del dueño |
+| DR94 (b) | Variantes de tarifa dentro de un tipo (ej. cama de arriba / de abajo): 0 o entre 2 y 4 por tipo. Son un concepto de precio, no de cama. El precio del tipo pasa a ser el «desde» (la variante más barata) y lo sincroniza el servidor. | decisión del dueño (P4, P5) |
+| DR94 (c) | El estudiante elige la variante al enviar su solicitud de reserva. La variante y su precio quedan congelados en la solicitud. | decisión del dueño (P5) |
+| DR94 (d) | Matrícula según el mes de ingreso: un porcentaje (0–100 %) por mes, sobre la matrícula de lista. Se calcula con el mes de la fecha de ingreso de la solicitud, no con el día de envío. Reemplaza el descuento de matrícula de DR18 t3 (`enrollment_discount_percent`/`until`). | decisión del dueño |
+| DR94 (e) | Con matrícula «1 mes de renta», la base es el precio de lista de la variante elegida (sin promoción). La base (1 mes o monto fijo) sigue en Configuración. | decisión del dueño (P11) |
+| DR94 (f) | Estadía mínima según el mes de ingreso: cada mes puede pedir un mínimo propio, solo igual o menor al general. El mínimo general sigue en Configuración y sigue pasando por revisión (`docs/09` §8.1). | decisión del dueño (P11) |
+| DR94 (g) | Todo lo del módulo se publica al guardar, sin aprobación del admin, y se audita en `tariff_change_logs`. Una variación de precio mayor al 15 % genera la alerta de siempre (`docs/09` §8.2). | decisión del dueño (P6) |
+| DR94 (h) | Promociones: siguen por tipo de habitación (no por variante) y valen para todas sus variantes. | decisión del dueño (P11) |
+| DR94 (i) | Si la fecha de ingreso cambia en una propuesta de ajuste aceptada (legacy DR87), la matrícula y el mínimo se recalculan con el mes nuevo y las reglas del día, salvo que la propuesta haya fijado la matrícula. | decisión del dueño (P11) |
+| DR94 (j) | Renovaciones: la matrícula sigue siempre al 100 % (DR93 b). Los mínimos por mes no aplican. | decisión del dueño (P2) |
+| DR94 (k) | Las solicitudes ya enviadas conservan sus condiciones: nada del módulo las recalcula. | regla del proyecto |
+
+**Supuestos reversibles (para revisión del dueño):**
+
+- **Migración del descuento vigente.** Sin fecha de fin: todos los meses pasan a 100 − %. Con fecha de fin: los meses de ingreso desde el mes actual hasta el mes de esa fecha (como máximo 12) pasan a 100 − %; el resto queda al 100 %. Un descuento vencido no se migra. La grilla no tiene año: esos meses quedan así hasta que la residencia los cambie.
+- **Columnas viejas.** `enrollment_discount_percent`/`until` no se borran. Con la migración 0126 aplicada se ignoran; sin ella (producción antes de aplicarla) siguen rigiendo.
+- **Propuesta del familiar y lista de espera.** No tienen paso de elección de variante: toman la variante más barata (el «desde») y la registran en la solicitud.
+- **Tipo con variantes en Configuración.** El precio del tipo queda en solo lectura; se edita en «Tarifas».
+- **Snapshot.** Se suma `minimum_stay_applied`: el mínimo que rigió para esa solicitud. La matrícula por mes reusa `enrollment_fee_list_usd` y `enrollment_fee_discount_percent` (= 100 − % del mes).
+- **Matrícula anual (P10).** Se retira «Única vez» de Configuración. Al guardar, `enrollment_fee_frequency` queda en `annual`. La columna no se borra y las filas viejas en `once` se leen como anuales.
+- **Cambio de moneda.** Al pasar la residencia de dólares a pesos (o al revés), sus variantes se convierten con el dólar del día. No cuenta como cambio de tarifa: no genera alerta del 15 %.
+- **Nombre repetido.** Una variante quitada y vuelta a sumar con el mismo nombre en el mismo guardado conserva su id.
+- **Aviso «Quiero cambiar».** El texto de salida anticipada usa el mínimo congelado en la reserva (`minimum_stay_applied`); sin ese dato, el general.
+- **Quién ve la variante.** Residencia, estudiante y admin la ven junto al tipo en la solicitud («Doble, Cama de abajo»).
+- **Camas por variante.** Fase 2 (P11): hoy la disponibilidad sigue siendo por tipo.
+
+**Migración:** `db/migrations/0126_tarifas.sql`.
+**Estado:** implementado sin verificar en pantalla (2026-12-10). Pendiente: la renovación cotiza con la tarifa del tipo, no con la variante que ocupa el residente.
+
+## DR95 — Preapertura: vínculo familiar sin fricción, WhatsApp y recordatorios (2026-12-10)
+
+Pedido del dueño. Supuestos reversibles (`docs/13` §4) donde no hubo regla.
+
+- **(a) Vínculo automático para el mayor invitado.** Un estudiante mayor de 18 que crea su cuenta con el link de su familiar queda vinculado de inmediato (`family_links.status = active`, `approved_at`). El link llegó a su mail, no se puede cambiar el mail y la pantalla avisa «queda conectada con la de tu familiar». Ajusta DR43.2 (que pedía aprobación) y deja sin efecto, para este caso, el requisito de mail verificado del familiar (DR32). Vale también para el menor (decisión del dueño, 2026-12-10: sin panel abierto no hay nada que aprobar a mano; **al abrir el panel conviene revisar** que el familiar verifique su mail antes de acciones sensibles, DR32/DR65 e). El mayor puede desvincular desde su panel. Los vínculos ya pendientes se activan con `0128_activar_vinculos_preapertura.sql`.
+- **(b) WhatsApp del hijo/a.** Campo opcional en el registro familiar. No se guarda en la base: queda en una cookie del navegador del familiar y arma el botón «Avisale por WhatsApp» hacia ese número (`wa.me`). EstuRed no escribe al número de un tercero: Meta exige el permiso de quien recibe.
+- **(c) Recordatorio de invitaciones pendientes.** Botón del superadmin en Preapertura → Familiares. Mail con link nuevo (el anterior deja de valer). Máximo 2 por invitación, primero a las 24 h del alta y luego cada 48 h. Excluye cuentas de prueba. Por WhatsApp: pendiente de una plantilla aprobada por Meta.
+- **(d) Origen de cada conversación de WhatsApp.** Se deduce del primer mensaje: con cuenta = «Registro»; sin cuenta, por la referencia del texto prellenado (`ref. fundadoras`, `ref. web`, `ref. instagram`). Visible como etiqueta en `/admin/whatsapp`.
+- **(e) Botón «Escribinos por WhatsApp»** (+54 9 11 6213-0940) en `/fundadoras` y `/for-residences`. Los mensajes entran a la bandeja del panel.
+- **(f) Avisos al admin por mensaje entrante** cada 10 min por conversación (antes 1 h), con el origen en el texto. La tarjeta «Activar avisos» también aparece en la bandeja.
+
+**Migraciones:** `0127_whatsapp_source.sql` y `0128_activar_vinculos_preapertura.sql`.

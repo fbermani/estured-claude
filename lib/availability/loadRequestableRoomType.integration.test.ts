@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { deleteResidenceCascade } from "@/lib/testing/deleteResidenceCascade";
 import { loadRequestableRoomType } from "@/lib/availability/loadRequestableRoomType";
+import { convertVariantsCurrency, loadActiveVariants } from "@/lib/tarifas/variantsDb";
 
 /**
  * DR69: puerta única de «¿este tipo admite una solicitud nueva?» para la solicitud del estudiante, la propuesta del
@@ -70,7 +71,7 @@ describe.skipIf(!hasCreds)("loadRequestableRoomType (integración, DR69)", () =>
 
   it("entre los días 30 y 45 admite la solicitud y devuelve el tipo", async () => {
     const result = await loadRequestableRoomType(admin, residenceId, ids.visible);
-    expect(result).toEqual({ ok: true, roomType: { id: ids.visible, monthlyPriceUsd: 200, nativeMonthlyPriceArs: null } });
+    expect(result).toEqual({ ok: true, roomType: { id: ids.visible, monthlyPriceUsd: 200, nativeMonthlyPriceArs: null, variant: null } });
   });
 
   it("un tipo disponible se admite", async () => {
@@ -88,6 +89,46 @@ describe.skipIf(!hasCreds)("loadRequestableRoomType (integración, DR69)", () =>
     expect(await loadRequestableRoomType(admin, residenceId, "00000000-0000-0000-0000-000000000000")).toEqual({
       ok: false,
       error: "Ese tipo de habitación ya no está disponible.",
+    });
+  });
+
+  describe("con variantes de tarifa (DR94)", () => {
+    const variant: Record<"arriba" | "abajo", string> = { arriba: "", abajo: "" };
+    beforeAll(async () => {
+      for (const [key, label, usd, sort] of [["abajo", "Cama de abajo", 220, 0], ["arriba", "Cama de arriba", 200, 1]] as const) {
+        const { data, error } = await admin
+          .from("room_type_rate_variants")
+          .insert({ residence_id: residenceId, room_type_id: ids.disponible, label, monthly_price_usd: usd, sort_order: sort })
+          .select("id")
+          .single();
+        if (error) throw new Error(error.message);
+        variant[key] = data.id as string;
+      }
+    });
+
+    it("el estudiante tiene que elegir y paga el precio de su variante", async () => {
+      const without = await loadRequestableRoomType(admin, residenceId, ids.disponible, { requireVariantChoice: true });
+      expect(without).toEqual({ ok: false, error: "Elegí tu cama antes de enviar la solicitud." });
+      const chosen = await loadRequestableRoomType(admin, residenceId, ids.disponible, { requireVariantChoice: true, rateVariantId: variant.abajo });
+      expect(chosen).toMatchObject({ ok: true, roomType: { monthlyPriceUsd: 220, variant: { id: variant.abajo, label: "Cama de abajo" } } });
+    });
+
+    it("sin elección obligatoria toma la más barata y rechaza una variante ajena al tipo", async () => {
+      const cheapest = await loadRequestableRoomType(admin, residenceId, ids.disponible);
+      expect(cheapest).toMatchObject({ ok: true, roomType: { monthlyPriceUsd: 200, variant: { id: variant.arriba } } });
+      const foreign = await loadRequestableRoomType(admin, residenceId, ids.disponible, { rateVariantId: ids.visible });
+      expect(foreign).toEqual({ ok: false, error: "Esa opción de cama ya no está. Elegí otra." });
+    });
+
+    it("al cambiar la moneda convierte las variantes y el «desde» del tipo, ida y vuelta", async () => {
+      expect(await convertVariantsCurrency(admin, residenceId, "ARS", 1500)).toEqual({ ok: true });
+      const ars = (await loadActiveVariants(admin, residenceId)).byType[ids.disponible];
+      expect(ars.map((v) => v.monthlyPriceArs)).toEqual([330000, 300000]);
+      expect(await convertVariantsCurrency(admin, residenceId, "USD", 1500)).toEqual({ ok: true });
+      const usd = (await loadActiveVariants(admin, residenceId)).byType[ids.disponible];
+      expect(usd.map((v) => [v.monthlyPriceUsd, v.monthlyPriceArs])).toEqual([[220, null], [200, null]]);
+      const { data: type } = await admin.from("room_types").select("monthly_price_usd").eq("id", ids.disponible).single();
+      expect(Number(type!.monthly_price_usd)).toBe(200);
     });
   });
 });

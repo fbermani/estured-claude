@@ -9,6 +9,8 @@ import { COMO } from "./hl/Como";
 import { COSTOS } from "./hl/Costos";
 import { duracion } from "./hl/tiempos";
 import { P4_COMPOS, P4_DURACION } from "./reel/P4";
+import { R1_DURACION, R1Pausa } from "./reel/R1";
+import { R2_DURACION, R2Existe } from "./reel/R2";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -27,6 +29,12 @@ export const RemotionRoot: React.FC = () => (
       <Composition key={id} id={id} component={component} durationInFrames={P4_DURACION} fps={30} width={1080} height={1920} />
     ))}
   </Folder>
+  <Folder name="R1">
+    <Composition id="R1-pausa" component={R1Pausa} durationInFrames={R1_DURACION} fps={30} width={1080} height={1920} />
+  </Folder>
+      <Folder name="R2">
+        <Composition id="R2-existe" component={R2Existe} durationInFrames={R2_DURACION} fps={30} width={1080} height={1920} />
+      </Folder>
   <Folder name="EstuRed">
     <Composition
       id="EstuRed-IG-Post1"

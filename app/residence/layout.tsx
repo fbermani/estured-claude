@@ -1,5 +1,9 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser, hasAnyRole, roleHome } from "@/lib/auth/session";
+
+/** Áreas privadas por rol: nunca se indexan. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * Área residencia (docs/11 §7.3). Rol validado server-side.

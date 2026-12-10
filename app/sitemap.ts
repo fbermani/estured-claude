@@ -6,11 +6,25 @@ import { isListedPath } from "@/lib/seo/listedPaths";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Fecha fija de la última revisión de las páginas estáticas (subirla al cambiar su contenido). Con `new Date()` Google veía
+ * «todo cambió hoy» en cada pedido y terminaba ignorando `lastModified`.
+ */
+const STATIC_LAST_MODIFIED = new Date("2026-12-10T00:00:00Z");
+
+/** `updated_at` / `reviewed_at` de la guía si existen y son fechas válidas; si no, la fecha fija. */
+function guideLastModified(g: { updatedAt?: string; reviewedAt?: string }): Date {
+  for (const v of [g.updatedAt, g.reviewedAt]) {
+    if (!v) continue;
+    const d = new Date(v);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+  return STATIC_LAST_MODIFIED;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // lastModified de las páginas estáticas = momento de la generación (el sitemap es dinámico); mejor dato que ninguno.
-  const now = new Date();
-  const entries: MetadataRoute.Sitemap = ["", "/for-students", "/for-residences", "/search", "/guias", "/nosotros", "/instalar"].filter(isListedPath).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: now }));
-  for (const g of getAllGuides()) entries.push({ url: `${SITE_URL}/guias/${g.slug}`, lastModified: now });
+  const entries: MetadataRoute.Sitemap = ["", "/for-students", "/for-residences", "/search", "/guias", "/nosotros", "/instalar"].filter(isListedPath).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: STATIC_LAST_MODIFIED }));
+  for (const g of getAllGuides()) entries.push({ url: `${SITE_URL}/guias/${g.slug}`, lastModified: guideLastModified(g) });
   try {
     const admin = getSupabaseAdmin();
     if (!admin) return entries;

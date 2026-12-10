@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { residenceAcceptsAge } from "@/lib/residences/age";
 import { isMissingColumnError } from "@/lib/residences/changesRequest";
+import { isTestAuditSlug } from "@/lib/residences/testSlug";
 import { cardPriceFrom } from "@/lib/residences/cardPromotion";
 import { loadPromotionsByResidence } from "@/lib/residences/promotions";
 import { todayIso } from "@/lib/applications/reservationMoney";
@@ -186,6 +187,8 @@ async function loadCatalogResidencesUncached(
       residences = legacy.data as CatalogRow[] | null;
     }
   }
+  // Datos de prueba de auditorías: fuera de toda superficie pública (y del total publicado).
+  if (residences) residences = residences.filter((r) => !isTestAuditSlug(r.slug));
   const total = residences?.length ?? 0;
   if (residences && options.studentAge != null) {
     const age = options.studentAge;

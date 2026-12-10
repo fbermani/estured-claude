@@ -64,7 +64,9 @@ Publicá y fijá en orden inverso: Residencias, Estudiantes, Familias. Supuesto 
 Orden de publicación: P3 → P2 → P1 (fijar) → P11 → P7 → P8 → P10 → P9 → P6 → P12 → P5 → P4.
 - Lo último que se publica queda arriba a la izquierda.
 - La fila 2 cambia con cada posteo nuevo. Solo los fijados son permanentes.
-- Supuesto: todavía no se publicó nada. Si ya salió alguna pieza, ajustá el orden.
+- **Estado (2026-12-02):** P3, P2 y P1 publicados y fijados el 2026-12-01. Falta confirmar que P1 quedó a la izquierda.
+- Siguen, en este orden: P11 → P7 → P8 → P10 → P9 → P6 → P12 → P5 → P4. Hoy listos para subir: P7 y P8. P11 espera el OK definitivo. P4, P5, P6, P9 y P10 son reels y esperan voz, música y render.
+- Si una pieza no está lista, publicá la siguiente que sí lo esté. Solo cambia su lugar en la fila.
 
 | # | Formato | Público | Dolor | Mensaje único | Portada | CTA |
 |---|---|---|---|---|---|---|
@@ -234,7 +236,8 @@ Fuente: guía 01. Visual: plantilla de lista con una captura chica por punto.
 | 12-17 | Avisás desde el panel | K17, toque en avisar | «Cuando se libera, avisás desde tu panel» |
 | 17-22 | Quiero ser fundadora | K19 | «Sumate como residencia fundadora» |
 
-### P11. Carrusel, estudiantes y familias: antes de viajar (7) · estructura propuesta
+### P11. Carrusel, estudiantes y familias: antes de viajar (7) · estructura original
+Guion final: `produccion/P11/guion.md` (2026-12-01). La decisión 3 cambió a «Mirá qué incluye y viajá liviano»; sale la comparación de costos.
 Fuentes: guía 02 (§Planificá), guía 03 (errores 1 y 5) y guía 07. No suma nada que las guías no digan.
 Plantilla crema. Sin capturas: tipografía, íconos lineales y una tabla.
 

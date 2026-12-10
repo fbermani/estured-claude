@@ -3,6 +3,8 @@ title: Cómo acompañar a los estudiantes de hoy y a sus familias desde una resi
 slug: acompanar-estudiantes-familias-desde-residencia
 description: Recomendaciones para administrar residencias estudiantiles, acompañar
   a jóvenes y familias y prevenir conflictos.
+seo_title: Acompañar a estudiantes desde una residencia
+seo_description: 'Recomendaciones para administrar una residencia estudiantil, acompañar a jóvenes y familias y prevenir conflictos de convivencia. Guía para equipos.'
 category: gestion-residencias
 audience:
 - residencias

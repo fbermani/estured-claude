@@ -1,6 +1,5 @@
 import { calculateFeeEstimate } from "@/lib/applications/fee";
 import { roundArs, roundUsd, usdToArs } from "@/lib/mock/exchange";
-import type { OfferedPaymentMethod } from "@/lib/residences/offeredPaymentMethods";
 import { renewalEnrollmentCount } from "@/lib/renewals/renewalEnrollment";
 
 /**
@@ -21,8 +20,6 @@ export type RenewalQuote = {
   /** Meses ya acumulados: reserva inicial + renovaciones confirmadas. */
   previousMonths: number;
   arsPerUsd: number;
-  /** Medios con los que cobra la residencia (solo clave y nombre, DR65 (c)). Vacío = coordina el pago directamente. */
-  methods: OfferedPaymentMethod[];
 };
 
 export type RenewalEstimate = {
