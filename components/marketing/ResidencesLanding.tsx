@@ -1,3 +1,4 @@
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { whatsappContactUrl } from "@/lib/whatsapp/source";
 import { GuidePicks } from "@/components/guides/GuidePicks";
 import { WhatYouPay } from "@/components/marketing/WhatYouPay";
@@ -127,18 +128,19 @@ export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Button href="/register/residence" size="lg" variant="secondary">
+            <div className="mt-8 grid gap-3 sm:max-w-xl sm:grid-cols-2">
+              <Button href="/register/residence" size="lg" variant="secondary" className="w-full">
                 Sumá tu residencia, es gratis
               </Button>
-              <Button href={whatsappContactUrl("web_residencias")} target="_blank" rel="noopener noreferrer" size="lg" variant="outline-dark">
-                <Icon name="chat" className="text-xl" />
+              <Button href={whatsappContactUrl("web_residencias")} target="_blank" rel="noopener noreferrer" size="lg" variant="whatsapp" className="w-full">
+                <WhatsAppIcon className="size-5" />
                 Escribinos por WhatsApp
               </Button>
               <Button
                 href="#como-funciona"
                 variant="outline-dark"
                 size="lg"
+                className="w-full sm:col-span-2"
               >
                 Ver cómo funciona
               </Button>
@@ -263,12 +265,12 @@ export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
             fundadoras. Dejanos tus datos y el equipo de EstuRed te contacta para
             conocer tu residencia y coordinar la visita.
           </p>
-          <div className="mt-6">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button href="/register/residence" size="lg">
               Sumá tu residencia, es gratis
             </Button>
-            <Button href={whatsappContactUrl("web_residencias")} target="_blank" rel="noopener noreferrer" size="lg" variant="outline" className="ml-3">
-              <Icon name="chat" className="text-xl" />
+            <Button href={whatsappContactUrl("web_residencias")} target="_blank" rel="noopener noreferrer" size="lg" variant="whatsapp">
+              <WhatsAppIcon className="size-5" />
               Escribinos por WhatsApp
             </Button>
           </div>

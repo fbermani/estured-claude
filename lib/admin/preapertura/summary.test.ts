@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDemand, claudeReport, countByDay, entryLabel, failureTally, lastDays, resolveRange, stepRate, sumCounter, tally, type StudentLite } from "./summary";
+import { buildDemand, originLabel, claudeReport, countByDay, entryLabel, failureTally, lastDays, resolveRange, stepRate, sumCounter, tally, type StudentLite } from "./summary";
 
 const student = (over: Partial<StudentLite> = {}): StudentLite => ({
   created_at: "2026-12-01T15:00:00Z",
@@ -105,5 +105,15 @@ describe("rango del resumen", () => {
     expect(resolveRange("2026-12-10", "2026-12-10", "2026-12-01").days).toEqual(["2026-12-01"]);
     expect(resolveRange("2026-12-10", "basura", null).days).toHaveLength(30);
     expect(resolveRange("2026-12-10", "2020-01-01", null).days).toHaveLength(120);
+  });
+});
+
+describe("origen del registro", () => {
+  it("clasifica por parámetros de campaña", () => {
+    expect(originLabel(null)).toBe("Directo u orgánico");
+    expect(originLabel({ utm_source: "meta", utm_medium: "cpc" })).toBe("Anuncio de Meta");
+    expect(originLabel({ fbclid: "abc" })).toBe("Anuncio de Meta");
+    expect(originLabel({ utm_source: "instagram" })).toBe("Instagram (orgánico)");
+    expect(originLabel({ utm_source: "newsletter" })).toBe("Otra fuente: newsletter");
   });
 });

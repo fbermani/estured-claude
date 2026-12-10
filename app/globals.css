@@ -62,6 +62,9 @@
   /* ---- Semánticos (mapeados a los tokens FRESH de arriba) ---- */
   --color-success-bg: var(--color-forest-tint);
   --color-success-fg: var(--color-forest-700);
+  /* Verde de WhatsApp oscurecido para texto blanco (contraste 6:1). */
+  --color-whatsapp: #0b6e4f;
+  --color-whatsapp-600: #095a41;
   --color-warning-bg: var(--color-orange-tint);
   --color-warning-fg: var(--color-orange-700);
   --color-danger-bg: var(--color-red-tint);

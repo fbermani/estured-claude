@@ -2,13 +2,17 @@ import Link from "next/link";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { cmd } from "@/components/admin/ui/tokens";
 import type { FamilyRow, ResidenceRow, StudentRow } from "@/lib/admin/preapertura/data";
-import { countByDay, lastDays, profileComplete, stepRate, sumCounter, type CounterRow } from "@/lib/admin/preapertura/summary";
+import { countByDay, lastDays, originLabel, profileComplete, stepRate, sumCounter, tally, type CounterRow } from "@/lib/admin/preapertura/summary";
 import { dayInBuenosAires } from "@/lib/ops/sanitize";
-import { DailyBars, Empty, Section, Stat, Table, Td, fmtDateTime, fmtNumber } from "@/components/admin/preapertura/parts";
+import { Empty, Section, Stat, fmtDateTime, fmtNumber } from "@/components/admin/preapertura/parts";
+import { ChartCarousel } from "@/components/admin/preapertura/ChartCarousel";
+import { ChartSlide, longDay } from "@/components/admin/preapertura/charts";
 
 type Props = {
   today: string;
-  range: { from: string; to: string; days: string[] };
+  /** Día elegido (≤ hoy) y largo de la ventana de gráficos. */
+  day: string;
+  windowDays: number;
   counters: CounterRow[];
   visitTotals: CounterRow[];
   students: StudentRow[];
@@ -45,47 +49,7 @@ function Funnel({ title, steps, note }: { title: string; steps: { label: string;
   );
 }
 
-const fmtDay = (iso: string) => iso.split("-").reverse().join("/");
-
-type DayTableProps = { days: string[]; visits: number[]; students: number[]; profiles: number[]; families: number[]; linked: number[]; residences: number[] };
-
-/** Tabla día por día (el más nuevo primero) con totales. «Perfil» y «Vinculó» cuentan sobre los registros de ese día. */
-function DayTable({ days, visits, students, profiles, families, linked, residences }: DayTableProps) {
-  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
-  const order = days.map((_, i) => i).reverse();
-  const num = (v: number) => <span className="tabular-nums" style={v === 0 ? { color: cmd.outline } : undefined}>{fmtNumber(v)}</span>;
-  return (
-    <Table head={["Día", "Sesiones", "Estudiantes", "Con perfil", "Familiares", "Vinculados", "Residencias"]}>
-      <tr style={{ backgroundColor: cmd.surfaceContainerLow }}>
-        <Td nowrap><b>Total</b></Td>
-        <Td><b className="tabular-nums">{fmtNumber(sum(visits))}</b></Td>
-        <Td><b className="tabular-nums">{fmtNumber(sum(students))}</b></Td>
-        <Td><b className="tabular-nums">{fmtNumber(sum(profiles))}</b></Td>
-        <Td><b className="tabular-nums">{fmtNumber(sum(families))}</b></Td>
-        <Td><b className="tabular-nums">{fmtNumber(sum(linked))}</b></Td>
-        <Td><b className="tabular-nums">{fmtNumber(sum(residences))}</b></Td>
-      </tr>
-      {order.map((i) => (
-        <tr key={days[i]}>
-          <Td nowrap>{fmtDay(days[i]!)}</Td>
-          <Td>{num(visits[i]!)}</Td>
-          <Td>{num(students[i]!)}</Td>
-          <Td>{num(profiles[i]!)}</Td>
-          <Td>{num(families[i]!)}</Td>
-          <Td>{num(linked[i]!)}</Td>
-          <Td>{num(residences[i]!)}</Td>
-        </tr>
-      ))}
-    </Table>
-  );
-}
-
-const PRESETS = [
-  { label: "7 días", n: 7 },
-  { label: "14 días", n: 14 },
-  { label: "30 días", n: 30 },
-  { label: "90 días", n: 90 },
-] as const;
+const WINDOWS = [7, 14, 30, 90] as const;
 
 function addDays(day: string, delta: number): string {
   const d = new Date(`${day}T12:00:00Z`);
@@ -93,72 +57,120 @@ function addDays(day: string, delta: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Selector de rango: atajos y fechas exactas. Es un formulario GET: el rango queda en la URL. */
-function RangePicker({ today, from, to }: { today: string; from: string; to: string }) {
-  const n = Math.round((new Date(`${to}T12:00:00Z`).getTime() - new Date(`${from}T12:00:00Z`).getTime()) / 86_400_000) + 1;
-  const field = "rounded-field border px-2 py-1 text-xs";
+/** Navegación por día: flecha atrás/adelante (la de adelante se apaga en hoy), «Hoy» y largo de la ventana de gráficos. Todo va en la URL. */
+function DayNav({ today, day, windowDays }: { today: string; day: string; windowDays: number }) {
+  const href = (d: string, n = windowDays) => `/admin/preapertura?dia=${d}&dias=${n}`;
+  const arrow = "grid size-10 place-items-center rounded-full text-xl font-bold";
+  const next = addDays(day, 1);
   return (
-    <AdminCard className="flex flex-wrap items-end gap-x-4 gap-y-3 p-3">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Atajos de rango">
-        {PRESETS.map((p) => {
-          const on = to === today && n === p.n;
-          return (
-            <Link
-              key={p.n}
-              href={`/admin/preapertura?desde=${addDays(today, -(p.n - 1))}&hasta=${today}`}
-              aria-current={on ? "true" : undefined}
-              className="rounded-full px-3 py-1 text-xs font-bold"
-              style={on ? { backgroundColor: cmd.primaryContainer, color: cmd.onPrimaryContainer } : { border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}
-            >
-              {p.label}
-            </Link>
-          );
-        })}
+    <AdminCard className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 p-3">
+      <div className="flex items-center gap-3">
+        <Link href={href(addDays(day, -1))} aria-label="Día anterior" className={arrow} style={{ border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}>‹</Link>
+        <div className="min-w-32 text-center">
+          <p className="text-base font-bold" style={{ color: cmd.onSurface }}>{day === today ? "Hoy" : longDay(day)}</p>
+          <p className="text-xs" style={{ color: cmd.outline }}>{day === today ? longDay(day) : day.split("-").reverse().join("/")}</p>
+        </div>
+        {day < today ? (
+          <Link href={href(next)} aria-label="Día siguiente" className={arrow} style={{ border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}>›</Link>
+        ) : (
+          <span aria-hidden="true" className={arrow} style={{ border: `1.5px solid ${cmd.border}`, color: cmd.outline, opacity: 0.35 }}>›</span>
+        )}
+        {day !== today && (
+          <Link href={href(today)} className="rounded-full px-3 py-1 text-xs font-bold" style={{ border: `1.5px solid ${cmd.primary}`, color: cmd.primary }}>Ir a hoy</Link>
+        )}
       </div>
-      <form method="get" action="/admin/preapertura" className="flex flex-wrap items-end gap-2">
-        <label className="space-y-1 text-xs" style={{ color: cmd.outline }}>
-          Desde
-          <input type="date" name="desde" defaultValue={from} max={today} className={`${field} block`} style={{ borderColor: cmd.border, color: cmd.onSurface }} />
-        </label>
-        <label className="space-y-1 text-xs" style={{ color: cmd.outline }}>
-          Hasta
-          <input type="date" name="hasta" defaultValue={to} max={today} className={`${field} block`} style={{ borderColor: cmd.border, color: cmd.onSurface }} />
-        </label>
-        <button type="submit" className="rounded-full px-3 py-1 text-xs font-bold" style={{ border: `1.5px solid ${cmd.primary}`, color: cmd.primary }}>Aplicar</button>
-      </form>
-      <p className="text-xs" style={{ color: cmd.outline }}>Máximo 120 días.</p>
+      <div className="flex items-center gap-2" role="group" aria-label="Días que muestran los gráficos">
+        <span className="text-xs" style={{ color: cmd.outline }}>Gráficos:</span>
+        {WINDOWS.map((n) => (
+          <Link
+            key={n}
+            href={href(day, n)}
+            aria-current={n === windowDays ? "true" : undefined}
+            className="rounded-full px-3 py-1 text-xs font-bold"
+            style={n === windowDays ? { backgroundColor: cmd.primaryContainer, color: cmd.onPrimaryContainer } : { border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}
+          >
+            {n} días
+          </Link>
+        ))}
+      </div>
     </AdminCard>
   );
 }
 
-/** Resumen (DR83): contadores, registros por día, embudos y últimos registros. Sin pruebas. */
-export function Overview({ today, range, counters, visitTotals, students, families, residences }: Props) {
+/** Barras horizontales con número: de dónde llegó la gente (primer contacto, por la cookie de atribución). */
+function OriginSlide({ title, groups }: { title: string; groups: { name: string; items: { label: string; count: number }[] }[] }) {
+  return (
+    <div className="space-y-3">
+      <h3 className="text-sm font-bold" style={{ color: cmd.onSurface }}>{title}</h3>
+      <div className="grid gap-6 md:grid-cols-2">
+        {groups.map((g) => {
+          const total = g.items.reduce((a, b) => a + b.count, 0);
+          const max = Math.max(1, ...g.items.map((i) => i.count));
+          return (
+            <div key={g.name} className="space-y-2">
+              <p className="text-xs font-bold" style={{ color: cmd.outline }}>{g.name} · {fmtNumber(total)}</p>
+              {g.items.length === 0 ? (
+                <p className="text-sm" style={{ color: cmd.outline }}>Sin registros en el período.</p>
+              ) : (
+                g.items.map((i) => (
+                  <div key={i.label} className="space-y-1">
+                    <div className="flex items-baseline justify-between gap-2 text-sm">
+                      <span style={{ color: cmd.onSurface }}>{i.label}</span>
+                      <span className="tabular-nums"><b style={{ color: cmd.onSurface }}>{fmtNumber(i.count)}</b> <span className="text-xs" style={{ color: cmd.outline }}>{Math.round((i.count / total) * 100)} %</span></span>
+                    </div>
+                    <div className="h-2.5 rounded-full" style={{ backgroundColor: cmd.surfaceContainer }} aria-hidden="true">
+                      <div className="h-2.5 rounded-full" style={{ width: `${Math.max(2, Math.round((i.count / max) * 100))}%`, backgroundColor: cmd.primary }} />
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <p className="text-xs" style={{ color: cmd.outline }}>«Anuncio de Meta» se detecta por fbclid o utm de pago; «Instagram» solo si el link de la bio/DM lleva ?utm_source=instagram. Sin parámetros cuenta como directo u orgánico.</p>
+    </div>
+  );
+}
+
+/** Resumen (DR83/DR96): tarjetas del día elegido, gráficos de a uno, canal de estudiantes, embudos y últimos registros. Sin pruebas. */
+export function Overview({ today, day, windowDays, counters, visitTotals, students, families, residences }: Props) {
   const toDay = (iso: string) => dayInBuenosAires(new Date(iso));
-  const days = range.days;
-  const set7 = new Set(lastDays(today, 7));
+  const days = lastDays(day, windowDays);
   const setRange = new Set(days);
-  const todaySet = new Set([today]);
+  const daySet = new Set([day]);
+  const nowMs = Date.now();
 
   const realStudents = students.filter((s) => !s.is_test);
   const realFamilies = families.filter((f) => !f.is_test);
   const realResidences = residences.filter((r) => !r.is_test && r.status !== "discarded");
-  const isToday = (iso: string) => toDay(iso) === today;
-  const linked = realFamilies.filter((f) => f.invite_redeemed_at).length;
+  const onDay = (iso: string) => toDay(iso) === day;
 
-  const visits = (days?: Set<string>) => sumCounter(days ? counters : visitTotals, "visit", days ? { days } : {});
   const uv = (key: string) => sumCounter(counters, "uv", { key, days: setRange });
   const sessions = sumCounter(counters, "visit", { days: setRange });
+  const visitsOnDay = sumCounter(counters, "visit", { days: daySet });
+  const visitsTotal = sumCounter(visitTotals, "visit");
 
   const studentsInRange = realStudents.filter((s) => setRange.has(toDay(s.created_at)));
   const familiesInRange = realFamilies.filter((f) => setRange.has(toDay(f.created_at)));
   const residencesInRange = realResidences.filter((r) => setRange.has(toDay(r.created_at)));
 
+  const direct = (s: StudentRow) => !s.invited_by_user_id;
   const visitsPerDay = days.map((d) => sumCounter(counters, "visit", { days: new Set([d]) }));
-  const studentsPerDay = countByDay(studentsInRange.map((s) => s.created_at), days, toDay);
-  const profilesPerDay = countByDay(studentsInRange.filter(profileComplete).map((s) => s.created_at), days, toDay);
-  const familiesPerDay = countByDay(familiesInRange.map((f) => f.created_at), days, toDay);
-  const linkedPerDay = countByDay(familiesInRange.filter((f) => f.invite_redeemed_at).map((f) => f.created_at), days, toDay);
+  const directPerDay = countByDay(studentsInRange.filter(direct).map((s) => s.created_at), days, toDay);
+  const invitedPerDay = countByDay(studentsInRange.filter((s) => !direct(s)).map((s) => s.created_at), days, toDay);
+  const familyAccepted = (f: FamilyRow) => Boolean(f.invite_redeemed_at);
+  const famAcceptedPerDay = countByDay(familiesInRange.filter(familyAccepted).map((f) => f.created_at), days, toDay);
+  const famPendingPerDay = countByDay(familiesInRange.filter((f) => !familyAccepted(f)).map((f) => f.created_at), days, toDay);
   const residencesPerDay = countByDay(residencesInRange.map((r) => r.created_at), days, toDay);
+
+  const studentsDirect = realStudents.filter(direct).length;
+  const studentsInvited = realStudents.length - studentsDirect;
+  const pendingInvites = realFamilies.filter((f) => !familyAccepted(f) && f.invite_expires_at && new Date(f.invite_expires_at).getTime() > nowMs).length;
+  const expiredInvites = realFamilies.filter((f) => !familyAccepted(f) && (!f.invite_expires_at || new Date(f.invite_expires_at).getTime() <= nowMs) && f.invitee_email).length;
+  const linkedAll = realFamilies.filter(familyAccepted).length;
+
+  const origins = (rows: { attribution: Parameters<typeof originLabel>[0] }[]) => tally(rows.map((r) => originLabel(r.attribution)));
 
   const recent = [
     ...realStudents.map((s) => ({ at: s.created_at, kind: "Estudiante", who: s.first_name ?? s.email ?? "—", extra: s.registration_number ? `N.º ${s.registration_number}` : "", href: "?tab=estudiantes" })),
@@ -168,31 +180,64 @@ export function Overview({ today, range, counters, visitTotals, students, famili
     .sort((a, b) => b.at.localeCompare(a.at))
     .slice(0, 12);
 
+  const dayLabel = day === today ? "hoy" : longDay(day);
+  const slideProps = { days, selected: day };
+
   return (
     <div className="space-y-6">
+      <DayNav today={today} day={day} windowDays={windowDays} />
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Visitas hoy" value={visits(todaySet)} hint={`${fmtNumber(visits(set7))} en 7 días · ${fmtNumber(visits())} en total`} />
-        <Stat label="Estudiantes" value={realStudents.length} hint={`+${realStudents.filter((s) => isToday(s.created_at)).length} hoy · ${realStudents.filter(profileComplete).length} con perfil`} />
-        <Stat label="Familiares" value={realFamilies.length} hint={`+${realFamilies.filter((f) => isToday(f.created_at)).length} hoy · ${linked} vinculados`} />
-        <Stat label="Residencias" value={realResidences.length} hint={`+${realResidences.filter((r) => isToday(r.created_at)).length} hoy · sin descartadas`} />
+        <Stat label={`Visitas · ${dayLabel}`} value={visitsOnDay} hint={`${fmtNumber(visitsTotal)} en total`} />
+        <Stat label={`Estudiantes · ${dayLabel}`} value={realStudents.filter((s) => onDay(s.created_at)).length} hint={`${fmtNumber(realStudents.length)} en total · ${realStudents.filter(profileComplete).length} con perfil`} />
+        <Stat label={`Familiares · ${dayLabel}`} value={realFamilies.filter((f) => onDay(f.created_at)).length} hint={`${fmtNumber(realFamilies.length)} en total · ${linkedAll} aceptaron`} />
+        <Stat label={`Residencias · ${dayLabel}`} value={realResidences.filter((r) => onDay(r.created_at)).length} hint={`${fmtNumber(realResidences.length)} en total`} />
       </div>
 
-      <RangePicker today={today} from={range.from} to={range.to} />
-
-      <Section title={`Del ${fmtDay(range.from)} al ${fmtDay(range.to)} (${days.length} ${days.length === 1 ? "día" : "días"})`}>
-        <AdminCard className="grid gap-6 p-4 md:grid-cols-2">
-          <DailyBars label="Visitas" days={days} values={visitsPerDay} />
-          <DailyBars label="Estudiantes" days={days} values={studentsPerDay} />
-          <DailyBars label="Familiares" days={days} values={familiesPerDay} />
-          <DailyBars label="Residencias" days={days} values={residencesPerDay} />
+      <Section title={`Últimos ${windowDays} días hasta ${day === today ? "hoy" : longDay(day)}`}>
+        <AdminCard className="p-4">
+          <ChartCarousel titles={["Visitas", "Estudiantes", "Familiares", "Residencias", "Origen"]}>
+            <ChartSlide title="Visitas por día (sesiones)" kind="area" series={[{ name: "Sesiones", color: cmd.primary, values: visitsPerDay }]} {...slideProps} />
+            <ChartSlide
+              title="Estudiantes registrados por día"
+              kind="bars"
+              series={[
+                { name: "Directo", color: cmd.primary, values: directPerDay },
+                { name: "Por invitación de un familiar", color: cmd.violet, values: invitedPerDay },
+              ]}
+              {...slideProps}
+            />
+            <ChartSlide
+              title="Familiares registrados por día"
+              kind="bars"
+              series={[
+                { name: "Invitación aceptada", color: cmd.primary, values: famAcceptedPerDay },
+                { name: "Invitación pendiente", color: cmd.amber, values: famPendingPerDay },
+              ]}
+              {...slideProps}
+            />
+            <ChartSlide title="Residencias por día" kind="bars" series={[{ name: "Residencias", color: cmd.primary, values: residencesPerDay }]} {...slideProps} />
+            <OriginSlide
+              title="Origen de los registros del período"
+              groups={[
+                { name: "Estudiantes", items: origins(studentsInRange) },
+                { name: "Familiares", items: origins(familiesInRange) },
+              ]}
+            />
+          </ChartCarousel>
         </AdminCard>
       </Section>
 
-      <Section title="Día por día">
-        <DayTable days={days} visits={visitsPerDay} students={studentsPerDay} profiles={profilesPerDay} families={familiesPerDay} linked={linkedPerDay} residences={residencesPerDay} />
+      <Section title="Estudiantes: cómo llegaron" aside={<span className="text-xs" style={{ color: cmd.outline }}>Acumulado, sin pruebas.</span>}>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat label="Se registraron directo" value={studentsDirect} hint={realStudents.length ? `${Math.round((studentsDirect / realStudents.length) * 100)} % del total` : undefined} />
+          <Stat label="Por invitación de un familiar" value={studentsInvited} hint={realStudents.length ? `${Math.round((studentsInvited / realStudents.length) * 100)} % del total` : undefined} />
+          <Stat label="Invitaciones pendientes" value={pendingInvites} tone={pendingInvites > 0 ? "amber" : undefined} hint="Vigentes, sin aceptar" />
+          <Stat label="Invitaciones vencidas" value={expiredInvites} tone={expiredInvites > 0 ? "rose" : undefined} hint="Sin aceptar; se pueden recordar en Familiares" />
+        </div>
       </Section>
 
-      <Section title="Embudo del rango" aside={<span className="text-xs" style={{ color: cmd.outline }}>Sesiones por pestaña. El % compara con el paso anterior.</span>}>
+      <Section title={`Embudo de los últimos ${windowDays} días`} aside={<span className="text-xs" style={{ color: cmd.outline }}>Sesiones por pestaña. El % compara con el paso anterior.</span>}>
         <div className="grid gap-3 md:grid-cols-3">
           <Funnel
             title="Estudiantes"
@@ -209,7 +254,7 @@ export function Overview({ today, range, counters, visitTotals, students, famili
             steps={[
               { label: "Abrieron el registro familiar", value: uv("/preregistro/familiar") },
               { label: "Crearon la cuenta e invitaron", value: familiesInRange.length },
-              { label: "El hijo/a aceptó la invitación", value: familiesInRange.filter((f) => f.invite_redeemed_at).length },
+              { label: "El hijo/a aceptó la invitación", value: familiesInRange.filter(familyAccepted).length },
             ]}
           />
           <Funnel

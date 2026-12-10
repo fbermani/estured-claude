@@ -11,7 +11,7 @@ import { WhatsAppView } from "@/components/admin/preapertura/WhatsAppView";
 import { CareerReview } from "@/components/admin/preapertura/CareerReview";
 import { careerList, pendingCareers } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
-import { buildDemand, lastDays, resolveRange } from "@/lib/admin/preapertura/summary";
+import { buildDemand, lastDays } from "@/lib/admin/preapertura/summary";
 import { dayInBuenosAires } from "@/lib/ops/sanitize";
 
 export const metadata: Metadata = { title: "Preapertura" };
@@ -49,10 +49,14 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
 
   const today = dayInBuenosAires();
   const days7 = new Set(lastDays(today, 7));
-  const range = resolveRange(today, one(params.desde), one(params.hasta));
+  const dayParam = one(params.dia);
+  const day = dayParam && /^\d{4}-\d{2}-\d{2}$/.test(dayParam) && !Number.isNaN(new Date(`${dayParam}T12:00:00Z`).getTime()) && dayParam <= today ? dayParam : today;
+  const windowParam = Number.parseInt(one(params.dias) ?? "", 10);
+  const windowDays = [7, 14, 30, 90].includes(windowParam) ? windowParam : 30;
   // Salud y eventos miran siempre los últimos 7 días; el resumen mira el rango elegido.
   const week = lastDays(today, 7)[0]!;
-  const counterFrom = tab === "resumen" && range.from < week ? range.from : week;
+  const rangeFrom = lastDays(day, windowDays)[0]!;
+  const counterFrom = tab === "resumen" && rangeFrom < week ? rangeFrom : week;
 
   const needsStudents = ["resumen", "estudiantes", "demanda", "salud"].includes(tab);
   const needsFamilies = ["resumen", "familiares", "salud"].includes(tab);
@@ -82,7 +86,8 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
     body = (
       <Overview
         today={today}
-        range={range}
+        day={day}
+        windowDays={windowDays}
         counters={counters?.rows ?? []}
         visitTotals={visitTotals?.rows ?? []}
         students={students?.rows ?? []}

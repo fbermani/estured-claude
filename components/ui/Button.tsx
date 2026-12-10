@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import "./button-cta.css";
 
-type Variant = "primary" | "secondary" | "cta" | "outline" | "outline-forest" | "outline-dark" | "ghost";
+type Variant = "whatsapp" | "primary" | "secondary" | "cta" | "outline" | "outline-forest" | "outline-dark" | "ghost";
 type Size = "sm" | "md" | "lg" | "cta" | "cta-bar";
 
 /**
@@ -16,6 +16,8 @@ const base =
   "inline-flex items-center justify-center gap-2 sm:whitespace-nowrap font-bold rounded-full transition duration-200 ease-out-fresh focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--btn-focus,var(--color-forest))] disabled:opacity-50 disabled:pointer-events-none motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-px motion-safe:active:scale-[0.97] motion-safe:active:duration-[140ms]";
 
 const variants: Record<Variant, string> = {
+  // Contacto por WhatsApp: verde de marca oscurecido (texto blanco AA).
+  whatsapp: "bg-whatsapp text-white shadow-sm hover:bg-whatsapp-600",
   // btn-forest — acción principal de gestión/guardar.
   primary: "bg-forest text-white shadow-sm hover:bg-forest-600 hover:shadow-forest",
   // btn-orange — CTA principal marketing/optimista.

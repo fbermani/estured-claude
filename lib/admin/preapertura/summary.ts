@@ -260,3 +260,20 @@ export function claudeReport(e: OpsEventForReport): string {
   lines.push("", "Para ver eventos parecidos: tabla `ops_events` (service role), mismo `flow` y `code`.");
   return lines.join("\n");
 }
+
+const PAID_MEDIUMS = new Set(["cpc", "paid", "paidsocial", "paid_social", "ads", "ad", "ppc"]);
+
+/**
+ * De dónde llegó un registro, según los parámetros de la URL guardados en la cookie propia (primer toque). Sin parámetros no hay forma
+ * de saberlo: «Directo u orgánico». Anuncio de Meta = `fbclid`, `utm_medium` pago o `utm_source` meta/facebook. Instagram = `utm_source`
+ * instagram sin pago (el link de la bio hay que etiquetarlo con `?utm_source=instagram`).
+ */
+export function originLabel(attribution: Record<string, string> | null | undefined): string {
+  if (!attribution) return "Directo u orgánico";
+  const source = (attribution.utm_source ?? "").trim().toLowerCase();
+  const medium = (attribution.utm_medium ?? "").trim().toLowerCase();
+  if (attribution.fbclid || PAID_MEDIUMS.has(medium) || ["meta", "facebook", "fb", "facebook_ads", "meta_ads"].includes(source)) return "Anuncio de Meta";
+  if (["instagram", "ig"].includes(source)) return "Instagram (orgánico)";
+  if (source) return `Otra fuente: ${source}`;
+  return "Directo u orgánico";
+}
