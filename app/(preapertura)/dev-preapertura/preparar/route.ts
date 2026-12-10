@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { getSupabaseServer } from "@/lib/supabase/server";
 import { createFamilyAccount, createStudentAccount } from "@/lib/preapertura/accounts";
-import { resolveInvitation } from "@/lib/preapertura/invitations";
+import { newInviteToken, resolveInvitation } from "@/lib/preapertura/invitations";
+import { rememberInviteForSharing } from "@/lib/preapertura/inviteShare";
 import { DEV_BIRTH_DATE, DEV_ACCOUNT_DOMAIN, DEV_ACCOUNT_PREFIX, devAutoAccountsEnabled } from "@/lib/preapertura/devAccounts";
 import { DEV_SCREENS, DEV_STATES, type DevState } from "@/lib/preapertura/devScreens";
 import { isPreaperturaOn } from "@/lib/preapertura/flag";
@@ -45,6 +46,23 @@ async function ensureFamily(admin: Admin, tag: string, linked: boolean) {
   return emailOf(`fam-${tag}`);
 }
 
+/**
+ * Deja la cookie del botón «Avisale por WhatsApp» (la que escribe el registro real). La cuenta de prueba se reusa y su token en claro ya
+ * no existe, así que se emite uno nuevo para la invitación pendiente de esa cuenta (solo dev).
+ */
+async function rememberDevInvite(admin: Admin, familyEmail: string) {
+  const { data: users } = await admin.from("users").select("id").eq("email", familyEmail).maybeSingle();
+  if (!users?.id) return;
+  const { token, hash } = newInviteToken();
+  const { data } = await admin
+    .from("preapertura_invitaciones")
+    .update({ token_hash: hash, expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString() })
+    .eq("inviter_user_id", users.id)
+    .is("redeemed_at", null)
+    .select("id");
+  if (data && data.length > 0) await rememberInviteForSharing(token, null);
+}
+
 export async function GET(request: Request) {
   if (!devAutoAccountsEnabled() || !isPreaperturaOn()) return new Response("Not found", { status: 404 });
 
@@ -67,6 +85,7 @@ export async function GET(request: Request) {
       : await ensureFamily(admin, "vinc", true);
     const { error } = await supabase.auth.signInWithPassword({ email, password: DEV_PASSWORD });
     if (error) return new Response(`No pude iniciar sesión con la cuenta de prueba (${error.message})`, { status: 500 });
+    if (state === "fam-pend") await rememberDevInvite(admin, email);
   }
   return NextResponse.redirect(new URL(screen.path, url.origin));
 }
