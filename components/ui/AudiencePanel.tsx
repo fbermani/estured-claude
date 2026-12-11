@@ -20,7 +20,7 @@ const TONES: Record<
     who: "text-forest-700",
     title: "text-forest-ink",
     tile: "bg-forest-tint text-forest-700",
-    btn: "border-forest text-forest-700 hover:bg-forest-tint focus-visible:outline-forest",
+    btn: "bg-forest hover:bg-forest-600 focus-visible:outline-forest",
   },
   family: {
     top: "bg-amber-soft-100",
@@ -28,7 +28,7 @@ const TONES: Record<
     who: "text-orange-700",
     title: "text-[#5c2a0e]",
     tile: "bg-orange-tint text-orange-700",
-    btn: "border-orange text-orange-700 hover:bg-orange-tint focus-visible:outline-orange",
+    btn: "bg-orange hover:bg-orange-600 focus-visible:outline-orange",
   },
   residence: {
     top: "bg-petrol-100",
@@ -36,7 +36,7 @@ const TONES: Record<
     who: "text-petrol-700",
     title: "text-petrol-800",
     tile: "bg-petrol-50 text-petrol-700",
-    btn: "border-petrol-600 text-petrol-700 hover:bg-petrol-50 focus-visible:outline-petrol-600",
+    btn: "bg-petrol-600 hover:bg-petrol-700 focus-visible:outline-petrol-600",
   },
 };
 
@@ -104,7 +104,7 @@ export function AudiencePanel({
       <div className="mt-auto grid gap-2 px-6 pb-6 pt-5 lg:mt-0 lg:content-start">
         <Link
           href={href}
-          className={`group/btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full border-[1.5px] bg-paper px-5 py-2 text-center text-base leading-tight font-bold transition duration-200 ease-out-fresh focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:active:scale-[0.98] active:brightness-90 ${t.btn}`}
+          className={`group/btn inline-flex min-h-14 w-full items-center justify-center gap-2 rounded-full px-5 py-2 text-center text-base leading-tight font-bold text-white transition duration-200 ease-out-fresh focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:active:scale-[0.98] active:brightness-90 ${t.btn}`}
         >
           {cta}
           <Icon name="arrow_forward" className="text-xl transition-transform duration-200 ease-out-fresh group-hover/btn:translate-x-1 group-active/btn:translate-x-1" />
