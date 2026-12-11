@@ -12,6 +12,7 @@ import { FamilyHighlight } from "@/components/marketing/FamilyHighlight";
 import { StayChangeHighlight } from "@/components/marketing/StayChangeHighlight";
 import { GuidePicks } from "@/components/guides/GuidePicks";
 import { WhatYouPay } from "@/components/marketing/WhatYouPay";
+import "@/components/marketing/snap-page.css";
 
 export const metadata: Metadata = pageMetadata({
   title: "Para estudiantes y familias",
@@ -45,7 +46,7 @@ export default async function ForStudentsPage() {
   const sessionUser = await getSessionUser();
 
   return (
-    <>
+    <div data-snap-page>
       <StudentsHero />
 
       {/* Beneficios — comparativo «A ciegas → Con EstuRed» (tabla real) */}
@@ -113,6 +114,6 @@ export default async function ForStudentsPage() {
           </div>
         </Reveal>
       </section>
-    </>
+    </div>
   );
 }

@@ -1,0 +1,13 @@
+/* Piloto DR97 (d): scroll-snap vertical suave en home y landings.
+   El scroll es del documento; `:has` limita el efecto a las páginas con `data-snap-page`.
+   `proximity` (nunca `mandatory`) y solo sin preferencia de movimiento reducido.
+   scroll-padding-top = alto de la Navbar sticky (h-16 = 4rem + 1px de borde). */
+@media (prefers-reduced-motion: no-preference) {
+  html:has([data-snap-page]) {
+    scroll-snap-type: y proximity;
+    scroll-padding-top: 4.0625rem;
+  }
+  [data-snap-page] > * {
+    scroll-snap-align: start;
+  }
+}

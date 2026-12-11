@@ -1,4 +1,5 @@
 import type { ComponentProps } from "react";
+import "./snap-page.css";
 import { AudiencePanel, StudentMini, FamilyMini, ResidenceMini } from "@/components/ui/AudiencePanel";
 import { Button } from "@/components/ui/Button";
 import { SectionHeader } from "@/components/ui/SectionHeader";
@@ -142,7 +143,7 @@ export async function HomeLanding({ schema = true }: { schema?: boolean }) {
     : new Set<string>();
 
   return (
-    <>
+    <div data-snap-page={schema ? "" : undefined}>
       {schema && (
         <script
           type="application/ld+json"
@@ -314,6 +315,6 @@ export async function HomeLanding({ schema = true }: { schema?: boolean }) {
           </div>
         </Reveal>
       </section>
-    </>
+    </div>
   );
 }

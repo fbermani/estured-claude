@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Reveal } from "@/components/ui/Reveal";
 import { SwipeStack } from "@/components/ui/SwipeStack";
 import { ResidenceHeroPanel } from "@/components/marketing/ResidenceHeroPanel";
+import "./snap-page.css";
 import { CommunityPreview } from "@/components/marketing/CommunityPreview";
 import { HoverFeatureList } from "@/components/ui/HoverFeatureList";
 import { VERIFIED_FEATURES, PREMIUM_FEATURES } from "@/lib/residences/planFeatures";
@@ -92,7 +93,7 @@ export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
   // `schema={false}`: escenografía detrás del popup de preapertura, que ya tiene su `h1`.
   const Title = schema ? "h1" : "div";
   return (
-    <>
+    <div data-snap-page={schema ? "" : undefined}>
       {schema && (
         <script
           type="application/ld+json"
@@ -276,6 +277,6 @@ export function ResidencesLanding({ schema = true }: { schema?: boolean }) {
           </div>
         </Reveal>
       </section>
-    </>
+    </div>
   );
 }
