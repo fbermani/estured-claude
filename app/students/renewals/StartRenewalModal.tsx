@@ -8,6 +8,7 @@ import { ExchangeRateNote } from "@/components/ui/ExchangeRateNote";
 import { requestRenewalAction, type RenewalFormState } from "@/app/students/renewals/actions";
 import { estimateRenewal, type RenewalQuote } from "@/lib/renewals/renewalQuote";
 import { formatArs, formatUsd, roundArs, roundUsd } from "@/lib/mock/exchange";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 const initialState: RenewalFormState = { status: "idle" };
 const DURATION_OPTIONS = [1, 3, 6, 12];
@@ -152,7 +153,7 @@ export function StartRenewalModal({
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className={SCROLL_ROW}>
                       {DURATION_OPTIONS.map((m) => (
                         <button
                           key={m}
@@ -161,7 +162,7 @@ export function StartRenewalModal({
                             setDuration(m);
                             setCustomDuration(false);
                           }}
-                          className={`min-w-[64px] flex-1 rounded-field border-[1.5px] px-3 py-2 text-sm font-semibold transition-colors ${
+                          className={`min-h-11 min-w-[64px] flex-1 rounded-field max-md:flex-none max-md:whitespace-nowrap border-[1.5px] px-3 py-2 text-sm font-semibold transition-colors ${
                             !customDuration && duration === m
                               ? "border-forest bg-forest-tint text-forest-700"
                               : "border-line text-ink-soft hover:border-forest-600 hover:text-forest-700"
@@ -173,7 +174,7 @@ export function StartRenewalModal({
                       <button
                         type="button"
                         onClick={() => setCustomDuration(true)}
-                        className={`min-w-[64px] flex-1 rounded-field border-[1.5px] px-3 py-2 text-sm font-semibold transition-colors ${
+                        className={`min-h-11 min-w-[64px] flex-1 rounded-field max-md:flex-none max-md:whitespace-nowrap border-[1.5px] px-3 py-2 text-sm font-semibold transition-colors ${
                           customDuration
                             ? "border-forest bg-forest-tint text-forest-700"
                             : "border-line text-ink-soft hover:border-forest-600 hover:text-forest-700"

@@ -11,13 +11,28 @@ export const fmtDateTime = (iso: string | null | undefined) =>
 
 export const fmtNumber = (n: number) => n.toLocaleString("es-AR");
 
+/**
+ * Métrica en una fila (etiqueta y detalle a la izquierda, número a la derecha), como el dashboard del superadmin (DR91).
+ * Va siempre dentro de `StatList`: una sola tarjeta por grupo, en vez de una tarjeta por número.
+ */
 export function Stat({ label, value, hint, tone }: { label: string; value: number | string; hint?: string; tone?: "rose" | "amber" }) {
   const color = tone === "rose" ? cmd.rose : tone === "amber" ? cmd.amber : cmd.onSurface;
   return (
-    <AdminCard className="p-4">
-      <p className="text-xs font-bold" style={{ color: cmd.outline }}>{label}</p>
-      <p className="mt-1 text-2xl font-bold tabular-nums" style={{ color }}>{typeof value === "number" ? fmtNumber(value) : value}</p>
-      {hint && <p className="mt-1 text-xs tabular-nums" style={{ color: cmd.onSurfaceVariant }}>{hint}</p>}
+    <div className="flex min-h-11 items-center justify-between gap-3 py-2" style={{ borderColor: cmd.border }}>
+      <dt className="min-w-0 text-sm" style={{ color: cmd.onSurface }}>
+        {label}
+        {hint && <span className="block text-xs tabular-nums" style={{ color: cmd.outline }}>{hint}</span>}
+      </dt>
+      <dd className="shrink-0 text-lg font-bold tabular-nums" style={{ color }}>{typeof value === "number" ? fmtNumber(value) : value}</dd>
+    </div>
+  );
+}
+
+/** Grupo de métricas en una tarjeta: una columna en celular, dos desde sm. Las filas se separan con una línea fina. */
+export function StatList({ children }: { children: ReactNode }) {
+  return (
+    <AdminCard className="px-4 py-1">
+      <dl className="grid sm:grid-cols-2 sm:gap-x-8 [&>*:not(:first-child)]:border-t sm:[&>*:nth-child(2)]:border-t-0">{children}</dl>
     </AdminCard>
   );
 }

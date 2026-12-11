@@ -23,6 +23,7 @@ import {
   type ReservationPaymentMode,
 } from "@/lib/residences/reservationCollection";
 import { saveReservationCollectionAction } from "@/app/residence/[residence_id]/collection/actions";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 /** Un medio con sus datos actuales (los pendientes si hay, si no los aprobados). SOLO llega al navegador del dueño. */
 export type CollectionEditorAccount = {
@@ -192,13 +193,13 @@ export function CollectionEditor({
           </p>
           <fieldset className="mt-4 min-w-0">
             <legend className="sr-only">Medios de cobro del catálogo</legend>
-            <div className="flex flex-wrap gap-2">
+            <div className={SCROLL_ROW}>
               {PAYMENT_METHODS.map((m) => {
                 const on = methods.includes(m.key);
                 return (
                   <label
                     key={m.key}
-                    className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-[1.5px] px-4 text-sm font-semibold transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest ${
+                    className={`inline-flex min-h-11 flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border-[1.5px] px-4 text-sm font-semibold transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-forest ${
                       on ? "border-forest bg-forest-tint text-forest-700" : "border-line bg-paper text-ink hover:border-forest"
                     }`}
                   >

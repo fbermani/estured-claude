@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { cmd } from "@/components/admin/ui/tokens";
+import { SCROLL_ROW } from "@/components/admin/ui/AdminFilterLinks";
 import type { FamilyRow, ResidenceRow, StudentRow } from "@/lib/admin/preapertura/data";
 import { countByDay, lastDays, originLabel, profileComplete, stepRate, sumCounter, tally, type CounterRow } from "@/lib/admin/preapertura/summary";
 import { dayInBuenosAires } from "@/lib/ops/sanitize";
-import { Empty, Section, Stat, fmtDateTime, fmtNumber } from "@/components/admin/preapertura/parts";
+import { Empty, Section, Stat, StatList, fmtDateTime, fmtNumber } from "@/components/admin/preapertura/parts";
 import { ChartCarousel } from "@/components/admin/preapertura/ChartCarousel";
 import { ChartSlide, longDay } from "@/components/admin/preapertura/charts";
 
@@ -79,14 +80,14 @@ function DayNav({ today, day, windowDays }: { today: string; day: string; window
           <Link href={href(today)} className="rounded-full px-3 py-1 text-xs font-bold" style={{ border: `1.5px solid ${cmd.primary}`, color: cmd.primary }}>Ir a hoy</Link>
         )}
       </div>
-      <div className="flex items-center gap-2" role="group" aria-label="Días que muestran los gráficos">
-        <span className="text-xs" style={{ color: cmd.outline }}>Gráficos:</span>
+      <div className={`${SCROLL_ROW} items-center max-md:w-full`} role="group" aria-label="Días que muestran los gráficos">
+        <span className="flex-none text-xs" style={{ color: cmd.outline }}>Gráficos:</span>
         {WINDOWS.map((n) => (
           <Link
             key={n}
             href={href(day, n)}
             aria-current={n === windowDays ? "true" : undefined}
-            className="rounded-full px-3 py-1 text-xs font-bold"
+            className="flex-none whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold"
             style={n === windowDays ? { backgroundColor: cmd.primaryContainer, color: cmd.onPrimaryContainer } : { border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}
           >
             {n} días
@@ -187,12 +188,12 @@ export function Overview({ today, day, windowDays, counters, visitTotals, studen
     <div className="space-y-6">
       <DayNav today={today} day={day} windowDays={windowDays} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatList>
         <Stat label={`Visitas · ${dayLabel}`} value={visitsOnDay} hint={`${fmtNumber(visitsTotal)} en total`} />
         <Stat label={`Estudiantes · ${dayLabel}`} value={realStudents.filter((s) => onDay(s.created_at)).length} hint={`${fmtNumber(realStudents.length)} en total · ${realStudents.filter(profileComplete).length} con perfil`} />
         <Stat label={`Familiares · ${dayLabel}`} value={realFamilies.filter((f) => onDay(f.created_at)).length} hint={`${fmtNumber(realFamilies.length)} en total · ${linkedAll} aceptaron`} />
         <Stat label={`Residencias · ${dayLabel}`} value={realResidences.filter((r) => onDay(r.created_at)).length} hint={`${fmtNumber(realResidences.length)} en total`} />
-      </div>
+      </StatList>
 
       <Section title={`Últimos ${windowDays} días hasta ${day === today ? "hoy" : longDay(day)}`}>
         <AdminCard className="p-4">
@@ -229,12 +230,12 @@ export function Overview({ today, day, windowDays, counters, visitTotals, studen
       </Section>
 
       <Section title="Estudiantes: cómo llegaron" aside={<span className="text-xs" style={{ color: cmd.outline }}>Acumulado, sin pruebas.</span>}>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatList>
           <Stat label="Se registraron directo" value={studentsDirect} hint={realStudents.length ? `${Math.round((studentsDirect / realStudents.length) * 100)} % del total` : undefined} />
           <Stat label="Por invitación de un familiar" value={studentsInvited} hint={realStudents.length ? `${Math.round((studentsInvited / realStudents.length) * 100)} % del total` : undefined} />
           <Stat label="Invitaciones pendientes" value={pendingInvites} tone={pendingInvites > 0 ? "amber" : undefined} hint="Vigentes, sin aceptar" />
           <Stat label="Invitaciones vencidas" value={expiredInvites} tone={expiredInvites > 0 ? "rose" : undefined} hint="Sin aceptar; se pueden recordar en Familiares" />
-        </div>
+        </StatList>
       </Section>
 
       <Section title={`Embudo de los últimos ${windowDays} días`} aside={<span className="text-xs" style={{ color: cmd.outline }}>Sesiones por pestaña. El % compara con el paso anterior.</span>}>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cmd } from "@/components/admin/ui/tokens";
+import { SCROLL_ROW } from "@/components/admin/ui/AdminFilterLinks";
 import { NegotiationsView } from "@/app/admin/activity/views/NegotiationsView";
 import { ReservationsView } from "@/app/admin/activity/views/ReservationsView";
 import { RenewalsView } from "@/app/admin/activity/views/RenewalsView";
@@ -51,14 +52,15 @@ export default async function AdminActivityPage({
           Negociaciones, reservas, renovaciones, revocaciones, comprobantes, listas de espera y logs — todo
           lo que es seguimiento, en un solo lugar.
         </p>
-        <nav className="mt-5 flex flex-wrap gap-1.5 pb-0">
+        <nav aria-label="Secciones de actividad" className={`mt-5 ${SCROLL_ROW}`}>
           {TABS.map((t) => {
             const active = t.key === tab;
             return (
               <Link
                 key={t.key}
                 href={`/admin/activity?tab=${t.key}`}
-                className="rounded-t-lg border-b-2 px-3.5 py-2 text-sm font-semibold transition-colors"
+                aria-current={active ? "page" : undefined}
+                className="inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-t-lg border-b-2 px-3.5 py-2 text-sm font-semibold transition-colors md:min-h-0"
                 style={{
                   borderColor: active ? cmd.primary : "transparent",
                   color: active ? cmd.primary : cmd.onSurfaceVariant,

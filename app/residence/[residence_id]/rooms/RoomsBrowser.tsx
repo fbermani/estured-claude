@@ -23,6 +23,7 @@ import {
 import { ROOM_GENDER_LABEL, policyFromGender, type RoomGender } from "@/lib/residences/roomGender";
 import { endResidentStayAction } from "@/app/residence/[residence_id]/residents/actions";
 import { Input, Select } from "@/components/ui/Input";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 export type BedData = {
   id: string;
@@ -769,27 +770,31 @@ export function RoomsBrowser({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setTypeFilter(null)}
-          className={`inline-flex min-h-10 cursor-pointer items-center rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
-            typeFilter === null ? "bg-forest-ink text-white" : "border-[1.5px] border-line bg-paper text-ink-soft hover:border-line-2"
-          }`}
-        >
-          Todos
-        </button>
-        {groups.map((g) => (
+        <div role="group" aria-label="Filtrar por tipo de habitación" className={`${SCROLL_ROW} min-w-0 max-md:w-full`}>
           <button
-            key={g.id}
             type="button"
-            onClick={() => setTypeFilter(typeFilter === g.id ? null : g.id)}
-            className={`inline-flex min-h-10 cursor-pointer items-center rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
-              typeFilter === g.id ? "bg-forest-ink text-white" : "border-[1.5px] border-line bg-paper text-ink-soft hover:border-line-2"
+            aria-pressed={typeFilter === null}
+            onClick={() => setTypeFilter(null)}
+            className={`inline-flex min-h-11 flex-none cursor-pointer items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors md:min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
+              typeFilter === null ? "bg-forest-ink text-white" : "border-[1.5px] border-line bg-paper text-ink-soft hover:border-line-2"
             }`}
           >
-            {g.name} ({g.rooms.length})
+            Todos
           </button>
-        ))}
+          {groups.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              aria-pressed={typeFilter === g.id}
+              onClick={() => setTypeFilter(typeFilter === g.id ? null : g.id)}
+              className={`inline-flex min-h-11 flex-none cursor-pointer items-center whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors md:min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
+                typeFilter === g.id ? "bg-forest-ink text-white" : "border-[1.5px] border-line bg-paper text-ink-soft hover:border-line-2"
+              }`}
+            >
+              {g.name} ({g.rooms.length})
+            </button>
+          ))}
+        </div>
         {filteredGroups.length > 1 && (
           <button
             type="button"

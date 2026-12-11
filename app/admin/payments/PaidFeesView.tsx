@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { cmd } from "@/components/admin/ui/tokens";
+import { SCROLL_ROW } from "@/components/admin/ui/AdminFilterLinks";
 import { formatDate } from "@/lib/dates/format";
 import { formatShortName } from "@/lib/format/shortName";
 import { paymentChannelLabel } from "@/lib/format/payerLabels";
@@ -176,7 +177,7 @@ export function PaymentsTabs({ active, compact = false }: { active: "pending" | 
       key={key}
       href={href}
       aria-current={active === key ? "page" : undefined}
-      className="rounded-full px-4 py-1.5 text-sm font-bold"
+      className="inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-bold md:min-h-0"
       style={
         active === key
           ? { backgroundColor: cmd.primary, color: "#fff" }
@@ -191,11 +192,11 @@ export function PaymentsTabs({ active, compact = false }: { active: "pending" | 
       <h1 className={compact ? "text-lg font-bold" : "text-[28px] font-bold tracking-tight"} style={{ color: cmd.onSurface }}>
         Pagos fee EstuRed
       </h1>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <nav aria-label="Secciones de pagos" className={`mt-3 ${SCROLL_ROW}`}>
         {tab("pending", "Pendientes", "/admin/payments")}
         {tab("paid", "Cobrados", "/admin/payments?tab=paid")}
         {tab("settings", "Datos de cobro", "/admin/payment-settings")}
-      </div>
+      </nav>
     </div>
   );
 }

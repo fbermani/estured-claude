@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { cmd } from "@/components/admin/ui/tokens";
+import { SCROLL_ROW } from "@/components/admin/ui/AdminFilterLinks";
 import { QueueLayout } from "@/components/admin/ui/QueueLayout";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
@@ -113,14 +114,14 @@ export default async function AdminFollowupsPage({ searchParams }: { searchParam
         <div className="border-b p-4" style={{ borderColor: cmd.border }}>
           <h1 className="text-lg font-bold" style={{ color: cmd.onSurface }}>Seguimiento post-ingreso</h1>
           <p className="text-xs" style={{ color: cmd.outline }}>A los 5 días del ingreso. La residencia no ve esta pantalla.</p>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            <Link href="/admin/followups" className="inline-flex min-h-11 items-center rounded-full px-3 py-1 text-xs font-bold xl:min-h-0" style={{ border: `1.5px solid ${cmd.border}`, color: filter ? cmd.outline : cmd.onSurface }}>Todos</Link>
+          <nav aria-label="Filtrar por estado" className={`mt-3 ${SCROLL_ROW}`}>
+            <Link href="/admin/followups" className="inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold xl:min-h-0" style={{ border: `1.5px solid ${cmd.border}`, color: filter ? cmd.outline : cmd.onSurface }}>Todos</Link>
             {FILTERS.map((f) => (
-              <Link key={f} href={`/admin/followups?estado=${f}`} className="inline-flex min-h-11 items-center rounded-full px-3 py-1 text-xs font-bold xl:min-h-0" style={{ border: `1.5px solid ${cmd.border}`, color: filter === f ? cmd.onSurface : cmd.outline }}>
+              <Link key={f} href={`/admin/followups?estado=${f}`} className="inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold xl:min-h-0" style={{ border: `1.5px solid ${cmd.border}`, color: filter === f ? cmd.onSurface : cmd.outline }}>
                 {FOLLOWUP_STATUS_LABELS[f]}
               </Link>
             ))}
-          </div>
+          </nav>
         </div>
         {rows.length === 0 ? (
           <p className="p-4 text-sm" style={{ color: cmd.outline }}>No hay seguimientos para mostrar.</p>

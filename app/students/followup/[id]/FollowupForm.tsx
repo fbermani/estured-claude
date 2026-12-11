@@ -6,16 +6,17 @@ import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Input";
 import { HOW_IS_IT_GOING_OPTIONS, WAS_AS_EXPECTED_OPTIONS } from "@/lib/followups/common";
 import { submitFollowupAction, type FollowupFormState } from "@/app/students/followup/[id]/actions";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 const initial: FollowupFormState = { status: "idle" };
 
 function Choice({ name, options }: { name: string; options: readonly { value: string; label: string }[] }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={SCROLL_ROW}>
       {options.map((o) => (
         <label
           key={o.value}
-          className="cursor-pointer rounded-full border-[1.5px] border-line-2 bg-paper px-4 py-2 text-sm font-bold text-ink-soft has-[:checked]:border-forest has-[:checked]:bg-forest-tint has-[:checked]:text-ink"
+          className="inline-flex min-h-11 flex-none cursor-pointer items-center whitespace-nowrap rounded-full border-[1.5px] border-line-2 bg-paper px-4 py-2 text-sm font-bold text-ink-soft has-[:checked]:border-forest has-[:checked]:bg-forest-tint has-[:checked]:text-ink"
         >
           <input type="radio" name={name} value={o.value} required className="sr-only" />
           {o.label}
@@ -36,11 +37,11 @@ export function FollowupForm({ followupId }: { followupId: string }) {
   }
   return (
     <form action={formAction} className="space-y-6">
-      <fieldset className="space-y-2">
+      <fieldset className="min-w-0 space-y-2">
         <legend className="text-base font-bold text-ink">¿Cómo va todo hasta ahora?</legend>
         <Choice name="howIsItGoing" options={HOW_IS_IT_GOING_OPTIONS} />
       </fieldset>
-      <fieldset className="space-y-2">
+      <fieldset className="min-w-0 space-y-2">
         <legend className="text-base font-bold text-ink">¿Era lo que esperabas?</legend>
         <Choice name="wasAsExpected" options={WAS_AS_EXPECTED_OPTIONS} />
       </fieldset>

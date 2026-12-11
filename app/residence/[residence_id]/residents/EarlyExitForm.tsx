@@ -7,6 +7,7 @@ import { StayChangeSubmit } from "@/components/students/StayChangeSubmit";
 import { DEPOSIT_STATUS_LABELS, UNPAID_DISCLAIMER } from "@/lib/stayChange/copy";
 import { MAX_EXIT_RESIDENCE_NOTE } from "@/lib/stayChange/validate";
 import { endResidentStayEarlyExitAction, type ResidentsActionState } from "@/app/residence/[residence_id]/residents/actions";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 function arToday(): Date {
   return new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date())}T00:00:00Z`);
@@ -64,7 +65,7 @@ export function EarlyExitForm({
         </p>
       )}
       <div className="grid gap-4 md:grid-cols-2">
-      <div className="space-y-4">
+      <div className="min-w-0 space-y-4">
       <Input
         label="Fecha real de salida"
         name="exit_date"
@@ -75,13 +76,13 @@ export function EarlyExitForm({
         defaultValue={suggestedDate ?? ""}
         hint="Hasta 7 días después de hoy, o hasta 12 meses atrás."
       />
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="mb-1.5 text-sm font-bold text-ink-soft">Depósito</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className={SCROLL_ROW}>
           {options.map((key, index) => (
             <label
               key={key}
-              className="flex min-h-10 cursor-pointer items-center gap-2 rounded-field border-[1.5px] border-line-2 bg-paper px-3 py-2 text-sm font-semibold text-ink has-[:checked]:border-forest has-[:checked]:bg-forest-tint"
+              className="flex min-h-11 flex-none cursor-pointer items-center gap-2 whitespace-nowrap rounded-field md:min-h-10 border-[1.5px] border-line-2 bg-paper px-3 py-2 text-sm font-semibold text-ink has-[:checked]:border-forest has-[:checked]:bg-forest-tint"
             >
               <input
                 type="radio"

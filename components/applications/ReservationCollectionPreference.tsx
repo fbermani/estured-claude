@@ -10,6 +10,7 @@ import {
   methodsPreferenceNotice,
   type ReservationCollectionOffer,
 } from "@/lib/residences/offeredPaymentMethods";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 /**
  * Sección «Cómo te van a cobrar la reserva» del formulario de solicitud (DR63 (c), `docs/00`). Va DENTRO del `<form>` de `ApplyForm`:
@@ -40,7 +41,7 @@ export function ReservationCollectionPreference({
       {offer.kind === "methods" ? (
         <fieldset className="group/pref mt-2 min-w-0">
           <legend className="text-sm font-semibold text-ink">Esta residencia cobra la reserva con estos medios. ¿Cuál preferís?</legend>
-          <div className="mt-2.5 flex flex-wrap gap-2">
+          <div className={`mt-2.5 ${SCROLL_ROW}`}>
             {offer.methods.map((method) => (
               <ChipRadio key={method.key} value={method.key} label={method.label} />
             ))}
@@ -70,9 +71,9 @@ export function ReservationCollectionPreference({
 
 function ChipRadio({ value, label }: { value: string; label: string }) {
   return (
-    <label className="relative cursor-pointer">
+    <label className="relative flex-none cursor-pointer">
       <input type="radio" name="preferred_payment_method" value={value} className="peer sr-only focus-visible:outline-none" />
-      <span className="block rounded-full border border-line-2 bg-paper px-3.5 py-1.5 text-sm font-semibold text-ink-soft transition-colors hover:border-forest peer-checked:border-forest peer-checked:bg-forest-tint peer-checked:text-forest-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-forest">
+      <span className="block whitespace-nowrap rounded-full border border-line-2 bg-paper px-3.5 py-1.5 text-sm font-semibold text-ink-soft max-md:py-3 transition-colors hover:border-forest peer-checked:border-forest peer-checked:bg-forest-tint peer-checked:text-forest-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-forest">
         {label}
       </span>
     </label>

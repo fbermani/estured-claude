@@ -8,6 +8,7 @@ import {
   presetPermissions,
   type PermissionMap,
 } from "@/lib/residences/permissions";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 /**
  * Casilleros de permisos del staff (DR11), agrupados y con su descripción. Controlado: lo que tilda el dueño se conserva ante un error.
@@ -28,7 +29,7 @@ export function PermissionChecklist({
     <div className="space-y-4">
       <div>
         <p className="text-xs font-bold uppercase tracking-widest text-muted">Atajos</p>
-        <div className="mt-2 flex flex-wrap gap-2">
+        <div className={`mt-2 ${SCROLL_ROW}`}>
           {PERMISSION_PRESETS.map((preset) => (
             <button
               key={preset.id}
@@ -36,7 +37,7 @@ export function PermissionChecklist({
               title={preset.description}
               disabled={disabled}
               onClick={() => onChange(presetPermissions(preset.id))}
-              className="rounded-full border-[1.5px] border-line-2 bg-paper px-3.5 py-1.5 text-xs font-bold text-ink transition-colors hover:border-forest hover:bg-forest-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:opacity-50"
+              className="min-h-11 flex-none whitespace-nowrap rounded-full border-[1.5px] border-line-2 bg-paper px-3.5 py-1.5 text-xs font-bold text-ink transition-colors hover:border-forest md:min-h-0 hover:bg-forest-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest disabled:opacity-50"
             >
               {preset.label}
             </button>

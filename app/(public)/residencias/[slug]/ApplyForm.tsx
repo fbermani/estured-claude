@@ -24,6 +24,7 @@ import { MAX_MOVING_NOTE, MOVING_NOTE_HELP, MOVING_NOTE_LABEL } from "@/lib/stay
 import { ReservationCollectionPreference } from "@/components/applications/ReservationCollectionPreference";
 import type { ReservationCollectionOffer } from "@/lib/residences/offeredPaymentMethods";
 import { MONTH_NAMES, minimumStayForStart, monthIndexFromIso } from "@/lib/tarifas/rules";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 interface RoomTypeOption {
   id: string;
@@ -433,14 +434,14 @@ export function ApplyForm({
           <div>
             <span id="apply-objective-label" className="mb-1.5 block text-sm font-semibold text-ink">¿Cuál es tu objetivo académico?</span>
             <input type="hidden" name="academic_objective_choice" value={objectiveChoice} />
-            <div role="group" aria-labelledby="apply-objective-label" className="flex flex-wrap gap-2">
+            <div role="group" aria-labelledby="apply-objective-label" className={SCROLL_ROW}>
               {ACADEMIC_OBJECTIVE_OPTIONS.map((option) => (
                 <button
                   key={option}
                   type="button"
                   onClick={() => setObjectiveChoice(option)}
                   aria-pressed={objectiveChoice === option}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+                  className={`min-h-11 flex-none whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors md:min-h-0 ${
                     objectiveChoice === option
                       ? "border-forest bg-forest-tint text-forest-700"
                       : "border-line-2 bg-paper text-ink-soft hover:border-forest"

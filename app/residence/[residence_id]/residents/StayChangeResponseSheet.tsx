@@ -24,6 +24,7 @@ import { MAX_RESPONSE_FIELD, MIN_RESPONSE_MESSAGE } from "@/lib/stayChange/valid
 import type { ResidenceStayChangeItem } from "@/lib/stayChange/load";
 import { tidyShortName } from "@/lib/stayChange/ui";
 import { respondStayChangeIntentAction, type StayChangeResponseState } from "@/app/residence/[residence_id]/residents/stayChangeActions";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 const initialState: StayChangeResponseState = { status: "idle" };
 
@@ -193,14 +194,14 @@ export function StayChangeResponseSheet({
               <p id="tpl-label" className="text-sm font-bold text-ink">
                 Plantillas sugeridas
               </p>
-              <div role="group" aria-labelledby="tpl-label" className="mt-2 flex flex-wrap gap-2">
+              <div role="group" aria-labelledby="tpl-label" className={`mt-2 ${SCROLL_ROW}`}>
                 {STAY_CHANGE_TEMPLATE_KEYS.map((key) => (
                   <button
                     key={key}
                     type="button"
                     aria-pressed={template === key}
                     onClick={() => pickTemplate(key)}
-                    className={`min-h-10 rounded-full border-[1.5px] px-3.5 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
+                    className={`min-h-11 flex-none whitespace-nowrap rounded-full border-[1.5px] px-3.5 py-2 text-sm font-semibold transition-colors md:min-h-10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest ${
                       template === key ? "border-forest bg-forest-tint text-forest-700" : "border-line-2 bg-paper text-ink-soft hover:border-forest"
                     }`}
                   >

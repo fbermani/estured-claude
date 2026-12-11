@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 import { OwnerResidenceCard } from "@/components/residences/OwnerResidenceCard";
 
 type StatusTone = "neutral" | "amber" | "sage";
@@ -71,12 +72,12 @@ export function OwnerResidenceGrid({ cards, arsPerUsd }: { cards: CardData[]; ar
             className="w-full rounded-full border-[1.5px] border-line-2 bg-paper py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
           />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div role="group" aria-label="Filtrar por estado" className={`${SCROLL_ROW} min-w-0 max-md:w-full`}>
           <button
             type="button"
             aria-pressed={statusFilter === null}
             onClick={() => setStatusFilter(null)}
-            className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors ${
+            className={`inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition-colors ${
               statusFilter === null ? "bg-forest text-white" : "bg-cream-2 text-ink-soft hover:bg-sand-200"
             }`}
           >
@@ -88,7 +89,7 @@ export function OwnerResidenceGrid({ cards, arsPerUsd }: { cards: CardData[]; ar
               type="button"
               aria-pressed={statusFilter === label}
               onClick={() => setStatusFilter(label)}
-              className={`inline-flex min-h-11 items-center rounded-full px-4 text-xs font-bold transition-colors ${
+              className={`inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-full px-4 text-xs font-bold transition-colors ${
                 statusFilter === label ? "bg-forest text-white" : "bg-cream-2 text-ink-soft hover:bg-sand-200"
               }`}
             >

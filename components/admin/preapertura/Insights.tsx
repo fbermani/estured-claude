@@ -2,10 +2,11 @@ import Link from "next/link";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { cmd } from "@/components/admin/ui/tokens";
+import { SCROLL_ROW } from "@/components/admin/ui/AdminFilterLinks";
 import { ActionForm } from "@/app/admin/solicitudes-alta/ActionForm";
 import { resolveEventAction } from "@/app/admin/preapertura/actions";
 import { CopyForClaude } from "@/components/admin/preapertura/CopyForClaude";
-import { BarRow, Empty, Section, Stat, Table, Td, fmtDateTime, fmtNumber } from "@/components/admin/preapertura/parts";
+import { BarRow, Empty, Section, Stat, StatList, Table, Td, fmtDateTime, fmtNumber } from "@/components/admin/preapertura/parts";
 import { EVENTS_PAGE, type Health, type OpsEventRow } from "@/lib/admin/preapertura/data";
 import { claudeReport, failLabel, failureTally, flowLabel, sumCounter, type CounterRow, type Demand, type Tally } from "@/lib/admin/preapertura/summary";
 
@@ -35,12 +36,12 @@ export function DemandView({ demand }: { demand: Demand }) {
   const n = demand.withProfile;
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatList>
         <Stat label="Estudiantes" value={demand.total} hint="sin cuentas de prueba" />
         <Stat label="Con perfil completo" value={n} hint="base de los rankings" />
         <Stat label="Ya viven en una residencia" value={demand.inResidence} />
         <Stat label="Invitados por un familiar" value={demand.invitedByFamily} />
-      </div>
+      </StatList>
       <div className="grid gap-3 md:grid-cols-2">
         <Ranking title="Universidades" items={demand.universities} total={n} />
         <Ranking title="Carreras" items={demand.careers} total={n} />
@@ -87,7 +88,7 @@ export function EventsView({
     return `?${p.toString()}`;
   };
   const chip = (label: string, href: string, on: boolean) => (
-    <Link key={label} href={href} aria-current={on ? "page" : undefined} className="inline-flex min-h-9 items-center rounded-full px-3 text-xs font-bold" style={on ? { backgroundColor: cmd.onSurface, color: cmd.surface } : { border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}>
+    <Link key={label} href={href} aria-current={on ? "page" : undefined} className="inline-flex min-h-9 flex-none items-center whitespace-nowrap rounded-full px-3 text-xs font-bold" style={on ? { backgroundColor: cmd.onSurface, color: cmd.surface } : { border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}>
       {label}
     </Link>
   );
@@ -119,7 +120,7 @@ export function EventsView({
             Errores conocidos del navegador interno de Instagram/Facebook, contados aparte en 7 días: {fmtNumber(ignoredMeta)} (hasta 300 por día).
           </p>
         )}
-        <nav aria-label="Filtrar eventos" className="flex flex-wrap gap-2">
+        <nav aria-label="Filtrar eventos" className={SCROLL_ROW}>
           {chip("Sin resolver", qs({ todos: null, pagina: null }), open)}
           {chip("Todos", qs({ todos: "1", pagina: null }), !open)}
           <span className="mx-1" aria-hidden="true" />
@@ -219,7 +220,7 @@ export function HealthView({
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatList>
         <Stat label="Mails hoy" value={`${sentToday + failedToday} / ${RESEND_DAILY_CAP}`} hint={`${failedToday} fallidos · ${usedPct} % del cupo`} tone={usedPct >= 80 || failedToday > 0 ? "rose" : undefined} />
         <Stat
           label="Último cron OK"
@@ -229,7 +230,7 @@ export function HealthView({
         />
         <Stat label="Errores en 24 h" value={health.errors24h.server + health.errors24h.client} hint={`${health.errors24h.server} servidor · ${health.errors24h.client} navegador`} tone={health.errors24h.server > 0 ? "rose" : undefined} />
         <Stat label="Eventos sin resolver" value={health.openEvents} hint={`${health.errors24h.failures} fallos con detalle en 24 h`} tone={health.openEvents > 0 ? "amber" : undefined} />
-      </div>
+      </StatList>
 
       <Section title="Mails de los últimos 7 días">
         <AdminCard className="space-y-2 p-4 text-sm" >

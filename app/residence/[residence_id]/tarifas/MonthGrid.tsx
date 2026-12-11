@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { MONTH_NAMES, MONTH_SHORT } from "@/lib/tarifas/rules";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 export type MonthCell = {
   /** Valor grande («50 %», «3 meses»). */
@@ -87,16 +88,18 @@ export function MonthGrid({
             {selected.map((i) => MONTH_NAMES[i]).join(", ")}.
           </p>
           <div className="mt-3 flex flex-wrap items-end gap-2">
-            {options.map((o) => (
-              <button
-                key={o.label}
-                type="button"
-                onClick={() => apply(o.value)}
-                className="min-h-[44px] rounded-full border-[1.5px] border-line-2 bg-paper px-4 text-sm font-semibold text-ink hover:border-forest hover:bg-forest-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
-              >
-                {o.label}
-              </button>
-            ))}
+            <div className={`${SCROLL_ROW} min-w-0 max-md:w-full`}>
+              {options.map((o) => (
+                <button
+                  key={o.label}
+                  type="button"
+                  onClick={() => apply(o.value)}
+                  className="min-h-[44px] flex-none whitespace-nowrap rounded-full border-[1.5px] border-line-2 bg-paper px-4 text-sm font-semibold text-ink hover:border-forest hover:bg-forest-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
             {customLabel && (
               <span className="flex items-end gap-2">
                 <label className="flex flex-col text-xs font-semibold text-ink-soft">

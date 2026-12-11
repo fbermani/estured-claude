@@ -39,6 +39,7 @@ import { computeRequirementStatuses, parseStayDocumentsContent, STAY_DOCUMENTS_S
 import { effectiveRequirements, loadStudentDocumentFiles } from "@/lib/residences/stayDocumentsDb";
 import { STAY_CHANGE_ADVANCE_HOURS } from "@/lib/stayChange/advanceGate";
 import { DEPOSIT_STATUS_LABELS, UNPAID_DISCLAIMER, type DepositReturnStatus } from "@/lib/stayChange/copy";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 export const dynamic = "force-dynamic";
 
@@ -532,8 +533,8 @@ export default async function StudentResidencyPage({ searchParams }: { searchPar
       />
 
       {isFamilyOnly && familyStudents.length > 1 && (
-        <nav aria-label="Elegí de quién ver la estadía" className="mb-5 flex flex-wrap items-center gap-2">
-          <span className="text-sm text-ink-soft">Estadía de:</span>
+        <nav aria-label="Elegí de quién ver la estadía" className={`mb-5 items-center ${SCROLL_ROW}`}>
+          <span className="flex-none whitespace-nowrap text-sm text-ink-soft">Estadía de:</span>
           {familyStudents.map((st) => {
             const active = st.id === selectedStudentId;
             return (
@@ -541,7 +542,7 @@ export default async function StudentResidencyPage({ searchParams }: { searchPar
                 key={st.id}
                 href={`/students/residency?estudiante=${st.id}`}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold transition-colors ${
+                className={`inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors ${
                   active ? "border-forest bg-forest text-white" : "border-line-2 bg-paper text-ink hover:border-forest"
                 }`}
               >

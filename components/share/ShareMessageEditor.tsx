@@ -16,6 +16,7 @@ import {
   type SharePlaceholderKey,
 } from "@/lib/share/resolveShareMessage";
 import { Textarea } from "@/components/ui/Input";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 /** Marcas (control chars que no existen en la plantilla) para resaltar en la vista previa lo que se completó solo. */
 const OPEN = "\u0001";
@@ -257,21 +258,21 @@ export function ShareMessageEditor({
     <div className="mt-6">
       <div className={canEdit && !stacked ? "grid gap-6 lg:grid-cols-2" : "grid gap-6"}>
         {canEdit && (
-          <section aria-labelledby={`${textareaId}-ed`} className="rounded-card border-[1.5px] border-line bg-paper p-5">
+          <section aria-labelledby={`${textareaId}-ed`} className="min-w-0 rounded-card border-[1.5px] border-line bg-paper p-5">
             <h3 id={`${textareaId}-ed`} className="text-base font-bold text-ink">
               Tu mensaje
             </h3>
             <p className="mt-1 text-sm text-ink-soft">Escribilo como si lo mandaras vos. Tocá un dato para sumarlo donde tenés el cursor.</p>
             <div className="mt-3">
               <p className="text-xs font-bold uppercase tracking-wide text-ink-faint">Datos que se completan solos</p>
-              <ul className="mt-2 flex flex-wrap gap-2">
+              <ul className={`mt-2 ${SCROLL_ROW}`}>
                 {SHARE_PLACEHOLDERS.map((p) => (
-                  <li key={p.key}>
+                  <li key={p.key} className="flex-none">
                     <button
                       type="button"
                       onClick={() => insertPlaceholder(p.key)}
                       title={p.description}
-                      className="inline-flex min-h-11 items-center rounded-full border-[1.5px] border-dashed border-line-2 bg-paper px-3 text-sm font-semibold text-ink transition hover:border-forest hover:bg-forest-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
+                      className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full border-[1.5px] border-dashed border-line-2 bg-paper px-3 text-sm font-semibold text-ink transition hover:border-forest hover:bg-forest-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
                     >
                       {p.label}
                     </button>

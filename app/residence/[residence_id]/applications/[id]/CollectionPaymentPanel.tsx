@@ -17,6 +17,7 @@ import {
   submitEnableResidencePayment,
   type ApplicationActionState,
 } from "@/app/residence/[residence_id]/applications/actions";
+import { SCROLL_ROW } from "@/components/ui/scrollRow";
 
 const initialState: ApplicationActionState = { status: "idle" };
 
@@ -142,9 +143,9 @@ export function CollectionPaymentPanel({
         {pathChoice === "enabled_methods" && (
           <fieldset className="min-w-0" disabled={methodsBlocked}>
             <legend className="text-sm font-semibold text-ink">Medio de pago</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className={`mt-2 ${SCROLL_ROW}`}>
               {methods.map((m) => (
-                <label key={m.key} className="relative cursor-pointer">
+                <label key={m.key} className="relative flex-none cursor-pointer">
                   <input
                     type="radio"
                     name="chosen_method"
@@ -153,7 +154,7 @@ export function CollectionPaymentPanel({
                     onChange={() => setMethodChoice(m.key)}
                     className="peer sr-only"
                   />
-                  <span className="block rounded-full border border-line-2 bg-paper px-3.5 py-1.5 text-sm font-semibold text-ink-soft peer-checked:border-forest peer-checked:bg-forest-tint peer-checked:text-forest-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-forest">
+                  <span className="block whitespace-nowrap rounded-full border border-line-2 bg-paper px-3.5 py-1.5 text-sm font-semibold max-md:py-3 text-ink-soft peer-checked:border-forest peer-checked:bg-forest-tint peer-checked:text-forest-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-forest">
                     {m.label}
                     {collection.preferredKey === m.key && <span className="font-normal"> · lo prefirió el estudiante</span>}
                   </span>

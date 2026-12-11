@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { cmd } from "@/components/admin/ui/tokens";
+import { SCROLL_ROW } from "@/components/admin/ui/AdminFilterLinks";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AdminCard } from "@/components/admin/ui/AdminCard";
 import { formatDate } from "@/lib/dates/format";
@@ -68,13 +69,13 @@ export default async function AdminSignupRequestsPage({ searchParams }: { search
   return (
     <div className="mx-auto max-w-4xl space-y-4 p-6">
       {header}
-      <nav aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
+      <nav aria-label="Filtrar por estado" className={SCROLL_ROW}>
         {filters.map((f) => (
           <Link
             key={f.key}
             href={f.key === "active" ? "/admin/solicitudes-alta" : `/admin/solicitudes-alta?estado=${f.key}`}
             aria-current={f.key === filter ? "page" : undefined}
-            className="rounded-full px-3 py-1 text-xs font-bold"
+            className="inline-flex min-h-11 flex-none items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold md:min-h-0"
             style={f.key === filter ? { backgroundColor: cmd.onSurface, color: "#fff" } : { border: `1.5px solid ${cmd.border}`, color: cmd.onSurface }}
           >
             {f.label}

@@ -368,7 +368,7 @@ function DetailPanel({
         />
       )}
       {earlyExitOpen && (
-        <div className="sm:col-span-2 lg:col-span-4">
+        <div className="min-w-0 sm:col-span-2 lg:col-span-4">
           <PermissionGate bare allowed={canResidents}>
             <EarlyExitForm
               residenceId={residenceId}
