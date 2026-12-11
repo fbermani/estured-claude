@@ -2,6 +2,12 @@
 
 # EstuRed — Próximos pasos
 
+## Estructura y diseño, DR97 — 2026-12-11
+
+- [x] Footer con «Información legal», home con una primaria, /search con «Ver más», piloto de scroll-snap. En `staging` (`b3f56e9`).
+- [ ] **[Dueño]** Probar el scroll-snap en celular real y decidir si queda (se quita borrando `data-snap-page`).
+- [ ] Reevaluar filas por categoría en /search cuando crezca el catálogo (DR97 c).
+
 ## Tarifas, DR94 (plan 2026-12-09, etapa 5) — 2026-12-10
 
 - [x] Módulo `/residence/[id]/tarifas`, elección de cama en la solicitud, matrícula y estadía mínima por mes de ingreso, recálculo si la negociación cambia la fecha. Migración 0126 en dev. Sin commit.
