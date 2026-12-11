@@ -6,6 +6,7 @@ import { getCurrentExchangeRate } from "@/lib/exchange/rate";
 import { getCatalogResidencesWithTotal } from "@/lib/residences/catalog";
 import Link from "next/link";
 import { SearchResultCard } from "@/components/residences/SearchResultCard";
+import { LoadMoreLink } from "@/components/residences/LoadMoreLink";
 import { PriceViewToggle } from "@/components/ui/PriceViewToggle";
 import { SearchMap } from "@/components/residences/SearchMap";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -296,13 +297,12 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             </div>
             {shown < results.length && (
               <div className="mt-6 flex flex-col items-center gap-2">
-                <Link
+                <LoadMoreLink
                   href={moreHref}
-                  scroll
                   className="flex min-h-[44px] items-center rounded-full border-[1.5px] border-forest px-6 text-sm font-bold text-forest-700 hover:bg-forest-tint focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-forest"
                 >
                   Ver más
-                </Link>
+                </LoadMoreLink>
                 <p className="text-xs tabular-nums text-ink-faint">Mostrando {shown} de {results.length}</p>
               </div>
             )}
