@@ -24,11 +24,7 @@ export function PreaperturaFooter() {
             alojamiento.
           </p>
           <ul className="mt-1 flex flex-wrap gap-x-5 text-xs text-white/80">
-            <li>
-              <Link href="/preregistro/listo" className={legalLink}>
-                Botón de arrepentimiento
-              </Link>
-            </li>
+            {/* «Botón de arrepentimiento» oculto en preapertura (dueño, 2026-12-11): no hay reservas que revocar; vuelve al salir de preapertura. */}
             <li>
               <Link href="/verify" className={legalLink}>
                 Verificar un comprobante
