@@ -56,11 +56,14 @@ export const INVITE_MESSAGES: Record<"invalid" | "expired" | "used" | "unavailab
 
 export async function resolveInvitation(admin: SupabaseClient, token: unknown, now: Date = new Date()): Promise<ResolveInvitationResult> {
   if (!isPlausibleInviteToken(token)) return { ok: false, reason: "invalid" };
-  const { data, error } = await admin
-    .from("preapertura_invitaciones")
-    .select("id, inviter_user_id, invitee_email, expires_at, redeemed_at")
-    .eq("token_hash", hashInviteToken(token))
-    .maybeSingle();
+  const hash = hashInviteToken(token);
+  const columns = "id, inviter_user_id, invitee_email, expires_at, redeemed_at";
+  // Vale el link del hijo/a (`token_hash`) o el que se le mandó al familiar para reenviar (`share_token_hash`, DR98, migración 0129).
+  let { data, error } = await admin.from("preapertura_invitaciones").select(columns).or(`token_hash.eq.${hash},share_token_hash.eq.${hash}`).maybeSingle();
+  // Sin la 0129 aplicada, la columna nueva no existe: se busca solo por el link original.
+  if (error && isMissingSchemaError(error)) {
+    ({ data, error } = await admin.from("preapertura_invitaciones").select(columns).eq("token_hash", hash).maybeSingle());
+  }
   if (error) {
     if (!isMissingSchemaError(error)) console.error("[preapertura] invitation read failed:", error.code);
     return { ok: false, reason: "unavailable" };

@@ -1,4 +1,5 @@
 import { InviteRemindersButton } from "@/components/admin/preapertura/InviteRemindersButton";
+import { NudgeButton } from "@/components/admin/preapertura/NudgeButton";
 import Link from "next/link";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { cmd } from "@/components/admin/ui/tokens";
@@ -57,12 +58,13 @@ function ListHeader({ count, tipo, showTests, tab }: { count: number; tipo: stri
   );
 }
 
-export function StudentsList({ rows, page, showTests }: { rows: StudentRow[]; page: number; showTests: boolean }) {
+export function StudentsList({ rows, page, showTests, nudgeCount = null }: { rows: StudentRow[]; page: number; showTests: boolean; nudgeCount?: number | null }) {
   const visible = showTests ? rows : rows.filter((r) => !r.is_test);
   const slice = visible.slice((page - 1) * LIST_PAGE, page * LIST_PAGE);
   return (
     <div className="space-y-3">
       <ListHeader count={visible.length} tipo="estudiantes" showTests={showTests} tab="estudiantes" />
+      {nudgeCount !== null && nudgeCount > 0 && <NudgeButton kind="profile" count={nudgeCount} />}
       {slice.length === 0 ? (
         <Empty>Todavía no hay estudiantes registrados.</Empty>
       ) : (
@@ -126,14 +128,19 @@ function inviteState(f: FamilyRow): { label: string; tone: "emerald" | "amber" |
   return new Date(f.invite_expires_at).getTime() < Date.now() ? { label: "Vencida", tone: "rose" } : { label: "Pendiente", tone: "amber" };
 }
 
-export function FamiliesList({ rows, page, showTests }: { rows: FamilyRow[]; page: number; showTests: boolean }) {
+export function FamiliesList({ rows, page, showTests, nudgeCount = null }: { rows: FamilyRow[]; page: number; showTests: boolean; nudgeCount?: number | null }) {
   const visible = showTests ? rows : rows.filter((r) => !r.is_test);
   const pendingCount = rows.filter((r) => !r.is_test && inviteState(r).label === "Pendiente").length;
   const slice = visible.slice((page - 1) * LIST_PAGE, page * LIST_PAGE);
   return (
     <div className="space-y-3">
       <ListHeader count={visible.length} tipo="familiares" showTests={showTests} tab="familiares" />
-      {pendingCount > 0 && <InviteRemindersButton count={pendingCount} />}
+      {(pendingCount > 0 || (nudgeCount ?? 0) > 0) && (
+        <div className="flex flex-wrap items-center gap-3">
+          {pendingCount > 0 && <InviteRemindersButton count={pendingCount} />}
+          {nudgeCount !== null && nudgeCount > 0 && <NudgeButton kind="family" count={nudgeCount} />}
+        </div>
+      )}
       {slice.length === 0 ? (
         <Empty>Todavía no hay familiares registrados.</Empty>
       ) : (

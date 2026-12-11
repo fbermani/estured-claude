@@ -8,6 +8,7 @@ import { FamiliesList, ResidencesList, StudentsList } from "@/components/admin/p
 import { DemandView, EventsView, HealthView } from "@/components/admin/preapertura/Insights";
 import { loadCounters, loadEvents, loadFamilies, loadHealth, loadResidences, loadStudents, loadVisitTotals } from "@/lib/admin/preapertura/data";
 import { WhatsAppView } from "@/components/admin/preapertura/WhatsAppView";
+import { pendingFamilyNudges, pendingProfileNudges } from "@/lib/preapertura/nudges";
 import { CareerReview } from "@/components/admin/preapertura/CareerReview";
 import { careerList, pendingCareers } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
@@ -96,16 +97,17 @@ export default async function AdminPreaperturaPage({ searchParams }: { searchPar
       />
     );
   } else if (tab === "estudiantes") {
-    const reviews = await loadCareerReviews(admin);
+    const [reviews, profileNudges] = await Promise.all([loadCareerReviews(admin), pendingProfileNudges(admin)]);
     const rows = students?.rows ?? [];
     body = (
       <div className="space-y-4">
         <CareerReview pending={pendingCareers(rows.map((r) => r.career), reviews)} careers={careerList(reviews)} />
-        <StudentsList rows={rows} page={page} showTests={showTests} />
+        <StudentsList rows={rows} page={page} showTests={showTests} nudgeCount={profileNudges?.length ?? null} />
       </div>
     );
   } else if (tab === "familiares") {
-    body = <FamiliesList rows={families?.rows ?? []} page={page} showTests={showTests} />;
+    const familyNudges = await pendingFamilyNudges(admin);
+    body = <FamiliesList rows={families?.rows ?? []} page={page} showTests={showTests} nudgeCount={familyNudges?.length ?? null} />;
   } else if (tab === "residencias") {
     body = <ResidencesList rows={residences?.rows ?? []} page={page} showTests={showTests} />;
   } else if (tab === "demanda") {

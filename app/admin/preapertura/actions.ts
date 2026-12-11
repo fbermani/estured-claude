@@ -4,6 +4,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { createAuditLog } from "@/lib/audit";
 import { sendInviteMails } from "@/lib/whatsapp/inviteMails";
 import { sendInviteReminders } from "@/lib/preapertura/inviteReminders";
+import { sendFamilyNudges, sendProfileNudges, type NudgeResult } from "@/lib/preapertura/nudges";
 import { COMMUNITY_RAIL_TAG } from "@/lib/preapertura/communityRailData";
 import { careerKey, careerList } from "@/lib/preapertura/careers";
 import { loadCareerReviews } from "@/lib/preapertura/careersData";
@@ -126,4 +127,32 @@ export async function sendInviteRemindersAction(_prev: AdminActionState, _formDa
   });
   revalidatePath("/admin/preapertura");
   return { status: "ok", message: `Enviados: ${result.sent}${result.failed ? ` · con error: ${result.failed}` : ""}.` };
+}
+
+function nudgeMessage(r: NudgeResult): string {
+  return `Mails: ${r.email} · WhatsApp: ${r.whatsapp}${r.failed ? ` · con error: ${r.failed}` : ""}.`;
+}
+
+/** Aviso único (mail + WhatsApp si hay permiso y plantilla) a los familiares cuyo hijo/a no completó el registro (DR98). Solo superadmin. */
+export async function sendFamilyNudgesAction(_prev: AdminActionState, _formData: FormData): Promise<AdminActionState> {
+  const user = await getSuperadminSession();
+  const admin = getSupabaseAdmin();
+  if (!user || !admin) return NO_ACCESS;
+  const result = await sendFamilyNudges(admin);
+  if (!result) return { status: "error", message: "No pudimos preparar el envío. Probá de nuevo." };
+  await createAuditLog(admin, { actorUserId: user.id, actorRole: "superadmin", action: "preapertura_family_nudges_sent", entityType: "users", entityId: user.id, newValue: result, source: "admin" });
+  revalidatePath("/admin/preapertura");
+  return { status: "ok", message: nudgeMessage(result) };
+}
+
+/** Aviso único (mail + WhatsApp si hay permiso y plantilla) a los estudiantes sin perfil completo (DR98). Solo superadmin. */
+export async function sendProfileNudgesAction(_prev: AdminActionState, _formData: FormData): Promise<AdminActionState> {
+  const user = await getSuperadminSession();
+  const admin = getSupabaseAdmin();
+  if (!user || !admin) return NO_ACCESS;
+  const result = await sendProfileNudges(admin);
+  if (!result) return { status: "error", message: "No pudimos preparar el envío. Probá de nuevo." };
+  await createAuditLog(admin, { actorUserId: user.id, actorRole: "superadmin", action: "preapertura_profile_nudges_sent", entityType: "users", entityId: user.id, newValue: result, source: "admin" });
+  revalidatePath("/admin/preapertura");
+  return { status: "ok", message: nudgeMessage(result) };
 }
