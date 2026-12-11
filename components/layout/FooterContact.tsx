@@ -5,10 +5,14 @@ import { CONTACT_EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/constants/
 const contactLink =
   "inline-flex min-h-11 items-center gap-2 rounded-sm transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-8";
 
-/** Instagram y email, compartidos por el footer público y el de preapertura. */
-export function FooterContact({ className = "" }: { className?: string }) {
+/**
+ * Instagram y email, compartidos por el footer público y el de preapertura.
+ * `inline`: en fila hasta `lg` (footer público compacto en celular y tablet), en columna desde `lg`.
+ */
+export function FooterContact({ className = "", inline = false }: { className?: string; inline?: boolean }) {
+  const layout = inline ? "flex-row flex-wrap gap-x-5 lg:flex-col lg:gap-x-0" : "flex-col";
   return (
-    <ul className={`flex flex-col text-sm text-white/80 ${className}`}>
+    <ul className={`flex ${layout} text-sm text-white/80 ${className}`}>
       <li>
         <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={contactLink}>
           <InstagramIcon className="text-amber-soft-300" />

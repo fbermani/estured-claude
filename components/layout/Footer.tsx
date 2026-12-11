@@ -5,12 +5,14 @@ import { FooterContact } from "@/components/layout/FooterContact";
 import { LEGAL_TEXTS_UPDATED_LABEL } from "@/lib/legal/versions";
 
 const link =
-  "inline-flex min-h-11 items-center rounded-sm transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-8";
+  "inline-flex min-h-10 items-center rounded-sm transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:min-h-8";
 const legalLink =
-  "inline-flex min-h-11 items-center rounded-sm underline transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-8";
+  "inline-flex min-h-9 items-center rounded-sm underline transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:min-h-8";
 
 /**
  * B2: firma de marca con contacto + 2 grupos de links + legal en una línea.
+ * Desde `lg`, tres columnas. Debajo (celular y tablet), compacto: logo y contacto en una fila, links en línea
+ * con salto, sin bajada ni títulos de grupo (quedan para lectores de pantalla).
  * `staffView`: lo usan las pantallas de quien administra una residencia; saca «Crear cuenta», «Soporte» y el botón de
  * arrepentimiento, que son de estudiantes y a ese rol lo devolvían al panel sin avisar.
  * `entryHref`: destino directo de los enlaces que en preapertura redirigen al registro (solo lo pasan los fondos de preapertura).
@@ -20,18 +22,18 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
   const to = (href: string) => entryHref ?? href;
   return (
     <footer className="border-t border-line surface-forest bg-forest-ink text-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-4 px-4 py-6 sm:px-6 md:grid-cols-[1.1fr_1.5fr_1.4fr] md:gap-x-6">
-        <div className="col-span-2 md:col-span-1">
+      <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:grid lg:grid-cols-[1.1fr_1.5fr_1.4fr] lg:gap-x-6 lg:py-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 lg:block">
           <BrandMark size={32} tone="dark" />
           <span className="sr-only">EstuRed</span>
-          <p className="mt-2 max-w-sm text-sm text-white/70">
+          <p className="mt-2 hidden max-w-sm text-sm text-white/70 lg:block">
             La convivencia también se elige. Residencias estudiantiles verificadas presencialmente en CABA.
           </p>
-          <FooterContact className="mt-1" />
+          <FooterContact inline className="lg:mt-1" />
         </div>
-        <nav aria-label="Explorar">
-          <p className="text-sm font-bold text-white/60">Explorar</p>
-          <ul className="mt-1 text-sm text-white/80 lg:grid lg:grid-cols-2 lg:gap-x-4">
+        <nav aria-label="Explorar" className="mt-2 border-t border-white/10 pt-1 lg:mt-0 lg:border-0 lg:pt-0">
+          <p className="sr-only text-sm font-bold text-white/60 lg:not-sr-only">Explorar</p>
+          <ul className="flex flex-wrap gap-x-5 text-sm text-white/80 lg:mt-1 lg:grid lg:grid-cols-2 lg:gap-x-4">
             <li>
               <Link href={to("/search")} className={link}>
                 Buscar residencias
@@ -73,40 +75,29 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
             )}
           </ul>
         </nav>
-        <nav aria-label="Ayuda">
-          <p className="text-sm font-bold text-white/60">Ayuda</p>
-          <ul className="mt-1 text-sm text-white/80 lg:grid lg:grid-cols-2 lg:gap-x-4">
-            {!staffView && (
+        {/* «Preguntas frecuentes», «Cómo funciona» y «Qué pagás y cuándo» se sacaron (2026-12-11): eran anclas dentro de
+            /for-students y la home, que ya están enlazadas arriba. */}
+        {!staffView && (
+          <nav aria-label="Ayuda">
+            <p className="sr-only text-sm font-bold text-white/60 lg:not-sr-only">Ayuda</p>
+            <ul className="text-sm text-white/80 lg:mt-1">
               <li>
                 <Link href={to("/students/support")} className={`${link} gap-1.5 font-semibold text-white`}>
                   <Icon name="support_agent" className="text-lg text-amber-soft-300" />
                   Soporte
                 </Link>
               </li>
-            )}
-            <li>
-              <Link href="/for-students#preguntas-frecuentes" className={link}>
-                Preguntas frecuentes
-              </Link>
-            </li>
-            <li>
-              <Link href="/#el-proceso" className={link}>
-                Cómo funciona
-              </Link>
-            </li>
-            <li>
-              <Link href="/for-students#que-pagas" className={link}>
-                Qué pagás y cuándo
-              </Link>
-            </li>
-          </ul>
-          <p className="mt-1 text-xs text-white/60">¿Tenés una reserva y algo no coincide? Abrí un caso desde tu panel.</p>
-        </nav>
+            </ul>
+            <p className="mt-1 hidden text-xs text-white/60 lg:block">
+              ¿Tenés una reserva y algo no coincide? Abrí un caso desde tu panel.
+            </p>
+          </nav>
+        )}
       </div>
       <div className="border-t border-white/10">
-        <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
-          <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <ul className="flex flex-wrap gap-x-5 text-xs text-white/70">
+        <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6 lg:py-3">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
+            <ul className="flex flex-wrap gap-x-4 text-xs text-white/70 lg:gap-x-5">
               {!staffView && (
                 <li>
                   <Link href={to("/students/revocation")} className={legalLink}>
@@ -130,12 +121,12 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
                 </Link>
               </li>
             </ul>
-            <p className="text-xs text-white/60">
+            <p className="hidden text-xs text-white/60 sm:block">
               Hecho con <span aria-hidden>♥</span> en Buenos Aires
             </p>
           </div>
           <details className="group mt-1 rounded-field border border-white/10">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-field px-3 text-xs font-semibold text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-8 [&::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-field px-3 text-xs font-semibold text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:min-h-8 [&::-webkit-details-marker]:hidden">
               <span>Información legal</span>
               <Icon name="expand_more" className="ml-auto text-lg motion-safe:transition-transform group-open:rotate-180" />
             </summary>
