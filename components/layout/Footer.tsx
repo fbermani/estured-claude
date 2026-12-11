@@ -13,8 +13,11 @@ const legalLink =
  * B2: firma de marca con contacto + 2 grupos de links + legal en una línea.
  * `staffView`: lo usan las pantallas de quien administra una residencia; saca «Crear cuenta», «Soporte» y el botón de
  * arrepentimiento, que son de estudiantes y a ese rol lo devolvían al panel sin avisar.
+ * `entryHref`: destino directo de los enlaces que en preapertura redirigen al registro (solo lo pasan los fondos de preapertura).
  */
-export function Footer({ hideSignup = false, staffView = false }: { hideSignup?: boolean; staffView?: boolean } = {}) {
+export function Footer({ hideSignup = false, staffView = false, entryHref }: { hideSignup?: boolean; staffView?: boolean; entryHref?: string } = {}) {
+  // `entryHref`: detrás del popup de preapertura esas rutas redirigen (307) al registro; se enlaza directo al destino final.
+  const to = (href: string) => entryHref ?? href;
   return (
     <footer className="border-t border-line surface-forest bg-forest-ink text-white">
       <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-4 px-4 py-6 sm:px-6 md:grid-cols-[1.1fr_1.5fr_1.4fr] md:gap-x-6">
@@ -30,7 +33,7 @@ export function Footer({ hideSignup = false, staffView = false }: { hideSignup?:
           <p className="text-sm font-bold text-white/60">Explorar</p>
           <ul className="mt-1 text-sm text-white/80 lg:grid lg:grid-cols-2 lg:gap-x-4">
             <li>
-              <Link href="/search" className={link}>
+              <Link href={to("/search")} className={link}>
                 Buscar residencias
               </Link>
             </li>
@@ -63,7 +66,7 @@ export function Footer({ hideSignup = false, staffView = false }: { hideSignup?:
                 lleva `data-session-hint` en <html> (app/layout.tsx) y el enlace se oculta por CSS. */}
             {!hideSignup && !staffView && (
               <li className="[html[data-session-hint]_&]:hidden">
-                <Link href="/register" className={link}>
+                <Link href={to("/register")} className={link}>
                   Crear cuenta
                 </Link>
               </li>
@@ -75,7 +78,7 @@ export function Footer({ hideSignup = false, staffView = false }: { hideSignup?:
           <ul className="mt-1 text-sm text-white/80 lg:grid lg:grid-cols-2 lg:gap-x-4">
             {!staffView && (
               <li>
-                <Link href="/students/support" className={`${link} gap-1.5 font-semibold text-white`}>
+                <Link href={to("/students/support")} className={`${link} gap-1.5 font-semibold text-white`}>
                   <Icon name="support_agent" className="text-lg text-amber-soft-300" />
                   Soporte
                 </Link>
@@ -111,7 +114,7 @@ export function Footer({ hideSignup = false, staffView = false }: { hideSignup?:
             <ul className="flex flex-wrap gap-x-5 text-xs text-white/70">
               {!staffView && (
                 <li>
-                  <Link href="/students/revocation" className={legalLink}>
+                  <Link href={to("/students/revocation")} className={legalLink}>
                     Botón de arrepentimiento
                   </Link>
                 </li>

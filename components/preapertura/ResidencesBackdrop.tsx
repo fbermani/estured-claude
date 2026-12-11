@@ -10,9 +10,9 @@ import { Footer } from "@/components/layout/Footer";
 export function ResidencesBackdrop() {
   return (
     <div className="bg-cream">
-      <Navbar />
+      <Navbar entryHref="/preregistro" />
       <ResidencesLanding schema={false} />
-      <Footer />
+      <Footer entryHref="/preregistro" />
     </div>
   );
 }

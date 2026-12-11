@@ -208,7 +208,7 @@ export async function HomeLanding({ schema = true }: { schema?: boolean }) {
               ))}
             </StaggerIn>
             <div className="mt-8">
-              <Button href="/search" variant="outline">
+              <Button href={schema ? "/search" : "/preregistro"} variant="outline">
                 Ver todas las residencias
               </Button>
             </div>
@@ -305,10 +305,10 @@ export async function HomeLanding({ schema = true }: { schema?: boolean }) {
             primeras residencias verificadas de Buenos Aires.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button href="/search" size="lg">
+            <Button href={schema ? "/search" : "/preregistro"} size="lg">
               Buscar residencia
             </Button>
-            <Button href="/register" size="lg" variant="outline">
+            <Button href={schema ? "/register" : "/preregistro"} size="lg" variant="outline">
               Crear cuenta
             </Button>
           </div>

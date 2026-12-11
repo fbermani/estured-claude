@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/pageMeta";
 import { PreaperturaStage } from "@/components/preapertura/PreaperturaStage";
 import { HomeBackdrop } from "@/components/preapertura/HomeBackdrop";
 import { BackLink } from "@/components/preapertura/BackLink";
 import { ConsentLines, PreaperturaPrivacyBody, PreaperturaTermsBody } from "@/components/preapertura/legal/LegalPreapertura";
 
-export const metadata: Metadata = {
+// noindex,follow: duplica `/terms` y `/privacy` (sección «Preapertura») y se abre solo desde el casillero del paso 1.
+export const metadata: Metadata = pageMetadata({
   title: "Términos y privacidad",
   description: "Lo que aceptás al sumarte a la preapertura de EstuRed, explicado en claro: términos de uso, qué ve la comunidad pública y cómo cuidamos tu privacidad.",
-};
+  path: "/consentimientos",
+  noindex: true,
+});
 
 const TOC = [
   { href: "#cuenta", label: "Lo que aceptás" },

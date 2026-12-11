@@ -111,7 +111,7 @@ export function HomeHero({ residences, intro = true, backdrop = false }: { resid
 
         {/* Buscador: mock visual. Lleva a /search; los campos no son controles. */}
         <Link
-          href="/search"
+          href={backdrop ? "/preregistro" : "/search"}
           aria-label="Buscar residencias en Buenos Aires"
           className="hero-seq group mx-auto mt-5 grid gap-1 rounded-[26px] bg-white p-2.5 text-ink shadow-float focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white md:grid-cols-[1.1fr_1fr_1fr_auto] md:items-center md:rounded-full md:py-2 md:pl-3.5 md:pr-2 md:gap-0"
           style={delay(0.24 + t)}

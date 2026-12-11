@@ -25,7 +25,7 @@ export function PreaperturaFooter() {
           </p>
           <ul className="mt-1 flex flex-wrap gap-x-5 text-xs text-white/80">
             <li>
-              <Link href="/students/revocation" className={legalLink}>
+              <Link href="/preregistro/listo" className={legalLink}>
                 Botón de arrepentimiento
               </Link>
             </li>

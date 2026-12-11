@@ -9,12 +9,15 @@ import { Footer } from "@/components/layout/Footer";
  * puede navegar ahí. En flujo normal con scroll del documento: el Navbar (sticky, z-40) queda debajo de la capa de blur (z-50) y del popup
  * (z-60), y no hay segundo header porque las rutas del popup viven en `(preapertura)`, que no dibuja header ni footer propios.
  */
+/** Destino final de los enlaces que en preapertura redirigen (307) al registro. */
+const ENTRY = "/preregistro";
+
 export async function HomeBackdrop() {
   return (
     <div className="bg-cream">
-      <Navbar />
+      <Navbar entryHref={ENTRY} />
       <HomeLanding schema={false} />
-      <Footer />
+      <Footer entryHref={ENTRY} />
     </div>
   );
 }

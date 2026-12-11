@@ -14,7 +14,6 @@ const links: NavLink[] = [
   { href: "/for-residences", label: "Para residencias" },
   { href: "/guias", label: "Guías" },
 ];
-const mobileLinks = [SEARCH_LINK, ...links];
 
 type SessionHint =
   | { status: "guest" }
@@ -67,7 +66,10 @@ function useSessionHint(pathname: string): { session: SessionHint; resolved: boo
   return { session, resolved };
 }
 
-export function Navbar() {
+/** `entryHref`: fondos de preapertura; `/search` y `/register` redirigen (307) al registro y se enlaza directo al destino final. */
+export function Navbar({ entryHref }: { entryHref?: string } = {}) {
+  const to = (href: string) => entryHref ?? href;
+  const mobileLinks = [{ ...SEARCH_LINK, href: to(SEARCH_LINK.href) }, ...links];
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { session, resolved } = useSessionHint(pathname);
@@ -178,10 +180,10 @@ export function Navbar() {
                 <Button href="/login" variant="ghost" size="sm">
                   Ingresar
                 </Button>
-                <Button href="/register" variant="outline-forest" size="sm">
+                <Button href={to("/register")} variant="outline-forest" size="sm">
                   Crear cuenta
                 </Button>
-                <Button href="/search" size="sm">
+                <Button href={to("/search")} size="sm">
                   <Icon name="search" className="text-lg" />
                   Buscar residencias
                 </Button>
@@ -189,7 +191,7 @@ export function Navbar() {
             )}
             {session.status === "signedIn" && (
               <>
-                <Button href="/search" variant="ghost" size="sm">
+                <Button href={to("/search")} variant="ghost" size="sm">
                   Buscar residencias
                 </Button>
                 <span
@@ -208,7 +210,7 @@ export function Navbar() {
 
         {/* Bajo 360 px, con sesión, los cuatro elementos no entraban: menos aire, sin bajar de 44 px de objetivo táctil. */}
         <div className="flex items-center gap-2 max-[359px]:gap-0.5 lg:hidden">
-        <Button href="/search" size="sm" className="!px-4 max-[359px]:!px-2.5">
+        <Button href={to("/search")} size="sm" className="!px-4 max-[359px]:!px-2.5">
           Buscar
         </Button>
         {session.status === "signedIn" && (
@@ -277,7 +279,7 @@ export function Navbar() {
                 >
                   Ingresar
                 </Link>
-                <Button href="/register" variant="outline-forest" size="md" className="mt-3 w-full">
+                <Button href={to("/register")} variant="outline-forest" size="md" className="mt-3 w-full">
                   Crear cuenta
                 </Button>
               </>

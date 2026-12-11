@@ -33,6 +33,16 @@ describe("SEO en preapertura: no se listan páginas que redirigen o repiten la p
     expect(open).toContain(`${SITE_URL}/for-students`);
   });
 
+  it("sitemap suma legales y /fundadoras solo con la preapertura encendida", async () => {
+    lock(true);
+    const on = (await sitemap()).map((e) => e.url);
+    for (const p of ["/privacy", "/terms", "/terms/residencias", "/fundadoras"]) expect(on).toContain(`${SITE_URL}${p}`);
+    lock(false);
+    const off = (await sitemap()).map((e) => e.url);
+    expect(off).toContain(`${SITE_URL}/terms`);
+    expect(off).not.toContain(`${SITE_URL}/fundadoras`);
+  });
+
   it("llms.txt sigue la misma regla", async () => {
     lock(true);
     const closed = await llms().text();

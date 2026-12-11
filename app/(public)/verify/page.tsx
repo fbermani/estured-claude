@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { pageMetadata } from "@/lib/seo/pageMeta";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { parseReceiptReference } from "@/lib/receipts/verifyLookup";
 
-export const metadata: Metadata = { title: "Verificar comprobante", robots: { index: false, follow: false } };
+export const metadata: Metadata = pageMetadata({
+  title: "Verificar comprobante",
+  description: "Verificá la autenticidad de un comprobante de EstuRed con su número.",
+  path: "/verify",
+  noindex: true,
+});
 export const dynamic = "force-dynamic";
 
 /**

@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { SITE_URL } from "@/lib/siteUrl";
 import { getAllGuides } from "@/lib/guides/load";
 import { isListedPath } from "@/lib/seo/listedPaths";
+import { isPreaperturaOn } from "@/lib/preapertura/flag";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ function guideLastModified(g: { updatedAt?: string; reviewedAt?: string }): Date
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries: MetadataRoute.Sitemap = ["", "/for-students", "/for-residences", "/search", "/guias", "/nosotros", "/instalar"].filter(isListedPath).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: STATIC_LAST_MODIFIED }));
+  const entries: MetadataRoute.Sitemap = ["", "/for-students", "/for-residences", "/search", "/guias", "/nosotros", "/instalar", "/privacy", "/terms", "/terms/residencias", ...(isPreaperturaOn() ? ["/fundadoras"] : [])].filter(isListedPath).map((p) => ({ url: `${SITE_URL}${p}`, lastModified: STATIC_LAST_MODIFIED }));
   for (const g of getAllGuides()) entries.push({ url: `${SITE_URL}/guias/${g.slug}`, lastModified: guideLastModified(g) });
   try {
     const admin = getSupabaseAdmin();

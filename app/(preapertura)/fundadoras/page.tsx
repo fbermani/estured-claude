@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/pageMeta";
 import { PreaperturaStage } from "@/components/preapertura/PreaperturaStage";
 import { ResidencesBackdrop } from "@/components/preapertura/ResidencesBackdrop";
 import { FoundersContent } from "@/components/preapertura/FoundersContent";
@@ -8,10 +9,12 @@ import { founderState, studentCounter } from "@/lib/preapertura/rules";
 // Cupo y contador reales; se refrescan cada minuto. El cierre se evalúa en cada regeneración (`FOUNDERS_CLOSE_AT`).
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+// Indexable con canonical propio: es pública y es la puerta de captación de residencias (en el sitemap solo con la preapertura encendida).
+export const metadata: Metadata = pageMetadata({
   title: "Residencias fundadoras",
   description: "Sumá tu residencia a EstuRed antes de abrir: gratis, con perfil verificado, insignia de fundadora y menos mensajes repetidos.",
-};
+  path: "/fundadoras",
+});
 
 /**
  * Pantalla de fundadoras de la preapertura (SPEC pantalla 6, DR46). El CTA «Quiero ser fundadora» de la entrada llega acá; la pantalla
