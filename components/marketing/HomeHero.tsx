@@ -147,7 +147,7 @@ export function HomeHero({ residences, intro = true, backdrop = false }: { resid
           </p>
           <Link
             href="/register/residence"
-            className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-full bg-forest px-5 text-sm font-bold text-white transition-colors hover:bg-forest-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:w-auto"
+            className="inline-flex min-h-12 w-full shrink-0 items-center justify-center rounded-full border-[1.5px] border-forest bg-paper px-5 text-sm font-bold text-forest-700 transition-colors hover:bg-forest-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:w-auto"
           >
             Sumá tu residencia, es gratis
           </Link>
