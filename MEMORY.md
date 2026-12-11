@@ -1,6 +1,6 @@
 # MEMORY.md — Memoria viva de EstuRed
 
-**Última actualización:** 2026-12-08 (publicado `97493ce` en `main`; DR90, DR91 y bandeja de WhatsApp). El histórico íntegro vive en `docs/archive/` (índice en §7).
+**Última actualización:** 2026-12-11 (publicado `b00e913` en `main`; DR92–DR97 y migraciones 0125–0128 en prod). El histórico íntegro vive en `docs/archive/` (índice en §7).
 
 > Bitácora ejecutiva CORTA (se lee al inicio de cada sesión). NO reemplaza `/docs` (`00`–`22` = fuente de verdad de producto; decisiones del dueño en `docs/00` §31). El detalle de cada ciclo vive en el histórico: consultarlo a demanda con el índice de §7 (`Read` con `offset`/`limit`, no entero). Al cerrar un ciclo: agregar 2–4 líneas acá (no párrafos) y el detalle largo, si hace falta, a `docs/NEXT_STEPS.md` o al histórico.
 
@@ -19,6 +19,7 @@ Demo: selector "Simular usuario" (solo con `DEMO_LOGIN_ENABLED=true` en `.env.lo
 
 ## 2. Estado reciente (2026-11-17 a 2026-11-19)
 
+- **Producción (2026-12-11):** `main` = `b00e913` (fast-forward desde `9a5d9b0`). 0125–0128 aplicadas y verificadas en prod antes del push; la 0128 activó los 3 vínculos familiares pendientes. Falta [Vos]: «Recordar a invitaciones pendientes».
 - **Estructura y diseño, DR97 (2026-12-11), en `staging` (`b3f56e9`):** footer con desplegable «Información legal» (texto legal movido textual; arrepentimiento visible); home con una sola primaria («Buscar residencias»); /search con «Ver más» de 24 (`mostrar` en la URL, mapa sin paginar) y dos grupos de filtros plegados; piloto de scroll-snap `proximity` en home, `/for-students` y `/for-residences` (`components/marketing/snap-page.css`, se revierte borrando `data-snap-page`). Sin filas por categoría en /search (reevaluar con más catálogo).
 - **Navegación colgada de /search, arreglada (`a94767b`, 2026-12-11):** era previa a DR97. Cualquier Suspense alrededor del contenido (`loading.tsx` o `<Suspense>`) deja sin commit la primera navegación a `/search?…` en Next 15.5.29. Se quitó `search/loading.tsx`. Pendiente: revisar 3 rutas más con `loading.tsx` (ver NEXT_STEPS).
 - **Producción (2026-12-08):** `main` publicado en `97493ce`; migraciones 0121, 0122 y 0124 presentes en dev y prod. La 0124 se aplicó y verificó en ambos ambientes.
