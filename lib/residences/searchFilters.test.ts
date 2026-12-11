@@ -15,6 +15,8 @@ import {
   priceHistogram,
   parseAreaFilter,
   parseSearchFilters,
+  parseMostrar,
+  visibleCount,
   parseServiceFilter,
   priceBounds,
   sortRecommended,
@@ -222,5 +224,25 @@ describe("DR80 (l): reduced_visibility ordena la búsqueda", () => {
     const out = applySearchFilters(list, parseSearchFilters({}, buildUniverse(list)), new Set(["red"]));
     expect(out).toHaveLength(3);
     expect(out[2].slug).toBe("red");
+  });
+});
+
+describe("DR97 (c): paginado «Ver más» (mostrar)", () => {
+  it("normaliza a múltiplo de 24, mínimo 24", () => {
+    expect(parseMostrar(undefined)).toBe(24);
+    expect(parseMostrar("abc")).toBe(24);
+    expect(parseMostrar("0")).toBe(24);
+    expect(parseMostrar("-48")).toBe(24);
+    expect(parseMostrar("30")).toBe(24);
+    expect(parseMostrar("48")).toBe(48);
+    expect(parseMostrar("100")).toBe(96);
+    expect(parseMostrar(["72", "24"])).toBe(72);
+  });
+  it("parseSearchFilters lo incluye y visibleCount lo topa en el total", () => {
+    const u = buildUniverse([]);
+    expect(parseSearchFilters({}, u).mostrar).toBe(24);
+    expect(parseSearchFilters({ mostrar: "48" }, u).mostrar).toBe(48);
+    expect(visibleCount(48, 30)).toBe(30);
+    expect(visibleCount(24, 100)).toBe(24);
   });
 });

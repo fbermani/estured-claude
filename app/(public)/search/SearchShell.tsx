@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "rea
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { UNIVERSITY_CATEGORIES, UNIVERSITY_CATEGORY_ORDER, type UniversityCategory } from "@/lib/maps/universityPins";
-import { PARAM_NAMES, type FilterGroupKey, type SearchFilters, type SortKey, type ViewMode } from "@/lib/residences/searchFilters";
+import { MOSTRAR_PARAM, PARAM_NAMES, type FilterGroupKey, type SearchFilters, type SortKey, type ViewMode } from "@/lib/residences/searchFilters";
 
 /**
  * Filtros estilo Booking de /search (propuesta B, 2026-10-29): columna a la izquierda en desktop y hoja a pantalla
@@ -76,6 +76,7 @@ export function SearchShell({ groups, filters, bounds, histogram, promoCount, mi
   const push = (mutate: (p: URLSearchParams) => void) => {
     const p = new URLSearchParams(pendingQs.current ?? currentQs);
     mutate(p);
+    p.delete(MOSTRAR_PARAM); // DR97 (c): cualquier cambio de filtro, orden o vista vuelve a las primeras 24.
     const qs = p.toString();
     pendingQs.current = qs;
     startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
@@ -399,16 +400,20 @@ function OptionGroup({ group, selected, onToggle }: { group: FilterGroup; select
   return <PlainOptionGroup group={group} selected={selected} onToggle={onToggle} />;
 }
 
+/** DR97 (c): estos grupos arrancan plegados salvo que tengan una opción elegida. */
+const COLLAPSED_GROUPS: readonly FilterGroupKey[] = ["areas", "gender"];
+
 function PlainOptionGroup({ group, selected, onToggle }: { group: FilterGroup; selected: string[]; onToggle: (v: string) => void }) {
   const [expanded, setExpanded] = useState(false);
+  const collapsible = COLLAPSED_GROUPS.includes(group.key);
+  const [open, setOpen] = useState(selected.length > 0);
   // Las opciones elegidas siempre se ven, aunque caigan en la parte plegada.
   const visible = group.options.filter((o, i) => expanded || i < group.show || selected.includes(o.value));
   const hidden = group.options.length - visible.length;
   if (group.options.length === 0) return null;
   const titleId = `g-${group.key}`;
-  return (
-    <section className="border-t border-line px-[18px] pb-3 pt-3.5" aria-labelledby={titleId}>
-      <h3 id={titleId} className="mb-2 text-[15px]">{group.title}</h3>
+  const body = (
+    <>
       {group.hint && <p className="-mt-1 mb-2 text-[12.5px] text-ink-faint">{group.hint}</p>}
       <div role="group" aria-labelledby={titleId}>
         {visible.map((o) => (
@@ -420,6 +425,25 @@ function PlainOptionGroup({ group, selected, onToggle }: { group: FilterGroup; s
           <LinkBtn onClick={() => setExpanded((v) => !v)}>{expanded ? "Mostrar menos" : `Mostrar ${hidden} más`}</LinkBtn>
         </div>
       )}
+    </>
+  );
+  if (collapsible) {
+    return (
+      <section className="border-t border-line px-[18px] pb-3 pt-3.5" aria-labelledby={titleId}>
+        <details open={open || selected.length > 0} onToggle={(e) => setOpen(e.currentTarget.open)} className="group">
+          <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between rounded-field [&::-webkit-details-marker]:hidden ${FOCUS}`}>
+            <h3 id={titleId} className="text-[15px]">{group.title}{selected.length > 0 ? ` (${selected.length})` : ""}</h3>
+            <Icon name="expand_more" className="text-xl text-ink-soft motion-safe:transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="pt-1">{body}</div>
+        </details>
+      </section>
+    );
+  }
+  return (
+    <section className="border-t border-line px-[18px] pb-3 pt-3.5" aria-labelledby={titleId}>
+      <h3 id={titleId} className="mb-2 text-[15px]">{group.title}</h3>
+      {body}
     </section>
   );
 }

@@ -122,7 +122,25 @@ export type SearchFilters = {
   pmax: number | null;
   sort: SortKey;
   view: ViewMode;
+  /** «Ver más» (DR97 (c)): cuántos resultados mostrar; múltiplo de 24, mínimo 24. El tope real lo pone `visibleCount`. */
+  mostrar: number;
 };
+
+export const PAGE_SIZE = 24;
+/** Param de URL del paginado «Ver más». Se descarta al cambiar cualquier filtro u orden. */
+export const MOSTRAR_PARAM = "mostrar";
+
+/** Normaliza `?mostrar=`: entero, múltiplo de 24 hacia abajo, mínimo 24. Valores inválidos = 24. */
+export function parseMostrar(raw: string | string[] | undefined): number {
+  const v = Number(Array.isArray(raw) ? raw[0] : raw);
+  if (!Number.isFinite(v)) return PAGE_SIZE;
+  return Math.max(PAGE_SIZE, Math.floor(v / PAGE_SIZE) * PAGE_SIZE);
+}
+
+/** Cantidad de tarjetas visibles: `mostrar` con tope en el total de resultados. */
+export function visibleCount(mostrar: number, total: number): number {
+  return Math.min(mostrar, total);
+}
 
 export type SearchParamsInput = Record<string, string | string[] | undefined>;
 export type FilterGroupKey = "barrio" | "uni" | "room" | "services" | "areas" | "gender" | "status";
@@ -186,6 +204,7 @@ export function parseSearchFilters(params: SearchParamsInput, universe: FilterUn
     pmax,
     sort: sortRaw === "pa" || sortRaw === "pd" ? sortRaw : "rec",
     view: viewRaw === "lista" || viewRaw === "mapa" ? viewRaw : "grilla",
+    mostrar: parseMostrar(params[MOSTRAR_PARAM]),
   };
 }
 

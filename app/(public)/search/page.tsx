@@ -35,6 +35,9 @@ import {
   countActiveFilters,
   parseSearchFilters,
   priceBounds,
+  visibleCount,
+  PAGE_SIZE,
+  MOSTRAR_PARAM,
   type SearchParamsInput,
 } from "@/lib/residences/searchFilters";
 
@@ -87,7 +90,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
           reserva está sujeta a confirmación.
         </p>
         {ageNotice && <p className="mt-2 text-[13px] text-ink-faint">{ageNotice}</p>}
-        <GuidePicks keys={["01", "02"]} variant="strip" label="Antes de elegir:" className="mt-3" mobileSingle />
+        <GuidePicks keys={["01", "02"]} variant="strip" label="Antes de elegir:" className="mt-3 hidden md:block" mobileSingle />
         <PriceViewToggle className="mt-3" />
       </div>
       {residences.length > 0 && (
@@ -198,6 +201,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       : [];
   const clearQs = filtersToQuery({ ...filters, barrio: [], uni: [], room: [], services: [], areas: [], gender: [], status: [], promo: false, minor: false, community: false, pmin: null, pmax: null });
   const hrefFor = (qs: string) => (qs ? `/search?${qs}` : "/search");
+  // «Ver más» (DR97 (c)): el corte va después de filtrar y ordenar; el mapa no se pagina.
+  const shown = visibleCount(filters.mostrar, results.length);
+  const pageResults = results.slice(0, shown);
+  const moreHref = (() => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (k === MOSTRAR_PARAM || v === undefined) continue;
+      for (const item of Array.isArray(v) ? v : [v]) q.append(k, item);
+    }
+    q.set(MOSTRAR_PARAM, String(shown + PAGE_SIZE));
+    return `/search?${q.toString()}#resultado-${shown + 1}`;
+  })();
   const mapData = filters.view === "mapa" ? toMapPoints(results) : null;
 
   // ItemList solo en la vista canónica (sin filtros): las primeras residencias del catálogo, sin precios ni disponibilidad.
@@ -272,13 +287,26 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
             <p className="mb-3 text-xs text-ink-faint">{availabilityHelpText("by_room_type_to_confirm")}</p>
             <div className="@container/res">
               <div className={filters.view === "lista" ? "grid gap-3 @min-[1100px]/res:grid-cols-2" : "grid grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] gap-4"}>
-                {results.map((r) => (
-                  <div key={r.slug} className="@container/card min-w-0">
+                {pageResults.map((r, i) => (
+                  <div key={r.slug} id={`resultado-${i + 1}`} className="@container/card scroll-mt-36 min-w-0">
                     <SearchResultCard residence={r} arsPerUsd={rate.arsPerUsd} layout={filters.view === "lista" ? "list" : "grid"} />
                   </div>
                 ))}
               </div>
             </div>
+            {shown < results.length && (
+              <div className="mt-6 flex flex-col items-center gap-2">
+                <Link
+                  href={moreHref}
+                  scroll
+                  className="flex min-h-[44px] items-center rounded-full border-[1.5px] border-forest px-6 text-sm font-bold text-forest-700 hover:bg-forest-tint focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-forest"
+                >
+                  Ver más
+                </Link>
+                <p className="text-xs tabular-nums text-ink-faint">Mostrando {shown} de {results.length}</p>
+              </div>
+            )}
+            <GuidePicks keys={["01", "02"]} variant="strip" label="Antes de elegir:" className="mt-6 md:hidden" mobileSingle />
           </>
         )}
       </SearchShell>
