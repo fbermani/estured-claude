@@ -2480,3 +2480,12 @@ Pedido del dueño. Supuestos reversibles (`docs/13` §4) donde no hubo regla.
 - **(f) Avisos al admin por mensaje entrante** cada 10 min por conversación (antes 1 h), con el origen en el texto. La tarjeta «Activar avisos» también aparece en la bandeja.
 
 **Migraciones:** `0127_whatsapp_source.sql` y `0128_activar_vinculos_preapertura.sql`.
+
+## DR97 — Estructura y diseño: footer, home, /search y scroll-snap (2026-12-11)
+
+Feedback externo evaluado con el dueño. Decisiones del dueño, de a una.
+
+- **(a) Footer.** Las aclaraciones (intermediaria, precios ARS referenciales, última actualización de textos legales, términos para residencias) se mueven sin cambios a un desplegable «Información legal» (`<details>`, sin JS ni cierre automático, WCAG 2.2.1). «Botón de arrepentimiento», Términos y Privacidad quedan visibles (`docs/08` §2.8bis). `PreaperturaFooter` no cambia.
+- **(b) Home: una acción primaria.** «Buscar residencias». «Sumá tu residencia» pasa a link en hero, audiencias y cierre.
+- **(c) /search: sin filas por categoría.** Sigue la grilla de `docs/08` §5, con «Ver más» de 24 en 24 y la cantidad en la URL (`mostrar`). El mapa no se pagina y el contador muestra el total. Se reevalúa cuando crezca el catálogo (riesgo de ranking implícito, §7.17).
+- **(d) Scroll-snap vertical** en home, `/for-students` y `/for-residences`: `proximity`, solo con `prefers-reduced-motion: no-preference`, apagado en el fondo de preapertura (`schema={false}`). Nunca en /search, ficha ni formularios. Piloto reversible.
