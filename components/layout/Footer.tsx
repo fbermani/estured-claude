@@ -105,12 +105,7 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-6xl px-4 py-3 sm:px-6">
-          <p className="text-xs text-white/60">
-            EstuRed actúa como plataforma intermediaria de búsqueda, solicitud, registro y comprobante. No presta
-            directamente el alojamiento. Los precios en ARS son referenciales al dólar blue del día. Última actualización de
-            los textos legales: {LEGAL_TEXTS_UPDATED_LABEL}.
-          </p>
-          <div className="mt-1 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <ul className="flex flex-wrap gap-x-5 text-xs text-white/70">
               {!staffView && (
                 <li>
@@ -119,11 +114,6 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
                   </Link>
                 </li>
               )}
-              <li>
-                <Link href="/verify" className={legalLink}>
-                  Verificar un comprobante
-                </Link>
-              </li>
               <li>
                 <Link href="/terms" className={legalLink}>
                   Términos y condiciones
@@ -135,8 +125,8 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
                 </Link>
               </li>
               <li>
-                <Link href="/terms/residencias" className={legalLink}>
-                  Condiciones para residencias
+                <Link href="/verify" className={legalLink}>
+                  Verificar un comprobante
                 </Link>
               </li>
             </ul>
@@ -144,6 +134,22 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
               Hecho con <span aria-hidden>♥</span> en Buenos Aires
             </p>
           </div>
+          <details className="group mt-1 rounded-field border border-white/10">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-field px-3 text-xs font-semibold text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:min-h-8 [&::-webkit-details-marker]:hidden">
+              <span>Información legal</span>
+              <Icon name="expand_more" className="ml-auto text-lg motion-safe:transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="px-3 pb-3">
+              <p className="text-xs text-white/60">
+                EstuRed actúa como plataforma intermediaria de búsqueda, solicitud, registro y comprobante. No presta
+                directamente el alojamiento. Los precios en ARS son referenciales al dólar blue del día. Última actualización
+                de los textos legales: {LEGAL_TEXTS_UPDATED_LABEL}.
+              </p>
+              <Link href="/terms/residencias" className={`${legalLink} mt-1 text-xs text-white/70`}>
+                Condiciones para residencias
+              </Link>
+            </div>
+          </details>
         </div>
       </div>
     </footer>
