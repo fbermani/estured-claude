@@ -430,7 +430,7 @@ function PlainOptionGroup({ group, selected, onToggle }: { group: FilterGroup; s
   if (collapsible) {
     return (
       <section className="border-t border-line px-[18px] pb-3 pt-3.5" aria-labelledby={titleId}>
-        <details open={open || selected.length > 0} onToggle={(e) => setOpen(e.currentTarget.open)} className="group">
+        <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)} className="group">
           <summary className={`flex min-h-11 cursor-pointer list-none items-center justify-between rounded-field [&::-webkit-details-marker]:hidden ${FOCUS}`}>
             <h3 id={titleId} className="text-[15px]">{group.title}{selected.length > 0 ? ` (${selected.length})` : ""}</h3>
             <Icon name="expand_more" className="text-xl text-ink-soft motion-safe:transition-transform group-open:rotate-180" />

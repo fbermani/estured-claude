@@ -306,9 +306,9 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
                 <p className="text-xs tabular-nums text-ink-faint">Mostrando {shown} de {results.length}</p>
               </div>
             )}
-            <GuidePicks keys={["01", "02"]} variant="strip" label="Antes de elegir:" className="mt-6 md:hidden" mobileSingle />
           </>
         )}
+        <GuidePicks keys={["01", "02"]} variant="strip" label="Antes de elegir:" className="mt-6 md:hidden" mobileSingle />
       </SearchShell>
       </div>
     </div>
