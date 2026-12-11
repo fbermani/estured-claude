@@ -54,6 +54,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 export const dynamic = "force-dynamic";
 
+// Sin loading.tsx ni <Suspense> alrededor del contenido, a propósito: con cualquiera de los dos, en Next 15.5.29
+// la primera navegación de /search a /search?… (orden, filtros, «Ver más») queda colgada y la URL no cambia.
+// Ver docs/NEXT_STEPS.md. Reevaluar al subir de versión de Next.
 export default async function SearchPage({ searchParams }: { searchParams: Promise<SearchParamsInput> }) {
   // DR14: filtro por edad del estudiante autenticado, a la fecha de ingreso del filtro (`?ingreso=AAAA-MM-DD`) o a hoy.
   // Visitante o perfil sin fecha de nacimiento: no se excluye ninguna residencia.
