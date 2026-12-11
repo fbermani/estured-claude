@@ -7,6 +7,7 @@
 - [x] Footer con «Información legal», home con una primaria, /search con «Ver más», piloto de scroll-snap. En `staging` (`b3f56e9`).
 - [ ] **[Dueño]** Probar el scroll-snap en celular real y decidir si queda (se quita borrando `data-snap-page`).
 - [ ] Reevaluar filas por categoría en /search cuando crezca el catálogo (DR97 c).
+- [ ] **Bug (2026-12-11):** en `staging`, la primera navegación desde `/search` sin params a veces no se completa (RSC 200, URL sin cambiar). Afecta «Ver más» y el orden (2 de 3 cargas). Hay un fetch 400 a `/` y un error React #418 al cargar. Sin confirmar si es previo a DR97.
 
 ## Tarifas, DR94 (plan 2026-12-09, etapa 5) — 2026-12-10
 
