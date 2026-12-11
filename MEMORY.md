@@ -20,6 +20,7 @@ Demo: selector "Simular usuario" (solo con `DEMO_LOGIN_ENABLED=true` en `.env.lo
 ## 2. Estado reciente (2026-11-17 a 2026-11-19)
 
 - **Estructura y diseño, DR97 (2026-12-11), en `staging` (`b3f56e9`):** footer con desplegable «Información legal» (texto legal movido textual; arrepentimiento visible); home con una sola primaria («Buscar residencias»); /search con «Ver más» de 24 (`mostrar` en la URL, mapa sin paginar) y dos grupos de filtros plegados; piloto de scroll-snap `proximity` en home, `/for-students` y `/for-residences` (`components/marketing/snap-page.css`, se revierte borrando `data-snap-page`). Sin filas por categoría en /search (reevaluar con más catálogo).
+- **Navegación colgada de /search, arreglada (`a94767b`, 2026-12-11):** era previa a DR97. Cualquier Suspense alrededor del contenido (`loading.tsx` o `<Suspense>`) deja sin commit la primera navegación a `/search?…` en Next 15.5.29. Se quitó `search/loading.tsx`. Pendiente: revisar 3 rutas más con `loading.tsx` (ver NEXT_STEPS).
 - **Producción (2026-12-08):** `main` publicado en `97493ce`; migraciones 0121, 0122 y 0124 presentes en dev y prod. La 0124 se aplicó y verificó en ambos ambientes.
 - **Validación:** typecheck, lint y build pasaron; lint informó 37 advertencias. Pasaron 367 tests. Vercel `READY`; `/` respondió 200 y el webhook, 403 sin token.
 - **Prueba real:** el dueño confirmó que se registró, recibió el WhatsApp y respondió. Se borraron tres cuentas de prueba autorizadas; se conservó el superadmin.
