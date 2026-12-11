@@ -33,7 +33,7 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
         </div>
         <nav aria-label="Explorar" className="mt-2 border-t border-white/10 pt-1 lg:mt-0 lg:border-0 lg:pt-0">
           <p className="sr-only text-sm font-bold text-white/60 lg:not-sr-only">Explorar</p>
-          <ul className="flex flex-wrap gap-x-5 text-sm text-white/80 lg:mt-1 lg:grid lg:grid-cols-2 lg:gap-x-4">
+          <ul className="grid grid-cols-2 gap-x-4 text-sm text-white/80 sm:grid-cols-3 md:grid-cols-4 lg:mt-1 lg:grid-cols-2">
             <li>
               <Link href={to("/search")} className={link}>
                 Buscar residencias
@@ -73,14 +73,23 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
                 </Link>
               </li>
             )}
+            {/* Debajo de `lg`, «Soporte» entra en la misma grilla (la columna «Ayuda» se oculta) para no quedar suelto. */}
+            {!staffView && (
+              <li className="lg:hidden">
+                <Link href={to("/students/support")} className={`${link} gap-1.5 font-semibold text-white`}>
+                  <Icon name="support_agent" className="text-lg text-amber-soft-300" />
+                  Soporte
+                </Link>
+              </li>
+            )}
           </ul>
         </nav>
         {/* «Preguntas frecuentes», «Cómo funciona» y «Qué pagás y cuándo» se sacaron (2026-12-11): eran anclas dentro de
             /for-students y la home, que ya están enlazadas arriba. */}
         {!staffView && (
-          <nav aria-label="Ayuda">
-            <p className="sr-only text-sm font-bold text-white/60 lg:not-sr-only">Ayuda</p>
-            <ul className="text-sm text-white/80 lg:mt-1">
+          <nav aria-label="Ayuda" className="hidden lg:block">
+            <p className="text-sm font-bold text-white/60">Ayuda</p>
+            <ul className="mt-1 text-sm text-white/80">
               <li>
                 <Link href={to("/students/support")} className={`${link} gap-1.5 font-semibold text-white`}>
                   <Icon name="support_agent" className="text-lg text-amber-soft-300" />
@@ -88,7 +97,7 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
                 </Link>
               </li>
             </ul>
-            <p className="mt-1 hidden text-xs text-white/60 lg:block">
+            <p className="mt-1 text-xs text-white/60">
               ¿Tenés una reserva y algo no coincide? Abrí un caso desde tu panel.
             </p>
           </nav>
@@ -96,35 +105,30 @@ export function Footer({ hideSignup = false, staffView = false, entryHref }: { h
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-6xl px-4 py-2 sm:px-6 lg:py-3">
-          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-4">
-            <ul className="flex flex-wrap gap-x-4 text-xs text-white/70 lg:gap-x-5">
-              {!staffView && (
-                <li>
-                  <Link href={to("/students/revocation")} className={legalLink}>
-                    Botón de arrepentimiento
-                  </Link>
-                </li>
-              )}
+          <ul className="flex flex-wrap gap-x-4 text-xs text-white/70 lg:gap-x-5">
+            {!staffView && (
               <li>
-                <Link href="/terms" className={legalLink}>
-                  Términos y condiciones
+                <Link href={to("/students/revocation")} className={legalLink}>
+                  Botón de arrepentimiento
                 </Link>
               </li>
-              <li>
-                <Link href="/privacy" className={legalLink}>
-                  Política de privacidad
-                </Link>
-              </li>
-              <li>
-                <Link href="/verify" className={legalLink}>
-                  Verificar un comprobante
-                </Link>
-              </li>
-            </ul>
-            <p className="hidden text-xs text-white/60 sm:block">
-              Hecho con <span aria-hidden>♥</span> en Buenos Aires
-            </p>
-          </div>
+            )}
+            <li>
+              <Link href="/terms" className={legalLink}>
+                Términos y condiciones
+              </Link>
+            </li>
+            <li>
+              <Link href="/privacy" className={legalLink}>
+                Política de privacidad
+              </Link>
+            </li>
+            <li>
+              <Link href="/verify" className={legalLink}>
+                Verificar un comprobante
+              </Link>
+            </li>
+          </ul>
           <details className="group mt-1 rounded-field border border-white/10">
             <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-field px-3 text-xs font-semibold text-white/80 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:min-h-8 [&::-webkit-details-marker]:hidden">
               <span>Información legal</span>
